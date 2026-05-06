@@ -1,0 +1,98 @@
+import { BrowserRouter, createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
+import MainLayout from '../layouts/MainLayout';
+import SellerLayout from '../layouts/SellerLayout';
+import AuthLayout from '../pages/auth/AuthLayout';
+import NotFound from '../pages/NotFound';
+import Login from '../pages/auth/Login';
+import Signup from '../pages/auth/Signup';
+import ForgotPassword from '../pages/auth/ForgotPassword';
+import EnterOtp from '../pages/auth/EnterOtp';
+import Home from '../pages/HomePage/Home.jsx';
+import SearchPage from '../pages/SearchPage/SearchPage';
+import PropertyDetailPage from '../pages/SearchPage/PropertyDetailPage.jsx';
+import UserPropertiesPage from '../pages/SearchPage/UserPropertiesPage.jsx';
+import SellerDashboard from '../pages/SellerPage/SellerDashboard';
+import Inbox from '../pages/SellerPage/Inbox';
+import MyProperties from '../pages/SellerPage/MyProperties';
+import MyProfile from '../pages/SellerPage/MyProfile';
+
+import Notifications from '../pages/SellerPage/Notifications';
+import PostPropertyForSale from '../pages/SellerPage/PostPropertyForSale';
+import Watchlist from '../pages/SellerPage/Watchlist';
+import PrivacyPolicy from '../pages/PrivacyPolicy';
+import TermsOfUse from '../pages/TermsOfUse';
+import OurServices from '../pages/OurServices';
+import { useApp } from '../context/AppContext.jsx';
+import authLoader from "./loaders/auth.loader.js";
+import dashboardLoader from "./loaders/dashboard.loader.js";
+import Contact from '../pages/Contact';
+import SellMyHouseOhio from '../pages/SellMyHouseOhio';
+import BuyBox from '../pages/SellerPage/MyBuyBox.jsx';
+import LandingLead from '../pages/LandingLead.jsx';
+
+const generateRoutes = (isAuthenticated) => createBrowserRouter([
+  //Home Stack
+  {
+    path: '/',
+    element: <MainLayout />,
+    children: [
+      {index: true, element: <Home />},
+      {path: 'search', element: <SearchPage />},
+      {path: 'property/:propertyId', element: <PropertyDetailPage/>},
+      {path: 'user-properties/:userId', element: <UserPropertiesPage />},
+      {path: 'privacy-policy', element: <PrivacyPolicy />},
+      {path: 'terms-of-use', element: <TermsOfUse />},
+      {path: 'contact', element: <Contact />},
+      {path: 'our-services', element: <OurServices />},
+    ],
+  },
+  //Authentication Stack
+  {
+    path: '/',
+    element: <AuthLayout />,
+    loader: () => authLoader(isAuthenticated),
+    children: [
+      {path: 'login', element: <Login />},
+      {path: 'signup', element: <Signup />},
+      {path: 'reset', element: <ForgotPassword />},
+      {path: 'reset/confirm', element: <EnterOtp />},
+    ],
+  },
+  //Dashboard Stack
+  {
+    path: '/user',
+    element: <SellerLayout />,
+    loader: () => dashboardLoader(isAuthenticated),
+    children: [
+      {index: true, element: <SellerDashboard />},
+      {path: 'inbox', element: <Inbox />},
+      {path: 'properties', element: <MyProperties />},
+      {path: 'profile', element: <MyProfile />},
+  
+      {path: 'notifications', element: <Notifications />},
+      {path: 'post-property', element: <PostPropertyForSale />},
+      {path: 'watchlist', element: <Watchlist />},
+            {path: 'buy-box', element: <BuyBox />},
+
+ 
+
+    ],
+  },
+  //Hidden Landing Page (SEO-friendly, not in navigation)
+  {
+    path: '/sell-my-house-ohio',
+    element: <SellMyHouseOhio />,
+  },
+  // Dedicated ads landing page (no top menu)
+  {
+    path: '/exclusive-deals',
+    element: <LandingLead />,
+  },
+  //Utils
+  {path: "*", element: <NotFound />},
+]);
+
+export default function AppRouter () {
+  const appState = useApp();
+  return <RouterProvider router={generateRoutes(appState.isAuthenticated)} />;
+}

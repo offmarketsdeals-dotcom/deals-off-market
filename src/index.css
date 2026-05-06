@@ -1,0 +1,31 @@
+/* Reset margins and paddings for all elements */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Ensure html and body take full height and width */
+html, body {
+  width: 100%;
+  min-height: 100%;
+  scrollbar-width: none; /* Hide scrollbar in Firefox */
+}
+
+/* Ensure #root fills the viewport */
+#root {
+  width: 100%;
+  min-height: 100%;
+}
+
+/* Hide scrollbar for WebKit browsers */
+::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Hide scrollbar for IE and Edge */
+* {
+  -ms-overflow-style: none;
+}

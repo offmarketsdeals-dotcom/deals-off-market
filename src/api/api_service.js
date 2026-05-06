@@ -1,0 +1,356 @@
+import base_client from "./base_client"
+
+class ApiService {
+    constructor(client) {
+        this.client = client;
+    }
+
+    //Authentication
+    async getUser() {
+        const response = await this.client.get('/auth');
+        return response;
+    }
+    async login(payload) {
+        const response = await this.client.post('/auth/login', payload);
+        this.client.setAuthToken(response.data.token);
+        return response;
+    }
+    async signup(payload) {
+        const response = await this.client.post('/auth/signup', payload);
+        return response;
+    }
+    async updateProfile(payload) {
+        const response = await this.client.patch('/auth/update', payload);
+        return response;
+    }
+    async updatePassword(payload) {
+        const response = await this.client.patch('/auth/update-password', payload);
+        return response;
+    }
+
+    async googleLogin(token) {
+        const response = await this.client.post('/auth/google', {token});
+        this.client.setAuthToken(response.data.token);
+        return response;
+    }
+
+    //Otp
+    async sendOtp(email) {
+        const response = await this.client.post('/otp/reset', {email});
+        return response;
+    }
+    async confirmOtp(payload) {
+        const response = await this.client.post('/otp/confirm', payload);
+        return response;
+    }
+
+    // Properties
+    /**
+     * Fetch user's properties with pagination
+     * @param {Object} params
+     * @param {number} params.page
+     * @param {number} params.limit
+     * @param {string} params.status - 'sold' for sold properties, undefined for active properties
+     * @returns {Promise}
+     */
+    async getMyProperties({ page = 1, limit = 10, status } = {}) {
+        let url = `/property/my?page=${page}&limit=${limit}`;
+        if (status) {
+            url += `&status=${status}`;
+        }
+        const response = await this.client.get(url);
+        return response;
+    }
+
+    async getAllMyProperties() {
+        const response = await this.client.get('/property/my?limit=100');
+        return response;
+    }
+
+    /**
+     * Fetch all properties with pagination
+     * @param {Object} params
+     * @param {number} params.page
+     * @param {number} params.limit
+     * @returns {Promise}
+     */
+    async getAllProperties({ page = 1, limit = 10 } = {}) {
+        const response = await this.client.get(`/property/get?page=${page}&limit=${limit}`);
+        return response;
+    }
+
+    async getMyBoxBuy() {
+        const response = await this.client.get('/property/buybox');
+        return response;
+    }
+
+    async saveMyBoxBuy(payload) {
+        const response = await this.client.post('/property/buybox', payload);
+        return response;
+    }
+
+    /**
+     * Fetch a single property by ID
+     * @param {string} id
+     * @returns {Promise}
+     */
+    async getPropertyById(id) {
+        const response = await this.client.get(`/property/get/${id}`);
+        return response;
+    }
+
+    async editProperty(id, payload) {
+        const response = await this.client.put(`/property/edit/${id}`, payload);
+        return response;
+    }
+
+    async deleteProperty(id) {
+        const response = await this.client.delete(`/property/delete/${id}`);
+        return response;
+    }
+
+    // Watchlist
+    async getMyWatchlist() {
+        const response = await this.client.get('/watchlist/my');
+        return response;
+    }
+
+    // Home Types
+    async getAllHomeTypes() {
+        const response = await this.client.get('/category/all-types');
+        return response;
+    }
+
+    // Residence Types for Home Page
+    async getAllResidenceTypes() {
+        const response = await this.client.get('/category/all');
+        return response;
+    }
+
+    /**
+     * Search properties with filters
+     * @param {Object} params - Filters and pagination
+     * @returns {Promise}
+     */
+    async searchProperties(params = {}) {
+        // Build query string from params
+        const query = new URLSearchParams(params).toString();
+        const response = await this.client.get(`/property/search?${query}`);
+        return response;
+    }
+
+    /**
+     * Fetch property stats for dashboard
+     * @returns {Promise}
+     */
+    async getPropertyStats() {
+        const response = await this.client.get('/property/stats');
+        return response;
+    }
+
+    /**
+     * Toggle property in watchlist (like/unlike)
+     * @param {string} propertyId
+     * @returns {Promise}
+     */
+    async updateWatchlist(propertyId) {
+        const response = await this.client.post('/watchlist/update', { propertyId });
+        return response;
+    }
+
+    /**
+     * Fetch recent/popular properties for the home page
+     * @returns {Promise}
+     */
+    async getRecentPopularProperties() {
+        const response = await this.client.get('/home/recent');
+        return response;
+    }
+
+    /**
+     * Fetch most watchlisted (luxury) properties for the home page
+     * @returns {Promise}
+     */
+    async getMostWatchlistedProperties() {
+        const response = await this.client.get('/home/most-watchlisted');
+        return response;
+    }
+
+    /**
+     * Fetch similar properties for a given propertyId
+     * @param {string} propertyId
+     * @returns {Promise}
+     */
+    async getSimilarProperties(propertyId) {
+        const response = await this.client.get(`/property/similar/${propertyId}`);
+        return response;
+    }
+
+    /**
+     * Fetch most viewed (premium office) properties for the home page
+     * @returns {Promise}
+     */
+    async getMostViewedProperties() {
+        const response = await this.client.get('/home/most-viewed');
+        return response;
+    }
+
+    /**
+     * Fetch comparable sales for a property
+     * @param {string} propertyId
+     * @returns {Promise}
+     */
+    async getComparableSales(propertyId) {
+        const response = await this.client.get(`/property/comps/${propertyId}`);
+        return response;
+    }
+
+    async getRegularReport(propertyId) {
+        const response = await this.client.get(`/property/rent-comps/${propertyId}`);
+        return response;
+    }
+
+    /**
+     * Fetch nearby places for a property
+     * @param {string} propertyId
+     * @returns {Promise}
+     */
+    async getNearbyPlaces(propertyId) {
+        const response = await this.client.get(`/property/nearby/${propertyId}`);
+        return response;
+    }
+
+    //Chat
+    async getChatId(userId, propertyId) {
+        let url = `/chat/getId?userId=${userId}`;
+        if (propertyId) {
+            url += `&propertyId=${propertyId}`;
+        }
+        const response = await this.client.get(url);
+        return response;
+    }
+
+    async getChats() {
+        const response = await this.client.get(`/chat/getChats`);
+        return response;
+    }
+
+    async getMessages(chatId, page = 1, limit = 30) {
+        const response = await this.client.get(`/chat/getMessages/${chatId}?page=${page}&limit=${limit}`);
+        return response;
+    }
+
+    async sendMessage(chatId, message, tmpId) {
+        const response = await this.client.post(`/chat/send-message`, {chatId, message, tmpId});
+        return response;
+    }
+
+    async getChatHead(chatId) {
+        const response = await this.client.get(`/chat/getChatHead/${chatId}`);
+        return response;
+    }
+
+    async getNotifications({ page = 1, limit = 10 } = {}) {
+        const response = await this.client.get(`/chat/getNotifications?page=${page}&limit=${limit}`);
+        return response;
+    }
+
+    async markNotificationRead(id) {
+        const response = await this.client.patch(`/chat/notification/${id}/markRead`);
+        return response;
+    }
+    async clearNotification(id) {
+        const response = await this.client.patch(`/chat/notification/${id}/clear`);
+        return response;
+    }
+
+    async clearAllNotifications() {
+        const response = await this.client.patch('/chat/notifications/clearAll');
+        return response;
+    }
+
+    async markPropertyAsSold(propertyId) {
+        const response = await this.client.put(`/property/mark-sold/${propertyId}`);
+        return response;
+    }
+    async markPropertyAsActive(propertyId) {
+        const response = await this.client.put(`/property/mark-active/${propertyId}`);
+        return response;
+      }
+
+    async updateAllPropertiesToActive() {
+        const response = await this.client.patch('/property/update-all-to-active');
+        return response;
+    }
+    async getAdminUserBuybox(userId) {
+        const response = await this.client.get(`/admin/buybox/${userId}`);
+        return response;
+    }
+    async getAdminUsers({ page = 1, limit = 10 } = {}) {
+        const response = await this.client.get(`/admin/users?page=${page}&limit=${limit}`);
+        return response;
+    }
+    async getAdminProperties({ page = 1, limit = 10 } = {}) {
+        const response = await this.client.get(`/admin/properties?page=${page}&limit=${limit}`);
+        return response;
+    }
+
+    // Admin chat methods
+    async getAdminUserChats(userId, { page = 1, limit = 20 } = {}) {
+        const response = await this.client.get(`/admin/chats/user/${userId}?page=${page}&limit=${limit}`);
+        return response;
+    }
+
+    async getAdminChatMessages(chatId, { page = 1, limit = 50 } = {}) {
+        const response = await this.client.get(`/admin/chats/${chatId}/messages?page=${page}&limit=${limit}`);
+        return response;
+    }
+
+    async getAdminChatBetweenUsers(userA, userB) {
+        const response = await this.client.get(`/admin/chats/between?userA=${userA}&userB=${userB}`);
+        return response;
+    }
+
+    /**
+     * Send contact form data to /auth/contact
+     * @param {Object} payload - { firstName, lastName, email, phone }
+     * @returns {Promise}
+     */
+    async contactUs(payload) {
+        const response = await this.client.post('/auth/contact', payload);
+        return response;
+    }
+
+    /**
+ * Send extended contact form data to /auth/contact-form
+ * @param {Object} payload - { firstName: string, lastName: string, email: string, phone: string, message: string }
+ * @returns {Promise}
+ */
+async contactUsForm(payload) {
+    const response = await this.client.post('/auth/contact-form', payload);
+    return response;
+  }
+
+    /**
+     * Fetch all properties listed by a specific user
+     * @param {string} userId - The user ID to get properties for
+     * @param {Object} params - Pagination parameters
+     * @param {number} params.page - Page number
+     * @param {number} params.limit - Items per page
+     * @param {string} params.status - Property status filter
+     * @returns {Promise}
+     */
+    async getPropertiesByUser(userId, { page = 1, limit = 10, status = 'active' } = {}) {
+        const query = new URLSearchParams({ page, limit, status }).toString();
+        const response = await this.client.get(`/property/user/${userId}?${query}`);
+        return response;
+    }
+
+    async leadSignup(payload) {
+        const response = await this.client.post('/auth/lead-signup', payload);
+        return response;
+    }
+
+}
+
+export default new ApiService(base_client)
