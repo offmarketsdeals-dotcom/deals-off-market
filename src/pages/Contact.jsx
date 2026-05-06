@@ -14,11 +14,8 @@ import {
   Handshake,
   ArrowRight,
   CornerDownRight,
-  CheckCircle2,
-  Eye,
-  MessageCircle,
 } from 'lucide-react';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import Navbar from '../layouts/Navbar';
 import ApiService from '../api/api_service';
 import toast from 'react-hot-toast';
@@ -140,6 +137,8 @@ const formFieldSx = {
 };
 
 const Contact = () => {
+  const navigate = useNavigate();
+
   useEffect(() => {
     document.title = 'Contact Us | Deals Off Market';
     const main = document.querySelector('main');
@@ -595,6 +594,7 @@ const Contact = () => {
                     <CornerDownRight size={26} strokeWidth={2} />
                   </Box>
                   <Button
+                    onClick={() => navigate('/user/buy-box')}
                     sx={{
                       py: 1.1,
                       px: 3,
@@ -621,36 +621,6 @@ const Contact = () => {
                   </Button>
                 </Box>
               </Box>
-
-              {/* WhatsApp CTA */}
-              <Button
-                href="https://wa.me/12165550100"
-                target="_blank"
-                rel="noopener noreferrer"
-                startIcon={<MessageCircle size={18} strokeWidth={2.2} />}
-                sx={{
-                  alignSelf: 'flex-start',
-                  px: 3,
-                  py: 1.25,
-                  fontSize: '0.9rem',
-                  fontWeight: 600,
-                  letterSpacing: '0.02em',
-                  textTransform: 'none',
-                  color: '#1B1408',
-                  bgcolor: '#C9A14E',
-                  borderRadius: '999px',
-                  border: '1px solid rgba(60, 40, 10, 0.35)',
-                  boxShadow: '0 6px 16px -4px rgba(143, 100, 30, 0.4)',
-                  transition: 'all 0.25s ease',
-                  '&:hover': {
-                    bgcolor: '#B68A37',
-                    transform: 'translateY(-1px)',
-                    boxShadow: '0 10px 22px -4px rgba(143, 100, 30, 0.5)',
-                  },
-                }}
-              >
-                Chat with us on WhatsApp
-              </Button>
 
               {/* GREEN press inquiries box */}
               <Box
