@@ -1,6 +1,7 @@
 import { Box, Typography, Stack, Divider } from '@mui/material';
-import { Star, Home as HomeIcon, Facebook, Instagram, Linkedin, Twitter } from 'lucide-react';
+import { Star, Facebook, Instagram, Linkedin, Twitter } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import OffMarketLogo from '../../assets/offmarket-logo.png';
 
 const FOOTER_BG = '#F5F1E5';
 const FOOTER_BG_2 = '#EFEAD8';
@@ -15,8 +16,6 @@ const GOLD_DEEP = '#7B5A1F';
 
 const goldGradient =
   'linear-gradient(135deg, #EFD58A 0%, #C9A14E 50%, #8C6920 100%)';
-const goldText =
-  'linear-gradient(135deg, #C9A14E 0%, #B68A37 50%, #8C6920 100%)';
 
 const cityData = [
   { name: 'Chicago', coords: { lng: -87.6298, lat: 41.8781 } },
@@ -167,7 +166,6 @@ const Footer = () => {
         borderTop: '1px solid rgba(182, 138, 55, 0.18)',
       }}
     >
-      {/* Top center accent */}
       <Box
         aria-hidden
         sx={{
@@ -183,7 +181,6 @@ const Footer = () => {
         }}
       />
 
-      {/* Main grid */}
       <Box
         sx={{
           maxWidth: 1280,
@@ -191,94 +188,55 @@ const Footer = () => {
           display: 'grid',
           gridTemplateColumns: {
             xs: '1fr',
-            sm: '1fr 1fr',
-            md: '1.5fr 1fr 1fr 1fr 1.2fr',
+            sm: '1fr 1fr 1fr',
+            md: '1.3fr 0.85fr 0.95fr 0.95fr 0.95fr 1.1fr',
           },
-          gap: { xs: 4, md: 5 },
+          gap: { xs: 4, md: 3.5 },
         }}
       >
-        {/* Brand */}
-        <Stack spacing={2.25}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Box
-              sx={{
-                width: 48,
-                height: 48,
-                borderRadius: '10px',
-                background: goldGradient,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow:
-                  '0 8px 18px -6px rgba(140, 100, 30, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.5)',
-              }}
-            >
-              <HomeIcon size={24} strokeWidth={2} color="#1A1408" />
-            </Box>
-            <Box>
-              <Typography
-                sx={{
-                  fontFamily: '"Playfair Display", Georgia, serif',
-                  fontStyle: 'italic',
-                  fontWeight: 700,
-                  fontSize: '1.4rem',
-                  background: goldText,
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  backgroundClip: 'text',
-                  lineHeight: 1,
-                }}
-              >
-                Deals
-              </Typography>
-              <Typography
-                sx={{
-                  color: INK_HEADING,
-                  fontSize: '0.78rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.18em',
-                  textTransform: 'uppercase',
-                  mt: 0.25,
-                }}
-              >
-                Off Market
-              </Typography>
-            </Box>
-          </Box>
+        {/* Brand: compact — logo + tagline + socials only */}
+        <Stack
+          spacing={1.75}
+          alignItems="flex-start"
+          sx={{ textAlign: 'left' }}
+        >
+          <Box
+            component="img"
+            src={OffMarketLogo}
+            alt="Deals Off Market"
+            sx={{
+              display: 'block',
+              width: 140,
+              height: 'auto',
+              maxHeight: 70,
+              objectFit: 'contain',
+              objectPosition: 'left center',
+              alignSelf: 'flex-start',
+              marginLeft: 0,
+            }}
+          />
 
           <Typography
             sx={{
               color: INK_MUTED,
-              fontSize: '0.85rem',
-              lineHeight: 1.65,
-              maxWidth: 280,
+              fontSize: '0.82rem',
+              lineHeight: 1.6,
+              maxWidth: 240,
+              textAlign: 'left',
             }}
           >
-            Crafting Seamless Real Estate Experiences. Exclusive access to
-            high-margin, off-market opportunities — invest with confidence.
+            Crafting Seamless Real Estate Experiences.
           </Typography>
 
-          <Stack direction="row" spacing={1} pt={0.5}>
-            <SocialIcon
-              Icon={Facebook}
-              label="Facebook"
-              href="https://www.facebook.com/dana.imber.2025"
-            />
-            <SocialIcon
-              Icon={Instagram}
-              label="Instagram"
-              href="https://www.instagram.com/off_markets_deals/"
-            />
-            <SocialIcon
-              Icon={Linkedin}
-              label="LinkedIn"
-              href="https://www.linkedin.com/in/dana-imber-1430161a3/"
-            />
+          <Stack direction="row" spacing={1}>
+            <SocialIcon Icon={Facebook} label="Facebook" href="https://www.facebook.com/dana.imber.2025" />
+            <SocialIcon Icon={Instagram} label="Instagram" href="https://www.instagram.com/off_markets_deals/" />
+            <SocialIcon Icon={Linkedin} label="LinkedIn" href="https://www.linkedin.com/in/dana-imber-1430161a3/" />
             <SocialIcon Icon={Twitter} label="Twitter" href="#" />
           </Stack>
         </Stack>
 
-        {/* Quick Links (preserved original) */}
+        {/* Quick Links (preserved) */}
         <Box>
           <ColumnHeader>Quick Links</ColumnHeader>
           <Stack spacing={1.1}>
@@ -292,7 +250,7 @@ const Footer = () => {
           </Stack>
         </Box>
 
-        {/* For Investors (NEW from reference) */}
+        {/* For Investors */}
         <Box>
           <ColumnHeader>For Investors</ColumnHeader>
           <Stack spacing={1.1}>
@@ -303,7 +261,7 @@ const Footer = () => {
           </Stack>
         </Box>
 
-        {/* Discovery (preserved original) */}
+        {/* Discovery */}
         <Box>
           <ColumnHeader>Discovery</ColumnHeader>
           <Stack spacing={1.1}>
@@ -315,24 +273,36 @@ const Footer = () => {
           </Stack>
         </Box>
 
-        {/* Total Free Customer Care */}
+        {/* For Sellers (NEW from client request) */}
         <Box>
-          <ColumnHeader>Total Free Customer Care</ColumnHeader>
-          <Stack spacing={1.75}>
+          <ColumnHeader>For Sellers</ColumnHeader>
+          <Stack spacing={1.1}>
+            <FooterLink onClick={() => goTo('/sell-my-house-ohio')}>Sell Your Deal</FooterLink>
+            <FooterLink onClick={() => goTo('/our-services')}>How it Works</FooterLink>
+            <FooterLink onClick={() => goTo('/user/post-property')}>Submit a Property</FooterLink>
+            <FooterLink onClick={() => goTo('/contact')}>Contact</FooterLink>
+          </Stack>
+        </Box>
+
+        {/* Total Free Customer Care (email + Trustpilot) */}
+        <Box>
+          <ColumnHeader>Customer Care</ColumnHeader>
+          <Stack spacing={1.5}>
             <Box>
-              <Typography sx={{ color: INK_MUTED, fontSize: '0.78rem', mb: 0.5 }}>
-                Email us anytime:
+              <Typography sx={{ color: INK_MUTED, fontSize: '0.74rem', mb: 0.4 }}>
+                Email anytime:
               </Typography>
               <Box
                 component="a"
                 href="mailto:sales@dealsoffmarket.com"
                 sx={{
                   color: GOLD_DEEP,
-                  fontSize: '0.86rem',
+                  fontSize: '0.78rem',
                   fontWeight: 600,
                   textDecoration: 'none',
                   borderBottom: `1px solid ${GOLD_BRIGHT}`,
                   pb: '2px',
+                  wordBreak: 'break-all',
                   transition: 'color 0.2s ease',
                   '&:hover': { color: GOLD },
                 }}
@@ -341,41 +311,23 @@ const Footer = () => {
               </Box>
             </Box>
 
-            {/* Trustpilot widget */}
             <Box
               sx={{
-                p: 1.5,
+                p: 1.25,
                 borderRadius: '10px',
                 border: '1px solid rgba(182, 138, 55, 0.25)',
                 background: 'rgba(255, 255, 255, 0.55)',
-                backdropFilter: 'blur(4px)',
                 width: 'fit-content',
               }}
             >
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.4, mb: 0.5 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.4, mb: 0.4 }}>
                 {[1, 2, 3, 4, 5].map((i) => (
-                  <Star
-                    key={i}
-                    size={14}
-                    fill="#00B67A"
-                    color="#00B67A"
-                    strokeWidth={0}
-                  />
+                  <Star key={i} size={13} fill="#00B67A" color="#00B67A" strokeWidth={0} />
                 ))}
               </Box>
-              <Typography
-                sx={{
-                  color: INK_HEADING,
-                  fontSize: '0.78rem',
-                  fontWeight: 600,
-                  letterSpacing: '0.02em',
-                }}
-              >
+              <Typography sx={{ color: INK_HEADING, fontSize: '0.74rem', fontWeight: 600 }}>
                 Trustpilot{' '}
-                <Box
-                  component="span"
-                  sx={{ color: INK_MUTED, fontWeight: 400 }}
-                >
+                <Box component="span" sx={{ color: INK_MUTED, fontWeight: 400 }}>
                   · 4.9 / 5
                 </Box>
               </Typography>
