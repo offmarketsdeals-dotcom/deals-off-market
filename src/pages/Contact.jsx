@@ -137,6 +137,12 @@ const TrustBadge = ({ label, withStar }) => (
 const Contact = () => {
   useEffect(() => {
     document.title = 'Contact Us | Deals Off Market';
+    const main = document.querySelector('main');
+    const prevBg = main?.style.backgroundColor;
+    if (main) main.style.backgroundColor = '#0A0A0C';
+    return () => {
+      if (main) main.style.backgroundColor = prevBg || '';
+    };
   }, []);
 
   const [form, setForm] = useState({
@@ -182,7 +188,7 @@ const Contact = () => {
                        radial-gradient(900px 500px at -8% 105%, rgba(196, 154, 0, 0.12) 0%, transparent 60%),
                        linear-gradient(180deg, ${CHARCOAL} 0%, #050506 100%)`,
           color: '#fff',
-          minHeight: '100vh',
+          minHeight: 'auto',
           overflow: 'hidden',
         }}
       >
