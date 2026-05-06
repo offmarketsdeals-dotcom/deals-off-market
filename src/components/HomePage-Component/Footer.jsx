@@ -1,14 +1,22 @@
-import { Box, Typography, Stack, Link, Divider } from '@mui/material';
+import { Box, Typography, Stack, Divider } from '@mui/material';
 import { Star, Home as HomeIcon, Facebook, Instagram, Linkedin, Twitter } from 'lucide-react';
-import OffMarketLogo from '../../assets/offmarket-logo.png';
 import { useNavigate } from 'react-router-dom';
 
-const GOLD = '#C49A00';
-const GOLD_LIGHT = '#E5C76B';
-const GOLD_BRIGHT = '#F2D27A';
-const GOLD_DEEP = '#8C6D00';
+const FOOTER_BG = '#F5F1E5';
+const FOOTER_BG_2 = '#EFEAD8';
+const INK_HEADING = '#161616';
+const INK_BODY = '#3F3F3F';
+const INK_MUTED = '#6E6A60';
 
-const goldGradient = `linear-gradient(135deg, ${GOLD_BRIGHT} 0%, ${GOLD} 50%, ${GOLD_DEEP} 100%)`;
+const GOLD_HIGHLIGHT = '#EFD58A';
+const GOLD_BRIGHT = '#D9B45F';
+const GOLD = '#B68A37';
+const GOLD_DEEP = '#7B5A1F';
+
+const goldGradient =
+  'linear-gradient(135deg, #EFD58A 0%, #C9A14E 50%, #8C6920 100%)';
+const goldText =
+  'linear-gradient(135deg, #C9A14E 0%, #B68A37 50%, #8C6920 100%)';
 
 const cityData = [
   { name: 'Chicago', coords: { lng: -87.6298, lat: 41.8781 } },
@@ -22,10 +30,10 @@ const ColumnHeader = ({ children }) => (
   <Box sx={{ mb: 1.75 }}>
     <Typography
       sx={{
-        color: '#fff',
-        fontSize: '0.95rem',
+        color: INK_HEADING,
+        fontSize: '0.96rem',
         fontWeight: 700,
-        letterSpacing: '0.04em',
+        letterSpacing: '0.01em',
         mb: 0.85,
       }}
     >
@@ -33,10 +41,10 @@ const ColumnHeader = ({ children }) => (
     </Typography>
     <Box
       sx={{
-        width: 32,
-        height: 2,
+        width: '28px',
+        height: '2px',
         background: goldGradient,
-        borderRadius: 1,
+        borderRadius: '2px',
       }}
     />
   </Box>
@@ -44,34 +52,27 @@ const ColumnHeader = ({ children }) => (
 
 const FooterLink = ({ children, onClick, href, bold }) => {
   const sharedSx = {
-    color: 'rgba(255, 255, 255, 0.62)',
-    fontSize: '0.84rem',
+    color: bold ? GOLD : INK_BODY,
+    fontSize: '0.86rem',
     fontWeight: bold ? 700 : 400,
     cursor: 'pointer',
     textDecoration: 'none',
     display: 'inline-block',
     width: 'fit-content',
-    background: 'transparent !important',
-    backgroundColor: 'transparent !important',
+    background: 'transparent',
     border: 'none',
-    outline: 'none !important',
-    boxShadow: 'none !important',
+    outline: 'none',
+    padding: 0,
+    fontFamily: 'inherit',
+    textAlign: 'left',
     WebkitTapHighlightColor: 'transparent',
-    transition: 'color 0.2s ease',
-    '&:hover': { color: GOLD_LIGHT },
+    transition: 'color 0.2s ease, transform 0.2s ease',
+    '&:hover': { color: GOLD_DEEP, transform: 'translateX(2px)' },
     '&:focus, &:focus-visible, &:active': {
-      outline: 'none !important',
-      background: 'transparent !important',
-      boxShadow: 'none !important',
-      color: GOLD_LIGHT,
+      outline: 'none',
+      background: 'transparent',
+      color: GOLD_DEEP,
     },
-  };
-
-  const handleKey = (e) => {
-    if (onClick && (e.key === 'Enter' || e.key === ' ')) {
-      e.preventDefault();
-      onClick(e);
-    }
   };
 
   if (href) {
@@ -87,7 +88,12 @@ const FooterLink = ({ children, onClick, href, bold }) => {
       role="link"
       tabIndex={0}
       onClick={onClick}
-      onKeyDown={handleKey}
+      onKeyDown={(e) => {
+        if (onClick && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          onClick(e);
+        }
+      }}
       sx={sharedSx}
     >
       {children}
@@ -96,53 +102,55 @@ const FooterLink = ({ children, onClick, href, bold }) => {
 };
 
 const SocialIcon = ({ Icon, href, label }) => (
-  <Link
+  <Box
+    component="a"
     href={href}
     target="_blank"
     rel="noopener noreferrer"
     aria-label={label}
     sx={{
-      width: 34,
-      height: 34,
+      width: 36,
+      height: 36,
       borderRadius: '50%',
       display: 'inline-flex',
       alignItems: 'center',
       justifyContent: 'center',
-      border: '1px solid rgba(196, 154, 0, 0.4)',
+      border: `1px solid rgba(182, 138, 55, 0.4)`,
       background:
-        'linear-gradient(135deg, rgba(196, 154, 0, 0.1) 0%, rgba(196, 154, 0, 0.02) 100%)',
-      color: GOLD_LIGHT,
+        'linear-gradient(135deg, rgba(232, 199, 122, 0.12) 0%, rgba(255, 255, 255, 0.4) 100%)',
+      color: GOLD_DEEP,
       transition: 'all 0.25s ease',
+      textDecoration: 'none',
       '&:hover': {
         background: goldGradient,
-        color: '#1a1407',
+        color: '#FFF',
         borderColor: GOLD_BRIGHT,
         transform: 'translateY(-2px)',
+        boxShadow: '0 8px 16px -6px rgba(143, 100, 30, 0.4)',
       },
     }}
   >
     <Icon size={15} strokeWidth={2} />
-  </Link>
+  </Box>
 );
 
 const Footer = () => {
   const navigate = useNavigate();
 
+  const goTo = (path) => {
+    navigate(path);
+    window.scrollTo(0, 0);
+  };
+
   const handleCityClick = (city) => {
-    const { name, coords } = city;
     const params = new URLSearchParams({
-      search: name,
-      longitude: coords.lng,
-      latitude: coords.lat,
+      search: city.name,
+      longitude: city.coords.lng,
+      latitude: city.coords.lat,
       page: 1,
       limit: 10,
     });
     navigate(`/search?${params.toString()}`);
-    window.scrollTo(0, 0);
-  };
-
-  const goTo = (path) => {
-    navigate(path);
     window.scrollTo(0, 0);
   };
 
@@ -151,16 +159,15 @@ const Footer = () => {
       component="footer"
       sx={{
         position: 'relative',
-        background:
-          'radial-gradient(900px 400px at 100% 0%, rgba(196, 154, 0, 0.08) 0%, transparent 60%), linear-gradient(180deg, #0A0A0C 0%, #050506 100%)',
-        color: '#fff',
+        background: `linear-gradient(180deg, ${FOOTER_BG} 0%, ${FOOTER_BG_2} 100%)`,
+        color: INK_BODY,
         px: { xs: 3, sm: 5, md: 8 },
         pt: { xs: 6, md: 8 },
         pb: 3,
-        borderTop: '1px solid rgba(196, 154, 0, 0.18)',
+        borderTop: '1px solid rgba(182, 138, 55, 0.18)',
       }}
     >
-      {/* Top accent rule */}
+      {/* Top center accent */}
       <Box
         aria-hidden
         sx={{
@@ -168,10 +175,11 @@ const Footer = () => {
           top: '-1px',
           left: '50%',
           transform: 'translateX(-50%)',
-          width: '200px',
-          height: '1px',
+          width: '180px',
+          height: '2px',
           background: goldGradient,
-          opacity: 0.7,
+          borderRadius: '0 0 4px 4px',
+          opacity: 0.85,
         }}
       />
 
@@ -189,22 +197,23 @@ const Footer = () => {
           gap: { xs: 4, md: 5 },
         }}
       >
-        {/* Brand + About */}
-        <Stack spacing={2}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+        {/* Brand */}
+        <Stack spacing={2.25}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <Box
               sx={{
-                width: 44,
-                height: 44,
-                borderRadius: 1.5,
+                width: 48,
+                height: 48,
+                borderRadius: '10px',
                 background: goldGradient,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: '0 8px 20px rgba(196, 154, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
+                boxShadow:
+                  '0 8px 18px -6px rgba(140, 100, 30, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.5)',
               }}
             >
-              <HomeIcon size={22} strokeWidth={2} color="#1a1407" />
+              <HomeIcon size={24} strokeWidth={2} color="#1A1408" />
             </Box>
             <Box>
               <Typography
@@ -212,8 +221,8 @@ const Footer = () => {
                   fontFamily: '"Playfair Display", Georgia, serif',
                   fontStyle: 'italic',
                   fontWeight: 700,
-                  fontSize: '1.35rem',
-                  background: goldGradient,
+                  fontSize: '1.4rem',
+                  background: goldText,
                   WebkitBackgroundClip: 'text',
                   WebkitTextFillColor: 'transparent',
                   backgroundClip: 'text',
@@ -224,7 +233,7 @@ const Footer = () => {
               </Typography>
               <Typography
                 sx={{
-                  color: '#fff',
+                  color: INK_HEADING,
                   fontSize: '0.78rem',
                   fontWeight: 700,
                   letterSpacing: '0.18em',
@@ -239,7 +248,7 @@ const Footer = () => {
 
           <Typography
             sx={{
-              color: 'rgba(255, 255, 255, 0.65)',
+              color: INK_MUTED,
               fontSize: '0.85rem',
               lineHeight: 1.65,
               maxWidth: 280,
@@ -249,7 +258,6 @@ const Footer = () => {
             high-margin, off-market opportunities — invest with confidence.
           </Typography>
 
-          {/* Socials */}
           <Stack direction="row" spacing={1} pt={0.5}>
             <SocialIcon
               Icon={Facebook}
@@ -270,7 +278,7 @@ const Footer = () => {
           </Stack>
         </Stack>
 
-        {/* Quick Links (preserved from original) */}
+        {/* Quick Links (preserved original) */}
         <Box>
           <ColumnHeader>Quick Links</ColumnHeader>
           <Stack spacing={1.1}>
@@ -284,7 +292,7 @@ const Footer = () => {
           </Stack>
         </Box>
 
-        {/* For Investors (NEW from reference design) */}
+        {/* For Investors (NEW from reference) */}
         <Box>
           <ColumnHeader>For Investors</ColumnHeader>
           <Stack spacing={1.1}>
@@ -295,7 +303,7 @@ const Footer = () => {
           </Stack>
         </Box>
 
-        {/* Discovery */}
+        {/* Discovery (preserved original) */}
         <Box>
           <ColumnHeader>Discovery</ColumnHeader>
           <Stack spacing={1.1}>
@@ -310,42 +318,38 @@ const Footer = () => {
         {/* Total Free Customer Care */}
         <Box>
           <ColumnHeader>Total Free Customer Care</ColumnHeader>
-          <Stack spacing={1.5}>
+          <Stack spacing={1.75}>
             <Box>
-              <Typography
-                sx={{
-                  color: 'rgba(255, 255, 255, 0.6)',
-                  fontSize: '0.78rem',
-                  mb: 0.5,
-                }}
-              >
+              <Typography sx={{ color: INK_MUTED, fontSize: '0.78rem', mb: 0.5 }}>
                 Email us anytime:
               </Typography>
-              <Link
+              <Box
+                component="a"
                 href="mailto:sales@dealsoffmarket.com"
-                underline="none"
                 sx={{
-                  color: GOLD_LIGHT,
+                  color: GOLD_DEEP,
                   fontSize: '0.86rem',
                   fontWeight: 600,
-                  borderBottom: `1px solid ${GOLD}`,
-                  pb: 0.25,
+                  textDecoration: 'none',
+                  borderBottom: `1px solid ${GOLD_BRIGHT}`,
+                  pb: '2px',
                   transition: 'color 0.2s ease',
-                  '&:hover': { color: GOLD_BRIGHT },
+                  '&:hover': { color: GOLD },
                 }}
               >
                 sales@dealsoffmarket.com
-              </Link>
+              </Box>
             </Box>
 
             {/* Trustpilot widget */}
             <Box
               sx={{
                 p: 1.5,
-                borderRadius: 1.5,
-                border: '1px solid rgba(196, 154, 0, 0.25)',
-                background:
-                  'linear-gradient(135deg, rgba(196, 154, 0, 0.06) 0%, rgba(196, 154, 0, 0.01) 100%)',
+                borderRadius: '10px',
+                border: '1px solid rgba(182, 138, 55, 0.25)',
+                background: 'rgba(255, 255, 255, 0.55)',
+                backdropFilter: 'blur(4px)',
+                width: 'fit-content',
               }}
             >
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.4, mb: 0.5 }}>
@@ -361,14 +365,17 @@ const Footer = () => {
               </Box>
               <Typography
                 sx={{
-                  color: '#fff',
+                  color: INK_HEADING,
                   fontSize: '0.78rem',
                   fontWeight: 600,
-                  letterSpacing: '0.04em',
+                  letterSpacing: '0.02em',
                 }}
               >
                 Trustpilot{' '}
-                <Box component="span" sx={{ color: 'rgba(255, 255, 255, 0.55)', fontWeight: 400 }}>
+                <Box
+                  component="span"
+                  sx={{ color: INK_MUTED, fontWeight: 400 }}
+                >
                   · 4.9 / 5
                 </Box>
               </Typography>
@@ -377,18 +384,16 @@ const Footer = () => {
         </Box>
       </Box>
 
-      {/* Divider */}
       <Divider
         sx={{
           maxWidth: 1280,
           mx: 'auto',
           mt: { xs: 5, md: 6 },
           mb: 2.5,
-          borderColor: 'rgba(196, 154, 0, 0.15)',
+          borderColor: 'rgba(182, 138, 55, 0.18)',
         }}
       />
 
-      {/* Bottom bar */}
       <Box
         sx={{
           maxWidth: 1280,
@@ -400,17 +405,12 @@ const Footer = () => {
           gap: 1.5,
         }}
       >
-        <Typography
-          sx={{
-            color: 'rgba(255, 255, 255, 0.45)',
-            fontSize: '0.78rem',
-          }}
-        >
+        <Typography sx={{ color: INK_MUTED, fontSize: '0.78rem' }}>
           © {new Date().getFullYear()} DealsOffMarket — All rights reserved.
         </Typography>
         <Typography
           sx={{
-            color: 'rgba(255, 255, 255, 0.4)',
+            color: INK_MUTED,
             fontSize: '0.75rem',
             fontStyle: 'italic',
           }}
