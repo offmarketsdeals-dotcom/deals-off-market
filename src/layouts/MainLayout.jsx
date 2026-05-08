@@ -5,12 +5,12 @@ import ScrollToTop from '../components/ScrollToTop';
 
 const MainLayout = () => {
   return (
-    <Box sx={{ 
-      display: 'flex', 
+    <Box sx={{
+      display: 'flex',
       flexDirection: 'column',
       width: '100%',
       minHeight: '100vh',
-      overflowX: 'hidden',
+      overflowX: 'clip',
     }}>
       <ScrollToTop />
       <Box component="main" sx={{ 
