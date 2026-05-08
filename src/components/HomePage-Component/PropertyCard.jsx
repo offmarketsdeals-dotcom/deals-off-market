@@ -1,258 +1,437 @@
 import React from 'react';
-import {
-  Card,
-  CardMedia,
-  CardContent,
-  CardActions,
-  Typography,
-  Box,
-  Button,
-  IconButton,
-  Stack,
-  Chip
-} from '@mui/material';
+import { Box, Typography, Button, IconButton, Stack } from '@mui/material';
+import { Heart, MessageCircle, MapPin, BedDouble, Bath, Ruler, Eye } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useMutation } from '@tanstack/react-query';
-import ApiService from '../../api/api_service';
-import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
-import FavoriteIcon from '@mui/icons-material/Favorite';
-import WhatsAppIcon from '@mui/icons-material/WhatsApp';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import ConstructionIcon from '@mui/icons-material/Construction';
-import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
-import cardImg from '../../assets/cardimg.png';
-import roomIcon from '../../assets/SVG/room.svg';
-import bathroomIcon from '../../assets/SVG/bathroom.svg';
-import rulerIcon from '../../assets/SVG/icon_Ruler.svg';
-import rentIcon from '../../assets/SVG/rent.svg';
-import tentIcon from '../../assets/SVG/tent.svg';
-import locationIcon from '../../assets/SVG/icon_location.svg';
 import { useNavigate } from 'react-router-dom';
+import ApiService from '../../api/api_service';
+import cardImg from '../../assets/cardimg.png';
 
+const INK_HEADING = '#161616';
+const INK_BODY = '#3A3A3A';
+const INK_MUTED = '#7C786E';
+const GOLD_HIGHLIGHT = '#EFD58A';
+const GOLD = '#B68A37';
+const GOLD_DEEP = '#7B5A1F';
 
-const PropertyCard = ({ 
+const goldButtonShine = `linear-gradient(
+  90deg,
+  #6B4F1B 0%,
+  #EFD58A 25%,
+  #8C6920 50%,
+  #F2DC92 75%,
+  #6B4F1B 100%
+)`;
+
+const formatPrice = (price) => {
+  if (price === 0 || price === '0') return '$0';
+  if (price === undefined || price === null || price === '') return '—';
+  const cleaned = String(price).replace(/[^0-9.]/g, '');
+  const num = Number(cleaned);
+  return !isNaN(num) && isFinite(num)
+    ? `$${num.toLocaleString()}`
+    : typeof price === 'string' && price.trim() !== ''
+    ? price
+    : '—';
+};
+
+const truncate = (s, n = 30) => (s && s.length > n ? s.slice(0, n) + '…' : s || '');
+
+// Status badge — only ONE shows per spec, in priority order
+const getMainBadge = ({
+  propertyStatus,
+  underContract,
+  createdAt,
+  viewCount,
+  priceDrop,
+}) => {
+  if (propertyStatus === 'sold') {
+    return { label: 'Sold', bg: 'linear-gradient(135deg, #B23A3A 0%, #7A1F1F 100%)' };
+  }
+  if (underContract) {
+    return { label: 'Under Contract', bg: 'linear-gradient(135deg, #5A4FCF 0%, #312A88 100%)' };
+  }
+  if (priceDrop) {
+    return { label: 'Price Drop', bg: 'linear-gradient(135deg, #D97706 0%, #92400E 100%)' };
+  }
+  // Just Listed — within 48 hours
+  if (createdAt) {
+    const created = new Date(createdAt);
+    const hoursSince = (Date.now() - created.getTime()) / (1000 * 60 * 60);
+    if (hoursSince <= 48 && hoursSince >= 0) {
+      return { label: 'Just Listed', bg: 'linear-gradient(135deg, #7FA876 0%, #3D5C36 100%)' };
+    }
+  }
+  // Hot Deal — 50+ views
+  if (viewCount && viewCount >= 50) {
+    return { label: 'Hot Deal', bg: 'linear-gradient(135deg, #DC2626 0%, #7F1D1D 100%)' };
+  }
+  return null;
+};
+
+const PropertyCard = ({
   id,
   location,
   rooms,
   bathrooms,
   area,
-  monthlyRent,
-  tenantStatus,
   price,
-  isTurnKey = false,
-  isRehab = false,
-  isDetailPage,
   liked = false,
   onLike,
-  year,
   image,
-  userId
+  userId,
+  // Badge inputs (real data only — pass through from parent)
+  propertyStatus,
+  underContract,
+  createdAt,
+  viewCount,
+  priceDrop,
 }) => {
   const navigate = useNavigate();
-
-  // Helper to limit location to 20 characters with ellipsis
-  const getLimitedLocation = (loc) => {
-    if (!loc) return '';
-    if (loc.length <= 20) return loc;
-    return loc.slice(0, 20) + '...';
-  };
-
-  // Check if user is logged in
   const isLoggedIn = Boolean(localStorage.getItem('token'));
 
-  // Mutation for getting chat ID
   const chatMutation = useMutation({
-    mutationFn: (userId) => ApiService.getChatId(userId),
+    mutationFn: (uid) => ApiService.getChatId(uid),
     onSuccess: (response) => {
       const chatId = response.data;
       if (chatId) {
         navigate(`/user/inbox?chatId=${chatId}`);
-        toast.success('Chat opened successfully!');
+        toast.success('Chat opened');
       } else {
-        toast.error('Unable to create chat. Please try again.');
+        toast.error('Unable to open chat. Try again.');
       }
     },
-    onError: (error) => {
-      console.error('Error getting chat ID:', error);
-      toast.error('Failed to start chat. Please try again later.');
-    }
+    onError: () => {
+      toast.error('Failed to start chat. Try again later.');
+    },
   });
 
-  // Handler for Like/Watchlist (auth required)
   const handleLike = (e) => {
     e.stopPropagation();
-    if (!isLoggedIn && !isDetailPage) {
+    if (!isLoggedIn) {
       navigate('/login');
     } else if (onLike) {
       onLike();
     }
   };
 
-  // Handler for WhatsApp/Chat button
-  const handleWhatsAppClick = (e) => {
+  const handleMessage = (e) => {
     e.stopPropagation();
     if (!isLoggedIn) {
       navigate('/login');
       return;
     }
-
     if (!userId) {
-      toast.error('Unable to start chat: User information not available');
+      toast.error('User information not available');
       return;
     }
-
     chatMutation.mutate(userId);
   };
 
-  // Handler for Get Access Now (no auth required)
-  const handleGetAccess = (e) => {
-    e.stopPropagation();
-    navigate(`/property/${id}`);
-  };
-
-  // Handler for card click (navigate to detail page)
   const handleCardClick = () => {
     navigate(`/property/${id}`);
   };
 
-  console.log('PropertyCard price:', price);
+  const handleViewDeal = (e) => {
+    e.stopPropagation();
+    navigate(`/property/${id}`);
+  };
+
+  const mainBadge = getMainBadge({
+    propertyStatus,
+    underContract,
+    createdAt,
+    viewCount,
+    priceDrop,
+  });
 
   return (
-    <Card 
-      sx={{ maxWidth: 270, borderRadius: 4, boxShadow: 3, minWidth:270, cursor: 'pointer' }}
+    <Box
       onClick={handleCardClick}
+      sx={{
+        width: '100%',
+        maxWidth: 320,
+        minWidth: 260,
+        borderRadius: '16px',
+        bgcolor: '#fff',
+        cursor: 'pointer',
+        overflow: 'hidden',
+        border: '1px solid rgba(182, 138, 55, 0.15)',
+        boxShadow:
+          '0 4px 14px -6px rgba(123, 90, 31, 0.15), 0 2px 6px -2px rgba(20, 18, 10, 0.08)',
+        transition: 'all 0.3s ease',
+        display: 'flex',
+        flexDirection: 'column',
+        '&:hover': {
+          transform: 'translateY(-4px)',
+          boxShadow:
+            '0 18px 32px -10px rgba(123, 90, 31, 0.28), 0 8px 16px -4px rgba(20, 18, 10, 0.12)',
+          borderColor: 'rgba(182, 138, 55, 0.35)',
+          '& .pc-image': { transform: 'scale(1.05)' },
+        },
+      }}
     >
-      <Box position="relative">
-        <CardMedia
+      {/* Image */}
+      <Box
+        sx={{
+          position: 'relative',
+          height: 220,
+          overflow: 'hidden',
+          background: '#1A1408',
+        }}
+      >
+        <Box
           component="img"
-          height={isDetailPage ? 120 : 280}
-          image={image || cardImg}
+          className="pc-image"
+          src={image || cardImg}
           alt="Property"
-          sx={{ borderTopLeftRadius: 16, borderTopRightRadius: 16 }}
+          sx={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            display: 'block',
+            transition: 'transform 0.5s ease',
+          }}
         />
-        <Box position="absolute" top={12} left={12} display="flex" gap={1}>
-          <IconButton
+
+        {/* Gradient overlay for badge readability */}
+        <Box
+          sx={{
+            position: 'absolute',
+            inset: 0,
+            background:
+              'linear-gradient(180deg, rgba(0, 0, 0, 0.25) 0%, transparent 30%, transparent 70%, rgba(0, 0, 0, 0.35) 100%)',
+            pointerEvents: 'none',
+          }}
+        />
+
+        {/* Main status badge — top left, ONE only per spec */}
+        {mainBadge && (
+          <Box
             sx={{
-              backgroundColor: 'primary.main',
+              position: 'absolute',
+              top: 12,
+              left: 12,
+              px: 1.5,
+              py: 0.5,
+              borderRadius: '999px',
+              background: mainBadge.bg,
               color: '#fff',
-              borderRadius:1,
-              '&:hover': { backgroundColor: 'primary.dark' }
+              fontSize: '0.68rem',
+              fontWeight: 700,
+              letterSpacing: '0.12em',
+              textTransform: 'uppercase',
+              boxShadow:
+                '0 4px 10px -3px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3)',
             }}
-            size="small"
-            onClick={handleLike}
           >
-            {liked ? (
-              <FavoriteIcon sx={{fontSize:20, color: 'error.main'}} />
-            ) : (
-              <FavoriteBorderIcon sx={{fontSize:20}} />
-            )}
-          </IconButton>
-        </Box>
-        <Box position="absolute" top={12} right={12}>
-          <IconButton
+            {mainBadge.label}
+          </Box>
+        )}
+
+        {/* Heart — top right */}
+        <IconButton
+          onClick={handleLike}
+          sx={{
+            position: 'absolute',
+            top: 10,
+            right: 10,
+            width: 36,
+            height: 36,
+            bgcolor: 'rgba(255, 255, 255, 0.92)',
+            color: liked ? '#DC2626' : INK_HEADING,
+            backdropFilter: 'blur(6px)',
+            transition: 'all 0.25s ease',
+            '&:hover': {
+              bgcolor: '#fff',
+              transform: 'scale(1.08)',
+            },
+          }}
+        >
+          <Heart
+            size={18}
+            strokeWidth={2}
+            fill={liked ? '#DC2626' : 'none'}
+          />
+        </IconButton>
+
+        {/* Views badge — secondary, bottom left, real data only */}
+        {viewCount > 0 && (
+          <Box
             sx={{
-              backgroundColor: 'primary.main',
-              color: '#fff',
-              borderRadius:1,
-              '&:hover': { backgroundColor: 'primary.dark' },
-              opacity: chatMutation.isPending ? 0.6 : 1
+              position: 'absolute',
+              bottom: 10,
+              left: 10,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 0.6,
+              px: 1.25,
+              py: 0.4,
+              borderRadius: '999px',
+              bgcolor: 'rgba(11, 12, 13, 0.7)',
+              backdropFilter: 'blur(6px)',
+              color: GOLD_HIGHLIGHT,
+              fontSize: '0.7rem',
+              fontWeight: 600,
+              border: '1px solid rgba(239, 213, 138, 0.25)',
             }}
-            size="small"
-            onClick={handleWhatsAppClick}
-            disabled={chatMutation.isPending}
           >
-            <WhatsAppIcon sx={{fontSize:20}} />
-          </IconButton>
-        </Box>
-        <Box position="absolute" bottom={8} left={8} display="flex" gap={1}>
-          {isTurnKey && (
-            <Chip
-              icon={<CheckCircleIcon />}
-              label="Turn Key"
-              size="small"
-              sx={{
-                bgcolor: '#80C72380',
-                borderRadius:2,
-                color: 'white',
-                '& .MuiChip-icon': { color: 'white' },
-                fontSize: '0.75rem'
-              }}
-            />
-          )}
-          {isRehab && (
-            <Chip
-              icon={<ConstructionIcon />}
-              label="Rehab"
-              size="small"
-              sx={{
-                bgcolor: '#C728234D',
-                color: 'white',
-                borderRadius:2,
-                '& .MuiChip-icon': { color: 'white' },
-                fontSize: '0.75rem'
-              }}
-            />
-          )}
-        </Box>
+            <Eye size={12} strokeWidth={2.2} />
+            {viewCount.toLocaleString()} {viewCount === 1 ? 'view' : 'views'}
+          </Box>
+        )}
       </Box>
 
-      <CardContent sx={{backgroundColor:"secondary.main"}}>
-        <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-          <Typography  fontWeight={600} sx={{ display: 'flex', alignItems: 'center', color: '#000',fontSize:15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 200 }}>
-          <Box component="img" src={locationIcon} sx={{ width: '1rem', height: '1.1rem', display: 'flex', alignItems: 'center',mr:1,mb:0.4 }} /> 
-          {getLimitedLocation(location)}
+      {/* Content */}
+      <Box
+        sx={{
+          p: 2.5,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 1.5,
+          flexGrow: 1,
+        }}
+      >
+        {/* Location */}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+          <Box sx={{ color: GOLD, display: 'flex', flexShrink: 0 }}>
+            <MapPin size={15} strokeWidth={2.2} />
+          </Box>
+          <Typography
+            sx={{
+              fontSize: '0.92rem',
+              fontWeight: 600,
+              color: INK_HEADING,
+              lineHeight: 1.3,
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {truncate(location, 32)}
           </Typography>
         </Box>
 
-        <Box display="flex" flexWrap="wrap" alignItems="center" gap={1.5} mt={1} mb={1} ml={0.3}>
-          <Stack direction="row" alignItems="center" spacing={0.6} sx={{ display: 'flex', alignItems: 'center' }}>
-            <Box component="img" src={roomIcon} sx={{ width: '0.9rem', height: '0.9rem', display: 'flex', alignItems: 'center' }} /> 
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight:500 }}>{rooms} Rooms</Typography>
-          </Stack>
-          <Stack direction="row" alignItems="center" spacing={0.6} sx={{ display: 'flex', alignItems: 'center' }}>
-            <Box component="img" src={bathroomIcon} sx={{ width: '0.9rem', height: '0.9rem', display: 'flex', alignItems: 'center' }} /> 
-            <Typography variant="caption" sx={{ color: 'text.secondary',fontWeight:500 }}>{bathrooms} Bath</Typography>
-          </Stack>
-          <Stack direction="row" alignItems="center" spacing={0.6} sx={{ display: 'flex', alignItems: 'center' }}>
-            <Box component="img" src={rulerIcon} sx={{ width: '0.9rem', height: '0.9rem', display: 'flex', alignItems: 'center' }} /> 
-            <Typography variant="caption" sx={{ color: 'text.secondary',fontWeight:500 }}>{area} m²</Typography>
-          </Stack>
-        </Box>
-
-        <Box display="flex" flexWrap="wrap" alignItems="center" gap={1.5} ml={0.2}>
-          {/* <Stack direction="row" alignItems="center" spacing={0.5} sx={{ display: 'flex', alignItems: 'center' }}> */}
-            {/* <Box component="img" src={rentIcon} sx={{ width: '0.9rem', height: '0.9rem', display: 'flex', alignItems: 'center' }} />  */}
-            {/* <Typography variant="caption" fontSize={12} sx={{ color: 'text.secondary',fontWeight:500 }}>{year}</Typography> */}
-          {/* </Stack> */}
-          {year && (
-            <Stack direction="row" alignItems="center" spacing={0.5} sx={{ display: 'flex', alignItems: 'center', height: '24px', minHeight: '24px' }}>
-              <CalendarMonthIcon sx={{ fontSize: '1rem', color: 'text.secondary', verticalAlign: 'middle', mb: '2px' }} />
-              <Typography variant="caption" fontSize={12} sx={{ color: 'text.secondary', fontWeight: 500, display: 'flex', alignItems: 'center', lineHeight: 1, ml: 0.2 }}>
-                {year}
+        {/* Specs */}
+        <Stack direction="row" spacing={2} sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 0.5 }}>
+          {(rooms || rooms === 0) && (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+              <BedDouble size={14} strokeWidth={2} color={INK_MUTED} />
+              <Typography sx={{ fontSize: '0.82rem', color: INK_BODY, fontWeight: 500 }}>
+                {rooms} bd
               </Typography>
-            </Stack>
+            </Box>
           )}
-        </Box>
-      </CardContent>
+          {(bathrooms || bathrooms === 0) && (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+              <Bath size={14} strokeWidth={2} color={INK_MUTED} />
+              <Typography sx={{ fontSize: '0.82rem', color: INK_BODY, fontWeight: 500 }}>
+                {bathrooms} ba
+              </Typography>
+            </Box>
+          )}
+          {(area || area === 0) && (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+              <Ruler size={14} strokeWidth={2} color={INK_MUTED} />
+              <Typography sx={{ fontSize: '0.82rem', color: INK_BODY, fontWeight: 500 }}>
+                {area} m²
+              </Typography>
+            </Box>
+          )}
+        </Stack>
 
-      <CardActions sx={{ justifyContent: 'space-between', px: 2, pb: 2,gap:1 ,backgroundColor:"secondary.main"}}>
-        <Typography fontWeight="bold" sx={{fontSize:14}}>
-          {(() => {
-            if (price === 0 || price === '0') return '$0';
-            if (price === undefined || price === null || price === '') return '-';
-            // Remove all non-digit characters except dot (for decimals)
-            const cleaned = String(price).replace(/[^0-9.]/g, '');
-            const num = Number(cleaned);
-            return !isNaN(num) && isFinite(num)
-              ? `$${num.toLocaleString()}`
-              : (typeof price === 'string' && price.trim() !== '' ? price : '-');
-          })()}
-        </Typography>
-        <Button onClick={handleGetAccess} variant="contained" bgcolor="primary.main" sx={{ borderRadius: 2, fontSize: '0.7rem',color:"#fff" }}>
-          Get Access Now
-        </Button>
-      </CardActions>
-    </Card>
+        {/* Price + actions */}
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 1.5,
+            mt: 'auto',
+            pt: 1.25,
+            borderTop: '1px solid rgba(182, 138, 55, 0.12)',
+          }}
+        >
+          <Box sx={{ minWidth: 0 }}>
+            <Typography
+              sx={{
+                fontSize: '0.65rem',
+                fontWeight: 700,
+                letterSpacing: '0.12em',
+                textTransform: 'uppercase',
+                color: INK_MUTED,
+                lineHeight: 1,
+                mb: 0.25,
+              }}
+            >
+              Price
+            </Typography>
+            <Typography
+              sx={{
+                fontSize: '1.1rem',
+                fontWeight: 800,
+                color: GOLD_DEEP,
+                lineHeight: 1.1,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {formatPrice(price)}
+            </Typography>
+          </Box>
+
+          <Stack direction="row" spacing={0.75} sx={{ flexShrink: 0 }}>
+            <IconButton
+              onClick={handleMessage}
+              size="small"
+              disabled={chatMutation.isPending}
+              sx={{
+                width: 34,
+                height: 34,
+                bgcolor: 'rgba(182, 138, 55, 0.08)',
+                color: GOLD_DEEP,
+                border: '1px solid rgba(182, 138, 55, 0.25)',
+                transition: 'all 0.2s ease',
+                '&:hover': {
+                  bgcolor: 'rgba(182, 138, 55, 0.18)',
+                  borderColor: 'rgba(182, 138, 55, 0.45)',
+                },
+              }}
+            >
+              <MessageCircle size={15} strokeWidth={2} />
+            </IconButton>
+            <Button
+              onClick={handleViewDeal}
+              sx={{
+                position: 'relative',
+                overflow: 'hidden',
+                py: 0.85,
+                px: 2,
+                fontSize: '0.78rem',
+                fontWeight: 700,
+                letterSpacing: '0.04em',
+                textTransform: 'none',
+                color: '#1B1408',
+                background: goldButtonShine,
+                borderRadius: '999px',
+                border: '1px solid rgba(255, 235, 165, 0.55)',
+                boxShadow:
+                  '0 6px 14px -4px rgba(143, 100, 30, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55)',
+                transition: 'all 0.25s ease',
+                whiteSpace: 'nowrap',
+                '&:hover': {
+                  background: goldButtonShine,
+                  transform: 'translateY(-1px)',
+                  boxShadow:
+                    '0 10px 18px -4px rgba(143, 100, 30, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.65)',
+                },
+              }}
+            >
+              View Deal
+            </Button>
+          </Stack>
+        </Box>
+      </Box>
+    </Box>
   );
 };
 

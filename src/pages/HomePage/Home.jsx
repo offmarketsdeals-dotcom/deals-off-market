@@ -1,8 +1,15 @@
-import { Box } from '@mui/material';
+import { Box, Container } from '@mui/material';
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
-import HeroSection from '../../components/HomePage-Component/HeroSection'; // Import the HeroSection component
-import Navbar from '../../layouts/Navbar'; // Import the Navbar component
+
+import Navbar from '../../layouts/Navbar';
+import HeroSection from '../../components/HomePage-Component/HeroSection';
+import HeroSearchForm from '../../components/HomePage-Component/HeroSearchForm';
+import StickySearchBar from '../../components/HomePage-Component/StickySearchBar';
+import DualAudienceSection from '../../components/HomePage-Component/DualAudienceSection';
+import SellerSocialProof from '../../components/HomePage-Component/SellerSocialProof';
+import SellerCTABand from '../../components/HomePage-Component/SellerCTABand';
+
 import ResidenceTypesSection from '../../components/HomePage-Component/ResidenceTypesSection';
 import PopularSocietySection from '../../components/HomePage-Component/PopularSocietySection';
 import LuxuryHomeSection from '../../components/HomePage-Component/LuxuryHomeSection';
@@ -11,41 +18,68 @@ import BrowseOffMarketSection from '../../components/HomePage-Component/BrowseOf
 import ClientTestimonialSection from '../../components/HomePage-Component/ClientTestimonialSection';
 import SubscribeSection from '../../components/HomePage-Component/SubscribeSection';
 
+const PAGE_BG = '#F7F3E9';
 
 const Home = () => {
-  document.title = "Deals Off Market - Buy and Sell Residences Near You";
+  document.title = 'Deals Off Market — Buy & Sell Off-Market Investment Deals';
   const location = useLocation();
   const subscribeSectionRef = useRef(null);
 
   useEffect(() => {
-    // Handle scroll navigation from state
-    if (location.state?.scrollTo === 'subscribe-section' && subscribeSectionRef.current) {
-      // Clear the state to prevent re-scrolling on re-renders
+    if (
+      location.state?.scrollTo === 'subscribe-section' &&
+      subscribeSectionRef.current
+    ) {
       window.history.replaceState({}, document.title);
-      
-      // Use requestAnimationFrame for smoother scrolling
       requestAnimationFrame(() => {
-        subscribeSectionRef.current.scrollIntoView({ 
+        subscribeSectionRef.current.scrollIntoView({
           behavior: 'smooth',
-          block: 'start'
+          block: 'start',
         });
       });
     }
   }, [location.state]);
 
   return (
-    <Box sx={{ 
-      width: '100%',
-      display: 'flex',
-      flexDirection: 'column'
-    }}> 
-      <Navbar /> 
-      <HeroSection /> 
+    <Box
+      sx={{
+        width: '100%',
+        bgcolor: PAGE_BG,
+      }}
+    >
+      <Navbar />
+      <StickySearchBar revealAfter={600} />
+
+      <HeroSection />
+
+      {/* Search bar — overlaps hero edge ~50/50 for premium float effect, narrow & centered */}
+      <Box
+        sx={{
+          position: 'relative',
+          zIndex: 5,
+          mt: { xs: -7, md: -9 },
+          mb: { xs: 4, md: 6 },
+          px: 2,
+        }}
+      >
+        <Container maxWidth="lg">
+          <HeroSearchForm />
+        </Container>
+      </Box>
+
+      <DualAudienceSection />
+      <SellerSocialProof />
+
+      {/* Existing listing-style sections (kept; will be restyled in later milestones) */}
       <ResidenceTypesSection />
       <PopularSocietySection />
       <LuxuryHomeSection />
       <PremiumOfficeSection />
       <BrowseOffMarketSection />
+
+      {/* Seller CTA below listings */}
+      <SellerCTABand />
+
       <ClientTestimonialSection />
       <div ref={subscribeSectionRef}>
         <SubscribeSection />
@@ -54,4 +88,4 @@ const Home = () => {
   );
 };
 
-export default Home; 
+export default Home;

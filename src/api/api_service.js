@@ -195,6 +195,11 @@ class ApiService {
         return response;
     }
 
+    async getHomeStats() {
+        const response = await this.client.get('/home/stats');
+        return response;
+    }
+
     /**
      * Fetch comparable sales for a property
      * @param {string} propertyId

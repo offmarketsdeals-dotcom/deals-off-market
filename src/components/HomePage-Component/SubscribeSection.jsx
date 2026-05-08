@@ -1,16 +1,88 @@
-import { Box, Container, Typography, TextField, Button, InputAdornment, Stack, Snackbar, Alert } from '@mui/material';
-import MailOutlineIcon from '@mui/icons-material/MailOutline';
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
-import PhoneIcon from '@mui/icons-material/Phone';
+import React, { useState } from 'react';
+import {
+  Box,
+  Container,
+  TextField,
+  Button,
+  Snackbar,
+  Alert,
+  Typography,
+} from '@mui/material';
+import { Mail, Phone, ArrowRight } from 'lucide-react';
 import ExpertCard from './ExpertCard';
+import SectionHeader from './SectionHeader';
 import ApiService from '../../api/api_service';
-import { useState } from 'react';
+
+const PAGE_BG = '#F7F3E9';
+const GOLD_HIGHLIGHT = '#EFD58A';
+const GOLD_BRIGHT = '#D9B45F';
+const FORM_DARK_1 = '#2A2B2D';
+const FORM_DARK_2 = '#171819';
+const FORM_DARK_3 = '#0B0C0D';
+
+const formGradient = `linear-gradient(180deg, ${FORM_DARK_1} 0%, ${FORM_DARK_2} 60%, ${FORM_DARK_3} 100%)`;
+const goldButtonShine = `linear-gradient(
+  90deg,
+  #6B4F1B 0%,
+  #EFD58A 25%,
+  #8C6920 50%,
+  #F2DC92 75%,
+  #6B4F1B 100%
+)`;
+
+const formFieldSx = {
+  '& .MuiOutlinedInput-root': {
+    bgcolor: 'rgba(255, 255, 255, 0.04)',
+    color: '#fff',
+    borderRadius: '8px',
+    fontSize: '0.95rem',
+    transition: 'all 0.25s ease',
+    '& fieldset': { borderColor: 'rgba(201, 161, 78, 0.32)' },
+    '&:hover fieldset': { borderColor: 'rgba(232, 199, 122, 0.55)' },
+    '&.Mui-focused fieldset': {
+      borderColor: GOLD_BRIGHT,
+      borderWidth: '1.5px',
+      boxShadow: '0 0 0 4px rgba(201, 161, 78, 0.14)',
+    },
+  },
+  '& .MuiInputBase-input': { py: 1.5, px: 1.75 },
+  '& .MuiInputBase-input::placeholder': {
+    color: 'rgba(255, 255, 255, 0.42)',
+    opacity: 1,
+    fontStyle: 'italic',
+  },
+};
+
+const FieldLabel = ({ children, required }) => (
+  <Typography
+    component="label"
+    sx={{
+      display: 'block',
+      color: '#F0E9D6',
+      fontSize: '0.78rem',
+      fontWeight: 600,
+      letterSpacing: '0.04em',
+      mb: 0.85,
+    }}
+  >
+    {children}
+    {required && (
+      <Box component="span" sx={{ color: GOLD_HIGHLIGHT, ml: 0.4 }}>*</Box>
+    )}
+  </Typography>
+);
 
 const SubscribeSection = () => {
-  const [form, setForm] = useState({ firstName: '', lastName: '', email: '', phone: '' });
+  const [form, setForm] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+  });
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState(null);
   const [openSnackbar, setOpenSnackbar] = useState(false);
+  const [success, setSuccess] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -23,184 +95,253 @@ const SubscribeSection = () => {
     setMessage(null);
     try {
       await ApiService.contactUs(form);
-      setMessage({ type: 'success', text: 'Thank you for subscribing! We will contact you soon.' });
+      setMessage({
+        type: 'success',
+        text: 'Thank you! You are on the VIP list.',
+      });
       setForm({ firstName: '', lastName: '', email: '', phone: '' });
+      setSuccess(true);
       setOpenSnackbar(true);
     } catch (err) {
-      setMessage({ type: 'error', text: err?.message || 'Submission failed. Please try again.' });
+      setMessage({
+        type: 'error',
+        text: err?.message || 'Submission failed. Please try again.',
+      });
       setOpenSnackbar(true);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleSnackbarClose = (event, reason) => {
-    if (reason === 'clickaway') return;
-    setOpenSnackbar(false);
-  };
-
   return (
-    <Box id="subscribe" sx={{ py: 6, bgcolor: '#fff' }}>
-      <Container maxWidth={false} sx={{ maxWidth: { xs: '100%', sm: '600px', md: '900px', lg: '1200px', xl: '1600px' }, mb: 15 }}>
-        <Box sx={{ textAlign: 'center', mb: 4 }}>
-          <Typography variant="h4" component="h2" gutterBottom sx={{ fontWeight: 700, color: '#333' }}>
-            Get First Access To Off-Market Investment Deals
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
-            Subscribe To Receive Exclusive, Below-Market Listings Directly To Your Inbox.
-          </Typography>
-        </Box>
+    <Box id="subscribe" sx={{ py: { xs: 6, md: 9 }, bgcolor: PAGE_BG }}>
+      <Container maxWidth="lg">
+        <SectionHeader
+          eyebrow="Join the VIP List"
+          title="Get First Access to Off-Market Deals"
+          subtitle="Exclusive, below-market listings delivered straight to your inbox — before they go public."
+        />
 
-        {message?.type === 'success' ? (
-          <Box sx={{
-            background: '#d4f8d4',
-            borderRadius: 2,
-            p: 3,
-            fontStyle: 'italic',
-            color: '#333',
-            border: '1px solid #b2e6b2',
-            mb: 8,
-            fontSize: '1.2rem',
-            textAlign: 'left',
-            maxWidth: 700,
+        <Box
+          sx={{
+            maxWidth: 760,
             mx: 'auto',
-          }}>
-            Thank you for signing up! You're now on our exclusive list to receive the latest property listings. Keep an eye on your inbox for updates!
-          </Box>
-        ) : (
-          <Box
-            component="form"
-            onSubmit={handleSubmit}
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 3,
-              alignItems: 'center',
-              mb: 8, // Add margin bottom to separate from the next section
-            }}
-            noValidate
-            autoComplete="off"
-          >
-            <Box sx={{ width: '100%', maxWidth: 800 }}>
-              <Typography variant="body2" fontWeight="bold" sx={{ mb: 1 }}>Name *</Typography>
-              <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 3, width: '100%' }}>
-                <TextField
-                  label="First name"
-                  name="firstName"
-                  value={form.firstName}
-                  onChange={handleChange}
-                  variant="outlined"
-                  
-                  fullWidth
-                  required
-                  sx={{ '& .MuiOutlinedInput-root': { borderRadius: '8px', bgcolor: '#e0e0e0' }, '& fieldset': { border: 'none' } }}
-                />
-                <TextField
-                  label="Last name"
-                  name="lastName"
-                  value={form.lastName}
-                  onChange={handleChange}
-                  variant="outlined"
-                  fullWidth
-                  required
-                  sx={{ '& .MuiOutlinedInput-root': { borderRadius: '8px', bgcolor: '#e0e0e0' }, '& fieldset': { border: 'none' } }}
-                />
-              </Box>
+            mb: { xs: 4, md: 6 },
+          }}
+        >
+          {success ? (
+            <Box
+              sx={{
+                p: { xs: 3, md: 4 },
+                borderRadius: '14px',
+                background:
+                  'linear-gradient(135deg, #7FA876 0%, #6B9963 100%)',
+                color: '#fff',
+                textAlign: 'center',
+                boxShadow:
+                  '0 14px 30px -10px rgba(61, 92, 54, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25)',
+              }}
+            >
+              <Typography
+                sx={{
+                  fontFamily: '"Playfair Display", Georgia, serif',
+                  fontStyle: 'italic',
+                  fontWeight: 700,
+                  fontSize: '1.6rem',
+                  mb: 0.75,
+                }}
+              >
+                You're on the list.
+              </Typography>
+              <Typography sx={{ fontSize: '0.95rem', opacity: 0.95 }}>
+                The next exclusive off-market deal will land in your inbox
+                soon.
+              </Typography>
             </Box>
+          ) : (
+            <Box
+              component="form"
+              onSubmit={handleSubmit}
+              noValidate
+              autoComplete="off"
+              sx={{
+                position: 'relative',
+                p: { xs: 3, sm: 4, md: 4.5 },
+                borderRadius: '14px',
+                background: formGradient,
+                boxShadow:
+                  '0 30px 60px -20px rgba(20, 18, 10, 0.5), 0 12px 30px -10px rgba(20, 18, 10, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.04)',
+                '&::before': {
+                  content: '""',
+                  position: 'absolute',
+                  inset: 0,
+                  borderRadius: 'inherit',
+                  padding: '1px',
+                  background:
+                    'linear-gradient(160deg, rgba(239, 213, 138, 0.55) 0%, rgba(201, 161, 78, 0.18) 25%, transparent 55%, rgba(201, 161, 78, 0.1) 80%, rgba(239, 213, 138, 0.4) 100%)',
+                  WebkitMask:
+                    'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)',
+                  WebkitMaskComposite: 'xor',
+                  maskComposite: 'exclude',
+                  pointerEvents: 'none',
+                },
+              }}
+            >
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+                  gap: 2.5,
+                  mb: 2.5,
+                }}
+              >
+                <Box>
+                  <FieldLabel required>First Name</FieldLabel>
+                  <TextField
+                    name="firstName"
+                    value={form.firstName}
+                    onChange={handleChange}
+                    placeholder="First name"
+                    fullWidth
+                    required
+                    sx={formFieldSx}
+                  />
+                </Box>
+                <Box>
+                  <FieldLabel required>Last Name</FieldLabel>
+                  <TextField
+                    name="lastName"
+                    value={form.lastName}
+                    onChange={handleChange}
+                    placeholder="Last name"
+                    fullWidth
+                    required
+                    sx={formFieldSx}
+                  />
+                </Box>
+              </Box>
 
-            {/* Phone Number Field */}
-            <Box sx={{ width: '100%', maxWidth: 800 }}>
-              <Typography variant="body2" fontWeight="bold" sx={{ mb: 1 }}>Phone Number *</Typography>
-              <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 3, width: '100%' }}>
+              <Box sx={{ mb: 2.5 }}>
+                <FieldLabel required>Phone</FieldLabel>
                 <TextField
-                  placeholder="Enter your phone number..."
                   name="phone"
+                  type="tel"
                   value={form.phone}
                   onChange={handleChange}
-                  variant="outlined"
+                  placeholder="(555) 555-5555"
                   fullWidth
                   required
+                  sx={formFieldSx}
                   InputProps={{
                     startAdornment: (
-                      <InputAdornment position="start">
-                        <PhoneIcon color="action" />
-                      </InputAdornment>
+                      <Box
+                        sx={{
+                          color: 'rgba(239, 213, 138, 0.55)',
+                          display: 'flex',
+                          mr: 1,
+                        }}
+                      >
+                        <Phone size={16} strokeWidth={2} />
+                      </Box>
                     ),
-                    sx: { borderRadius: '8px', bgcolor: '#e0e0e0' }
                   }}
-                  sx={{ '& fieldset': { border: 'none' } }}
-                  type="tel"
                 />
               </Box>
-            </Box>
 
-            <Box sx={{ width: '100%', maxWidth: 800 }}>
-              <Typography variant="body2" fontWeight="bold" sx={{ mb: 1 }}>Email *</Typography>
-              <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 3, width: '100%' }}>
+              <Box sx={{ mb: 3 }}>
+                <FieldLabel required>Email</FieldLabel>
                 <TextField
-                  placeholder="Enter your email address..."
                   name="email"
+                  type="email"
                   value={form.email}
                   onChange={handleChange}
-                  variant="outlined"
+                  placeholder="you@example.com"
                   fullWidth
                   required
+                  sx={formFieldSx}
                   InputProps={{
                     startAdornment: (
-                      <InputAdornment position="start">
-                        <MailOutlineIcon color="action" />
-                      </InputAdornment>
+                      <Box
+                        sx={{
+                          color: 'rgba(239, 213, 138, 0.55)',
+                          display: 'flex',
+                          mr: 1,
+                        }}
+                      >
+                        <Mail size={16} strokeWidth={2} />
+                      </Box>
                     ),
-                    sx: { borderRadius: '8px', bgcolor: '#e0e0e0' }
                   }}
-                  sx={{ '& fieldset': { border: 'none' } }}
                 />
-                <Button
-                  variant="contained"
-                  type="submit"
-                  disabled={loading}
-                  sx={{
-                    bgcolor: '#C49A00',
-                    color: '#fff',
-                    borderRadius: '8px',
-                    fontSize: '1rem',
-                    fontWeight: 600,
-                    px: 4,
-                    flexShrink: 0,
-                    height: 56,
-                    '&:hover': { bgcolor: '#a17d00' }
-                  }}
-                >
-                  {loading ? 'Submitting...' : 'Submit'}
-                </Button>
               </Box>
+
+              <Button
+                type="submit"
+                fullWidth
+                disabled={loading}
+                endIcon={<ArrowRight size={18} strokeWidth={2.2} />}
+                sx={{
+                  position: 'relative',
+                  overflow: 'hidden',
+                  py: 1.7,
+                  fontSize: '1rem',
+                  fontWeight: 700,
+                  letterSpacing: '0.05em',
+                  textTransform: 'none',
+                  color: '#1B1408',
+                  background: goldButtonShine,
+                  borderRadius: '8px',
+                  border: '1px solid rgba(255, 235, 165, 0.55)',
+                  boxShadow:
+                    '0 12px 24px -8px rgba(143, 100, 30, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.55)',
+                  transition: 'all 0.25s ease',
+                  '&::after': {
+                    content: '""',
+                    position: 'absolute',
+                    top: 0,
+                    left: '-50%',
+                    width: '40%',
+                    height: '100%',
+                    background:
+                      'linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.35) 50%, transparent 100%)',
+                    transform: 'skewX(-20deg)',
+                    transition: 'left 0.7s ease',
+                  },
+                  '&:hover': {
+                    background: goldButtonShine,
+                    transform: 'translateY(-1px)',
+                    '&::after': { left: '120%' },
+                  },
+                  '&.Mui-disabled': { opacity: 0.7, color: '#1B1408' },
+                }}
+              >
+                {loading ? 'Submitting...' : 'Get VIP Access'}
+              </Button>
             </Box>
-          </Box>
-        )}
-      {/* {message && (
-        <Box sx={{ textAlign: 'center', mt: 2 }}>
-          <Typography color={message.type === 'success' ? 'green' : 'error'}>
-            {message.text}
-          </Typography>
+          )}
         </Box>
-      )} */}
-      <Snackbar
-        open={openSnackbar}
-        autoHideDuration={4000}
-        onClose={handleSnackbarClose}
-        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
-      >
-        {message && (
-          <Alert onClose={handleSnackbarClose} severity={message.type} sx={{ width: '100%',mt:14 }}>
-            {message.text}
-          </Alert>
-        )}
-      </Snackbar>
-      {/* Need Help? Talk To Our Expert Section */}
-      <ExpertCard />
+
+        <Snackbar
+          open={openSnackbar}
+          autoHideDuration={4000}
+          onClose={() => setOpenSnackbar(false)}
+          anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+        >
+          {message && (
+            <Alert
+              onClose={() => setOpenSnackbar(false)}
+              severity={message.type}
+              sx={{ width: '100%', mt: 8 }}
+            >
+              {message.text}
+            </Alert>
+          )}
+        </Snackbar>
+
+        <ExpertCard />
       </Container>
     </Box>
   );
 };
 
-export default SubscribeSection; 
+export default SubscribeSection;

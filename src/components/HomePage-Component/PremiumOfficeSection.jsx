@@ -1,14 +1,49 @@
-import React from "react";
+import React from 'react';
 import { Box, Container, Typography, IconButton } from '@mui/material';
-import PropertyCard from './PropertyCard';
-// import { officeProperties } from '../../data/data';
+import { ChevronLeft, ChevronRight, Home } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
-import ApiService from '../../api/api_service';
-import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
-import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { toast } from 'react-hot-toast';
+import ApiService from '../../api/api_service';
+import PropertyCard from './PropertyCard';
 import PropertyCardSkeleton from './PropertyCardSkeleton';
-import Home2Svg from '../../assets/SVG/home2.svg';
+import SectionHeader from './SectionHeader';
+
+const PAGE_BG = '#F7F3E9';
+const GOLD = '#B68A37';
+const GOLD_DEEP = '#7B5A1F';
+const INK_MUTED = '#7C786E';
+
+const ScrollButton = ({ direction, onClick }) => (
+  <IconButton
+    onClick={onClick}
+    aria-label={`scroll ${direction}`}
+    sx={{
+      position: 'absolute',
+      [direction]: { xs: -8, md: -22 },
+      top: '50%',
+      transform: 'translateY(-50%)',
+      zIndex: 2,
+      width: 44,
+      height: 44,
+      bgcolor: '#fff',
+      color: GOLD_DEEP,
+      border: '1px solid rgba(182, 138, 55, 0.25)',
+      boxShadow:
+        '0 6px 16px -6px rgba(123, 90, 31, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+      transition: 'all 0.25s ease',
+      display: { xs: 'none', sm: 'flex' },
+      '&:hover': {
+        bgcolor: '#fff',
+        color: GOLD,
+        transform: 'translateY(-50%) scale(1.06)',
+        boxShadow:
+          '0 12px 22px -6px rgba(123, 90, 31, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.8)',
+      },
+    }}
+  >
+    {direction === 'left' ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
+  </IconButton>
+);
 
 const PremiumOfficeSection = () => {
   const { data, isLoading, isError, error } = useQuery({
@@ -17,183 +52,97 @@ const PremiumOfficeSection = () => {
   });
   const properties = data?.data || [];
 
-  // Fetch user's watchlist
   const { data: watchlistData, refetch: refetchWatchlist } = useQuery({
     queryKey: ['my-watchlist'],
     queryFn: () => ApiService.getMyWatchlist(),
   });
-  const likedPropertyIds = (watchlistData?.data || []).map(item => item.property?._id || item.property);
-  console.log('PremiumOfficeSection likedPropertyIds:', likedPropertyIds);
+  const likedPropertyIds = (watchlistData?.data || []).map(
+    (item) => item.property?._id || item.property
+  );
 
-  // Like/unlike handler
   const handleLike = async (propertyId, isLiked) => {
     try {
       await ApiService.updateWatchlist(propertyId);
       toast.success(isLiked ? 'Removed from watchlist' : 'Added to watchlist');
       refetchWatchlist();
     } catch (err) {
-      // Only show error toast if not an auth error
       if (!(err?.status === 401 || err?.status === 403)) {
         toast.error('Failed to update watchlist');
       }
-      // If auth error, do nothing (PropertyCard will redirect)
     }
   };
 
-  // Horizontal scroll logic
   const scrollRef = React.useRef(null);
-  const scrollAmount = 320;
-  const handleScrollLeft = () => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
-    }
-  };
-  const handleScrollRight = () => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-    }
-  };
+  const scrollAmount = 340;
+  const scrollLeft = () =>
+    scrollRef.current?.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+  const scrollRight = () =>
+    scrollRef.current?.scrollBy({ left: scrollAmount, behavior: 'smooth' });
 
   return (
-    <Box sx={{ py: 3, bgcolor: 'background.paper' }}>
-      <Container maxWidth={false} sx={{ maxWidth: { xs: '100%', sm: '600px', md: '900px', lg: '1200px', xl: '1600px' } }}>
-        <Box sx={{ textAlign: 'left', mb: 6 }}>
-          <Typography variant="h4" component="h2" gutterBottom sx={{ fontWeight: 700, mb: 2 }}>
-            Most Viewed Spaces in Your Area
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 600 }}>
-          Find flexible, fully-equipped workspaces tailored to your business needs.
-          </Typography>
-        </Box>
+    <Box sx={{ py: { xs: 6, md: 9 }, bgcolor: PAGE_BG }}>
+      <Container maxWidth="lg">
+        <SectionHeader
+          eyebrow="Where Buyers Are Looking"
+          title="Most Viewed Deals in Your Area"
+          subtitle="The properties getting the most buyer attention right now — high demand, fast movers."
+          align="left"
+        />
+
         {isLoading ? (
-          <Box sx={{ position: 'relative', width: '100%' }}>
-            <Box
-              sx={{
-                display: 'flex',
-                overflowX: 'auto',
-                gap: 3,
-                pl: 1,
-                pr: 1,
-                scrollBehavior: 'smooth',
-                '&::-webkit-scrollbar': { display: 'none' },
-                scrollbarWidth: 'none',
-                width: '100%',
-              }}
-            >
-              {[...Array(4)].map((_, idx) => (
-                <Box key={idx} sx={{ minWidth: 270, maxWidth: 270, flex: '0 0 auto' }}>
-                  <PropertyCardSkeleton />
-                </Box>
-              ))}
-            </Box>
+          <Box sx={{ display: 'flex', gap: 3, overflowX: 'auto', '&::-webkit-scrollbar': { display: 'none' } }}>
+            {[...Array(4)].map((_, idx) => (
+              <Box key={idx} sx={{ minWidth: 290, maxWidth: 290, flex: '0 0 auto' }}>
+                <PropertyCardSkeleton />
+              </Box>
+            ))}
           </Box>
         ) : isError ? (
-          <Typography color="error">{error?.message || 'Failed to load properties.'}</Typography>
+          <Typography color="error">{error?.message || 'Failed to load.'}</Typography>
         ) : properties.length === 0 ? (
-          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: 220 }}>
-            <img src={Home2Svg} alt="No properties" style={{ width: 60, height: 60, marginBottom: 8, opacity: 0.7 }} />
-            <Typography color="text.secondary" fontSize={16}>No properties found.</Typography>
+          <Box sx={{ textAlign: 'center', minHeight: 220, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+            <Home size={48} color={INK_MUTED} strokeWidth={1.5} />
+            <Typography sx={{ color: INK_MUTED, fontSize: 15, mt: 1 }}>No data yet.</Typography>
           </Box>
         ) : (
           <Box sx={{ position: 'relative', width: '100%' }}>
-            <IconButton
-              onClick={handleScrollLeft}
-              sx={{
-                position: 'absolute',
-                left: { xs: -20, sm: -30, md: -40, lg: -50 },
-                top: '50%',
-                zIndex: 2,
-                transform: 'translateY(-50%)',
-                bgcolor: 'primary.main',
-                color: 'white',
-                width: 36,
-                height: 36,
-                borderRadius: 1,
-                minWidth: 36,
-                minHeight: 36,
-                boxShadow: 'none',
-                '&:hover': { bgcolor: 'primary.dark' },
-                display: { xs: 'none', sm: 'flex' },
-              }}
-              size="large"
-              aria-label="scroll left"
-            >
-              <ChevronLeftIcon fontSize="small" sx={{ color: 'white' }} />
-            </IconButton>
+            <ScrollButton direction="left" onClick={scrollLeft} />
             <Box
               ref={scrollRef}
               sx={{
                 display: 'flex',
                 overflowX: 'auto',
                 gap: 3,
-                pl: 1,
-                pr: 1,
+                pb: 1,
                 scrollBehavior: 'smooth',
                 '&::-webkit-scrollbar': { display: 'none' },
                 scrollbarWidth: 'none',
-                width: '100%',
               }}
             >
               {properties.map((property) => {
                 const isLiked = likedPropertyIds.includes(property._id);
-                // Extract year from createdAt or yearBuilt
-                let year = '';
-                if (property.createdAt) {
-                  year = new Date(property.createdAt).getFullYear();
-                } else if (property.yearBuilt) {
-                  year = property.yearBuilt;
-                }
-                console.log('PremiumOfficeSection PropertyCard', property._id, 'isLiked:', isLiked);
                 return (
-                  <Box key={property._id} sx={{ minWidth: 270, maxWidth: 270, flex: '0 0 auto' }}>
-                    <PropertyCard 
+                  <Box key={property._id} sx={{ minWidth: 290, maxWidth: 290, flex: '0 0 auto' }}>
+                    <PropertyCard
                       id={property._id}
                       location={property.location?.address?.streetAddress}
                       rooms={property.bedrooms}
                       userId={property.user}
                       bathrooms={property.bathrooms}
                       area={property.area}
-                      tenantStatus={property.status}
-                      price={`$${property.price}`}
-                      isTurnKey={property.condition === 'Turnkey'}
-                      isRehab={property.condition === 'Needs Rehabilitation'}
-                      image={property.images[property.mainPhotoIndex || 0]}
-                      title={property.title}
+                      price={property.price}
+                      image={property.images?.[property.mainPhotoIndex || 0]}
                       liked={isLiked}
-                      onLike={() => {
-                        console.log('Like clicked for', property._id, 'currently liked:', isLiked);
-                        handleLike(property._id, isLiked);
-                      }}
-                      year={year}
+                      onLike={() => handleLike(property._id, isLiked)}
+                      propertyStatus={property.propertyStatus}
+                      createdAt={property.createdAt}
+                      viewCount={property.totalViews}
                     />
                   </Box>
                 );
               })}
             </Box>
-            <IconButton
-              onClick={handleScrollRight}
-              sx={{
-                position: 'absolute',
-                right: { xs: -20, sm: -30, md: -40, lg: -50 },
-                top: '50%',
-                zIndex: 2,
-                transform: 'translateY(-50%)',
-                bgcolor: 'primary.main',
-                color: 'white',
-                width: 36,
-                height: 36,
-                borderRadius: 1,
-                minWidth: 36,
-                minHeight: 36,
-                boxShadow: 'none',
-                '&:hover': { bgcolor: 'primary.dark' },
-                display: { xs: 'none', sm: 'flex' },
-              }}
-              size="large"
-              aria-label="scroll right"
-            >
-              <ChevronRightIcon fontSize="small" sx={{ color: 'white' }} />
-            </IconButton>
+            <ScrollButton direction="right" onClick={scrollRight} />
           </Box>
         )}
       </Container>
@@ -201,4 +150,4 @@ const PremiumOfficeSection = () => {
   );
 };
 
-export default PremiumOfficeSection; 
+export default PremiumOfficeSection;
