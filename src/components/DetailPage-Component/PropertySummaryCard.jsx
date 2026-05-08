@@ -15,11 +15,11 @@ const formGradient = `linear-gradient(180deg, ${FORM_DARK_1} 0%, ${FORM_DARK_2} 
 
 const goldButtonShine = `linear-gradient(
   90deg,
-  #6B4F1B 0%,
-  #EFD58A 25%,
-  #8C6920 50%,
-  #F2DC92 75%,
-  #6B4F1B 100%
+  #8C6920 0%,
+  #F5DC9A 25%,
+  #B68A37 50%,
+  #F5DC9A 75%,
+  #8C6920 100%
 )`;
 
 const goldText =
@@ -153,8 +153,7 @@ const PropertySummaryCard = ({
         </Typography>
         <Typography
           sx={{
-            fontFamily: '"Playfair Display", Georgia, serif',
-            fontStyle: 'italic',
+            fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
             fontWeight: 700,
             fontSize: { xs: '2.2rem', sm: '2.6rem' },
             lineHeight: 1,

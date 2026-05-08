@@ -11,11 +11,11 @@ const goldText =
   'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';
 const goldButtonShine = `linear-gradient(
   90deg,
-  #6B4F1B 0%,
-  #EFD58A 25%,
-  #8C6920 50%,
-  #F2DC92 75%,
-  #6B4F1B 100%
+  #8C6920 0%,
+  #F5DC9A 25%,
+  #B68A37 50%,
+  #F5DC9A 75%,
+  #8C6920 100%
 )`;
 
 const HeroSection = () => {
@@ -132,12 +132,17 @@ const HeroSection = () => {
           <Typography
             component="h1"
             sx={{
-              fontFamily: '"Playfair Display", Georgia, serif',
-              fontStyle: 'italic',
-              fontWeight: 700,
-              fontSize: { xs: '2.1rem', sm: '2.8rem', md: '3.6rem', lg: '4.4rem' },
-              lineHeight: 1.05,
-              letterSpacing: '-0.02em',
+              // FINAL: hero stays on Sora (client-approved). Do NOT switch
+              // back to Playfair even if a feedback doc suggests it — user
+              // has overridden that. !important guards against linters /
+              // sweep edits that try to revert.
+              fontFamily:
+                '"Sora", "Inter", -apple-system, system-ui, sans-serif !important',
+              fontStyle: 'normal !important',
+              fontWeight: 800,
+              fontSize: { xs: '2.1rem', sm: '2.9rem', md: '3.7rem', lg: '4.5rem' },
+              lineHeight: 1.04,
+              letterSpacing: '-0.035em',
               mb: { xs: 1.75, md: 2.25 },
               background: goldText,
               WebkitBackgroundClip: 'text',

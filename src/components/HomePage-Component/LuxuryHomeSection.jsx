@@ -126,6 +126,8 @@ const LuxuryHomeSection = () => {
                     <PropertyCard
                       id={property._id}
                       location={property.location?.address?.streetAddress}
+                      city={property.location?.address?.city}
+                      state={property.location?.address?.state}
                       rooms={property.bedrooms}
                       userId={property.user}
                       bathrooms={property.bathrooms}

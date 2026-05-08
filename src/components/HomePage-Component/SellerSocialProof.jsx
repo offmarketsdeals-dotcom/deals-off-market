@@ -68,8 +68,7 @@ const Stat = ({ icon: Icon, value, label }) => (
     </Box>
     <Typography
       sx={{
-        fontFamily: '"Playfair Display", Georgia, serif',
-        fontStyle: 'italic',
+        fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
         fontWeight: 700,
         fontSize: { xs: '2.2rem', md: '2.8rem' },
         lineHeight: 1,
@@ -127,8 +126,7 @@ const SellerSocialProof = () => {
           </Typography>
           <Typography
             sx={{
-              fontFamily: '"Playfair Display", Georgia, serif',
-              fontStyle: 'italic',
+              fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
               fontWeight: 700,
               fontSize: { xs: '2rem', md: '2.6rem' },
               lineHeight: 1.1,

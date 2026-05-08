@@ -30,7 +30,7 @@ import SellMyHouseOhio from '../pages/SellMyHouseOhio';
 import BuyBox from '../pages/SellerPage/MyBuyBox.jsx';
 import LandingLead from '../pages/LandingLead.jsx';
 
-const generateRoutes = (isAuthenticated) => createBrowserRouter([
+const generateRoutes = (isAuthenticated, user) => createBrowserRouter([
   //Home Stack
   {
     path: '/',
@@ -50,7 +50,7 @@ const generateRoutes = (isAuthenticated) => createBrowserRouter([
   {
     path: '/',
     element: <AuthLayout />,
-    loader: () => authLoader(isAuthenticated),
+    loader: () => authLoader(isAuthenticated, user),
     children: [
       {path: 'login', element: <Login />},
       {path: 'signup', element: <Signup />},
@@ -62,7 +62,7 @@ const generateRoutes = (isAuthenticated) => createBrowserRouter([
   {
     path: '/user',
     element: <SellerLayout />,
-    loader: () => dashboardLoader(isAuthenticated),
+    loader: ({ request }) => dashboardLoader(isAuthenticated, user, new URL(request.url).pathname),
     children: [
       {index: true, element: <SellerDashboard />},
       {path: 'inbox', element: <Inbox />},
@@ -94,5 +94,5 @@ const generateRoutes = (isAuthenticated) => createBrowserRouter([
 
 export default function AppRouter () {
   const appState = useApp();
-  return <RouterProvider router={generateRoutes(appState.isAuthenticated)} />;
+  return <RouterProvider router={generateRoutes(appState.isAuthenticated, appState.user)} />;
 }

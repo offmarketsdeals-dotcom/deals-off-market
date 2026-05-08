@@ -2,11 +2,12 @@ import { Box, Typography, Stack, Divider } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import OffMarketLogo from '../../assets/offmarket-logo.png';
 
-const FOOTER_BG = '#F5F1E5';
-const FOOTER_BG_2 = '#EFEAD8';
-const INK_HEADING = '#161616';
-const INK_BODY = '#3F3F3F';
-const INK_MUTED = '#6E6A60';
+// Dark luxury footer per client final feedback
+const FOOTER_BG = '#0F1011';
+const FOOTER_BG_2 = '#1A1B1D';
+const INK_HEADING = '#F5F1E5';
+const INK_BODY = '#C8C4B8';
+const INK_MUTED = '#8C8A82';
 
 const GOLD_HIGHLIGHT = '#EFD58A';
 const GOLD_BRIGHT = '#D9B45F';
@@ -50,7 +51,7 @@ const ColumnHeader = ({ children }) => (
 
 const FooterLink = ({ children, onClick, href, bold }) => {
   const sharedSx = {
-    color: bold ? GOLD : INK_BODY,
+    color: bold ? GOLD_HIGHLIGHT : INK_BODY,
     fontSize: '0.86rem',
     fontWeight: bold ? 700 : 400,
     cursor: 'pointer',
@@ -65,11 +66,11 @@ const FooterLink = ({ children, onClick, href, bold }) => {
     textAlign: 'left',
     WebkitTapHighlightColor: 'transparent',
     transition: 'color 0.2s ease, transform 0.2s ease',
-    '&:hover': { color: GOLD_DEEP, transform: 'translateX(2px)' },
+    '&:hover': { color: GOLD_HIGHLIGHT, transform: 'translateX(2px)' },
     '&:focus, &:focus-visible, &:active': {
       outline: 'none',
       background: 'transparent',
-      color: GOLD_DEEP,
+      color: GOLD_HIGHLIGHT,
     },
   };
 
@@ -129,7 +130,7 @@ const Footer = () => {
         px: { xs: 3, sm: 5, md: 8 },
         pt: { xs: 6, md: 8 },
         pb: 3,
-        borderTop: '1px solid rgba(182, 138, 55, 0.18)',
+        borderTop: '1px solid rgba(182, 138, 55, 0.3)',
       }}
     >
       <Box
@@ -172,11 +173,9 @@ const Footer = () => {
             alt="Deals Off Market"
             sx={{
               display: 'block',
-              width: 140,
-              height: 'auto',
-              maxHeight: 70,
+              height: 56,
+              width: 'auto',
               objectFit: 'contain',
-              objectPosition: 'left center',
               alignSelf: 'flex-start',
               marginLeft: 0,
             }}
@@ -255,7 +254,7 @@ const Footer = () => {
                 component="a"
                 href="mailto:sales@dealsoffmarket.com"
                 sx={{
-                  color: GOLD_DEEP,
+                  color: GOLD_HIGHLIGHT,
                   fontSize: '0.78rem',
                   fontWeight: 600,
                   textDecoration: 'none',
@@ -263,7 +262,7 @@ const Footer = () => {
                   pb: '2px',
                   wordBreak: 'break-all',
                   transition: 'color 0.2s ease',
-                  '&:hover': { color: GOLD },
+                  '&:hover': { color: '#fff' },
                 }}
               >
                 sales@dealsoffmarket.com
@@ -279,7 +278,7 @@ const Footer = () => {
           mx: 'auto',
           mt: { xs: 5, md: 6 },
           mb: 2.5,
-          borderColor: 'rgba(182, 138, 55, 0.18)',
+          borderColor: 'rgba(182, 138, 55, 0.25)',
         }}
       />
 
@@ -295,7 +294,7 @@ const Footer = () => {
         }}
       >
         <Typography sx={{ color: INK_MUTED, fontSize: '0.78rem' }}>
-          © 2021 DealsOffMarket — All rights reserved.
+          © {new Date().getFullYear()} DealsOffMarket — All rights reserved.
         </Typography>
         <Typography
           sx={{

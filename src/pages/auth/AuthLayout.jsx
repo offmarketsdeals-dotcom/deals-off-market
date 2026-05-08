@@ -99,18 +99,20 @@ const AuthLayout = () => {
           sx={{
             flex: 1,
             display: 'flex',
-            alignItems: 'center',
+            alignItems: 'flex-start',
             justifyContent: 'center',
-            p: { xs: 2, md: 3 },
-            backgroundColor:"#fff"
+            px: { xs: 2, md: 4 },
+            py: { xs: 3, md: 5 },
+            backgroundColor: '#fff',
+            overflowY: 'auto',
+            maxHeight: '100vh',
           }}
         >
           <Box
             sx={{
-              p: 4,
               width: '100%',
-              maxWidth: { md: '400px', lg: '450px', xl: '600px' },
-              borderRadius: 2,
+              maxWidth: { md: '440px', lg: '480px', xl: '560px' },
+              my: 'auto',
             }}
           >
             <Outlet />

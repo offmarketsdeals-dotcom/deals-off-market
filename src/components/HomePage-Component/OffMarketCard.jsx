@@ -11,11 +11,9 @@ const GOLD_DEEP = '#7B5A1F';
 
 const goldButtonShine = `linear-gradient(
   90deg,
-  #6B4F1B 0%,
-  #EFD58A 25%,
-  #8C6920 50%,
-  #F2DC92 75%,
-  #6B4F1B 100%
+  #B68A37 0%,
+  #F5DC9A 50%,
+  #B68A37 100%
 )`;
 
 const OffMarketCard = ({ iconSrc, title, description, buttonText }) => {
@@ -76,8 +74,7 @@ const OffMarketCard = ({ iconSrc, title, description, buttonText }) => {
       <Box sx={{ flexGrow: 1, minWidth: 0 }}>
         <Typography
           sx={{
-            fontFamily: '"Playfair Display", Georgia, serif',
-            fontStyle: 'italic',
+            fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
             fontWeight: 700,
             fontSize: { xs: '1.2rem', md: '1.35rem' },
             color: INK_HEADING,

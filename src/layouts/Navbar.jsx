@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AppBar,
   Toolbar,
@@ -6,21 +6,18 @@ import {
   Box,
   Container,
   IconButton,
-  useMediaQuery,
-  useTheme,
   Drawer,
   Stack,
   Avatar,
   Menu,
   MenuItem,
-  Divider,
   Badge,
   Fade,
 } from '@mui/material';
 import {
   Menu as MenuIcon,
   X as CloseIcon,
-  ArrowRight,
+  Search,
   Inbox as InboxIcon,
   LayoutDashboard,
   Heart,
@@ -39,8 +36,6 @@ const PAGE_BG = '#F7F3E9';
 const INK_HEADING = '#161616';
 const INK_BODY = '#3A3A3A';
 const INK_MUTED = '#7C786E';
-const GOLD_HIGHLIGHT = '#EFD58A';
-const GOLD_BRIGHT = '#D9B45F';
 const GOLD = '#B68A37';
 const GOLD_DEEP = '#7B5A1F';
 
@@ -48,11 +43,9 @@ const goldText =
   'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';
 const goldButtonShine = `linear-gradient(
   90deg,
-  #6B4F1B 0%,
-  #EFD58A 25%,
-  #8C6920 50%,
-  #F2DC92 75%,
-  #6B4F1B 100%
+  #B68A37 0%,
+  #F5DC9A 50%,
+  #B68A37 100%
 )`;
 
 const NAV_HEIGHT = 76;
@@ -66,9 +59,9 @@ const NavLink = ({ to, children, active }) => (
       px: 1.5,
       py: 1,
       color: active ? GOLD_DEEP : INK_BODY,
-      fontSize: '0.92rem',
-      fontWeight: 600,
-      letterSpacing: '0.01em',
+      fontSize: '0.78rem',
+      fontWeight: 700,
+      letterSpacing: '0.18em',
       textDecoration: 'none',
       transition: 'color 0.2s ease',
       '&:hover': { color: GOLD_DEEP },
@@ -101,10 +94,10 @@ const GoldCTA = ({ to, onClick, children, endIcon }) => (
       overflow: 'hidden',
       py: 1.1,
       px: 2.5,
-      fontSize: '0.88rem',
-      fontWeight: 700,
-      letterSpacing: '0.04em',
-      textTransform: 'none',
+      fontSize: '0.78rem',
+      fontWeight: 800,
+      letterSpacing: '0.14em',
+      textTransform: 'uppercase',
       color: '#1B1408',
       background: goldButtonShine,
       borderRadius: '999px',
@@ -138,14 +131,29 @@ const GoldCTA = ({ to, onClick, children, endIcon }) => (
 );
 
 const Navbar = () => {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
+  const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
 
   const { isAuthenticated, user, logout } = useApp();
+
+  // The compact in-nav Search action is ONLY for the home page — it appears
+  // after the user scrolls past the hero (whose own large search bar is no
+  // longer in view). Other pages have their own page-level search UI, so we
+  // never show this button there.
+  const isHomePage = location.pathname === '/';
+  useEffect(() => {
+    if (!isHomePage) {
+      setScrolled(false);
+      return;
+    }
+    const onScroll = () => setScrolled(window.scrollY > 560);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [isHomePage]);
 
   // Inbox notification count — fetches once on load + every 60s (real data only)
   const { data: notifData } = useQuery({
@@ -196,26 +204,28 @@ const Navbar = () => {
     </Box>
   );
 
-  // Center nav links — different for guest vs logged-in
+  // Center nav links — minimal luxury labels per client feedback (BUY / SELL)
   const guestLinks = [
-    { label: 'Buy Deals', path: '/search' },
-    { label: 'Sell Your Deal', path: '/sell-my-house-ohio' },
+    { label: 'BUY', path: '/search' },
+    { label: 'SELL', path: '/sell-my-house-ohio' },
   ];
   const loggedInLinks = [
-    { label: 'View Deals', path: '/search' },
-    { label: 'Sell Your Deal', path: '/sell-my-house-ohio' },
-    { label: 'Dashboard', path: '/user' },
+    { label: 'BUY', path: '/search' },
+    { label: 'SELL', path: '/sell-my-house-ohio' },
+    { label: 'DASHBOARD', path: '/user' },
   ];
   const links = isAuthenticated ? loggedInLinks : guestLinks;
 
   return (
     <>
       <AppBar
-        position="static"
+        position="sticky"
         elevation={0}
         sx={{
-          bgcolor: 'rgba(247, 243, 233, 0.88)',
-          backdropFilter: 'blur(12px)',
+          top: 0,
+          bgcolor: 'rgba(247, 243, 233, 0.92)',
+          backdropFilter: 'blur(14px)',
+          WebkitBackdropFilter: 'blur(14px)',
           color: INK_HEADING,
           borderBottom: '1px solid rgba(182, 138, 55, 0.18)',
           zIndex: 1100,
@@ -233,239 +243,295 @@ const Navbar = () => {
               gap: 2,
             }}
           >
-          {/* LEFT — Logo */}
-          {Logo}
+            {/* LEFT — Logo */}
+            {Logo}
 
-          {/* CENTER — Desktop nav links */}
-          <Box
-            sx={{
-              display: { xs: 'none', md: 'flex' },
-              alignItems: 'center',
-              gap: 1.5,
-              flex: 1,
-              justifyContent: 'center',
-            }}
-          >
-            {links.map((link) => (
-              <NavLink key={link.path} to={link.path} active={isActive(link.path)}>
-                {link.label}
-              </NavLink>
-            ))}
-          </Box>
+            {/* CENTER — Desktop nav links + scroll-aware Search action */}
+            <Box
+              sx={{
+                display: { xs: 'none', md: 'flex' },
+                alignItems: 'center',
+                gap: 2,
+                flex: 1,
+                justifyContent: 'center',
+              }}
+            >
+              {links.map((link) => (
+                <NavLink key={link.path} to={link.path} active={isActive(link.path)}>
+                  {link.label}
+                </NavLink>
+              ))}
 
-          {/* RIGHT — Guest CTA or Logged-in profile */}
-          <Box
-            sx={{
-              display: { xs: 'none', md: 'flex' },
-              alignItems: 'center',
-              gap: 1.5,
-              flexShrink: 0,
-            }}
-          >
-            {!isAuthenticated ? (
-              <Fade in timeout={300}>
-                <Box>
-                  <GoldCTA
-                    to="/signup"
-                    endIcon={<ArrowRight size={16} strokeWidth={2.2} />}
-                  >
-                    Get Instant Access
-                  </GoldCTA>
-                </Box>
+              <Fade in={scrolled} timeout={250} unmountOnExit>
+                <Button
+                  onClick={() => navigate('/search')}
+                  startIcon={<Search size={15} strokeWidth={2.4} />}
+                  sx={{
+                    ml: 1,
+                    py: 0.7,
+                    px: 2,
+                    fontSize: '0.74rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.16em',
+                    textTransform: 'uppercase',
+                    color: GOLD_DEEP,
+                    bgcolor: '#fff',
+                    border: '1px solid rgba(182, 138, 55, 0.4)',
+                    borderRadius: '999px',
+                    boxShadow: '0 4px 10px -4px rgba(123, 90, 31, 0.18)',
+                    transition: 'all 0.2s ease',
+                    '&:hover': {
+                      bgcolor: 'rgba(182, 138, 55, 0.06)',
+                      borderColor: GOLD,
+                      color: GOLD,
+                      transform: 'translateY(-1px)',
+                    },
+                  }}
+                >
+                  Search
+                </Button>
               </Fade>
-            ) : (
-              <Fade in timeout={300}>
-                <Stack direction="row" alignItems="center" spacing={1}>
-                  {/* Inbox with badge */}
-                  <IconButton
-                    onClick={() => navigate('/user/inbox')}
-                    aria-label="Inbox"
-                    sx={{
-                      width: 42,
-                      height: 42,
-                      bgcolor: 'rgba(182, 138, 55, 0.08)',
-                      border: '1px solid rgba(182, 138, 55, 0.22)',
-                      color: GOLD_DEEP,
-                      transition: 'all 0.2s ease',
-                      '&:hover': {
-                        bgcolor: 'rgba(182, 138, 55, 0.15)',
-                        borderColor: 'rgba(182, 138, 55, 0.4)',
-                      },
-                    }}
-                  >
-                    <Badge
-                      badgeContent={inboxCount > 0 ? inboxLabel : null}
+            </Box>
+
+            {/* RIGHT — Guest CTA or Logged-in profile */}
+            <Box
+              sx={{
+                display: { xs: 'none', md: 'flex' },
+                alignItems: 'center',
+                gap: 1.5,
+                flexShrink: 0,
+              }}
+            >
+              {!isAuthenticated ? (
+                <Fade in timeout={300}>
+                  <Stack direction="row" alignItems="center" spacing={1.5}>
+                    <Box
+                      component={RouterLink}
+                      to="/login"
                       sx={{
-                        '& .MuiBadge-badge': {
-                          bgcolor: '#DC2626',
-                          color: '#fff',
-                          fontWeight: 700,
-                          fontSize: '0.65rem',
-                          minWidth: 18,
-                          height: 18,
-                          padding: '0 5px',
-                          border: '2px solid rgba(247, 243, 233, 0.95)',
+                        px: 1,
+                        py: 1,
+                        fontSize: '0.78rem',
+                        fontWeight: 700,
+                        letterSpacing: '0.14em',
+                        textTransform: 'uppercase',
+                        color: INK_BODY,
+                        textDecoration: 'none',
+                        transition: 'color 0.2s ease',
+                        '&:hover': { color: GOLD_DEEP },
+                      }}
+                    >
+                      Sign In
+                    </Box>
+                    <GoldCTA to="/signup">Join VIP</GoldCTA>
+                  </Stack>
+                </Fade>
+              ) : (
+                <Fade in timeout={300}>
+                  <Stack direction="row" alignItems="center" spacing={1.25}>
+                    {/* Post a Deal — primary gold CTA */}
+                    <GoldCTA to="/user/post-property">Post a Deal</GoldCTA>
+
+                    {/* Inbox — clean elegant icon, just badge */}
+                    <IconButton
+                      onClick={() => navigate('/user/inbox')}
+                      aria-label="Inbox"
+                      sx={{
+                        width: 40,
+                        height: 40,
+                        color: INK_HEADING,
+                        transition: 'all 0.2s ease',
+                        '&:hover': {
+                          color: GOLD_DEEP,
+                          bgcolor: 'rgba(182, 138, 55, 0.08)',
                         },
                       }}
                     >
-                      <InboxIcon size={18} strokeWidth={2} />
-                    </Badge>
-                  </IconButton>
+                      <Badge
+                        badgeContent={inboxCount > 0 ? inboxLabel : null}
+                        sx={{
+                          '& .MuiBadge-badge': {
+                            bgcolor: '#DC2626',
+                            color: '#fff',
+                            fontWeight: 700,
+                            fontSize: '0.65rem',
+                            minWidth: 18,
+                            height: 18,
+                            padding: '0 5px',
+                            border: '2px solid rgba(247, 243, 233, 0.95)',
+                          },
+                        }}
+                      >
+                        <InboxIcon size={20} strokeWidth={2} />
+                      </Badge>
+                    </IconButton>
 
-                  {/* Avatar + dropdown */}
-                  <Box
-                    onClick={(e) => setAnchorEl(e.currentTarget)}
-                    sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 1,
-                      px: 1,
-                      py: 0.6,
-                      borderRadius: '999px',
-                      bgcolor: 'rgba(182, 138, 55, 0.06)',
-                      border: '1px solid rgba(182, 138, 55, 0.2)',
-                      cursor: 'pointer',
-                      transition: 'all 0.2s ease',
-                      '&:hover': {
-                        bgcolor: 'rgba(182, 138, 55, 0.12)',
-                        borderColor: 'rgba(182, 138, 55, 0.4)',
-                      },
-                    }}
-                  >
-                    <Avatar
-                      src={user?.imgUrl}
-                      alt={user?.name}
+                    {/* Avatar + name — clean, no boxed pill, just hover */}
+                    <Box
+                      onClick={(e) => setAnchorEl(e.currentTarget)}
                       sx={{
-                        width: 32,
-                        height: 32,
-                        border: '1.5px solid rgba(182, 138, 55, 0.5)',
-                        bgcolor: GOLD_DEEP,
-                        fontSize: '0.85rem',
-                        fontWeight: 700,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1,
+                        px: 1,
+                        py: 0.5,
+                        borderRadius: '999px',
+                        cursor: 'pointer',
+                        transition: 'background-color 0.2s ease',
+                        '&:hover': { bgcolor: 'rgba(182, 138, 55, 0.08)' },
                       }}
                     >
-                      {(user?.name || 'U')[0].toUpperCase()}
-                    </Avatar>
-                    <Box sx={{ display: { xs: 'none', lg: 'flex' }, alignItems: 'center', gap: 0.5, pr: 0.5 }}>
+                      <Avatar
+                        src={user?.imgUrl}
+                        alt={user?.name}
+                        sx={{
+                          width: 34,
+                          height: 34,
+                          bgcolor: GOLD_DEEP,
+                          fontSize: '0.9rem',
+                          fontWeight: 700,
+                          boxShadow: '0 0 0 2px rgba(182, 138, 55, 0.25)',
+                        }}
+                      >
+                        {(user?.name || 'U')[0].toUpperCase()}
+                      </Avatar>
                       <Box
                         sx={{
-                          fontSize: '0.85rem',
+                          display: { xs: 'none', lg: 'block' },
+                          fontSize: '0.86rem',
                           fontWeight: 600,
                           color: INK_HEADING,
-                          maxWidth: 110,
+                          maxWidth: 120,
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
+                          pr: 0.5,
                         }}
                       >
                         {user?.name || 'Member'}
                       </Box>
-                      {user?.isAdmin && (
-                        <Box sx={{ color: GOLD, display: 'flex', flexShrink: 0 }} title="Verified">
-                          <BadgeCheck size={15} strokeWidth={2.4} />
-                        </Box>
-                      )}
                     </Box>
-                  </Box>
 
-                  <Menu
-                    anchorEl={anchorEl}
-                    open={Boolean(anchorEl)}
-                    onClose={() => setAnchorEl(null)}
-                    anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-                    transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-                    PaperProps={{
-                      sx: {
-                        mt: 1.25,
-                        minWidth: 220,
-                        borderRadius: '12px',
-                        border: '1px solid rgba(182, 138, 55, 0.2)',
-                        boxShadow:
-                          '0 18px 40px -12px rgba(123, 90, 31, 0.25), 0 6px 16px -4px rgba(20, 18, 10, 0.15)',
-                        bgcolor: 'rgba(247, 243, 233, 0.96)',
-                        backdropFilter: 'blur(10px)',
-                        py: 0.5,
-                      },
-                    }}
-                  >
-                    <Box sx={{ px: 2, py: 1.25 }}>
-                      <Box sx={{ fontSize: '0.92rem', fontWeight: 700, color: INK_HEADING }}>
-                        {user?.name || 'Member'}
+                    <Menu
+                      anchorEl={anchorEl}
+                      open={Boolean(anchorEl)}
+                      onClose={() => setAnchorEl(null)}
+                      anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                      transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+                      PaperProps={{
+                        elevation: 0,
+                        sx: {
+                          mt: 1.5,
+                          minWidth: 240,
+                          borderRadius: '14px',
+                          border: '1px solid rgba(182, 138, 55, 0.18)',
+                          boxShadow:
+                            '0 24px 50px -12px rgba(20, 18, 10, 0.25), 0 10px 20px -6px rgba(123, 90, 31, 0.18)',
+                          bgcolor: 'rgba(252, 248, 238, 0.96)',
+                          backdropFilter: 'blur(14px)',
+                          py: 1,
+                          overflow: 'visible',
+                        },
+                      }}
+                      MenuListProps={{ sx: { py: 0 } }}
+                    >
+                      <Box sx={{ px: 2.25, py: 1.5 }}>
+                        <Box
+                          sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 0.5,
+                            fontSize: '0.95rem',
+                            fontWeight: 700,
+                            color: INK_HEADING,
+                          }}
+                        >
+                          {user?.name || 'Member'}
+                          {user?.isAdmin && (
+                            <Box sx={{ color: GOLD, display: 'flex', ml: 0.25 }} title="Verified">
+                              <BadgeCheck size={14} strokeWidth={2.4} />
+                            </Box>
+                          )}
+                        </Box>
+                        {user?.email && (
+                          <Box sx={{ fontSize: '0.76rem', color: INK_MUTED, mt: 0.4 }}>
+                            {user.email}
+                          </Box>
+                        )}
                       </Box>
-                      {user?.email && (
-                        <Box sx={{ fontSize: '0.75rem', color: INK_MUTED, mt: 0.25 }}>
-                          {user.email}
-                        </Box>
-                      )}
-                    </Box>
-                    <Divider sx={{ borderColor: 'rgba(182, 138, 55, 0.18)', mx: 1 }} />
-                    <MenuItem
-                      onClick={() => {
-                        setAnchorEl(null);
-                        navigate('/user');
-                      }}
-                      sx={{ gap: 1.25, fontSize: '0.88rem', py: 1.1 }}
-                    >
-                      <LayoutDashboard size={16} color={GOLD_DEEP} strokeWidth={2} />
-                      Dashboard
-                    </MenuItem>
-                    <MenuItem
-                      onClick={() => {
-                        setAnchorEl(null);
-                        navigate('/user/profile');
-                      }}
-                      sx={{ gap: 1.25, fontSize: '0.88rem', py: 1.1 }}
-                    >
-                      <User size={16} color={GOLD_DEEP} strokeWidth={2} />
-                      My Profile
-                    </MenuItem>
-                    <MenuItem
-                      onClick={() => {
-                        setAnchorEl(null);
-                        navigate('/user/watchlist');
-                      }}
-                      sx={{ gap: 1.25, fontSize: '0.88rem', py: 1.1 }}
-                    >
-                      <Heart size={16} color={GOLD_DEEP} strokeWidth={2} />
-                      Watchlist
-                    </MenuItem>
-                    <Divider sx={{ borderColor: 'rgba(182, 138, 55, 0.18)', mx: 1 }} />
-                    <MenuItem
-                      onClick={handleLogout}
-                      sx={{
-                        gap: 1.25,
-                        fontSize: '0.88rem',
-                        py: 1.1,
-                        color: '#B23A3A',
-                        '&:hover': { bgcolor: 'rgba(178, 58, 58, 0.06)' },
-                      }}
-                    >
-                      <LogOut size={16} strokeWidth={2} />
-                      Log Out
-                    </MenuItem>
-                  </Menu>
-                </Stack>
-              </Fade>
-            )}
-          </Box>
+                      {[
+                        { icon: LayoutDashboard, label: 'Dashboard', to: '/user' },
+                        { icon: User, label: 'Profile', to: '/user/profile' },
+                        { icon: Heart, label: 'Watchlist', to: '/user/watchlist' },
+                        { icon: InboxIcon, label: 'Inbox', to: '/user/inbox' },
+                      ].map((it) => (
+                        <MenuItem
+                          key={it.to}
+                          onClick={() => {
+                            setAnchorEl(null);
+                            navigate(it.to);
+                          }}
+                          sx={{
+                            mx: 1,
+                            my: 0.25,
+                            gap: 1.25,
+                            fontSize: '0.9rem',
+                            fontWeight: 500,
+                            color: INK_BODY,
+                            py: 1.1,
+                            px: 1.5,
+                            borderRadius: '8px',
+                            '&:hover': {
+                              bgcolor: 'rgba(182, 138, 55, 0.08)',
+                              color: GOLD_DEEP,
+                            },
+                          }}
+                        >
+                          <it.icon size={16} strokeWidth={2} />
+                          {it.label}
+                        </MenuItem>
+                      ))}
+                      <Box sx={{ height: 1, bgcolor: 'rgba(182, 138, 55, 0.14)', mx: 2, my: 0.75 }} />
+                      <MenuItem
+                        onClick={handleLogout}
+                        sx={{
+                          mx: 1,
+                          gap: 1.25,
+                          fontSize: '0.9rem',
+                          fontWeight: 500,
+                          py: 1.1,
+                          px: 1.5,
+                          borderRadius: '8px',
+                          color: '#B23A3A',
+                          '&:hover': { bgcolor: 'rgba(178, 58, 58, 0.06)' },
+                        }}
+                      >
+                        <LogOut size={16} strokeWidth={2} />
+                        Log Out
+                      </MenuItem>
+                    </Menu>
+                  </Stack>
+                </Fade>
+              )}
+            </Box>
 
-          {/* MOBILE — burger */}
-          <Box sx={{ display: { xs: 'flex', md: 'none' }, alignItems: 'center' }}>
-            <IconButton
-              onClick={() => setDrawerOpen(true)}
-              aria-label="Open menu"
-              sx={{
-                color: INK_HEADING,
-                bgcolor: 'rgba(182, 138, 55, 0.08)',
-                border: '1px solid rgba(182, 138, 55, 0.22)',
-                width: 42,
-                height: 42,
-                '&:hover': { bgcolor: 'rgba(182, 138, 55, 0.15)' },
-              }}
-            >
-              <MenuIcon size={20} strokeWidth={2} />
-            </IconButton>
-          </Box>
+            {/* MOBILE — burger */}
+            <Box sx={{ display: { xs: 'flex', md: 'none' }, alignItems: 'center' }}>
+              <IconButton
+                onClick={() => setDrawerOpen(true)}
+                aria-label="Open menu"
+                sx={{
+                  color: INK_HEADING,
+                  bgcolor: 'rgba(182, 138, 55, 0.08)',
+                  border: '1px solid rgba(182, 138, 55, 0.22)',
+                  width: 42,
+                  height: 42,
+                  '&:hover': { bgcolor: 'rgba(182, 138, 55, 0.15)' },
+                }}
+              >
+                <MenuIcon size={20} strokeWidth={2} />
+              </IconButton>
+            </Box>
           </Toolbar>
         </Container>
       </AppBar>
@@ -582,8 +648,9 @@ const Navbar = () => {
                 sx={{
                   px: 1.5,
                   py: 1.5,
-                  fontSize: '1rem',
-                  fontWeight: 600,
+                  fontSize: '0.95rem',
+                  fontWeight: 700,
+                  letterSpacing: '0.14em',
                   color: isActive(link.path) ? GOLD_DEEP : INK_HEADING,
                   textDecoration: 'none',
                   borderRadius: '10px',
@@ -598,7 +665,7 @@ const Navbar = () => {
 
             {isAuthenticated && (
               <>
-                <Divider sx={{ my: 1.5, borderColor: 'rgba(182, 138, 55, 0.18)' }} />
+                <Box sx={{ height: 1, bgcolor: 'rgba(182, 138, 55, 0.18)', my: 1.5 }} />
                 <Box
                   component={RouterLink}
                   to="/user/inbox"
@@ -659,7 +726,7 @@ const Navbar = () => {
                   }}
                 >
                   <User size={18} strokeWidth={2} />
-                  My Profile
+                  Profile
                 </Box>
                 <Box
                   component={RouterLink}
@@ -689,39 +756,75 @@ const Navbar = () => {
 
           <Box sx={{ mt: 'auto', pt: 3 }}>
             {!isAuthenticated ? (
-              <GoldCTA
-                onClick={() => {
-                  setDrawerOpen(false);
-                  navigate('/signup');
-                }}
-                endIcon={<ArrowRight size={16} strokeWidth={2.2} />}
-              >
-                Get Instant Access
-              </GoldCTA>
+              <Stack spacing={1.25}>
+                <GoldCTA
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    navigate('/signup');
+                  }}
+                >
+                  Join VIP
+                </GoldCTA>
+                <Button
+                  fullWidth
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    navigate('/login');
+                  }}
+                  sx={{
+                    py: 1.4,
+                    textTransform: 'uppercase',
+                    fontWeight: 700,
+                    letterSpacing: '0.14em',
+                    fontSize: '0.78rem',
+                    color: INK_BODY,
+                    bgcolor: 'transparent',
+                    border: '1.5px solid rgba(182, 138, 55, 0.35)',
+                    borderRadius: '10px',
+                    '&:hover': {
+                      bgcolor: 'rgba(182, 138, 55, 0.06)',
+                      borderColor: GOLD,
+                      color: GOLD_DEEP,
+                    },
+                  }}
+                >
+                  Sign In
+                </Button>
+              </Stack>
             ) : (
-              <Button
-                fullWidth
-                onClick={() => {
-                  setDrawerOpen(false);
-                  handleLogout();
-                }}
-                startIcon={<LogOut size={16} strokeWidth={2} />}
-                sx={{
-                  py: 1.4,
-                  textTransform: 'none',
-                  fontWeight: 600,
-                  color: '#B23A3A',
-                  bgcolor: 'transparent',
-                  border: '1.5px solid rgba(178, 58, 58, 0.4)',
-                  borderRadius: '10px',
-                  '&:hover': {
-                    bgcolor: 'rgba(178, 58, 58, 0.06)',
-                    borderColor: '#B23A3A',
-                  },
-                }}
-              >
-                Log Out
-              </Button>
+              <Stack spacing={1.25}>
+                <GoldCTA
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    navigate('/user/post-property');
+                  }}
+                >
+                  Post a Deal
+                </GoldCTA>
+                <Button
+                  fullWidth
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    handleLogout();
+                  }}
+                  startIcon={<LogOut size={16} strokeWidth={2} />}
+                  sx={{
+                    py: 1.4,
+                    textTransform: 'none',
+                    fontWeight: 600,
+                    color: '#B23A3A',
+                    bgcolor: 'transparent',
+                    border: '1.5px solid rgba(178, 58, 58, 0.4)',
+                    borderRadius: '10px',
+                    '&:hover': {
+                      bgcolor: 'rgba(178, 58, 58, 0.06)',
+                      borderColor: '#B23A3A',
+                    },
+                  }}
+                >
+                  Log Out
+                </Button>
+              </Stack>
             )}
           </Box>
         </Box>

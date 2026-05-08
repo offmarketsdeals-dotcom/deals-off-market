@@ -7,11 +7,9 @@ const FORM_DARK_2 = '#171819';
 
 const goldButtonShine = `linear-gradient(
   90deg,
-  #6B4F1B 0%,
-  #EFD58A 25%,
-  #8C6920 50%,
-  #F2DC92 75%,
-  #6B4F1B 100%
+  #B68A37 0%,
+  #F5DC9A 50%,
+  #B68A37 100%
 )`;
 
 const formatMoney = (val) => {

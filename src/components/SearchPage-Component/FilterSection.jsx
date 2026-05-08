@@ -22,11 +22,11 @@ const GOLD_DEEP = '#7B5A1F';
 
 const goldButtonShine = `linear-gradient(
   90deg,
-  #6B4F1B 0%,
-  #EFD58A 25%,
-  #8C6920 50%,
-  #F2DC92 75%,
-  #6B4F1B 100%
+  #8C6920 0%,
+  #F5DC9A 25%,
+  #B68A37 50%,
+  #F5DC9A 75%,
+  #8C6920 100%
 )`;
 
 const inputSx = {

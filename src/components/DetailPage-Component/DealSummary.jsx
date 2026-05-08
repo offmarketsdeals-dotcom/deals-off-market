@@ -5,8 +5,8 @@ const GOLD_HIGHLIGHT = '#EFD58A';
 const GOLD_BRIGHT = '#D9B45F';
 const GOLD = '#B68A37';
 const GOLD_DEEP = '#7B5A1F';
-const GREEN_BG = '#7FA876';
-const GREEN_DEEP = '#3D5C36';
+const GREEN_BG = '#1B5E20';
+const GREEN_DEEP = '#0A3E1C';
 
 const goldSurface = `linear-gradient(
   90deg,
@@ -135,7 +135,7 @@ const DealSummary = ({ price, arv, rent, rehab }) => {
             py: { xs: 1.5, sm: 2 },
             position: 'relative',
             zIndex: 1,
-            background: `linear-gradient(135deg, ${GREEN_BG} 0%, #6B9963 100%)`,
+            background: `linear-gradient(135deg, ${GREEN_BG} 0%, #155F1F 100%)`,
             borderTopRightRadius: { sm: '14px' },
             borderBottomRightRadius: { sm: '14px' },
             borderTopLeftRadius: { xs: '14px', sm: 0 },

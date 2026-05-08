@@ -4,7 +4,6 @@ import { useLocation } from 'react-router-dom';
 
 import Navbar from '../../layouts/Navbar';
 import HeroSection from '../../components/HomePage-Component/HeroSection';
-import StickySearchBar from '../../components/HomePage-Component/StickySearchBar';
 import DualAudienceSection from '../../components/HomePage-Component/DualAudienceSection';
 import SellerSocialProof from '../../components/HomePage-Component/SellerSocialProof';
 import SellerCTABand from '../../components/HomePage-Component/SellerCTABand';
@@ -14,6 +13,7 @@ import PopularSocietySection from '../../components/HomePage-Component/PopularSo
 import LuxuryHomeSection from '../../components/HomePage-Component/LuxuryHomeSection';
 import PremiumOfficeSection from '../../components/HomePage-Component/PremiumOfficeSection';
 import BrowseOffMarketSection from '../../components/HomePage-Component/BrowseOffMarketSection';
+import ServiceAreaMap from '../../components/HomePage-Component/ServiceAreaMap';
 import ClientTestimonialSection from '../../components/HomePage-Component/ClientTestimonialSection';
 import SubscribeSection from '../../components/HomePage-Component/SubscribeSection';
 
@@ -47,7 +47,6 @@ const Home = () => {
       }}
     >
       <Navbar />
-      <StickySearchBar revealAfter={600} />
 
       <HeroSection />
 
@@ -63,6 +62,9 @@ const Home = () => {
 
       {/* Seller CTA below listings */}
       <SellerCTABand />
+
+      {/* Embedded Google Map — service area */}
+      <ServiceAreaMap />
 
       <ClientTestimonialSection />
       <div ref={subscribeSectionRef}>

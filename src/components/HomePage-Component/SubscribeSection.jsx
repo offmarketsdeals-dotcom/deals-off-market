@@ -9,9 +9,13 @@ import {
   Typography,
 } from '@mui/material';
 import { Mail, Phone, ArrowRight } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-hot-toast';
+
 import ExpertCard from './ExpertCard';
 import SectionHeader from './SectionHeader';
 import ApiService from '../../api/api_service';
+import { useApp } from '../../context/AppContext';
 
 const PAGE_BG = '#F7F3E9';
 const GOLD_HIGHLIGHT = '#EFD58A';
@@ -23,11 +27,11 @@ const FORM_DARK_3 = '#0B0C0D';
 const formGradient = `linear-gradient(180deg, ${FORM_DARK_1} 0%, ${FORM_DARK_2} 60%, ${FORM_DARK_3} 100%)`;
 const goldButtonShine = `linear-gradient(
   90deg,
-  #6B4F1B 0%,
-  #EFD58A 25%,
-  #8C6920 50%,
-  #F2DC92 75%,
-  #6B4F1B 100%
+  #8C6920 0%,
+  #F5DC9A 25%,
+  #B68A37 50%,
+  #F5DC9A 75%,
+  #8C6920 100%
 )`;
 
 const formFieldSx = {
@@ -73,6 +77,9 @@ const FieldLabel = ({ children, required }) => (
 );
 
 const SubscribeSection = () => {
+  const navigate = useNavigate();
+  const { dispatch, isAuthenticated } = useApp();
+
   const [form, setForm] = useState({
     firstName: '',
     lastName: '',
@@ -89,24 +96,48 @@ const SubscribeSection = () => {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
+  // Real onboarding flow per client spec:
+  // 1. Hit /auth/lead-signup → creates user (random password emailed)
+  // 2. Set auth token + dispatch user → context now authenticated
+  // 3. Redirect to /user/buy-box so they complete preferences
+  // 4. Only after Buy Box save will deal alerts fire (handled by buybox controller)
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isAuthenticated) {
+      // Already a member — just send them to Buy Box
+      toast.success("You're already a member — set up your Buy Box.");
+      navigate('/user/buy-box');
+      return;
+    }
+    if (!form.firstName || !form.lastName || !form.email || !form.phone) {
+      setMessage({
+        type: 'error',
+        text: 'Please fill all four fields to claim your VIP access.',
+      });
+      setOpenSnackbar(true);
+      return;
+    }
     setLoading(true);
     setMessage(null);
     try {
-      await ApiService.contactUs(form);
-      setMessage({
-        type: 'success',
-        text: 'Thank you! You are on the VIP list.',
-      });
-      setForm({ firstName: '', lastName: '', email: '', phone: '' });
+      const response = await ApiService.leadSignup(form);
+      if (response?.data?.token) {
+        ApiService.client.setAuthToken(response.data.token);
+      }
+      const user = response?.data?.user;
+      if (user) {
+        dispatch({ type: 'SET_USER', payload: user });
+      }
       setSuccess(true);
-      setOpenSnackbar(true);
+      toast.success("Welcome — let's set up your Buy Box.");
+      // Brief moment for the success card animation, then redirect
+      setTimeout(() => navigate('/user/buy-box', { replace: true }), 900);
     } catch (err) {
-      setMessage({
-        type: 'error',
-        text: err?.message || 'Submission failed. Please try again.',
-      });
+      const text =
+        err?.statusCode === 409
+          ? "You're already a member — sign in instead."
+          : err?.message || 'Submission failed. Please try again.';
+      setMessage({ type: 'error', text });
       setOpenSnackbar(true);
     } finally {
       setLoading(false);
@@ -135,7 +166,7 @@ const SubscribeSection = () => {
                 p: { xs: 3, md: 4 },
                 borderRadius: '14px',
                 background:
-                  'linear-gradient(135deg, #7FA876 0%, #6B9963 100%)',
+                  'linear-gradient(135deg, #1B5E20 0%, #155F1F 100%)',
                 color: '#fff',
                 textAlign: 'center',
                 boxShadow:
@@ -144,8 +175,7 @@ const SubscribeSection = () => {
             >
               <Typography
                 sx={{
-                  fontFamily: '"Playfair Display", Georgia, serif',
-                  fontStyle: 'italic',
+                  fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
                   fontWeight: 700,
                   fontSize: '1.6rem',
                   mb: 0.75,

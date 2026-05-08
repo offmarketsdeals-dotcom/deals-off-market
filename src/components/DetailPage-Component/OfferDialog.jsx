@@ -25,11 +25,11 @@ const formGradient = `linear-gradient(180deg, ${FORM_DARK_1} 0%, ${FORM_DARK_2} 
 
 const goldButtonShine = `linear-gradient(
   90deg,
-  #6B4F1B 0%,
-  #EFD58A 25%,
-  #8C6920 50%,
-  #F2DC92 75%,
-  #6B4F1B 100%
+  #8C6920 0%,
+  #F5DC9A 25%,
+  #B68A37 50%,
+  #F5DC9A 75%,
+  #8C6920 100%
 )`;
 
 const goldText =
@@ -42,17 +42,21 @@ const formFieldSx = {
     borderRadius: '6px',
     fontSize: '0.95rem',
     transition: 'all 0.25s ease',
+    // Default: subtle, almost invisible border (only shows up on hover/focus)
     '& fieldset': {
-      borderColor: 'rgba(201, 161, 78, 0.32)',
+      borderColor: 'rgba(255, 255, 255, 0.08)',
+      borderWidth: '1px',
       transition: 'all 0.25s ease',
     },
     '&:hover fieldset': {
-      borderColor: 'rgba(232, 199, 122, 0.55)',
+      borderColor: 'rgba(239, 213, 138, 0.4)',
     },
+    // Focus state per client feedback: thin (1px) gold border that ONLY
+    // appears when the user clicks/focuses the field.
     '&.Mui-focused fieldset': {
       borderColor: GOLD_BRIGHT,
-      borderWidth: '1.5px',
-      boxShadow: '0 0 0 4px rgba(201, 161, 78, 0.14)',
+      borderWidth: '1px',
+      boxShadow: '0 0 0 3px rgba(201, 161, 78, 0.18)',
     },
   },
   '& .MuiInputBase-input': { py: 1.4, px: 1.5 },
@@ -209,8 +213,7 @@ const OfferDialog = ({ open, onClose, property }) => {
         <Box sx={{ mb: 3, position: 'relative', zIndex: 1 }}>
           <Typography
             sx={{
-              fontFamily: '"Playfair Display", Georgia, serif',
-              fontStyle: 'italic',
+              fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
               fontWeight: 700,
               fontSize: { xs: '1.8rem', sm: '2.1rem' },
               lineHeight: 1.05,

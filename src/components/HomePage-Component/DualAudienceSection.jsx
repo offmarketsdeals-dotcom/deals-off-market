@@ -21,11 +21,11 @@ const goldText =
   'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';
 const goldButtonShine = `linear-gradient(
   90deg,
-  #6B4F1B 0%,
-  #EFD58A 25%,
-  #8C6920 50%,
-  #F2DC92 75%,
-  #6B4F1B 100%
+  #8C6920 0%,
+  #F5DC9A 25%,
+  #B68A37 50%,
+  #F5DC9A 75%,
+  #8C6920 100%
 )`;
 
 const Bullet = ({ children, dark }) => (
@@ -93,8 +93,7 @@ const DualAudienceSection = () => {
           </Typography>
           <Typography
             sx={{
-              fontFamily: '"Playfair Display", Georgia, serif',
-              fontStyle: 'italic',
+              fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
               fontWeight: 700,
               fontSize: { xs: '2rem', md: '2.8rem' },
               lineHeight: 1.1,
@@ -130,24 +129,36 @@ const DualAudienceSection = () => {
             alignItems: 'stretch',
           }}
         >
-          {/* FOR BUYERS — light card */}
+          {/* FOR BUYERS — VIP card with stronger emphasis per client final feedback */}
           <Box
             sx={{
               position: 'relative',
               p: { xs: 3.5, sm: 4.5 },
               borderRadius: '18px',
-              bgcolor: 'rgba(255, 255, 255, 0.85)',
+              bgcolor: 'rgba(255, 255, 255, 0.92)',
               backdropFilter: 'blur(8px)',
-              border: '1px solid rgba(182, 138, 55, 0.22)',
+              border: '2px solid rgba(182, 138, 55, 0.55)',
               boxShadow:
-                '0 18px 40px -16px rgba(123, 90, 31, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+                '0 30px 60px -18px rgba(123, 90, 31, 0.4), 0 12px 28px -10px rgba(143, 100, 30, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.85)',
               transition: 'all 0.35s ease',
               display: 'flex',
               flexDirection: 'column',
+              '&::before': {
+                content: '""',
+                position: 'absolute',
+                inset: -3,
+                borderRadius: '20px',
+                background:
+                  'linear-gradient(135deg, rgba(239, 213, 138, 0.45) 0%, rgba(201, 161, 78, 0.2) 50%, rgba(239, 213, 138, 0.4) 100%)',
+                zIndex: -1,
+                filter: 'blur(8px)',
+                opacity: 0.85,
+              },
               '&:hover': {
-                transform: 'translateY(-4px)',
+                transform: 'translateY(-5px)',
                 boxShadow:
-                  '0 26px 55px -16px rgba(123, 90, 31, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+                  '0 40px 70px -18px rgba(123, 90, 31, 0.5), 0 16px 36px -10px rgba(143, 100, 30, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.85)',
+                borderColor: 'rgba(182, 138, 55, 0.75)',
               },
             }}
           >
@@ -181,8 +192,7 @@ const DualAudienceSection = () => {
 
             <Typography
               sx={{
-                fontFamily: '"Playfair Display", Georgia, serif',
-                fontStyle: 'italic',
+                fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
                 fontWeight: 700,
                 fontSize: { xs: '1.6rem', md: '1.85rem' },
                 color: INK_HEADING,
@@ -316,8 +326,7 @@ const DualAudienceSection = () => {
 
             <Typography
               sx={{
-                fontFamily: '"Playfair Display", Georgia, serif',
-                fontStyle: 'italic',
+                fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
                 fontWeight: 700,
                 fontSize: { xs: '1.6rem', md: '1.85rem' },
                 color: '#fff',

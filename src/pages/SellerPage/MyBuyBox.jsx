@@ -5,603 +5,1025 @@ import {
   TextField,
   Button,
   Chip,
-  FormControlLabel,
-  Radio,
-  RadioGroup,
-  MenuItem,
-  Select,
-  FormControl,
-  InputLabel,
-  Alert,
   IconButton,
-  CircularProgress
+  CircularProgress,
+  Collapse,
+  Switch,
+  Stack,
 } from '@mui/material';
-import { Close, Search, Add } from '@mui/icons-material';
 import { useJsApiLoader, Autocomplete } from '@react-google-maps/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import ApiService from '../../api/api_service';
 import { toast } from 'react-hot-toast';
+import {
+  MapPin,
+  Search,
+  X,
+  ChevronDown,
+  ChevronUp,
+  Mail,
+  MessageSquare,
+  Bell,
+  Sparkles,
+  CheckCircle2,
+  ArrowRight,
+} from 'lucide-react';
+
+import ApiService from '../../api/api_service';
+import { useApp } from '../../context/AppContext';
+
+const PAGE_BG = '#F7F3E9';
+const INK_HEADING = '#161616';
+const INK_BODY = '#3A3A3A';
+const INK_MUTED = '#7C786E';
+const GOLD_HIGHLIGHT = '#EFD58A';
+const GOLD_BRIGHT = '#D9B45F';
+const GOLD = '#B68A37';
+const GOLD_DEEP = '#7B5A1F';
+const GREEN_DEEP = '#0A3E1C';
+
+const goldText =
+  'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';
+const goldButtonShine = `linear-gradient(
+  90deg,
+  #8C6920 0%,
+  #F5DC9A 25%,
+  #B68A37 50%,
+  #F5DC9A 75%,
+  #8C6920 100%
+)`;
+const goldSurface = `linear-gradient(
+  90deg,
+  #8C6920 0%,
+  #EFD58A 25%,
+  #B68A37 50%,
+  #F2DC92 75%,
+  #6B4F1B 100%
+)`;
 
 const GOOGLE_API_KEY = 'AIzaSyCkIXrDkjM4CXGPTzOqG6NK_omT2htLMxM';
 const libraries = ['places'];
 
+const inputSx = {
+  '& .MuiOutlinedInput-root': {
+    bgcolor: '#fff',
+    borderRadius: '10px',
+    fontSize: '0.95rem',
+    '& fieldset': { borderColor: 'rgba(182, 138, 55, 0.22)' },
+    '&:hover fieldset': { borderColor: 'rgba(182, 138, 55, 0.4)' },
+    '&.Mui-focused fieldset': {
+      borderColor: GOLD_BRIGHT,
+      borderWidth: '1.5px',
+      boxShadow: '0 0 0 4px rgba(201, 161, 78, 0.12)',
+    },
+  },
+  '& .MuiInputBase-input': { py: 1.3, px: 1.75 },
+};
+
+const SectionLabel = ({ children, hint }) => (
+  <Box sx={{ mb: 1.5 }}>
+    <Typography
+      sx={{
+        fontSize: '0.78rem',
+        fontWeight: 700,
+        letterSpacing: '0.14em',
+        textTransform: 'uppercase',
+        color: GOLD_DEEP,
+      }}
+    >
+      {children}
+    </Typography>
+    {hint && (
+      <Typography sx={{ fontSize: '0.82rem', color: INK_MUTED, mt: 0.4 }}>
+        {hint}
+      </Typography>
+    )}
+  </Box>
+);
+
+const Pill = ({ active, onClick, children, fullWidth }) => (
+  <Box
+    onClick={onClick}
+    sx={{
+      display: 'inline-flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      px: 2,
+      py: 1,
+      borderRadius: '999px',
+      fontSize: '0.88rem',
+      fontWeight: 600,
+      cursor: 'pointer',
+      bgcolor: active ? 'rgba(182, 138, 55, 0.15)' : '#fff',
+      color: active ? GOLD_DEEP : INK_BODY,
+      border: active
+        ? '1.5px solid rgba(182, 138, 55, 0.55)'
+        : '1px solid rgba(182, 138, 55, 0.22)',
+      transition: 'all 0.2s ease',
+      userSelect: 'none',
+      flex: fullWidth ? 1 : 'none',
+      minWidth: 56,
+      '&:hover': {
+        bgcolor: active ? 'rgba(182, 138, 55, 0.2)' : 'rgba(182, 138, 55, 0.06)',
+        borderColor: 'rgba(182, 138, 55, 0.4)',
+      },
+    }}
+  >
+    {children}
+  </Box>
+);
+
+const Card = ({ children }) => (
+  <Box
+    sx={{
+      bgcolor: 'rgba(255, 255, 255, 0.85)',
+      backdropFilter: 'blur(6px)',
+      border: '1px solid rgba(182, 138, 55, 0.2)',
+      borderRadius: '14px',
+      p: { xs: 2.5, md: 3.5 },
+      boxShadow:
+        '0 6px 18px -8px rgba(123, 90, 31, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+      mb: 3,
+    }}
+  >
+    {children}
+  </Box>
+);
+
+const formatLocation = (location) => {
+  const { city, state, country } = location.address || {};
+  if (city && state) return `${city}, ${state}`;
+  if (state && country) return `${state}, ${country}`;
+  if (country) return country;
+  return 'Unknown location';
+};
+
 const BuyBox = () => {
   const queryClient = useQueryClient();
-  const [newLocation, setNewLocation] = useState('');
-  const [autocomplete, setAutocomplete] = useState(null);
+  const { user } = useApp();
+
+  // Core state
   const [locations, setLocations] = useState([]);
+  const [newLocationInput, setNewLocationInput] = useState('');
+  const [autocomplete, setAutocomplete] = useState(null);
   const [filters, setFilters] = useState({
     minPrice: '',
     maxPrice: '',
     propertyType: [],
-    beds: 'Any',
-    baths: 'Any',
+    beds: '',
+    baths: '',
     minSquareFeet: '',
     maxSquareFeet: '',
     minYearBuilt: '',
     maxYearBuilt: '',
-    status: ''
+    status: '',
   });
+  const [notif, setNotif] = useState({
+    email: true,
+    sms: false,
+    frequency: 'instant',
+  });
+  const [advancedOpen, setAdvancedOpen] = useState(false);
 
-  // Google Maps API loader
   const { isLoaded } = useJsApiLoader({
     googleMapsApiKey: GOOGLE_API_KEY,
     libraries,
   });
 
-  // Fetch existing buy box data
+  // Fetch property types
+  const { data: typesData } = useQuery({
+    queryKey: ['property-types'],
+    queryFn: () => ApiService.getAllHomeTypes(),
+  });
+  const propertyTypes = typesData?.data || [];
+
+  // Fetch existing buy box
   const { data: buyBoxData, isLoading: isLoadingBuyBox } = useQuery({
     queryKey: ['my-buy-box'],
     queryFn: () => ApiService.getMyBoxBuy(),
     retry: false,
   });
 
-  // Save buy box mutation
   const saveBuyBoxMutation = useMutation({
     mutationFn: (payload) => ApiService.saveMyBoxBuy(payload),
     onSuccess: () => {
-      toast.success('Buy box saved successfully!');
+      toast.success('Your Buy Box is live — deals will land in your inbox.');
       queryClient.invalidateQueries(['my-buy-box']);
     },
     onError: (error) => {
-      toast.error(error?.message || 'Failed to save buy box');
+      toast.error(error?.message || 'Failed to save Buy Box');
     },
   });
 
-  // Initialize filters and locations with existing data
+  // Hydrate from existing data
   useEffect(() => {
-    if (buyBoxData?.data) {
-      const data = buyBoxData.data;
+    if (buyBoxData?.data && !buyBoxData.data.not_found) {
+      const d = buyBoxData.data;
       setFilters({
-        minPrice: data.minPrice || '',
-        maxPrice: data.maxPrice || '',
-        propertyType: Array.isArray(data.propertyType) ? data.propertyType : (data.propertyType ? [data.propertyType] : []),
-        beds: data.beds ? `${data.beds}+` : 'Any',
-        baths: data.bath ? `${data.bath}+` : 'Any',
-        minSquareFeet: data.minSqFeet || '',
-        maxSquareFeet: data.maxSqFeet || '',
-        minYearBuilt: data.minYear || '',
-        maxYearBuilt: data.maxYear || '',
-        status: data.status || ''
+        minPrice: d.minPrice || '',
+        maxPrice: d.maxPrice || '',
+        propertyType: Array.isArray(d.propertyType)
+          ? d.propertyType
+          : d.propertyType
+          ? [d.propertyType]
+          : [],
+        beds: d.beds ? `${d.beds}` : '',
+        baths: d.bath ? `${d.bath}` : '',
+        minSquareFeet: d.minSqFeet || '',
+        maxSquareFeet: d.maxSqFeet || '',
+        minYearBuilt: d.minYear || '',
+        maxYearBuilt: d.maxYear || '',
+        status: d.status || '',
       });
-      setLocations(data.locations || []);
+      setLocations(d.locations || []);
+      if (d.notificationPrefs) {
+        setNotif({
+          email: d.notificationPrefs.email ?? true,
+          sms: d.notificationPrefs.sms ?? false,
+          frequency: d.notificationPrefs.frequency || 'instant',
+        });
+      }
     }
   }, [buyBoxData]);
 
-  const handleLocationRemove = (locationToRemove) => {
-    setLocations(prev => prev.filter(loc => loc !== locationToRemove));
-  };
+  // Handlers
+  const onPlaceChanged = () => {
+    if (!autocomplete) return;
+    const place = autocomplete.getPlace();
+    const components = place.address_components || [];
+    const city =
+      components.find((c) => c.types.includes('locality'))?.long_name ||
+      components.find((c) => c.types.includes('administrative_area_level_2'))
+        ?.long_name ||
+      '';
+    const country =
+      components.find((c) => c.types.includes('country'))?.long_name || '';
+    const state =
+      components.find((c) => c.types.includes('administrative_area_level_1'))
+        ?.long_name || '';
+    const loc = place.geometry?.location;
 
-  const handleAddLocation = () => {
-    if (newLocation.trim()) {
-      // Location will be added through Google Places API
-      setNewLocation('');
+    if (loc) {
+      const newLoc = {
+        type: 'Point',
+        coordinates: [loc.lng(), loc.lat()],
+        address: { city, country, state },
+      };
+      setLocations((prev) => [...prev, newLoc]);
+      toast.success('Location added');
     }
+    setNewLocationInput('');
   };
 
-  const handleFilterChange = (field, value) => {
-    setFilters(prev => ({ ...prev, [field]: value }));
-  };
+  const removeLocation = (index) =>
+    setLocations((prev) => prev.filter((_, i) => i !== index));
 
-  const handleClear = () => {
-    setFilters({
-      minPrice: '',
-      maxPrice: '',
-      propertyType: [],
-      beds: 'Any',
-      baths: 'Any',
-      minSquareFeet: '',
-      maxSquareFeet: '',
-      minYearBuilt: '',
-      maxYearBuilt: '',
-      status: ''
-    });
-    setLocations([]);
+  const updateField = (k, v) => setFilters((f) => ({ ...f, [k]: v }));
+
+  const togglePropertyType = (typeName) => {
+    setFilters((f) => ({
+      ...f,
+      propertyType: f.propertyType.includes(typeName)
+        ? f.propertyType.filter((t) => t !== typeName)
+        : [...f.propertyType, typeName],
+    }));
   };
 
   const handleSave = async () => {
-    // Transform filters to match API structure
     const payload = {
-      locations: locations,
-      minPrice: filters.minPrice ? parseInt(filters.minPrice) : null,
-      maxPrice: filters.maxPrice ? parseInt(filters.maxPrice) : null,
-      propertyType: filters.propertyType && filters.propertyType.length ? filters.propertyType : [],
-      beds: filters.beds !== 'Any' ? parseInt(filters.beds.replace('+', '')) : 0,
-      bath: filters.baths !== 'Any' ? parseInt(filters.baths.replace('+', '')) : 0,
-      minSqFeet: filters.minSquareFeet ? parseInt(filters.minSquareFeet) : null,
-      maxSqFeet: filters.maxSquareFeet ? parseInt(filters.maxSquareFeet) : null,
-      status: filters.status || null,
-      minYear: filters.minYearBuilt ? parseInt(filters.minYearBuilt) : null,
-      maxYear: filters.maxYearBuilt ? parseInt(filters.maxYearBuilt) : null
+      locations,
+      minPrice: filters.minPrice ? parseInt(filters.minPrice) : undefined,
+      maxPrice: filters.maxPrice ? parseInt(filters.maxPrice) : undefined,
+      propertyType: filters.propertyType.length ? filters.propertyType : [],
+      beds: filters.beds ? parseInt(filters.beds) : undefined,
+      bath: filters.baths ? parseInt(filters.baths) : undefined,
+      minSqFeet: filters.minSquareFeet
+        ? parseInt(filters.minSquareFeet)
+        : undefined,
+      maxSqFeet: filters.maxSquareFeet
+        ? parseInt(filters.maxSquareFeet)
+        : undefined,
+      minYear: filters.minYearBuilt ? parseInt(filters.minYearBuilt) : undefined,
+      maxYear: filters.maxYearBuilt ? parseInt(filters.maxYearBuilt) : undefined,
+      status: filters.status || undefined,
+      notificationPrefs: {
+        email: notif.email,
+        sms: notif.sms,
+        frequency: notif.frequency,
+      },
     };
-
-    // Remove null values (backend will handle them as "not set")
-    Object.keys(payload).forEach(key => {
-      if (payload[key] === null) {
-        delete payload[key];
-      }
+    Object.keys(payload).forEach((k) => {
+      if (payload[k] === undefined) delete payload[k];
     });
-
     try {
       await saveBuyBoxMutation.mutateAsync(payload);
-    } catch (error) {
-      console.error('Save error:', error);
-    }
-  };
-
-  // Google Places Autocomplete handler
-  const onPlaceChanged = () => {
-    if (autocomplete) {
-      const place = autocomplete.getPlace();
-      const address = place.formatted_address || '';
-      const components = place.address_components || [];
-      const city = components.find(c => c.types.includes('locality'))?.long_name || 
-                   components.find(c => c.types.includes('administrative_area_level_2'))?.long_name || '';
-      const country = components.find(c => c.types.includes('country'))?.long_name || '';
-      const state = components.find(c => c.types.includes('administrative_area_level_1'))?.long_name || '';
-      const location = place.geometry?.location;
-      
-      if (location) {
-        const coordinates = [location.lng(), location.lat()];
-        const locationObj = {
-          type: "Point",
-          coordinates: coordinates,
-          address: {
-            city: city,
-            country: country,
-            state: state
-          }
-        };
-        
-        // Add to locations array
-        setLocations(prev => [...prev, locationObj]);
-        toast.success('Location added successfully!');
-      }
-      
-      // Clear the input after adding
-      setNewLocation('');
-    }
-  };
-
-  const buttonOptions = ['Any', '1+', '2+', '3+', '4+', '5+'];
-
-  // Helper function to format location display
-  const formatLocationDisplay = (location) => {
-    const { city, state, country } = location.address;
-    
-    if (city && state) {
-      return `${city}, ${state}`;
-    } else if (state && country) {
-      return `${state}, ${country}`;
-    } else if (country) {
-      return country;
-    } else {
-      return 'Unknown location';
+    } catch (err) {
+      console.error('Save error:', err);
     }
   };
 
   if (isLoadingBuyBox) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 400 }}>
-        <CircularProgress />
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          minHeight: 400,
+        }}
+      >
+        <CircularProgress sx={{ color: GOLD }} />
       </Box>
     );
   }
 
+  const userFirstName = user?.firstName || (user?.name || '').split(' ')[0] || '';
+
   return (
-    <Box sx={{ maxWidth: 1000, mx: 'auto', p: 3, backgroundColor: "#fff", borderRadius: 2 }}>
-      {/* Header */}
-      <Typography variant="h5" sx={{ fontWeight: 600, mb: 1 }}>
-        My Buy Box
-      </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-        Update your location preference to limit deal alerts to areas you love
-      </Typography>
+    <Box sx={{ width: '100%', maxWidth: 920, mx: 'auto' }}>
+      {/* Hero header */}
+      <Box sx={{ mb: { xs: 3, md: 4 } }}>
+        <Typography
+          sx={{
+            fontSize: { xs: '0.74rem', md: '0.82rem' },
+            fontWeight: 700,
+            letterSpacing: '0.22em',
+            textTransform: 'uppercase',
+            color: GOLD,
+            mb: 1.25,
+          }}
+        >
+          {userFirstName ? `Welcome, ${userFirstName}` : 'VIP Buyer Setup'}
+        </Typography>
+        <Typography
+          component="h1"
+          sx={{
+            fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
+            fontWeight: 700,
+            fontSize: { xs: '2rem', sm: '2.4rem', md: '2.8rem' },
+            lineHeight: 1.1,
+            background: goldText,
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            backgroundClip: 'text',
+            mb: 1.25,
+            letterSpacing: '-0.015em',
+          }}
+        >
+          Get Deals That Match EXACTLY What You're Buying
+        </Typography>
+        <Typography
+          sx={{
+            color: INK_MUTED,
+            fontSize: { xs: '0.95rem', md: '1.02rem' },
+            lineHeight: 1.65,
+            maxWidth: 620,
+          }}
+        >
+          Off-market deals will be sent to you instantly — before they hit the
+          market.
+        </Typography>
+      </Box>
 
-      {/* Info Alert */}
-      <Alert 
-        severity="info" 
-        sx={{ 
-          mb: 3, 
-          backgroundColor: '#e3f2fd',
-          color: '#1565c0',
-          '& .MuiAlert-icon': { color: '#1565c0' }
-        }}
-      >
-        Stay within your Buy Box. Update it to receive alerts only for the deals you love.
-      </Alert>
-
-      {/* Add Locations Section */}
-      <Box sx={{ mb: 4 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
-          <Box sx={{ 
-            display: 'flex', 
-            alignItems: 'center', 
-            flex: 1,
-            border: '1px solid #e0e0e0',
-            borderRadius: 1,
+      {/* LOCATIONS */}
+      <Card>
+        <SectionLabel hint="Where are you actively buying? Add as many cities or markets as you want.">
+          Location
+        </SectionLabel>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            bgcolor: '#fff',
+            borderRadius: '10px',
+            border: '1px solid rgba(182, 138, 55, 0.22)',
             px: 2,
-            py: 1
-          }}>
+            py: 0.5,
+            height: 48,
+          }}
+        >
+          <Box sx={{ color: GOLD_DEEP, display: 'flex', flexShrink: 0 }}>
+            <MapPin size={16} strokeWidth={2.2} />
+          </Box>
+          <Box
+            sx={{
+              flex: 1,
+              minWidth: 0,
+              display: 'flex',
+              alignItems: 'center',
+              '& > div, & > div > div': {
+                width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+              },
+            }}
+          >
             {isLoaded ? (
               <Autocomplete
-                onLoad={ac => setAutocomplete(ac)}
+                onLoad={(ac) => setAutocomplete(ac)}
                 onPlaceChanged={onPlaceChanged}
               >
-                <TextField
-                  placeholder="State, County and City"
-                  variant="standard"
-                  size="small"
-                  value={newLocation}
-                  onChange={(e) => setNewLocation(e.target.value)}
-                  onKeyPress={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      handleAddLocation();
-                    }
-                  }}
-                  sx={{ 
-                    flex: 1,
-                    '& .MuiInput-underline:before': { borderBottom: 'none' },
-                    '& .MuiInput-underline:after': { borderBottom: 'none' },
-                    '& .MuiInput-underline:hover:not(.Mui-disabled):before': { borderBottom: 'none' }
-                  }}
-                  InputProps={{
-                    disableUnderline: true,
-                    sx: { fontSize: 14 }
+                <Box
+                  component="input"
+                  type="text"
+                  placeholder="State, county, or city..."
+                  value={newLocationInput}
+                  onChange={(e) => setNewLocationInput(e.target.value)}
+                  sx={{
+                    width: '100%',
+                    border: 'none',
+                    outline: 'none',
+                    bgcolor: 'transparent',
+                    fontSize: '0.95rem',
+                    fontWeight: 500,
+                    color: INK_HEADING,
+                    fontFamily: 'inherit',
+                    '&::placeholder': { color: INK_MUTED, fontWeight: 400 },
                   }}
                 />
               </Autocomplete>
             ) : (
-              <TextField
-                placeholder="State, County and City"
-                variant="standard"
-                size="small"
-                value={newLocation}
-                onChange={(e) => setNewLocation(e.target.value)}
-                onKeyPress={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    handleAddLocation();
-                  }
-                }}
-                sx={{ 
-                  flex: 1,
-                  '& .MuiInput-underline:before': { borderBottom: 'none' },
-                  '& .MuiInput-underline:after': { borderBottom: 'none' },
-                  '& .MuiInput-underline:hover:not(.Mui-disabled):before': { borderBottom: 'none' }
-                }}
-                InputProps={{
-                  disableUnderline: true,
-                  sx: { fontSize: 14 }
+              <Box
+                component="input"
+                type="text"
+                placeholder="State, county, or city..."
+                value={newLocationInput}
+                onChange={(e) => setNewLocationInput(e.target.value)}
+                sx={{
+                  width: '100%',
+                  border: 'none',
+                  outline: 'none',
+                  bgcolor: 'transparent',
+                  fontSize: '0.95rem',
+                  fontFamily: 'inherit',
+                  '&::placeholder': { color: INK_MUTED, fontWeight: 400 },
                 }}
               />
             )}
-            <IconButton size="small" onClick={handleAddLocation}>
-              <Search sx={{ fontSize: 18 }} />
-            </IconButton>
+          </Box>
+          <IconButton size="small" sx={{ color: GOLD_DEEP }}>
+            <Search size={16} strokeWidth={2.2} />
+          </IconButton>
+        </Box>
+
+        {locations.length > 0 && (
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 2 }}>
+            {locations.map((loc, i) => (
+              <Chip
+                key={i}
+                label={formatLocation(loc)}
+                onDelete={() => removeLocation(i)}
+                deleteIcon={<X size={14} strokeWidth={2.4} />}
+                sx={{
+                  bgcolor: 'rgba(182, 138, 55, 0.08)',
+                  color: GOLD_DEEP,
+                  fontWeight: 600,
+                  fontSize: '0.82rem',
+                  border: '1px solid rgba(182, 138, 55, 0.25)',
+                  '& .MuiChip-deleteIcon': {
+                    color: GOLD_DEEP,
+                    '&:hover': { color: '#B23A3A' },
+                  },
+                }}
+              />
+            ))}
+          </Box>
+        )}
+      </Card>
+
+      {/* PRICE + TYPE + BEDS — core */}
+      <Card>
+        <SectionLabel hint="The basics — set your price ceiling and the homes you want.">
+          Price · Type · Beds
+        </SectionLabel>
+
+        {/* Price */}
+        <Box sx={{ mb: 3 }}>
+          <Typography
+            sx={{
+              fontSize: '0.78rem',
+              fontWeight: 600,
+              color: INK_HEADING,
+              mb: 1,
+            }}
+          >
+            Price range
+          </Typography>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: '1fr auto 1fr',
+              alignItems: 'center',
+              gap: 1.5,
+            }}
+          >
+            <TextField
+              size="small"
+              placeholder="Min $"
+              type="number"
+              value={filters.minPrice}
+              onChange={(e) => updateField('minPrice', e.target.value)}
+              sx={inputSx}
+              fullWidth
+            />
+            <Typography sx={{ color: INK_MUTED, fontSize: '0.9rem' }}>—</Typography>
+            <TextField
+              size="small"
+              placeholder="Max $"
+              type="number"
+              value={filters.maxPrice}
+              onChange={(e) => updateField('maxPrice', e.target.value)}
+              sx={inputSx}
+              fullWidth
+            />
           </Box>
         </Box>
 
-        {/* Location Chips */}
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-          {/* Display existing locations from API */}
-          {locations.map((location, index) => (
-            <Chip
-              key={index}
-              label={formatLocationDisplay(location)}
-              onDelete={() => handleLocationRemove(location)}
-              deleteIcon={<Close />}
-              variant="outlined"
-              sx={{ 
-                fontSize: 13,
-                height: 32,
-                '& .MuiChip-deleteIcon': { fontSize: 16 }
+        {/* Property Type */}
+        <Box sx={{ mb: 3 }}>
+          <Typography
+            sx={{
+              fontSize: '0.78rem',
+              fontWeight: 600,
+              color: INK_HEADING,
+              mb: 1,
+            }}
+          >
+            Property type{' '}
+            <Box component="span" sx={{ color: INK_MUTED, fontWeight: 400 }}>
+              (multi-select)
+            </Box>
+          </Typography>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+            {propertyTypes.length === 0 ? (
+              <Typography sx={{ color: INK_MUTED, fontSize: '0.85rem' }}>
+                Loading types…
+              </Typography>
+            ) : (
+              propertyTypes.map((t) => (
+                <Pill
+                  key={t._id}
+                  active={filters.propertyType.includes(t.name)}
+                  onClick={() => togglePropertyType(t.name)}
+                >
+                  {t.name}
+                </Pill>
+              ))
+            )}
+          </Box>
+        </Box>
+
+        {/* Beds */}
+        <Box>
+          <Typography
+            sx={{
+              fontSize: '0.78rem',
+              fontWeight: 600,
+              color: INK_HEADING,
+              mb: 1,
+            }}
+          >
+            Beds (minimum)
+          </Typography>
+          <Box sx={{ display: 'flex', gap: 0.85, flexWrap: 'wrap' }}>
+            {['', '1', '2', '3', '4', '5', '6'].map((b) => (
+              <Pill
+                key={b || 'any'}
+                active={String(filters.beds) === String(b)}
+                onClick={() => updateField('beds', b)}
+              >
+                {b === '' ? 'Any' : `${b}+`}
+              </Pill>
+            ))}
+          </Box>
+        </Box>
+      </Card>
+
+      {/* ADVANCED — collapsible */}
+      <Card>
+        <Box
+          onClick={() => setAdvancedOpen((v) => !v)}
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            cursor: 'pointer',
+            color: INK_HEADING,
+            transition: 'color 0.2s ease',
+            '&:hover': { color: GOLD_DEEP },
+          }}
+        >
+          <Box>
+            <Typography
+              sx={{
+                fontSize: '0.78rem',
+                fontWeight: 700,
+                letterSpacing: '0.14em',
+                textTransform: 'uppercase',
+                color: GOLD_DEEP,
+                mb: 0.4,
+              }}
+            >
+              Advanced Filters
+            </Typography>
+            <Typography sx={{ fontSize: '0.85rem', color: INK_MUTED }}>
+              Optional — fine-tune deals further (size, year, status, baths).
+            </Typography>
+          </Box>
+          <Box sx={{ color: GOLD_DEEP, display: 'flex' }}>
+            {advancedOpen ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+          </Box>
+        </Box>
+
+        <Collapse in={advancedOpen} timeout={250} unmountOnExit>
+          <Box sx={{ mt: 3 }}>
+            {/* Baths */}
+            <Box sx={{ mb: 3 }}>
+              <Typography
+                sx={{
+                  fontSize: '0.78rem',
+                  fontWeight: 600,
+                  color: INK_HEADING,
+                  mb: 1,
+                }}
+              >
+                Baths (minimum)
+              </Typography>
+              <Box sx={{ display: 'flex', gap: 0.85, flexWrap: 'wrap' }}>
+                {['', '1', '2', '3', '4', '5', '6'].map((b) => (
+                  <Pill
+                    key={b || 'any'}
+                    active={String(filters.baths) === String(b)}
+                    onClick={() => updateField('baths', b)}
+                  >
+                    {b === '' ? 'Any' : `${b}+`}
+                  </Pill>
+                ))}
+              </Box>
+            </Box>
+
+            {/* Square feet */}
+            <Box sx={{ mb: 3 }}>
+              <Typography
+                sx={{
+                  fontSize: '0.78rem',
+                  fontWeight: 600,
+                  color: INK_HEADING,
+                  mb: 1,
+                }}
+              >
+                Square feet
+              </Typography>
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr auto 1fr',
+                  alignItems: 'center',
+                  gap: 1.5,
+                }}
+              >
+                <TextField
+                  size="small"
+                  placeholder="Min"
+                  type="number"
+                  value={filters.minSquareFeet}
+                  onChange={(e) => updateField('minSquareFeet', e.target.value)}
+                  sx={inputSx}
+                  fullWidth
+                />
+                <Typography sx={{ color: INK_MUTED, fontSize: '0.9rem' }}>—</Typography>
+                <TextField
+                  size="small"
+                  placeholder="Max"
+                  type="number"
+                  value={filters.maxSquareFeet}
+                  onChange={(e) => updateField('maxSquareFeet', e.target.value)}
+                  sx={inputSx}
+                  fullWidth
+                />
+              </Box>
+            </Box>
+
+            {/* Year built */}
+            <Box sx={{ mb: 3 }}>
+              <Typography
+                sx={{
+                  fontSize: '0.78rem',
+                  fontWeight: 600,
+                  color: INK_HEADING,
+                  mb: 1,
+                }}
+              >
+                Year built
+              </Typography>
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr auto 1fr',
+                  alignItems: 'center',
+                  gap: 1.5,
+                }}
+              >
+                <TextField
+                  size="small"
+                  placeholder="From"
+                  type="number"
+                  value={filters.minYearBuilt}
+                  onChange={(e) => updateField('minYearBuilt', e.target.value)}
+                  sx={inputSx}
+                  fullWidth
+                />
+                <Typography sx={{ color: INK_MUTED, fontSize: '0.9rem' }}>—</Typography>
+                <TextField
+                  size="small"
+                  placeholder="To"
+                  type="number"
+                  value={filters.maxYearBuilt}
+                  onChange={(e) => updateField('maxYearBuilt', e.target.value)}
+                  sx={inputSx}
+                  fullWidth
+                />
+              </Box>
+            </Box>
+
+            {/* Status */}
+            <Box>
+              <Typography
+                sx={{
+                  fontSize: '0.78rem',
+                  fontWeight: 600,
+                  color: INK_HEADING,
+                  mb: 1,
+                }}
+              >
+                Tenancy status
+              </Typography>
+              <Box sx={{ display: 'flex', gap: 0.85, flexWrap: 'wrap' }}>
+                {['', 'Vacant', 'Occupied', 'Either'].map((s) => (
+                  <Pill
+                    key={s || 'any'}
+                    active={(filters.status || '') === s}
+                    onClick={() => updateField('status', s)}
+                  >
+                    {s === '' ? 'Any' : s}
+                  </Pill>
+                ))}
+              </Box>
+            </Box>
+          </Box>
+        </Collapse>
+      </Card>
+
+      {/* NOTIFICATION PREFERENCES */}
+      <Card>
+        <SectionLabel hint="Decide how and how often we send you matching deals.">
+          Notification Preferences
+        </SectionLabel>
+
+        <Stack spacing={2}>
+          {/* Email */}
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 2,
+              p: 2,
+              borderRadius: '12px',
+              bgcolor: '#fff',
+              border: '1px solid rgba(182, 138, 55, 0.18)',
+            }}
+          >
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
+              <Box
+                sx={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: '10px',
+                  bgcolor: 'rgba(182, 138, 55, 0.1)',
+                  border: '1px solid rgba(182, 138, 55, 0.25)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: GOLD_DEEP,
+                  flexShrink: 0,
+                }}
+              >
+                <Mail size={18} strokeWidth={2} />
+              </Box>
+              <Box sx={{ minWidth: 0 }}>
+                <Typography sx={{ fontWeight: 700, fontSize: '0.95rem', color: INK_HEADING }}>
+                  Email alerts
+                </Typography>
+                <Typography sx={{ fontSize: '0.8rem', color: INK_MUTED }}>
+                  Recommended — most reliable channel.
+                </Typography>
+              </Box>
+            </Box>
+            <Switch
+              checked={notif.email}
+              onChange={(e) => setNotif((n) => ({ ...n, email: e.target.checked }))}
+              sx={{
+                '& .MuiSwitch-switchBase.Mui-checked': {
+                  color: GOLD_BRIGHT,
+                  '&:hover': { bgcolor: 'rgba(217, 180, 95, 0.08)' },
+                  '& + .MuiSwitch-track': { bgcolor: GOLD_BRIGHT },
+                },
               }}
             />
-          ))}
-        </Box>
-      </Box>
+          </Box>
 
-      {/* Price Range */}
-      <Box sx={{ mb: 3 }}>
-        <Typography variant="body2" sx={{ mb: 2, fontWeight: 500 }}>
-          Price range
-        </Typography>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <TextField
-            placeholder="0"
-            variant="outlined"
-            size="small"
-            value={filters.minPrice}
-            onChange={(e) => handleFilterChange('minPrice', e.target.value)}
-            sx={{ width: 120 }}
-            InputProps={{ sx: { fontSize: 13 } }}
-          />
-          <Typography variant="body2" color="text.secondary">-</Typography>
-          <TextField
-            placeholder="Any"
-            variant="outlined"
-            size="small"
-            value={filters.maxPrice}
-            onChange={(e) => handleFilterChange('maxPrice', e.target.value)}
-            sx={{ width: 120 }}
-            InputProps={{ sx: { fontSize: 13 } }}
-          />
-        </Box>
-      </Box>
-
-      {/* Property Type */}
-      <Box sx={{ display: 'flex', gap: 4, mb: 3, flexWrap: 'wrap' }}>
-        <Box sx={{ flex: '1 1 300px' }}>
-          <Typography variant="body2" sx={{ mb: 2, fontWeight: 500 }}>
-            Property type
-          </Typography>
-          <FormControl fullWidth size="small">
-            <InputLabel sx={{ fontSize: 13 }}>Select property type</InputLabel>
-            <Select
-              multiple
-              value={filters.propertyType}
-              onChange={(e) => handleFilterChange('propertyType', e.target.value)}
-              label="Select property type"
-              sx={{ fontSize: 13 }}
-              renderValue={(selected) => (
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                  {selected.map((value) => (
-                    <Chip key={value} label={value} size="small" />
-                  ))}
+          {/* SMS */}
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 2,
+              p: 2,
+              borderRadius: '12px',
+              bgcolor: '#fff',
+              border: '1px solid rgba(182, 138, 55, 0.18)',
+            }}
+          >
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
+              <Box
+                sx={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: '10px',
+                  bgcolor: 'rgba(182, 138, 55, 0.1)',
+                  border: '1px solid rgba(182, 138, 55, 0.25)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: GOLD_DEEP,
+                  flexShrink: 0,
+                }}
+              >
+                <MessageSquare size={18} strokeWidth={2} />
+              </Box>
+              <Box sx={{ minWidth: 0 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                  <Typography sx={{ fontWeight: 700, fontSize: '0.95rem', color: INK_HEADING }}>
+                    SMS alerts
+                  </Typography>
+                  <Box
+                    sx={{
+                      px: 0.85,
+                      py: 0.15,
+                      borderRadius: '999px',
+                      background: goldSurface,
+                      color: '#1A1408',
+                      fontSize: '0.6rem',
+                      fontWeight: 800,
+                      letterSpacing: '0.1em',
+                      textShadow: '0 1px 0 rgba(255,255,255,0.25)',
+                    }}
+                  >
+                    VIP
+                  </Box>
                 </Box>
-              )}
-            >
-              <MenuItem value="Single Family">Single Family</MenuItem>
-              <MenuItem value="Multi Family">Multi Family</MenuItem>
-              <MenuItem value="Condos">Condos</MenuItem>
-              <MenuItem value="Land">Land</MenuItem>
-            </Select>
-          </FormControl>
-        </Box>
-      </Box>
-
-      {/* Beds */}
-      <Box sx={{ mb: 3 }}>
-        <Typography variant="body2" sx={{ mb: 2, fontWeight: 500 }}>
-          Beds
-        </Typography>
-        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-          {buttonOptions.map((option) => (
-            <Button
-              key={option}
-              variant={filters.beds === option ? "contained" : "outlined"}
-              size="small"
-              onClick={() => handleFilterChange('beds', option)}
+                <Typography sx={{ fontSize: '0.8rem', color: INK_MUTED }}>
+                  Get text notifications the moment a matching deal lists.
+                </Typography>
+              </Box>
+            </Box>
+            <Switch
+              checked={notif.sms}
+              onChange={(e) => setNotif((n) => ({ ...n, sms: e.target.checked }))}
               sx={{
-                minWidth: 60,
-                height: 36,
-                fontSize: 13,
-                textTransform: 'none',
-                ...(filters.beds === option ? {
-                  backgroundColor: 'primary.main',
-                  color: 'white'
-                } : {
-                  borderColor: '#e0e0e0',
-                  color: 'text.primary'
-                })
+                '& .MuiSwitch-switchBase.Mui-checked': {
+                  color: GOLD_BRIGHT,
+                  '&:hover': { bgcolor: 'rgba(217, 180, 95, 0.08)' },
+                  '& + .MuiSwitch-track': { bgcolor: GOLD_BRIGHT },
+                },
               }}
-            >
-              {option}
-            </Button>
-          ))}
-        </Box>
-      </Box>
+            />
+          </Box>
 
-      {/* Baths */}
-      <Box sx={{ mb: 3 }}>
-        <Typography variant="body2" sx={{ mb: 2, fontWeight: 500 }}>
-          Baths
-        </Typography>
-        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-          {buttonOptions.map((option) => (
-            <Button
-              key={option}
-              variant={filters.baths === option ? "contained" : "outlined"}
-              size="small"
-              onClick={() => handleFilterChange('baths', option)}
-              sx={{
-                minWidth: 60,
-                height: 36,
-                fontSize: 13,
-                textTransform: 'none',
-                ...(filters.baths === option ? {
-                  backgroundColor: 'primary.main',
-                  color: 'white'
-                } : {
-                  borderColor: '#e0e0e0',
-                  color: 'text.primary'
-                })
-              }}
-            >
-              {option}
-            </Button>
-          ))}
-        </Box>
-      </Box>
-
-      {/* Square Feet */}
-      <Box sx={{ mb: 3 }}>
-        <Typography variant="body2" sx={{ mb: 2, fontWeight: 500 }}>
-          Square Feet
-        </Typography>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <TextField
-            placeholder="0"
-            variant="outlined"
-            size="small"
-            value={filters.minSquareFeet}
-            onChange={(e) => handleFilterChange('minSquareFeet', e.target.value)}
-            sx={{ width: 120 }}
-            InputProps={{ sx: { fontSize: 13 } }}
-          />
-          <Typography variant="body2" color="text.secondary">-</Typography>
-          <TextField
-            placeholder="Any"
-            variant="outlined"
-            size="small"
-            value={filters.maxSquareFeet}
-            onChange={(e) => handleFilterChange('maxSquareFeet', e.target.value)}
-            sx={{ width: 120 }}
-            InputProps={{ sx: { fontSize: 13 } }}
-          />
-        </Box>
-      </Box>
-
-      {/* Year Built */}
-      <Box sx={{ mb: 3 }}>
-        <Typography variant="body2" sx={{ mb: 2, fontWeight: 500 }}>
-          Year Built
-        </Typography>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <TextField
-            placeholder="0"
-            variant="outlined"
-            size="small"
-            value={filters.minYearBuilt}
-            onChange={(e) => handleFilterChange('minYearBuilt', e.target.value)}
-            sx={{ width: 120 }}
-            InputProps={{ sx: { fontSize: 13 } }}
-          />
-          <Typography variant="body2" color="text.secondary">-</Typography>
-          <TextField
-            placeholder="Any"
-            variant="outlined"
-            size="small"
-            value={filters.maxYearBuilt}
-            onChange={(e) => handleFilterChange('maxYearBuilt', e.target.value)}
-            sx={{ width: 120 }}
-            InputProps={{ sx: { fontSize: 13 } }}
-          />
-        </Box>
-      </Box>
-
-      {/* Status */}
-      <Box sx={{ mb: 4 }}>
-        <Typography variant="body2" sx={{ mb: 2, fontWeight: 500 }}>
-          Status
-        </Typography>
-        <RadioGroup
-          row
-          value={filters.status}
-          onChange={(e) => handleFilterChange('status', e.target.value)}
-          sx={{ gap: 3 }}
-        >
-          <FormControlLabel
-            value="Vacant"
-            control={<Radio size="small" />}
-            label="Vacant"
-            sx={{ 
-              '& .MuiFormControlLabel-label': { fontSize: 14 },
-              border: '1px solid #e0e0e0',
-              borderRadius: 1,
-              px: 2,
-              py: 0.5,
-              m: 0,
-              minWidth: 100,
-              justifyContent: 'center'
+          {/* Frequency */}
+          <Box
+            sx={{
+              p: 2,
+              borderRadius: '12px',
+              bgcolor: '#fff',
+              border: '1px solid rgba(182, 138, 55, 0.18)',
             }}
-          />
-          <FormControlLabel
-            value="Occupied"
-            control={<Radio size="small" />}
-            label="Occupied"
-            sx={{ 
-              '& .MuiFormControlLabel-label': { fontSize: 14 },
-              border: '1px solid #e0e0e0',
-              borderRadius: 1,
-              px: 2,
-              py: 0.5,
-              m: 0,
-              minWidth: 100,
-              justifyContent: 'center'
-            }}
-          />
-          <FormControlLabel
-            value="Either"
-            control={<Radio size="small" />}
-            label="Either"
-            sx={{ 
-              '& .MuiFormControlLabel-label': { fontSize: 14 },
-              border: '1px solid #e0e0e0',
-              borderRadius: 1,
-              px: 2,
-              py: 0.5,
-              m: 0,
-              minWidth: 100,
-              justifyContent: 'center'
-            }}
-          />
-        </RadioGroup>
-      </Box>
+          >
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1.5 }}>
+              <Box
+                sx={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: '10px',
+                  bgcolor: 'rgba(182, 138, 55, 0.1)',
+                  border: '1px solid rgba(182, 138, 55, 0.25)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: GOLD_DEEP,
+                  flexShrink: 0,
+                }}
+              >
+                <Bell size={18} strokeWidth={2} />
+              </Box>
+              <Box>
+                <Typography sx={{ fontWeight: 700, fontSize: '0.95rem', color: INK_HEADING }}>
+                  Frequency
+                </Typography>
+                <Typography sx={{ fontSize: '0.8rem', color: INK_MUTED }}>
+                  How often we deliver matching deals.
+                </Typography>
+              </Box>
+            </Box>
+            <Box sx={{ display: 'flex', gap: 1 }}>
+              {[
+                { v: 'instant', l: 'Instant' },
+                { v: 'daily', l: 'Daily Digest' },
+                { v: 'weekly', l: 'Weekly Summary' },
+              ].map((opt) => (
+                <Pill
+                  key={opt.v}
+                  active={notif.frequency === opt.v}
+                  onClick={() => setNotif((n) => ({ ...n, frequency: opt.v }))}
+                  fullWidth
+                >
+                  {opt.l}
+                </Pill>
+              ))}
+            </Box>
+          </Box>
+        </Stack>
+      </Card>
 
-      {/* Action Buttons */}
-      <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, pt: 2 }}>
+      {/* Save CTA + Trust lines */}
+      <Box sx={{ mt: 4, mb: 2 }}>
         <Button
-          variant="outlined"
-          onClick={handleClear}
-          sx={{
-            textTransform: 'none',
-            fontSize: 14,
-            px: 3,
-            py: 1,
-            borderColor: '#e0e0e0',
-            color: 'text.primary',
-            '&:hover': {
-              borderColor: '#c0c0c0',
-              backgroundColor: '#f5f5f5'
-            }
-          }}
-        >
-          Clear
-        </Button>
-        <Button
-          variant="contained"
+          fullWidth
           onClick={handleSave}
           disabled={saveBuyBoxMutation.isPending}
+          endIcon={<ArrowRight size={18} strokeWidth={2.2} />}
           sx={{
+            position: 'relative',
+            overflow: 'hidden',
+            py: 2,
+            fontSize: '1.05rem',
+            fontWeight: 700,
+            letterSpacing: '0.05em',
             textTransform: 'none',
-            fontSize: 14,
-            px: 3,
-            py: 1,
-            backgroundColor: 'primary.main',
+            color: '#1B1408',
+            background: goldButtonShine,
+            borderRadius: '10px',
+            border: '1px solid rgba(255, 235, 165, 0.55)',
+            boxShadow:
+              '0 16px 32px -8px rgba(143, 100, 30, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.55)',
+            transition: 'all 0.25s ease',
+            '&::after': {
+              content: '""',
+              position: 'absolute',
+              top: 0,
+              left: '-50%',
+              width: '40%',
+              height: '100%',
+              background:
+                'linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.4) 50%, transparent 100%)',
+              transform: 'skewX(-20deg)',
+              transition: 'left 0.7s ease',
+            },
             '&:hover': {
-              backgroundColor: 'primary.dark'
-            }
+              background: goldButtonShine,
+              transform: 'translateY(-1px)',
+              '&::after': { left: '120%' },
+            },
+            '&.Mui-disabled': { opacity: 0.7, color: '#1B1408' },
           }}
         >
-          {saveBuyBoxMutation.isPending ? (
-            <CircularProgress size={20} color="inherit" />
-          ) : (
-            'Save Buy Box'
-          )}
+          {saveBuyBoxMutation.isPending ? 'Saving...' : 'Get My Deals Now'}
         </Button>
+
+        <Stack
+          spacing={0.75}
+          sx={{
+            mt: 2.5,
+            color: INK_MUTED,
+            fontSize: '0.82rem',
+            textAlign: 'center',
+          }}
+        >
+          <Box sx={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 0.75 }}>
+            <Sparkles size={14} color={GOLD} strokeWidth={2.2} />
+            <Typography sx={{ fontSize: 'inherit' }}>
+              Most deals are sold within <strong>24–48 hours</strong>.
+            </Typography>
+          </Box>
+          <Box sx={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 0.75 }}>
+            <CheckCircle2 size={14} color={GREEN_DEEP} strokeWidth={2.2} />
+            <Typography sx={{ fontSize: 'inherit' }}>
+              We only send deals that match your criteria — no spam.
+            </Typography>
+          </Box>
+        </Stack>
       </Box>
     </Box>
   );

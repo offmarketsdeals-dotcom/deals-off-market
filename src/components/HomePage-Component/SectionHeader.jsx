@@ -41,8 +41,7 @@ const SectionHeader = ({
       <Typography
         component="h2"
         sx={{
-          fontFamily: '"Playfair Display", Georgia, serif',
-          fontStyle: 'italic',
+          fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
           fontWeight: 700,
           fontSize: { xs: '1.85rem', sm: '2.25rem', md: '2.6rem' },
           lineHeight: 1.1,

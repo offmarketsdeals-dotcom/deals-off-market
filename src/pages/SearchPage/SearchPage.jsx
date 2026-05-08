@@ -435,8 +435,7 @@ const SearchPage = () => {
         <Typography
           component="h1"
           sx={{
-            fontFamily: '"Playfair Display", Georgia, serif',
-            fontStyle: 'italic',
+            fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
             fontWeight: 700,
             fontSize: { xs: '2rem', sm: '2.6rem', md: '3rem' },
             lineHeight: 1.1,
@@ -573,13 +572,13 @@ const SearchPage = () => {
             gap: { xs: 0, md: 4 },
           }}
         >
-          {/* Sticky filter sidebar (desktop only) */}
+          {/* Sticky filter sidebar (desktop only) — top offset accounts for the 76px sticky navbar + breathing room */}
           <Box sx={{ display: { xs: 'none', md: 'block' } }}>
             <Box
               sx={{
                 position: 'sticky',
-                top: 24,
-                maxHeight: 'calc(100vh - 48px)',
+                top: 100,
+                maxHeight: 'calc(100vh - 124px)',
                 overflowY: 'auto',
                 pr: 0.5,
                 /* hide scrollbar visually */
@@ -653,8 +652,7 @@ const SearchPage = () => {
                 <Box>
                   <Typography
                     sx={{
-                      fontFamily: '"Playfair Display", Georgia, serif',
-                      fontStyle: 'italic',
+                      fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
                       fontWeight: 700,
                       fontSize: '1.5rem',
                       color: INK_HEADING,
@@ -708,6 +706,8 @@ const SearchPage = () => {
                         key={p._id}
                         id={p._id}
                         location={p.location?.address?.streetAddress}
+                        city={p.location?.address?.city}
+                        state={p.location?.address?.state}
                         rooms={p.bedrooms}
                         userId={p.user}
                         bathrooms={p.bathrooms}

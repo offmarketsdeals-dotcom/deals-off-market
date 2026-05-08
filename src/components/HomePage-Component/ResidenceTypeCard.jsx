@@ -49,15 +49,16 @@ const ResidenceTypeCard = ({ title, description, svgPath, onClick }) => {
       <Box
         className="rt-icon"
         sx={{
-          width: 56,
-          height: 56,
-          borderRadius: '12px',
+          width: 64,
+          height: 64,
+          borderRadius: '14px',
           bgcolor: 'rgba(182, 138, 55, 0.1)',
           border: '1px solid rgba(182, 138, 55, 0.2)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           mb: 2.25,
+          p: 1,
           position: 'relative',
           zIndex: 1,
           transition: 'transform 0.3s ease',
@@ -68,17 +69,21 @@ const ResidenceTypeCard = ({ title, description, svgPath, onClick }) => {
             component="img"
             src={svgPath}
             alt={title}
-            sx={{ width: 30, height: 30, filter: 'drop-shadow(0 1px 2px rgba(123, 90, 31, 0.2))' }}
+            sx={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'contain',
+              filter: 'drop-shadow(0 1px 2px rgba(123, 90, 31, 0.2))',
+            }}
           />
         ) : (
-          <Box sx={{ width: 30, height: 30, bgcolor: GOLD, borderRadius: '8px' }} />
+          <Box sx={{ width: '100%', height: '100%', bgcolor: GOLD, borderRadius: '8px' }} />
         )}
       </Box>
 
       <Typography
         sx={{
-          fontFamily: '"Playfair Display", Georgia, serif',
-          fontStyle: 'italic',
+          fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
           fontWeight: 700,
           fontSize: '1.2rem',
           color: INK_HEADING,
