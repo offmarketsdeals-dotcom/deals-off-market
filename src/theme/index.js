@@ -47,6 +47,15 @@ const theme = createTheme({
         },
       },
     },
+    MuiContainer: {
+      styleOverrides: {
+        maxWidthLg: {
+          '@media (min-width: 1200px)': {
+            maxWidth: 1400,
+          },
+        },
+      },
+    },
   },
 });
 

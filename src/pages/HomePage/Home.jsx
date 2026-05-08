@@ -1,10 +1,9 @@
-import { Box, Container } from '@mui/material';
+import { Box } from '@mui/material';
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 
 import Navbar from '../../layouts/Navbar';
 import HeroSection from '../../components/HomePage-Component/HeroSection';
-import HeroSearchForm from '../../components/HomePage-Component/HeroSearchForm';
 import StickySearchBar from '../../components/HomePage-Component/StickySearchBar';
 import DualAudienceSection from '../../components/HomePage-Component/DualAudienceSection';
 import SellerSocialProof from '../../components/HomePage-Component/SellerSocialProof';
@@ -51,21 +50,6 @@ const Home = () => {
       <StickySearchBar revealAfter={600} />
 
       <HeroSection />
-
-      {/* Search bar — overlaps hero edge ~50/50 for premium float effect, narrow & centered */}
-      <Box
-        sx={{
-          position: 'relative',
-          zIndex: 5,
-          mt: { xs: -7, md: -9 },
-          mb: { xs: 4, md: 6 },
-          px: 2,
-        }}
-      >
-        <Container maxWidth="lg">
-          <HeroSearchForm />
-        </Container>
-      </Box>
 
       <DualAudienceSection />
       <SellerSocialProof />

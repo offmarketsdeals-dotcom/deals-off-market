@@ -1,47 +1,67 @@
-import { Box, Container, Typography, Tabs, Tab, Button, Stack, Grid, Menu, MenuItem } from '@mui/material';
-import LocationOnIcon from '@mui/icons-material/LocationOn';
-import { useState, useEffect, useRef } from 'react';
-import Navbar from '../../layouts/Navbar';
-import SearchIcon from '@mui/icons-material/Search';
-import { popularProperties } from '../../data/data';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import FilterSection from '../../components/SearchPage-Component/FilterSection';
-import SearchPropertyCard from '../../components/SearchPage-Component/SearchPropertyCard';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import ApiService from '../../api/api_service';
-import { toast } from 'react-hot-toast';
-import { useJsApiLoader, Autocomplete } from '@react-google-maps/api';
-import Loader from '../../components/HomePage-Component/Loader';
-import Home2Svg from '../../assets/SVG/home2.svg';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Box,
+  Container,
+  Typography,
+  Button,
+  IconButton,
+  Drawer,
+  Menu,
+  MenuItem,
+  CircularProgress,
+} from '@mui/material';
+import {
+  Search as SearchIcon,
+  SlidersHorizontal,
+  ArrowUpDown,
+  X as CloseIcon,
+  Home,
+} from 'lucide-react';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
+import { useJsApiLoader, Autocomplete } from '@react-google-maps/api';
+import { toast } from 'react-hot-toast';
+
+import Navbar from '../../layouts/Navbar';
+import FilterSection from '../../components/SearchPage-Component/FilterSection';
+import PropertyCard from '../../components/HomePage-Component/PropertyCard';
+import ApiService from '../../api/api_service';
+
+const PAGE_BG = '#F7F3E9';
+const INK_HEADING = '#161616';
+const INK_BODY = '#3A3A3A';
+const INK_MUTED = '#7C786E';
+const GOLD_HIGHLIGHT = '#EFD58A';
+const GOLD_BRIGHT = '#D9B45F';
+const GOLD = '#B68A37';
+const GOLD_DEEP = '#7B5A1F';
+
+const goldText =
+  'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';
 
 const GOOGLE_API_KEY = 'AIzaSyCkIXrDkjM4CXGPTzOqG6NK_omT2htLMxM';
 const libraries = ['places'];
+const PAGE_SIZE = 12;
+
+const SORT_OPTIONS = [
+  { value: 'most_recent', label: 'Most Recent' },
+  { value: 'least_recent', label: 'Oldest First' },
+  { value: 'lowest_price', label: 'Price: Low to High' },
+  { value: 'highest_price', label: 'Price: High to Low' },
+];
 
 const SearchPage = () => {
-  document.title = "Search For Residences Near You";
   const [searchParams, setSearchParams] = useSearchParams();
-  const [activeTab, setActiveTab] = useState(0);
-  const [anchorEl, setAnchorEl] = useState(null);
-  const openMoreMenu = Boolean(anchorEl);
-  const page = parseInt(searchParams.get('page') || '1', 10);
-  const limit = parseInt(searchParams.get('limit') || '10', 10);
+  document.title = 'Search Off-Market Deals — OffMarket';
 
-  // Filter/search state (actual search state, from URL)
-  const [propertyType, setPropertyType] = useState(searchParams.get('propertyType') || '');
-  const [minPrice, setMinPrice] = useState(searchParams.get('minPrice') || '');
-  const [maxPrice, setMaxPrice] = useState(searchParams.get('maxPrice') || '');
-  const [minSize, setMinSize] = useState(searchParams.get('minSize') || '');
-  const [maxSize, setMaxSize] = useState(searchParams.get('maxSize') || '');
-  const [condition, setCondition] = useState(searchParams.get('condition') || '');
-  const [status, setStatus] = useState(searchParams.get('status') || '');
-  const [bedrooms, setBedrooms] = useState(searchParams.get('bedrooms') || '');
-  const [bathrooms, setBathrooms] = useState(searchParams.get('bathrooms') || '');
-  const [sort, setSort] = useState(searchParams.get('sort') || 'most_recent');
-  const [search, setSearch] = useState(searchParams.get('search') || '');
+  // ----- URL-driven state -----
+  const search = searchParams.get('search') || '';
+  const longitude = searchParams.get('longitude') || '';
+  const latitude = searchParams.get('latitude') || '';
+  const sort = searchParams.get('sort') || 'most_recent';
 
-  // Local draft state for filter panel
-  const [filterDraft, setFilterDraft] = useState({
+  // Filter state — kept in component, synced to URL on apply
+  const [filters, setFilters] = useState({
     propertyType: searchParams.get('propertyType') || '',
     minPrice: searchParams.get('minPrice') || '',
     maxPrice: searchParams.get('maxPrice') || '',
@@ -53,243 +73,18 @@ const SearchPage = () => {
     bathrooms: searchParams.get('bathrooms') || '',
   });
 
-  // Property types for dropdown
-  const { data: propertyTypesData } = useQuery({
-    queryKey: ['property-types'],
-    queryFn: () => ApiService.getAllHomeTypes(),
-  });
-  const propertyTypes = propertyTypesData?.data || [];
+  // Search input state (debounced into URL)
+  const [searchInput, setSearchInput] = useState(search);
 
-  // Compose params for API
-  const apiParams = {
-    page,
-    limit,
-    propertyType,
-    minPrice,
-    maxPrice,
-    minSize,
-    maxSize,
-    condition, // Restored - condition filter now impacts search results
-    status,
-    bedrooms,
-    bathrooms,
-    sort,
-    search,
-  };
+  // Mobile filter drawer
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
-  // Fetch properties with filters
-  const { data, isLoading, isError, error } = useQuery({
-    queryKey: ['search-properties', apiParams],
-    queryFn: () => ApiService.searchProperties(apiParams),
-    keepPreviousData: true,
-  });
-  const properties = data?.data || [];
-  const meta = data?.meta || { count: 0, pages: 1 };
+  // Sort menu
+  const [sortAnchor, setSortAnchor] = useState(null);
 
-  // Handlers for filter changes (update only filterDraft)
-  const handlePropertyTypeChange = (e) => setFilterDraft(d => ({ ...d, propertyType: e.target.value }));
-  const handleMinPriceChange = (e) => setFilterDraft(d => ({ ...d, minPrice: e.target.value }));
-  const handleMaxPriceChange = (e) => setFilterDraft(d => ({ ...d, maxPrice: e.target.value }));
-  const handleMinSizeChange = (e) => setFilterDraft(d => ({ ...d, minSize: e.target.value }));
-  const handleMaxSizeChange = (e) => setFilterDraft(d => ({ ...d, maxSize: e.target.value }));
-  const handleConditionChange = (val) => {
-    // For radio buttons, always set the selected value
-    setFilterDraft(d => ({ 
-      ...d, 
-      condition: val 
-    }));
-  };
-  const handleStatusChange = (val) => setFilterDraft(d => ({ ...d, status: d.status === val ? '' : val }));
-  const handleBedroomsChange = (val) => setFilterDraft(d => ({ ...d, bedrooms: d.bedrooms === val ? '' : val }));
-  const handleBathroomsChange = (val) => setFilterDraft(d => ({ ...d, bathrooms: d.bathrooms === val ? '' : val }));
-
-  // Sort handlers
-  const handleSortOptionClick = (option) => {
-    setSort(option);
-    handleMoreMenuClose();
-  };
-
-  // Search input handler
-  const handleSearchInputChange = (e) => setSearch(e.target.value);
-
-  // Pagination
-  const handlePageChange = (newPage) => {
-    setSearchParams({
-      ...Object.fromEntries(searchParams.entries()),
-      page: newPage,
-    });
-  };
-
-  // Scroll to top on page change
+  // Keep filters synced on URL change (e.g., back/forward navigation)
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
-  }, [page]);
-
-  const handleTabChange = (event, newValue) => {
-    setActiveTab(newValue);
-  };
-
-  const handleMoreMenuClick = (event) => {
-    setAnchorEl(event.currentTarget);
-  };
-
-  const handleMoreMenuClose = () => {
-    setAnchorEl(null);
-  };
-
-  // Define responsive maxWidth for containers
-  const containerMaxWidth = { xs: '100%', sm: '600px', md: '900px', lg: '1200px', xl: '1600px' };
-
-  // Define common styles for input and select elements
-  const filterInputStyles = {
-    padding: '8px 12px',
-    border: '1px solid #ccc',
-    borderRadius: '4px',
-    fontSize: '0.9rem',
-    outline: 'none',
-  };
-
-  const filterSelectStyles = {
-    padding: '8px 12px',
-    border: '1px solid #ccc',
-    borderRadius: '4px',
-    fontSize: '0.9rem',
-    backgroundColor: '#fff',
-    cursor: 'pointer',
-    outline: 'none',
-  };
-
-  // Manual search/reset
-  const handleSearch = () => {
-    setSearchParams({
-      page: 1,
-      limit,
-      propertyType: filterDraft.propertyType,
-      minPrice: filterDraft.minPrice,
-      maxPrice: filterDraft.maxPrice,
-      minSize: filterDraft.minSize,
-      maxSize: filterDraft.maxSize,
-      condition: filterDraft.condition, // Restored - condition filter now impacts search results
-      status: filterDraft.status,
-      bedrooms: filterDraft.bedrooms === '6+' ? 6 : filterDraft.bedrooms,
-      bathrooms: filterDraft.bathrooms === '6+' ? 6 : filterDraft.bathrooms,
-      sort,
-      search,
-      ...(searchCoordinates ? { longitude: searchCoordinates[0], latitude: searchCoordinates[1] } : {}),
-    });
-  };
-
-  const handleReset = () => {
-    setFilterDraft({
-      propertyType: '',
-      minPrice: '',
-      maxPrice: '',
-      minSize: '',
-      maxSize: '',
-      condition: '',
-      status: '',
-      bedrooms: '',
-      bathrooms: '',
-    });
-    setSearchParams({ page: 1, limit });
-  };
-
-  const queryClient = useQueryClient();
-  // Fetch user's watchlist
-  const { data: watchlistData, refetch: refetchWatchlist } = useQuery({
-    queryKey: ['my-watchlist'],
-    queryFn: () => ApiService.getMyWatchlist(),
-  });
-  // Extract property IDs from watchlist
-  const likedPropertyIds = (watchlistData?.data || []).map(item => item.property?._id || item.property);
-  // Like handler
-  const handleLike = async (propertyId) => {
-    try {
-      await ApiService.updateWatchlist(propertyId);
-      // Check if property is already liked
-      if (likedPropertyIds.includes(propertyId)) {
-        toast.success('Removed from watchlist');
-      } else {
-        toast.success('Added to watchlist');
-      }
-      refetchWatchlist();
-      // Optionally, refetch properties if you want to update like counts
-      // queryClient.invalidateQueries(['search-properties']);
-    } catch (err) {
-      toast.error('Failed to update watchlist');
-    }
-  };
-
-  const { isLoaded } = useJsApiLoader({
-    googleMapsApiKey: GOOGLE_API_KEY,
-    libraries,
-  });
-  const [autocomplete, setAutocomplete] = useState(null);
-  const [searchCoordinates, setSearchCoordinates] = useState(null);
-  const debounceTimeout = useRef();
-
-  function extractAddressComponent(components, type) {
-    const comp = components.find(c => c.types.includes(type));
-    return comp ? comp.long_name : '';
-  }
-
-  // Debounced live search effect
-  useEffect(() => {
-    if (debounceTimeout.current) clearTimeout(debounceTimeout.current);
-    debounceTimeout.current = setTimeout(() => {
-      setPage(1);
-      setSearchParams(params => ({
-        ...params,
-        page: 1,
-        search,
-        sort,
-        ...(searchCoordinates ? { longitude: searchCoordinates[0], latitude: searchCoordinates[1] } : {}),
-      }));
-    }, 400);
-    return () => clearTimeout(debounceTimeout.current);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search, searchCoordinates, sort]);
-
-  const onPlaceChanged = () => {
-    if (autocomplete) {
-      const place = autocomplete.getPlace();
-      const address = place.formatted_address || '';
-      const components = place.address_components || [];
-      const city = extractAddressComponent(components, 'locality') || extractAddressComponent(components, 'administrative_area_level_2') || '';
-      const country = extractAddressComponent(components, 'country') || '';
-      const location = place.geometry?.location;
-      let coordinates = null;
-      if (location) {
-        coordinates = [location.lng(), location.lat()];
-      }
-      setSearch(address);
-      setSearchCoordinates(coordinates);
-      // Trigger search immediately on place select
-      setPage(1);
-      setSearchParams(params => ({
-        ...params,
-        page: 1,
-        search: address,
-        ...(coordinates ? { longitude: coordinates[0], latitude: coordinates[1] } : {}),
-      }));
-    }
-  };
-
-  // When searchParams change, update state (for back/forward navigation)
-  useEffect(() => {
-    setPropertyType(searchParams.get('propertyType') || '');
-    setMinPrice(searchParams.get('minPrice') || '');
-    setMaxPrice(searchParams.get('maxPrice') || '');
-    setMinSize(searchParams.get('minSize') || '');
-    setMaxSize(searchParams.get('maxSize') || '');
-    setCondition(searchParams.get('condition') || '');
-    setStatus(searchParams.get('status') || '');
-    setBedrooms(searchParams.get('bedrooms') || '');
-    setBathrooms(searchParams.get('bathrooms') || '');
-    setSort(searchParams.get('sort') || 'most_recent');
-    setSearch(searchParams.get('search') || '');
-    // Sync filterDraft to URL state for UI
-    setFilterDraft({
+    setFilters({
       propertyType: searchParams.get('propertyType') || '',
       minPrice: searchParams.get('minPrice') || '',
       maxPrice: searchParams.get('maxPrice') || '',
@@ -300,309 +95,721 @@ const SearchPage = () => {
       bedrooms: searchParams.get('bedrooms') || '',
       bathrooms: searchParams.get('bathrooms') || '',
     });
-    // page and limit are handled above
+    setSearchInput(searchParams.get('search') || '');
   }, [searchParams]);
 
+  // Debounce search input → URL
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (searchInput !== search) {
+        const next = Object.fromEntries(searchParams.entries());
+        if (searchInput) next.search = searchInput;
+        else delete next.search;
+        setSearchParams(next, { replace: true });
+      }
+    }, 400);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchInput]);
+
+  // Property types (for filter dropdown)
+  const { data: typesData } = useQuery({
+    queryKey: ['property-types'],
+    queryFn: () => ApiService.getAllHomeTypes(),
+  });
+  const propertyTypes = typesData?.data || [];
+
+  // ----- Build query params -----
+  const queryParams = useMemo(() => {
+    const p = {
+      ...filters,
+      sort,
+      search,
+      limit: PAGE_SIZE,
+    };
+    if (longitude && latitude) {
+      p.longitude = longitude;
+      p.latitude = latitude;
+    }
+    // Strip empty values
+    Object.keys(p).forEach((k) => {
+      if (p[k] === '' || p[k] === null || p[k] === undefined) delete p[k];
+    });
+    if (p.bedrooms === '6+') p.bedrooms = 6;
+    if (p.bathrooms === '6+') p.bathrooms = 6;
+    return p;
+  }, [filters, sort, search, longitude, latitude]);
+
+  // ----- Infinite query -----
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading,
+    isError,
+    error,
+  } = useInfiniteQuery({
+    queryKey: ['search-properties', queryParams],
+    queryFn: ({ pageParam = 1 }) =>
+      ApiService.searchProperties({ ...queryParams, page: pageParam }),
+    getNextPageParam: (lastPage, allPages) => {
+      const totalPages =
+        lastPage?.pagination?.pages ?? lastPage?.meta?.pages ?? 1;
+      const fetchedPages = allPages.length;
+      return fetchedPages < totalPages ? fetchedPages + 1 : undefined;
+    },
+    keepPreviousData: false,
+  });
+
+  const allProperties = useMemo(
+    () => data?.pages?.flatMap((p) => p?.data || []) ?? [],
+    [data]
+  );
+  const totalCount =
+    data?.pages?.[0]?.pagination?.count ?? data?.pages?.[0]?.meta?.count ?? 0;
+
+  // ----- Watchlist -----
+  const { data: watchlistData, refetch: refetchWatchlist } = useQuery({
+    queryKey: ['my-watchlist'],
+    queryFn: () => ApiService.getMyWatchlist(),
+  });
+  const likedIds = (watchlistData?.data || []).map(
+    (it) => it.property?._id || it.property
+  );
+  const handleLike = async (propertyId, isLiked) => {
+    try {
+      await ApiService.updateWatchlist(propertyId);
+      toast.success(isLiked ? 'Removed from watchlist' : 'Added to watchlist');
+      refetchWatchlist();
+    } catch (err) {
+      if (!(err?.status === 401 || err?.status === 403)) {
+        toast.error('Failed to update watchlist');
+      }
+    }
+  };
+
+  // ----- Infinite scroll sentinel -----
+  const sentinelRef = useRef(null);
+  useEffect(() => {
+    if (!sentinelRef.current) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
+          fetchNextPage();
+        }
+      },
+      { rootMargin: '400px 0px' }
+    );
+    observer.observe(sentinelRef.current);
+    return () => observer.disconnect();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  // ----- Handlers -----
+  const updateFilter = (key, value) =>
+    setFilters((f) => ({ ...f, [key]: value }));
+
+  const applyFilters = () => {
+    const next = Object.fromEntries(searchParams.entries());
+    Object.entries(filters).forEach(([k, v]) => {
+      if (v === '' || v === null || v === undefined) {
+        delete next[k];
+      } else {
+        next[k] = v === '6+' ? 6 : v;
+      }
+    });
+    delete next.page;
+    setSearchParams(next, { replace: false });
+    setMobileFiltersOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const resetFilters = () => {
+    const empty = {
+      propertyType: '',
+      minPrice: '',
+      maxPrice: '',
+      minSize: '',
+      maxSize: '',
+      condition: '',
+      status: '',
+      bedrooms: '',
+      bathrooms: '',
+    };
+    setFilters(empty);
+    const next = {};
+    if (search) next.search = search;
+    if (sort && sort !== 'most_recent') next.sort = sort;
+    setSearchParams(next);
+    setMobileFiltersOpen(false);
+  };
+
+  const handleSortSelect = (value) => {
+    setSortAnchor(null);
+    const next = Object.fromEntries(searchParams.entries());
+    if (value === 'most_recent') delete next.sort;
+    else next.sort = value;
+    setSearchParams(next, { replace: true });
+  };
+
+  // ----- Google Places Autocomplete -----
+  const { isLoaded } = useJsApiLoader({
+    googleMapsApiKey: GOOGLE_API_KEY,
+    libraries,
+  });
+  const [autocomplete, setAutocomplete] = useState(null);
+  const onPlaceChanged = () => {
+    if (!autocomplete) return;
+    const place = autocomplete.getPlace();
+    const address = place.formatted_address || '';
+    const loc = place.geometry?.location;
+    const next = Object.fromEntries(searchParams.entries());
+    if (address) next.search = address;
+    if (loc) {
+      next.longitude = loc.lng();
+      next.latitude = loc.lat();
+    }
+    setSearchInput(address);
+    setSearchParams(next, { replace: false });
+  };
+
+  const sortLabel =
+    SORT_OPTIONS.find((o) => o.value === sort)?.label || 'Most Recent';
+
+  // ----- Render filter sidebar (used desktop + mobile drawer) -----
+  const filterPanel = (
+    <FilterSection
+      propertyType={filters.propertyType}
+      onPropertyTypeChange={(e) => updateFilter('propertyType', e.target.value)}
+      minPrice={filters.minPrice}
+      maxPrice={filters.maxPrice}
+      onMinPriceChange={(e) => updateFilter('minPrice', e.target.value)}
+      onMaxPriceChange={(e) => updateFilter('maxPrice', e.target.value)}
+      minSize={filters.minSize}
+      maxSize={filters.maxSize}
+      onMinSizeChange={(e) => updateFilter('minSize', e.target.value)}
+      onMaxSizeChange={(e) => updateFilter('maxSize', e.target.value)}
+      condition={filters.condition}
+      onConditionChange={(v) => updateFilter('condition', v)}
+      status={filters.status}
+      onStatusChange={(v) =>
+        updateFilter('status', filters.status === v ? '' : v)
+      }
+      bedrooms={filters.bedrooms}
+      onBedroomsChange={(v) =>
+        updateFilter('bedrooms', String(filters.bedrooms) === String(v) ? '' : v)
+      }
+      bathrooms={filters.bathrooms}
+      onBathroomsChange={(v) =>
+        updateFilter('bathrooms', String(filters.bathrooms) === String(v) ? '' : v)
+      }
+      propertyTypes={propertyTypes}
+      onApply={applyFilters}
+      onReset={resetFilters}
+    />
+  );
+
+  // ----- Search field -----
+  const inputBaseSx = {
+    width: '100%',
+    height: '100%',
+    display: 'block',
+    border: 'none',
+    outline: 'none',
+    fontSize: '0.92rem',
+    fontWeight: 500,
+    color: INK_HEADING,
+    bgcolor: 'transparent',
+    fontFamily: 'inherit',
+    p: 0,
+    '&::placeholder': { color: INK_MUTED, fontWeight: 400 },
+  };
+
+  const searchField = (
+    <Box
+      sx={{
+        position: 'relative',
+        flex: 1,
+        maxWidth: 480,
+        bgcolor: '#fff',
+        borderRadius: '999px',
+        border: '1px solid rgba(182, 138, 55, 0.22)',
+        boxShadow:
+          '0 4px 12px -6px rgba(123, 90, 31, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+        height: 48,
+        display: 'flex',
+        alignItems: 'center',
+        px: 2,
+        gap: 1,
+        transition: 'all 0.2s ease',
+        '&:focus-within': {
+          borderColor: GOLD_BRIGHT,
+          boxShadow:
+            '0 4px 12px -6px rgba(123, 90, 31, 0.2), 0 0 0 4px rgba(201, 161, 78, 0.12)',
+        },
+      }}
+    >
+      <Box sx={{ flexShrink: 0, display: 'flex', color: GOLD_DEEP }}>
+        <SearchIcon size={18} strokeWidth={2.2} />
+      </Box>
+
+      {/* Autocomplete renders a wrapping <div>; force it (and any wrapper) to flex-fill */}
+      <Box
+        sx={{
+          flex: 1,
+          minWidth: 0,
+          height: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          // Make the Autocomplete wrapper div fill the cell
+          '& > div, & > div > div': {
+            width: '100%',
+            height: '100%',
+            display: 'flex',
+            alignItems: 'center',
+          },
+        }}
+      >
+        {isLoaded ? (
+          <Autocomplete
+            onLoad={(ac) => setAutocomplete(ac)}
+            onPlaceChanged={onPlaceChanged}
+          >
+            <Box
+              component="input"
+              type="text"
+              placeholder="Address, city, neighborhood, zip..."
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              sx={inputBaseSx}
+            />
+          </Autocomplete>
+        ) : (
+          <Box
+            component="input"
+            type="text"
+            placeholder="Address, city, neighborhood, zip..."
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            sx={inputBaseSx}
+          />
+        )}
+      </Box>
+    </Box>
+  );
+
+  // ----- Result skeleton -----
+  const Skeleton = () => (
+    <Box
+      sx={{
+        height: 380,
+        borderRadius: '16px',
+        bgcolor: 'rgba(182, 138, 55, 0.08)',
+        animation: 'pulse 1.5s ease-in-out infinite',
+        '@keyframes pulse': {
+          '0%, 100%': { opacity: 0.6 },
+          '50%': { opacity: 0.3 },
+        },
+      }}
+    />
+  );
+
   return (
-    <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column' }}>
+    <Box sx={{ width: '100%', bgcolor: PAGE_BG, minHeight: '100vh' }}>
       <Navbar />
 
-    
-      <Box sx={{ pt: {xs:1,sm:5}, pb: 0, bgcolor: 'background.paper',height: 130 }}>
-        <Container maxWidth={false} sx={{ maxWidth: containerMaxWidth }}>
-          {/* Header Content */}
-          <Box sx={{ mb: {xs:2,sm:2}}}>
-          
-            
-            {/* Tabs and Results Section */}
-            <Box sx={{ 
-              display: 'flex', 
-              flexDirection: { xs: 'column', sm: 'row' },
-              justifyContent: { xs: 'flex-start', sm: 'flex-end' },
-              alignItems: { xs: 'flex-start', sm: 'center' },
-              gap: 2
-            }}>
-                <Typography variant="h4" component="h1" gutterBottom sx={{ fontWeight: 700, mb: 0,fontSize:{xs:24,sm:30} }}>
-              Search For  Residences Near You
-            </Typography>
-              {/* Buy/Sell Tabs */}
-              {/* <Tabs 
-                value={activeTab} 
-                onChange={handleTabChange}
-                sx={{
-                  '& .MuiTabs-indicator': {
-                    backgroundColor: 'primary.main',
-                    height: 3
-                  }
-                }}
-              >
-                <Tab 
-                  label="Buy" 
-                  sx={{ 
-                    fontWeight: 600,
-                    fontSize: { xs: '0.9rem', md: '1rem' },
-                    textTransform: 'none',
-                    color: activeTab === 0 ? 'primary.main' : 'text.secondary'
-                  }} 
-                />
-                <Tab 
-                  label="Sell" 
-                  sx={{ 
-                    fontWeight: 600,
-                    fontSize: { xs: '0.9rem', md: '1rem' },
-                    textTransform: 'none',
-                    color: activeTab === 1 ? 'primary.main' : 'text.secondary'
-                  }} 
-                />
-              </Tabs> */}
+      {/* Header */}
+      <Container maxWidth="lg" sx={{ pt: { xs: 4, md: 6 } }}>
+        <Typography
+          sx={{
+            fontSize: { xs: '0.75rem', md: '0.82rem' },
+            fontWeight: 700,
+            letterSpacing: '0.22em',
+            textTransform: 'uppercase',
+            color: GOLD,
+            mb: 1.25,
+          }}
+        >
+          Discover Off-Market Deals
+        </Typography>
+        <Typography
+          component="h1"
+          sx={{
+            fontFamily: '"Playfair Display", Georgia, serif',
+            fontStyle: 'italic',
+            fontWeight: 700,
+            fontSize: { xs: '2rem', sm: '2.6rem', md: '3rem' },
+            lineHeight: 1.1,
+            background: goldText,
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            backgroundClip: 'text',
+            mb: 3,
+            letterSpacing: '-0.015em',
+          }}
+        >
+          Find Your Next Investment
+        </Typography>
 
-              {/* Results Count and Map Button */}
-              <Box sx={{ flexGrow: 1 }} />
-              <Stack 
-                direction="row" 
-                spacing={2} 
-                alignItems="center"
-                sx={{ 
-                  width: { xs: '100%', sm: 'auto' }
-                }}
-              >
-                <Typography 
-                  variant="body1" 
-                  color="primary.main"
-                  sx={{ fontSize: { xs: '0.9rem', md: '1rem' } }}
-                >
-                  ({meta.count} results)
-                </Typography>
-                {/* <Button 
-                  variant="outlined" 
-                  endIcon={<LocationOnIcon />}
-                  sx={{ 
-                    textTransform: 'none',
-                    fontSize: { xs: '0.8rem', md: '0.9rem' },
-                    backgroundColor:"primary.main",
-                    color:"white",
-                    px: 2
-                  }}
-                >
-                  See on map
-                </Button> */}
-              </Stack>
-            </Box>
-          </Box>
-        </Container>
-      </Box>
-
-      <Box sx={{
-        bgcolor: '#D9D9D9',
-        py: 5, 
-        pb: 4, 
-      }}>
-        <Container maxWidth={false} sx={{ maxWidth: containerMaxWidth }}>
-          <Box sx={{
+        {/* Search + Sort + Mobile filter button */}
+        <Box
+          sx={{
             display: 'flex',
-            flexDirection: { xs: 'column', md: 'row' }, 
+            flexWrap: 'wrap',
             alignItems: 'center',
-            gap: 2,
-            justifyContent: 'space-between' 
-          }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', flexGrow: { xs: 1, md: 0.5 }, width: { xs: '100%', md: 'auto' }, position: 'relative', maxWidth: 400, minWidth: 300 }}>
-              {isLoaded ? (
-                <Autocomplete
-                  onLoad={ac => setAutocomplete(ac)}
-                  onPlaceChanged={onPlaceChanged}
-                >
-                  <input
-                    type="text"
-                    placeholder="Address, neighbourhood, city, Zip Code"
-                    value={search}
-                    onChange={handleSearchInputChange}
-                    style={{
-                      padding: '8px 12px',
-                      border: '1px solid #ccc',
-                      borderRadius: '4px',
-                      fontSize: '0.9rem',
-                      width: '400px',
-                      minWidth: '300px',
-                      maxWidth: '100%',
-                      outline: 'none',
-                      paddingRight: '30px',
-                    }}
-                  />
-                </Autocomplete>
-              ) : (
-                <input
-                  type="text"
-                  placeholder="Address, neighbourhood, city, Zip Code"
-                  value={search}
-                  onChange={handleSearchInputChange}
-                  style={{
-                    padding: '8px 12px',
-                    border: '1px solid #ccc',
-                    borderRadius: '4px',
-                    fontSize: '0.9rem',
-                    width: '400px',
-                    minWidth: '300px',
-                    maxWidth: '100%',
-                    outline: 'none',
-                    paddingRight: '30px',
+            gap: { xs: 1.25, md: 2 },
+            mb: { xs: 3, md: 4 },
+          }}
+        >
+          {searchField}
+
+          <Box sx={{ flexGrow: 1 }} />
+
+          {/* Sort dropdown */}
+          <Button
+            onClick={(e) => setSortAnchor(e.currentTarget)}
+            startIcon={<ArrowUpDown size={16} strokeWidth={2.2} />}
+            sx={{
+              textTransform: 'none',
+              fontWeight: 600,
+              fontSize: '0.88rem',
+              color: INK_HEADING,
+              bgcolor: '#fff',
+              border: '1px solid rgba(182, 138, 55, 0.22)',
+              borderRadius: '10px',
+              px: 2,
+              height: 48,
+              boxShadow:
+                '0 4px 12px -6px rgba(123, 90, 31, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+              '&:hover': {
+                bgcolor: '#fff',
+                borderColor: 'rgba(182, 138, 55, 0.4)',
+              },
+            }}
+          >
+            {sortLabel}
+          </Button>
+          <Menu
+            anchorEl={sortAnchor}
+            open={Boolean(sortAnchor)}
+            onClose={() => setSortAnchor(null)}
+            PaperProps={{
+              sx: {
+                mt: 1,
+                borderRadius: '12px',
+                border: '1px solid rgba(182, 138, 55, 0.2)',
+                bgcolor: 'rgba(247, 243, 233, 0.96)',
+                backdropFilter: 'blur(10px)',
+                boxShadow:
+                  '0 18px 40px -12px rgba(123, 90, 31, 0.25), 0 6px 16px -4px rgba(20, 18, 10, 0.15)',
+                py: 0.5,
+                minWidth: 220,
+              },
+            }}
+          >
+            {SORT_OPTIONS.map((opt) => (
+              <MenuItem
+                key={opt.value}
+                onClick={() => handleSortSelect(opt.value)}
+                selected={sort === opt.value}
+                sx={{
+                  fontSize: '0.88rem',
+                  py: 1.1,
+                  '&.Mui-selected': {
+                    bgcolor: 'rgba(182, 138, 55, 0.14)',
+                    color: GOLD_DEEP,
+                    fontWeight: 700,
+                    '&:hover': { bgcolor: 'rgba(182, 138, 55, 0.18)' },
+                  },
+                }}
+              >
+                {opt.label}
+              </MenuItem>
+            ))}
+          </Menu>
+
+          {/* Mobile filter button */}
+          <Button
+            onClick={() => setMobileFiltersOpen(true)}
+            startIcon={<SlidersHorizontal size={16} strokeWidth={2.2} />}
+            sx={{
+              display: { xs: 'inline-flex', md: 'none' },
+              textTransform: 'none',
+              fontWeight: 600,
+              fontSize: '0.88rem',
+              color: INK_HEADING,
+              bgcolor: '#fff',
+              border: '1px solid rgba(182, 138, 55, 0.22)',
+              borderRadius: '10px',
+              px: 2,
+              height: 48,
+              boxShadow:
+                '0 4px 12px -6px rgba(123, 90, 31, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+            }}
+          >
+            Filters
+          </Button>
+        </Box>
+
+        {/* Result count */}
+        <Typography
+          sx={{
+            fontSize: '0.88rem',
+            fontWeight: 600,
+            color: INK_MUTED,
+            mb: { xs: 2, md: 3 },
+          }}
+        >
+          {isLoading ? 'Searching…' : `${totalCount} ${totalCount === 1 ? 'deal' : 'deals'} found`}
+        </Typography>
+      </Container>
+
+      {/* Main grid: filters (sticky) + results. NOTE: do NOT set alignItems:'start' here — sticky needs the default grid stretch so the left track can be tall enough for the inner sticky element to scroll within. */}
+      <Container maxWidth="lg" sx={{ pb: { xs: 6, md: 10 } }}>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', md: '280px 1fr' },
+            gap: { xs: 0, md: 4 },
+          }}
+        >
+          {/* Sticky filter sidebar (desktop only) */}
+          <Box sx={{ display: { xs: 'none', md: 'block' } }}>
+            <Box
+              sx={{
+                position: 'sticky',
+                top: 24,
+                maxHeight: 'calc(100vh - 48px)',
+                overflowY: 'auto',
+                pr: 0.5,
+                /* hide scrollbar visually */
+                '&::-webkit-scrollbar': { width: '4px' },
+                '&::-webkit-scrollbar-thumb': {
+                  backgroundColor: 'rgba(182, 138, 55, 0.25)',
+                  borderRadius: '2px',
+                },
+              }}
+            >
+              {filterPanel}
+            </Box>
+          </Box>
+
+          {/* Results column */}
+          <Box sx={{ minWidth: 0 }}>
+            {isError ? (
+              <Box
+                sx={{
+                  py: 8,
+                  textAlign: 'center',
+                  color: 'error.main',
+                  fontSize: '0.95rem',
+                }}
+              >
+                {error?.message || 'Failed to load properties.'}
+              </Box>
+            ) : isLoading ? (
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: {
+                    xs: 'repeat(1, 1fr)',
+                    sm: 'repeat(2, 1fr)',
+                    lg: 'repeat(3, 1fr)',
+                  },
+                  gap: 3,
+                }}
+              >
+                {[...Array(PAGE_SIZE)].map((_, i) => (
+                  <Skeleton key={i} />
+                ))}
+              </Box>
+            ) : allProperties.length === 0 ? (
+              <Box
+                sx={{
+                  py: { xs: 8, md: 12 },
+                  textAlign: 'center',
+                  color: INK_MUTED,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: 2,
+                }}
+              >
+                <Box
+                  sx={{
+                    width: 80,
+                    height: 80,
+                    borderRadius: '50%',
+                    bgcolor: 'rgba(182, 138, 55, 0.1)',
+                    border: '1px solid rgba(182, 138, 55, 0.2)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: GOLD_DEEP,
                   }}
-                />
-              )}
-              <SearchIcon sx={{ position: 'absolute', right: 8, color: 'grey.500' }} />
-            </Box>
-            <Box sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 0, 
-              flexWrap: 'wrap',
-              justifyContent: { xs: 'center', md: 'flex-end' },
-              flexGrow: { xs: 0, md: 0.5 }
-            }}>
-              <Typography  sx={{ fontWeight: 500, mr: 1,fontSize:16 }}>Sort By:</Typography>
-              
-              <Button variant={sort === 'lowest_price' ? 'contained' : 'outlined'} size="small" onClick={() => handleSortOptionClick('lowest_price')} sx={{ color: 'text.primary', borderColor: '#888', textTransform: 'none', borderRadius: 0, borderRightColor: '#888' }}>Lowest Price</Button>
-              <Button variant={sort === 'most_recent' ? 'contained' : 'outlined'} size="small" onClick={() => handleSortOptionClick('most_recent')} sx={{ color: 'text.primary', borderColor: '#888', textTransform: 'none', borderRadius: 0, borderLeft: 'none' }}>Most Recent</Button>
-              <Button
-                variant={sort === 'more' ? 'contained' : 'outlined'}
-                size="small"
-                onClick={handleMoreMenuClick}
-                endIcon={<KeyboardArrowDownIcon />}
-                sx={{ 
-                  color: 'text.primary', 
-                  borderColor: '#888', 
-                  textTransform: 'none', 
-                  borderRadius: '0 4px 4px 0', 
-                   
-                }}
-              >
-                More
-              </Button>
-              <Menu
-                anchorEl={anchorEl}
-                open={openMoreMenu}
-                onClose={handleMoreMenuClose}
-                MenuListProps={{
-                  'aria-labelledby': 'more-button',
-                }}
-              >
-                
-                <MenuItem onClick={() => handleSortOptionClick('lowest_price')}>Lowest Price</MenuItem>
-                <MenuItem onClick={() => handleSortOptionClick('most_recent')}>Most Recent</MenuItem>
-                <MenuItem onClick={() => handleSortOptionClick('least_recent')}>Least Recent</MenuItem>
-              </Menu>
-            </Box>
-          </Box>
-        </Container>
-      </Box>
+                >
+                  <Home size={32} strokeWidth={1.5} />
+                </Box>
+                <Box>
+                  <Typography
+                    sx={{
+                      fontFamily: '"Playfair Display", Georgia, serif',
+                      fontStyle: 'italic',
+                      fontWeight: 700,
+                      fontSize: '1.5rem',
+                      color: INK_HEADING,
+                      mb: 0.5,
+                    }}
+                  >
+                    No deals match your filters
+                  </Typography>
+                  <Typography sx={{ fontSize: '0.92rem', color: INK_MUTED }}>
+                    Try widening your criteria or resetting filters.
+                  </Typography>
+                </Box>
+                <Button
+                  onClick={resetFilters}
+                  sx={{
+                    mt: 1,
+                    textTransform: 'none',
+                    color: GOLD_DEEP,
+                    fontWeight: 600,
+                    border: '1px solid rgba(182, 138, 55, 0.4)',
+                    borderRadius: '999px',
+                    px: 2.5,
+                    py: 1,
+                    '&:hover': {
+                      bgcolor: 'rgba(182, 138, 55, 0.06)',
+                      borderColor: GOLD,
+                    },
+                  }}
+                >
+                  Reset Filters
+                </Button>
+              </Box>
+            ) : (
+              <>
+                <Box
+                  sx={{
+                    display: 'grid',
+                    gridTemplateColumns: {
+                      xs: 'repeat(1, 1fr)',
+                      sm: 'repeat(2, 1fr)',
+                      lg: 'repeat(3, 1fr)',
+                    },
+                    gap: 3,
+                    mb: 4,
+                  }}
+                >
+                  {allProperties.map((p) => {
+                    const liked = likedIds.includes(p._id);
+                    return (
+                      <PropertyCard
+                        key={p._id}
+                        id={p._id}
+                        location={p.location?.address?.streetAddress}
+                        rooms={p.bedrooms}
+                        userId={p.user}
+                        bathrooms={p.bathrooms}
+                        area={p.area}
+                        price={p.price}
+                        image={p.images?.[p.mainPhotoIndex || 0]}
+                        liked={liked}
+                        onLike={() => handleLike(p._id, liked)}
+                        propertyStatus={p.propertyStatus}
+                        createdAt={p.createdAt}
+                        viewCount={p.totalViews}
+                      />
+                    );
+                  })}
+                </Box>
 
-      
-      <Box sx={{ pb: 2,backgroundColor:"#D9D9D9" }}> 
-        <Container maxWidth={false} sx={{ maxWidth: containerMaxWidth }}> 
-          <Box sx={{
+                {/* Sentinel + loading indicator */}
+                <Box
+                  ref={sentinelRef}
+                  sx={{
+                    py: 3,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    minHeight: 60,
+                  }}
+                >
+                  {isFetchingNextPage ? (
+                    <Box
+                      sx={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 1.25,
+                        color: GOLD_DEEP,
+                      }}
+                    >
+                      <CircularProgress size={18} sx={{ color: GOLD }} />
+                      <Typography sx={{ fontSize: '0.88rem', fontWeight: 600 }}>
+                        Loading more deals…
+                      </Typography>
+                    </Box>
+                  ) : !hasNextPage ? (
+                    <Typography
+                      sx={{
+                        fontSize: '0.85rem',
+                        color: INK_MUTED,
+                        fontStyle: 'italic',
+                      }}
+                    >
+                      You've reached the end — that's all the deals.
+                    </Typography>
+                  ) : null}
+                </Box>
+              </>
+            )}
+          </Box>
+        </Box>
+      </Container>
+
+      {/* Mobile Filter Drawer */}
+      <Drawer
+        anchor="right"
+        open={mobileFiltersOpen}
+        onClose={() => setMobileFiltersOpen(false)}
+        PaperProps={{
+          sx: {
+            width: { xs: '100%', sm: 380 },
+            bgcolor: PAGE_BG,
+            borderLeft: '1px solid rgba(182, 138, 55, 0.2)',
+          },
+        }}
+      >
+        <Box
+          sx={{
             display: 'flex',
-            flexDirection: { xs: 'column', md: 'row' }, 
-            gap: { xs: 4, md: 3 }, 
-          }}>
-            <Box sx={{ width: { xs: '100%', md: '25%' } }}> 
-              <FilterSection
-                propertyType={filterDraft.propertyType}
-                onPropertyTypeChange={handlePropertyTypeChange}
-                minPrice={filterDraft.minPrice}
-                maxPrice={filterDraft.maxPrice}
-                onMinPriceChange={handleMinPriceChange}
-                onMaxPriceChange={handleMaxPriceChange}
-                minSize={filterDraft.minSize}
-                maxSize={filterDraft.maxSize}
-                onMinSizeChange={handleMinSizeChange}
-                onMaxSizeChange={handleMaxSizeChange}
-                condition={filterDraft.condition}
-                onConditionChange={handleConditionChange}
-                status={filterDraft.status}
-                onStatusChange={handleStatusChange}
-                bedrooms={filterDraft.bedrooms}
-                onBedroomsChange={handleBedroomsChange}
-                bathrooms={filterDraft.bathrooms}
-                onBathroomsChange={handleBathroomsChange}
-                propertyTypes={propertyTypes}
-                onSearch={handleSearch}
-                onReset={handleReset}
-              />
-            </Box>
-
-            <Box sx={{ flexGrow: 1, width: { xs: '100%', md: '75%' }, display: 'flex', flexDirection: 'column', minHeight: 400 }}> 
-              <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 220 }}>
-                {isLoading ? (
-                  <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <Loader message="Loading properties..." />
-                  </Box>
-                ) : isError ? (
-                  <Box sx={{ flex: 1, color: 'red', textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{error?.message || 'Failed to load properties.'}</Box>
-                ) : properties.length === 0 ? (
-                  <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                    <img src={Home2Svg} alt="No properties" style={{ width: 60, height: 60, marginBottom: 8, opacity: 0.7 }} />
-                    <Typography color="text.secondary" fontSize={16}>No properties found.</Typography>
-                  </Box>
-                ) : (
-                  <Grid container spacing={3} alignItems="flex-start">
-                    {properties.map((property) => (
-                      <Grid item xs={12} key={property._id}>  
-                        <SearchPropertyCard property={{
-                          id: property._id,
-                          price: property.price,
-                          year: property.year,
-                          isTurnKey: property.condition === 'Turnkey',
-                          isRehab: property.condition === 'Needs Rehabilitation',
-                          location: property.location?.address?.streetAddress || '',
-                          rooms: property.bedrooms,
-                          userId: property.user,
-                          bathrooms: property.bathrooms,
-                          area: property.area,
-                          monthlyRent: property.monthlyRent || '',
-                          tenantStatus: property.status,
-                          status: property.status,
-                          postDate: new Date(property.createdAt).toLocaleDateString(),
-                          images: property.images,
-                          title: property.title,
-                        }}
-                        liked={likedPropertyIds.includes(property._id)}
-                        onLike={() => handleLike(property._id)}
-                        />
-                      </Grid>
-                    ))}
-                  </Grid>
-                )}
-              </Box>
-              {/* Pagination Controls always at the bottom */}
-              <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4, minHeight: 40 }}>
-                <Button
-                  variant="outlined"
-                  size="small"
-                  onClick={() => handlePageChange(Math.max(1, page - 1))}
-                  disabled={page === 1}
-                  sx={{ mr: 2, minHeight: 32, px: 2, py: 0.5, fontSize: 14 }}
-                >
-                  Previous
-                </Button>
-                <Typography sx={{ alignSelf: 'center', mx: 2, fontSize: 15 }}>
-                  Page {page} of {meta.pages}
-                </Typography>
-                <Button
-                  variant="outlined"
-                  size="small"
-                  onClick={() => handlePageChange(Math.min(meta.pages, page + 1))}
-                  disabled={page === meta.pages}
-                  sx={{ ml: 2, minHeight: 32, px: 2, py: 0.5, fontSize: 14 }}
-                >
-                  Next
-                </Button>
-              </Box>
-            </Box>
-          </Box>
-        </Container>
-      </Box>
-
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            px: 2.5,
+            py: 2,
+            borderBottom: '1px solid rgba(182, 138, 55, 0.18)',
+          }}
+        >
+          <Typography sx={{ fontWeight: 700, fontSize: '1.05rem', color: INK_HEADING }}>
+            Filters
+          </Typography>
+          <IconButton
+            onClick={() => setMobileFiltersOpen(false)}
+            sx={{
+              color: INK_HEADING,
+              bgcolor: 'rgba(182, 138, 55, 0.08)',
+              border: '1px solid rgba(182, 138, 55, 0.22)',
+              width: 38,
+              height: 38,
+            }}
+          >
+            <CloseIcon size={18} strokeWidth={2} />
+          </IconButton>
+        </Box>
+        <Box sx={{ p: 2.5 }}>{filterPanel}</Box>
+      </Drawer>
     </Box>
   );
 };
 
-export default SearchPage; 
+export default SearchPage;

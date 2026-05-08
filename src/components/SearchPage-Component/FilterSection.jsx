@@ -1,280 +1,388 @@
-import { Box, Typography, Button, Stack, FormControlLabel, Checkbox, TextField, Select, MenuItem, Collapse, IconButton, Radio } from '@mui/material';
-import { useState, useEffect } from 'react';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import ExpandLessIcon from '@mui/icons-material/ExpandLess';
-import { useTheme, useMediaQuery } from '@mui/material';
+import React, { useState } from 'react';
+import {
+  Box,
+  Typography,
+  Button,
+  Stack,
+  TextField,
+  Select,
+  MenuItem,
+  Collapse,
+  Divider,
+} from '@mui/material';
+import { ChevronDown, ChevronUp, RotateCcw, SlidersHorizontal } from 'lucide-react';
 
-const FilterSection = ({
-  propertyType, onPropertyTypeChange,
-  minPrice, maxPrice, onMinPriceChange, onMaxPriceChange,
-  minSize, maxSize, onMinSizeChange, onMaxSizeChange,
-  condition, onConditionChange,
-  status, onStatusChange,
-  bedrooms, onBedroomsChange,
-  bathrooms, onBathroomsChange,
-  propertyTypes = [],
-  onSearch,
-  onReset
-}) => {
-  // Responsive: expanded by default on desktop, collapsed on mobile
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+const INK_HEADING = '#161616';
+const INK_BODY = '#3A3A3A';
+const INK_MUTED = '#7C786E';
+const GOLD_HIGHLIGHT = '#EFD58A';
+const GOLD_BRIGHT = '#D9B45F';
+const GOLD = '#B68A37';
+const GOLD_DEEP = '#7B5A1F';
 
-  // State to manage the expanded state of each filter section
-  const [expanded, setExpanded] = useState({
-    propertyType: false,
-    price: false,
-    size: false,
-    condition: false,
-    status: false,
-    bedrooms: false,
-    bathrooms: false,
-    parkingSpace: false,
-  });
+const goldButtonShine = `linear-gradient(
+  90deg,
+  #6B4F1B 0%,
+  #EFD58A 25%,
+  #8C6920 50%,
+  #F2DC92 75%,
+  #6B4F1B 100%
+)`;
 
-  // Sync expanded state with screen size changes - but keep all collapsed initially
-  useEffect(() => {
-    // Keep all filters collapsed initially, regardless of screen size
-    setExpanded({
-      propertyType: false,
-      price: false,
-      size: false,
-      condition: false,
-      status: false,
-      bedrooms: false,
-      bathrooms: false,
-      parkingSpace: false,
-    });
-  }, [isMobile]);
+const inputSx = {
+  '& .MuiOutlinedInput-root': {
+    bgcolor: '#fff',
+    borderRadius: '10px',
+    fontSize: '0.88rem',
+    '& fieldset': { borderColor: 'rgba(182, 138, 55, 0.22)' },
+    '&:hover fieldset': { borderColor: 'rgba(182, 138, 55, 0.4)' },
+    '&.Mui-focused fieldset': {
+      borderColor: GOLD_BRIGHT,
+      borderWidth: '1.5px',
+      boxShadow: '0 0 0 4px rgba(201, 161, 78, 0.12)',
+    },
+  },
+  '& .MuiInputBase-input': { py: 1.1, px: 1.5 },
+};
 
-  // Toggle expanded state for a specific section
-  const handleToggleExpand = (section) => {
-    setExpanded(prevState => ({
-      ...prevState,
-      [section]: !prevState[section],
-    }));
-  };
-
-  // Toggle all sections
-  const handleToggleAllExpand = () => {
-    const allExpanded = Object.values(expanded).every(Boolean);
-    const newState = Object.keys(expanded).reduce((acc, key) => {
-      acc[key] = !allExpanded; // Toggle all states
-      return acc;
-    }, {});
-    setExpanded(newState);
-  };
-
-  // Define common styles for input elements
-  const filterInputStyles = {
-    '& .MuiOutlinedInput-input': {
-      padding: '8px 12px',
-      fontSize: '0.9rem',
-    },
-    '& .MuiOutlinedInput-notchedOutline': {
-      borderColor: '#ccc',
-    },
-    '&:hover .MuiOutlinedInput-notchedOutline': {
-      borderColor: '#aaa',
-    },
-    '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-      borderColor: 'primary.main',
-    },
-  };
-
-  const filterSelectStyles = {
-    '& .MuiOutlinedInput-input': {
-      padding: '8px 12px',
-      fontSize: '0.9rem',
-    },
-     '& .MuiOutlinedInput-notchedOutline': {
-      borderColor: '#ccc',
-    },
-    '&:hover .MuiOutlinedInput-notchedOutline': {
-      borderColor: '#aaa',
-    },
-    '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-      borderColor: 'primary.main',
-    },
-  };
-
+const Group = ({ title, defaultOpen = false, children, hint }) => {
+  const [open, setOpen] = useState(defaultOpen);
   return (
-    <Box sx={{ bgcolor: 'white', p: 2, borderRadius: 2, border: '1px solid #ccc' }}> {/* White background box */}
-      <Stack spacing={3}> 
-
-        {/* Property Type Filter */}
+    <Box>
+      <Box
+        onClick={() => setOpen((v) => !v)}
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          cursor: 'pointer',
+          py: 1.25,
+          color: INK_HEADING,
+          '&:hover': { color: GOLD_DEEP },
+          transition: 'color 0.2s ease',
+        }}
+      >
         <Box>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }} onClick={() => handleToggleExpand('propertyType')}>
-            <Typography variant="body1" sx={{ fontWeight: 600 }}>Property Type</Typography> {/* Increased font weight and size */}
-             {expanded.propertyType ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-          </Box>
-          <Collapse in={expanded.propertyType} timeout="auto" unmountOnExit>
-            <Box sx={{ mt: 1 }}>
-               <Select
-                 fullWidth
-                 size="small"
-                 value={propertyType}
-                 onChange={onPropertyTypeChange}
-                 displayEmpty
-                 sx={filterSelectStyles}
-               >
-                 <MenuItem value="">All Types</MenuItem>
-                 {propertyTypes.map((type) => (
-                   <MenuItem key={type._id} value={type._id}>{type.name}</MenuItem>
-                 ))}
-               </Select>
-            </Box>
-          </Collapse>
-          {!expanded.propertyType && (
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontStyle: 'italic', ml: 1 }}>
-              Click to expand
+          <Typography sx={{ fontSize: '0.92rem', fontWeight: 700, lineHeight: 1.2 }}>
+            {title}
+          </Typography>
+          {!open && hint && (
+            <Typography sx={{ fontSize: '0.74rem', color: INK_MUTED, mt: 0.25 }}>
+              {hint}
             </Typography>
           )}
         </Box>
-
-        {/* Price Range Filter */}
-        <Box>
-           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }} onClick={() => handleToggleExpand('price')}>
-              <Typography variant="body1" sx={{ fontWeight: 600 }}>Price</Typography>
-               {expanded.price ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-           </Box>
-          <Collapse in={expanded.price} timeout="auto" unmountOnExit>
-            <Box sx={{ display: 'flex', gap: 1, mt: 1 }}>
-              <TextField size="small" placeholder="Min" value={minPrice} onChange={onMinPriceChange} sx={{...filterInputStyles, flexGrow: 1}} />
-              <TextField size="small" placeholder="Max" value={maxPrice} onChange={onMaxPriceChange} sx={{...filterInputStyles, flexGrow: 1}} />
-            </Box>
-          </Collapse>
-          {!expanded.price && (
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontStyle: 'italic', ml: 1 }}>
-              Click to expand
-            </Typography>
-          )}
+        <Box sx={{ color: GOLD_DEEP, display: 'flex' }}>
+          {open ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
         </Box>
-
-        {/* Size Filter */}
-        <Box>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }} onClick={() => handleToggleExpand('size')}>
-              <Typography variant="body1" sx={{ fontWeight: 600 }}>Size</Typography>
-               {expanded.size ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-           </Box>
-          <Collapse in={expanded.size} timeout="auto" unmountOnExit>
-            <Box sx={{ display: 'flex', gap: 1, mt: 1 }}>
-              <TextField size="small" placeholder="Min" value={minSize} onChange={onMinSizeChange} sx={{...filterInputStyles, flexGrow: 1}} />
-              <TextField size="small" placeholder="Max" value={maxSize} onChange={onMaxSizeChange} sx={{...filterInputStyles, flexGrow: 1}} />
-            </Box>
-          </Collapse>
-          {!expanded.size && (
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontStyle: 'italic', ml: 1 }}>
-              Click to expand
-            </Typography>
-          )}
-        </Box>
-
-        {/* Condition Filter */}
-        <Box>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }} onClick={() => handleToggleExpand('condition')}>
-             <Typography variant="body1" sx={{ fontWeight: 600 }}>Condition</Typography>
-              {expanded.condition ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-          </Box>
-          <Collapse in={expanded.condition} timeout="auto" unmountOnExit>
-            <Stack spacing={0.5} sx={{ mt: 1 }}> {/* Tighter spacing for radio buttons */}
-               <FormControlLabel control={<Radio size="small" checked={!condition || condition === ''} onChange={() => onConditionChange('')} />} label={<Typography variant="body2">As Is</Typography>} />
-               <FormControlLabel control={<Radio size="small" checked={condition === 'Turnkey'} onChange={() => onConditionChange('Turnkey')} />} label={<Typography variant="body2">Turnkey</Typography>} />
-               <FormControlLabel control={<Radio size="small" checked={condition === 'Needs Rehabilitation'} onChange={() => onConditionChange('Needs Rehabilitation')} />} label={<Typography variant="body2">Needs Rehabilitation</Typography>} />
-            </Stack>
-          </Collapse>
-          {!expanded.condition && (
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontStyle: 'italic', ml: 1 }}>
-              Click to expand
-            </Typography>
-          )}
-        </Box>
-
-        {/* Status Filter */}
-        <Box>
-           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }} onClick={() => handleToggleExpand('status')}>
-              <Typography variant="body1" sx={{ fontWeight: 600 }}>Status</Typography>
-               {expanded.status ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-           </Box>
-          <Collapse in={expanded.status} timeout="auto" unmountOnExit>
-            <Stack spacing={0.5} sx={{ mt: 1 }}> {/* Tighter spacing for checkboxes */}
-              <FormControlLabel control={<Checkbox size="small" checked={status === 'Vacant'} onChange={() => onStatusChange('Vacant')} />} label={<Typography variant="body2">Vacant</Typography>} />
-              <FormControlLabel control={<Checkbox size="small" checked={status === 'Tenant Occupied'} onChange={() => onStatusChange('Tenant Occupied')} />} label={<Typography variant="body2">Tenant Occupied</Typography>} />
-            </Stack>
-          </Collapse>
-          {!expanded.status && (
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontStyle: 'italic', ml: 1 }}>
-              Click to expand
-            </Typography>
-          )}
-        </Box>
-
-        {/* Bedrooms Filter */}
-        <Box>
-           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }} onClick={() => handleToggleExpand('bedrooms')}>
-              <Typography variant="body1" sx={{ fontWeight: 600 }}>Bedrooms</Typography>
-               {expanded.bedrooms ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-           </Box>
-          <Collapse in={expanded.bedrooms} timeout="auto" unmountOnExit>
-             <Stack spacing={0.5} sx={{ mt: 1 }}> {/* Tighter spacing for checkboxes */}
-               {[1, 2, 3, 4, 5, '6+'].map((beds) => (
-                 <FormControlLabel key={beds} control={<Checkbox size="small" checked={bedrooms == beds} onChange={() => onBedroomsChange(beds)} />} label={<Typography variant="body2">{beds}</Typography>} />
-               ))}
-            </Stack>
-          </Collapse>
-          {!expanded.bedrooms && (
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontStyle: 'italic', ml: 1 }}>
-              Click to expand
-            </Typography>
-          )}
-        </Box>
-
-         {/* Bathrooms Filter */}
-        <Box>
-           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }} onClick={() => handleToggleExpand('bathrooms')}>
-              <Typography variant="body1" sx={{ fontWeight: 600 }}>Bathrooms</Typography>
-               {expanded.bathrooms ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-           </Box>
-          <Collapse in={expanded.bathrooms} timeout="auto" unmountOnExit>
-            <Stack spacing={0.5} sx={{ mt: 1 }}> {/* Tighter spacing for checkboxes */}
-               {[1, 2, 3, 4, 5, '6+'].map((baths) => (
-                 <FormControlLabel key={baths} control={<Checkbox size="small" checked={bathrooms == baths} onChange={() => onBathroomsChange(baths)} />} label={<Typography variant="body2">{baths}</Typography>} />
-               ))}
-            </Stack>
-          </Collapse>
-          {!expanded.bathrooms && (
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontStyle: 'italic', ml: 1 }}>
-              Click to expand
-            </Typography>
-          )}
-        </Box>
-
-        {/* Search & Reset Buttons */}
-        <Box sx={{ textAlign: 'center', display: 'flex', flexDirection: 'row', justifyContent: 'center', gap: 2, mt: 2 }}>
-          <Button variant="contained" color="primary" onClick={onSearch} sx={{ fontWeight: 600 }}>Search</Button>
-          <Button variant="outlined" color="secondary" onClick={onReset} sx={{ fontWeight: 600, color: '#000',borderColor: '#000'}}>Reset</Button>
-        </Box>
-
-        {/* Expand all */} 
-        <Box sx={{ textAlign: 'center' }}>
-           <Button
-             variant="text"
-             endIcon={<KeyboardArrowDownIcon />}
-             sx={{
-               textTransform: 'none',
-               color: '#da9500', // Gold color
-               fontWeight: 600,
-             }}
-             onClick={handleToggleAllExpand}
-           >
-             {Object.values(expanded).every(Boolean) ? 'Collapse all' : 'Expand all filters'}
-           </Button>
-        </Box>
-
-      </Stack>
+      </Box>
+      <Collapse in={open} timeout={200} unmountOnExit>
+        <Box sx={{ pt: 0.5, pb: 1.5 }}>{children}</Box>
+      </Collapse>
+      <Divider sx={{ borderColor: 'rgba(182, 138, 55, 0.12)' }} />
     </Box>
   );
 };
 
-export default FilterSection; 
+const Pill = ({ active, onClick, children }) => (
+  <Box
+    onClick={onClick}
+    sx={{
+      display: 'inline-flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      px: 1.5,
+      py: 0.75,
+      borderRadius: '999px',
+      fontSize: '0.82rem',
+      fontWeight: 600,
+      cursor: 'pointer',
+      bgcolor: active ? 'rgba(182, 138, 55, 0.15)' : '#fff',
+      color: active ? GOLD_DEEP : INK_BODY,
+      border: active
+        ? '1.5px solid rgba(182, 138, 55, 0.55)'
+        : '1px solid rgba(182, 138, 55, 0.22)',
+      transition: 'all 0.2s ease',
+      userSelect: 'none',
+      minWidth: 44,
+      '&:hover': {
+        bgcolor: active ? 'rgba(182, 138, 55, 0.2)' : 'rgba(182, 138, 55, 0.06)',
+        borderColor: 'rgba(182, 138, 55, 0.4)',
+      },
+    }}
+  >
+    {children}
+  </Box>
+);
+
+const FilterSection = ({
+  propertyType,
+  onPropertyTypeChange,
+  minPrice,
+  maxPrice,
+  onMinPriceChange,
+  onMaxPriceChange,
+  minSize,
+  maxSize,
+  onMinSizeChange,
+  onMaxSizeChange,
+  condition,
+  onConditionChange,
+  status,
+  onStatusChange,
+  bedrooms,
+  onBedroomsChange,
+  bathrooms,
+  onBathroomsChange,
+  propertyTypes = [],
+  onApply,
+  onReset,
+  showApplyButton = true,
+}) => {
+  return (
+    <Box
+      sx={{
+        bgcolor: 'rgba(255, 255, 255, 0.85)',
+        backdropFilter: 'blur(6px)',
+        border: '1px solid rgba(182, 138, 55, 0.2)',
+        borderRadius: '14px',
+        p: { xs: 2.25, md: 2.5 },
+        boxShadow:
+          '0 6px 18px -8px rgba(123, 90, 31, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+      }}
+    >
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          pb: 1.5,
+          mb: 0.5,
+          borderBottom: '1px solid rgba(182, 138, 55, 0.18)',
+        }}
+      >
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: GOLD_DEEP }}>
+          <SlidersHorizontal size={16} strokeWidth={2.2} />
+          <Typography sx={{ fontWeight: 700, fontSize: '0.95rem', color: INK_HEADING }}>
+            Filters
+          </Typography>
+        </Box>
+        <Box
+          component="button"
+          onClick={onReset}
+          sx={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 0.5,
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
+            color: GOLD_DEEP,
+            fontSize: '0.78rem',
+            fontWeight: 600,
+            p: 0,
+            fontFamily: 'inherit',
+            transition: 'color 0.2s ease',
+            '&:hover': { color: GOLD },
+          }}
+        >
+          <RotateCcw size={13} strokeWidth={2.2} />
+          Reset
+        </Box>
+      </Box>
+
+      <Stack divider={null}>
+        <Group
+          title="Property Type"
+          defaultOpen
+          hint={propertyType ? '1 selected' : 'Any type'}
+        >
+          <Select
+            fullWidth
+            size="small"
+            value={propertyType}
+            onChange={onPropertyTypeChange}
+            displayEmpty
+            sx={inputSx}
+          >
+            <MenuItem value="">All Types</MenuItem>
+            {propertyTypes.map((type) => (
+              <MenuItem key={type._id} value={type._id}>
+                {type.name}
+              </MenuItem>
+            ))}
+          </Select>
+        </Group>
+
+        <Group
+          title="Price Range"
+          defaultOpen
+          hint={
+            minPrice || maxPrice
+              ? `${minPrice ? `$${Number(minPrice).toLocaleString()}` : 'Any'} – ${
+                  maxPrice ? `$${Number(maxPrice).toLocaleString()}` : 'Any'
+                }`
+              : 'Any price'
+          }
+        >
+          <Box sx={{ display: 'flex', gap: 1.25 }}>
+            <TextField
+              size="small"
+              placeholder="Min $"
+              value={minPrice}
+              onChange={onMinPriceChange}
+              type="number"
+              sx={inputSx}
+              fullWidth
+            />
+            <TextField
+              size="small"
+              placeholder="Max $"
+              value={maxPrice}
+              onChange={onMaxPriceChange}
+              type="number"
+              sx={inputSx}
+              fullWidth
+            />
+          </Box>
+        </Group>
+
+        <Group
+          title="Bedrooms"
+          hint={bedrooms ? `${bedrooms}+ bed` : 'Any'}
+        >
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
+            {[1, 2, 3, 4, 5, '6+'].map((b) => (
+              <Pill
+                key={b}
+                active={String(bedrooms) === String(b)}
+                onClick={() => onBedroomsChange(b)}
+              >
+                {b}
+              </Pill>
+            ))}
+          </Box>
+        </Group>
+
+        <Group
+          title="Bathrooms"
+          hint={bathrooms ? `${bathrooms}+ bath` : 'Any'}
+        >
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
+            {[1, 2, 3, 4, 5, '6+'].map((b) => (
+              <Pill
+                key={b}
+                active={String(bathrooms) === String(b)}
+                onClick={() => onBathroomsChange(b)}
+              >
+                {b}
+              </Pill>
+            ))}
+          </Box>
+        </Group>
+
+        <Group
+          title="Size (m²)"
+          hint={
+            minSize || maxSize
+              ? `${minSize || 'Any'} – ${maxSize || 'Any'} m²`
+              : 'Any size'
+          }
+        >
+          <Box sx={{ display: 'flex', gap: 1.25 }}>
+            <TextField
+              size="small"
+              placeholder="Min"
+              value={minSize}
+              onChange={onMinSizeChange}
+              type="number"
+              sx={inputSx}
+              fullWidth
+            />
+            <TextField
+              size="small"
+              placeholder="Max"
+              value={maxSize}
+              onChange={onMaxSizeChange}
+              type="number"
+              sx={inputSx}
+              fullWidth
+            />
+          </Box>
+        </Group>
+
+        <Group
+          title="Condition"
+          hint={condition || 'Any'}
+        >
+          <Stack spacing={0.75}>
+            {['', 'Turnkey', 'Needs Rehabilitation'].map((c) => (
+              <Pill
+                key={c || 'any'}
+                active={(condition || '') === c}
+                onClick={() => onConditionChange(c)}
+              >
+                <Box sx={{ width: '100%', textAlign: 'left' }}>
+                  {c === '' ? 'Any condition' : c}
+                </Box>
+              </Pill>
+            ))}
+          </Stack>
+        </Group>
+
+        <Group
+          title="Status"
+          hint={status || 'Any'}
+        >
+          <Stack spacing={0.75}>
+            {['', 'Vacant', 'Tenant Occupied', 'Owner Occupied', 'Under Renovation'].map(
+              (s) => (
+                <Pill
+                  key={s || 'any'}
+                  active={(status || '') === s}
+                  onClick={() => onStatusChange(s)}
+                >
+                  <Box sx={{ width: '100%', textAlign: 'left' }}>
+                    {s === '' ? 'Any status' : s}
+                  </Box>
+                </Pill>
+              )
+            )}
+          </Stack>
+        </Group>
+      </Stack>
+
+      {showApplyButton && (
+        <Button
+          fullWidth
+          onClick={onApply}
+          sx={{
+            mt: 2.5,
+            position: 'relative',
+            overflow: 'hidden',
+            py: 1.4,
+            fontSize: '0.92rem',
+            fontWeight: 700,
+            letterSpacing: '0.04em',
+            textTransform: 'none',
+            color: '#1B1408',
+            background: goldButtonShine,
+            borderRadius: '10px',
+            border: '1px solid rgba(255, 235, 165, 0.55)',
+            boxShadow:
+              '0 10px 22px -8px rgba(143, 100, 30, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.55)',
+            transition: 'all 0.25s ease',
+            '&:hover': {
+              background: goldButtonShine,
+              transform: 'translateY(-1px)',
+            },
+          }}
+        >
+          Apply Filters
+        </Button>
+      )}
+    </Box>
+  );
+};
+
+export default FilterSection;
