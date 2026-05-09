@@ -711,6 +711,52 @@ const PropertyDetailPage = () => {
             />
           </Box>
 
+          {/* FULL-WIDTH GALLERY — competitor pattern: gallery spans the full
+              container width above the 2-column content grid, so the sidebar
+              starts BELOW the gallery instead of competing for horizontal
+              space next to it. Reads as one premium hero panel. */}
+          <Box sx={{ mb: 2 }}>
+            <ImageSlider images={property.images} property={property} />
+          </Box>
+
+          {/* Gallery action bar — sits directly under the gallery (also
+              full width). Save toggles watchlist, Share copies the link,
+              Map/PDF open the existing dialogs. */}
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: { xs: 0.5, sm: 1 },
+              mb: { xs: 3, md: 4 },
+              pb: 1.5,
+              borderBottom: '1px solid rgba(182, 138, 55, 0.18)',
+            }}
+          >
+            <GalleryActionButton
+              icon={Heart}
+              label={isSaved ? 'Saved' : 'Save'}
+              active={isSaved}
+              onClick={handleToggleSave}
+              disabled={watchlistMutation.isPending}
+            />
+            <GalleryActionButton
+              icon={Share2}
+              label="Share"
+              onClick={handleCopy}
+            />
+            <GalleryActionButton
+              icon={MapLucide}
+              label="View on Map"
+              onClick={() => setMapDialogOpen(true)}
+            />
+            <GalleryActionButton
+              icon={Download}
+              label="Download PDF"
+              onClick={() => setPdfDialogOpen(true)}
+            />
+          </Box>
+
           {/* MAIN GRID — 2 columns on desktop. Sticky needs default stretch alignment so the right track can be tall enough for the sticky element to scroll inside. */}
           <Box
             sx={{
@@ -721,48 +767,6 @@ const PropertyDetailPage = () => {
           >
             {/* LEFT — content */}
             <Box sx={{ minWidth: 0 }}>
-              <Box sx={{ mb: 2 }}>
-                <ImageSlider images={property.images} />
-              </Box>
-
-              {/* Gallery action bar — sits directly under the gallery per
-                  client/competitor reference. Save toggles watchlist,
-                  Share copies the link, Map/PDF open the existing dialogs. */}
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: { xs: 0.5, sm: 1 },
-                  mb: 4,
-                  pb: 1.5,
-                  borderBottom: '1px solid rgba(182, 138, 55, 0.18)',
-                }}
-              >
-                <GalleryActionButton
-                  icon={Heart}
-                  label={isSaved ? 'Saved' : 'Save'}
-                  active={isSaved}
-                  onClick={handleToggleSave}
-                  disabled={watchlistMutation.isPending}
-                />
-                <GalleryActionButton
-                  icon={Share2}
-                  label="Share"
-                  onClick={handleCopy}
-                />
-                <GalleryActionButton
-                  icon={MapLucide}
-                  label="View on Map"
-                  onClick={() => setMapDialogOpen(true)}
-                />
-                <GalleryActionButton
-                  icon={Download}
-                  label="Download PDF"
-                  onClick={() => setPdfDialogOpen(true)}
-                />
-              </Box>
-
               {/* Property feature grid */}
               <Box sx={{ mb: 4 }}>
                 <Typography
