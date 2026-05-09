@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   StyleSheet,
   Document,
@@ -54,7 +54,10 @@ import {
   Zap,
   Flame,
   TrendingDown,
+  TrendingUp,
   Users,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 
 import Navbar from '../../layouts/Navbar';
@@ -63,6 +66,7 @@ import ApiService from '../../api/api_service';
 import Loader from '../../components/HomePage-Component/Loader';
 
 import ImageSlider from '../../components/DetailPage-Component/ImageSlider';
+import PropertyCard from '../../components/HomePage-Component/PropertyCard';
 import PropertyDetailItem from '../../components/DetailPage-Component/PropertyDetailItem';
 import ComparableSalesTable from '../../components/DetailPage-Component/ComparableSalesTable.jsx';
 import DealSummary from '../../components/DetailPage-Component/DealSummary';
@@ -714,6 +718,37 @@ const PropertyDetailPage = () => {
     watchlistMutation.mutate(propertyId);
   };
 
+  // Similar / nearby deals — competitor pattern. Loaded after the main
+  // property data so it never blocks the page render.
+  const { data: similarData } = useQuery({
+    queryKey: ['similar-properties', propertyId],
+    queryFn: () => ApiService.getSimilarProperties(propertyId),
+    enabled: !!propertyId,
+    staleTime: 5 * 60 * 1000,
+  });
+  const similarProperties = similarData?.data || [];
+
+  const similarLikedIds = (watchlistData?.data || []).map(
+    (item) => item.property?._id || item.property,
+  );
+  const similarScrollRef = useRef(null);
+  const similarScrollBy = (dir) => {
+    similarScrollRef.current?.scrollBy({ left: dir * 340, behavior: 'smooth' });
+  };
+
+  const handleSimilarLike = async (id) => {
+    if (!isAuthenticated) {
+      navigate('/login');
+      return;
+    }
+    try {
+      await ApiService.updateWatchlist(id);
+      refetchWatchlist();
+    } catch {
+      toast.error('Failed to update watchlist');
+    }
+  };
+
   // Message owner mutation (for "Questions? Send a message")
   const chatMutation = useMutation({
     mutationFn: (params) =>
@@ -950,163 +985,451 @@ const PropertyDetailPage = () => {
               gap: { xs: 3, md: 4 },
             }}
           >
-            {/* LEFT — content */}
+            {/* LEFT — content. All sub-section cards share the same
+                card chrome (white bg, gold-tinted border, header strip,
+                4-col fact grid) so the column reads as one balanced
+                stack — competitor reference shows this uniform pattern. */}
             <Box sx={{ minWidth: 0 }}>
-              {/* Property feature grid */}
-              <Box sx={{ mb: 4 }}>
-                <Typography
+              {/* PROPERTY HIGHLIGHTS — primary specs (beds/baths/sqft) */}
+              <Box
+                sx={{
+                  mb: 3,
+                  bgcolor: 'rgba(255, 255, 255, 0.85)',
+                  border: '1px solid rgba(182, 138, 55, 0.22)',
+                  borderRadius: '14px',
+                  overflow: 'hidden',
+                  boxShadow:
+                    '0 6px 18px -8px rgba(123, 90, 31, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+                }}
+              >
+                <Box
                   sx={{
-                    fontSize: '0.78rem',
-                    fontWeight: 700,
-                    letterSpacing: '0.14em',
-                    textTransform: 'uppercase',
-                    color: GOLD_DEEP,
-                    mb: 1.5,
+                    px: { xs: 2.5, md: 3 },
+                    py: 1.75,
+                    borderBottom: '1px solid rgba(182, 138, 55, 0.18)',
+                    bgcolor: 'rgba(182, 138, 55, 0.05)',
                   }}
                 >
-                  Property Highlights
-                </Typography>
+                  <Typography
+                    sx={{
+                      fontFamily:
+                        '"Sora", "Inter", -apple-system, system-ui, sans-serif',
+                      fontWeight: 700,
+                      fontSize: '1.1rem',
+                      color: INK_HEADING,
+                      letterSpacing: '-0.01em',
+                    }}
+                  >
+                    Property Highlights
+                  </Typography>
+                </Box>
                 <Box
                   sx={{
                     display: 'grid',
                     gridTemplateColumns: {
                       xs: 'repeat(2, 1fr)',
-                      sm: 'repeat(3, 1fr)',
+                      sm: 'repeat(4, 1fr)',
                     },
-                    gap: 1.5,
+                    p: { xs: 2, md: 2.5 },
+                    gap: { xs: 1.5, md: 2 },
                   }}
                 >
-                  <PropertyDetailItem
-                    icon={<BedDouble />}
-                    text={`${property.bedrooms} Bedrooms`}
-                  />
-                  <PropertyDetailItem
-                    icon={<Bath />}
-                    text={`${property.bathrooms} Bathrooms`}
-                  />
-                  <PropertyDetailItem icon={<Ruler />} text={`${property.area} m²`} />
-                  <PropertyDetailItem icon={<Home />} text={property.status} />
-                  {property.year && (
-                    <PropertyDetailItem
-                      icon={<Calendar />}
-                      text={`Built ${property.year}`}
-                    />
-                  )}
-                  {property.condition && (
-                    <PropertyDetailItem icon={<Wrench />} text={property.condition} />
-                  )}
-                  {property.view && (
-                    <PropertyDetailItem icon={<Trees />} text={property.view} />
-                  )}
-                  {property.parkingType && (
-                    <PropertyDetailItem icon={<Car />} text={property.parkingType} />
-                  )}
-                  {property.roofType && (
-                    <PropertyDetailItem icon={<Layers />} text={property.roofType} />
-                  )}
+                  {[
+                    {
+                      icon: BedDouble,
+                      label: 'Bedrooms',
+                      value: property.bedrooms != null ? property.bedrooms : '—',
+                    },
+                    {
+                      icon: Bath,
+                      label: 'Bathrooms',
+                      value: property.bathrooms != null ? property.bathrooms : '—',
+                    },
+                    {
+                      icon: Ruler,
+                      label: 'Area',
+                      value: property.area ? `${property.area} m²` : '—',
+                    },
+                    {
+                      icon: Home,
+                      label: 'Status',
+                      value: property.status || '—',
+                    },
+                  ].map((c, i) => {
+                    const Ico = c.icon;
+                    return (
+                      <Box
+                        key={i}
+                        sx={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 1.25,
+                          minWidth: 0,
+                        }}
+                      >
+                        <Box
+                          sx={{
+                            width: 36,
+                            height: 36,
+                            borderRadius: '8px',
+                            bgcolor: 'rgba(182, 138, 55, 0.1)',
+                            border: '1px solid rgba(182, 138, 55, 0.25)',
+                            color: GOLD_DEEP,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0,
+                          }}
+                        >
+                          <Ico size={15} strokeWidth={2.2} />
+                        </Box>
+                        <Box sx={{ minWidth: 0 }}>
+                          <Typography
+                            sx={{
+                              fontSize: '0.62rem',
+                              fontWeight: 700,
+                              letterSpacing: '0.1em',
+                              textTransform: 'uppercase',
+                              color: INK_MUTED,
+                              lineHeight: 1,
+                              mb: 0.35,
+                            }}
+                          >
+                            {c.label}
+                          </Typography>
+                          <Typography
+                            sx={{
+                              fontSize: '0.95rem',
+                              fontWeight: 700,
+                              color: INK_HEADING,
+                              lineHeight: 1.2,
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            {c.value}
+                          </Typography>
+                        </Box>
+                      </Box>
+                    );
+                  })}
                 </Box>
               </Box>
 
-              {/* Description — paragraph-aware, with a gold drop-cap on
-                  the opening letter and proper paragraph breaks so it
-                  reads as a real listing write-up instead of a wall of
-                  pasted text. */}
-              {property.description && (
+              {/* ADDITIONAL DETAILS — competitor pattern (Type / Parking /
+                  Built / Condition row). Same card chrome as above. */}
+              {(property.propertyType?.name ||
+                property.parkingType ||
+                property.year ||
+                property.condition) && (
                 <Box
                   sx={{
-                    bgcolor: 'rgba(255, 255, 255, 0.7)',
-                    backdropFilter: 'blur(6px)',
-                    border: '1px solid rgba(182, 138, 55, 0.2)',
+                    mb: 3,
+                    bgcolor: 'rgba(255, 255, 255, 0.85)',
+                    border: '1px solid rgba(182, 138, 55, 0.22)',
                     borderRadius: '14px',
-                    p: { xs: 3, md: 4 },
-                    mb: 4,
+                    overflow: 'hidden',
                     boxShadow:
-                      '0 6px 18px -8px rgba(123, 90, 31, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+                      '0 6px 18px -8px rgba(123, 90, 31, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
                   }}
                 >
                   <Box
                     sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 1,
-                      mb: 2,
-                      pb: 1.5,
-                      borderBottom: '1px solid rgba(182, 138, 55, 0.15)',
+                      px: { xs: 2.5, md: 3 },
+                      py: 1.75,
+                      borderBottom: '1px solid rgba(182, 138, 55, 0.18)',
+                      bgcolor: 'rgba(182, 138, 55, 0.05)',
                     }}
                   >
-                    <Box
-                      sx={{
-                        width: 28,
-                        height: 28,
-                        borderRadius: '8px',
-                        bgcolor: 'rgba(182, 138, 55, 0.12)',
-                        border: '1px solid rgba(182, 138, 55, 0.28)',
-                        color: GOLD_DEEP,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <Home size={14} strokeWidth={2.4} />
-                    </Box>
                     <Typography
                       sx={{
-                        fontSize: '0.82rem',
+                        fontFamily:
+                          '"Sora", "Inter", -apple-system, system-ui, sans-serif',
                         fontWeight: 700,
-                        letterSpacing: '0.14em',
-                        textTransform: 'uppercase',
-                        color: GOLD_DEEP,
+                        fontSize: '1.1rem',
+                        color: INK_HEADING,
+                        letterSpacing: '-0.01em',
+                      }}
+                    >
+                      Additional Details
+                    </Typography>
+                  </Box>
+                  <Box
+                    sx={{
+                      display: 'grid',
+                      gridTemplateColumns: {
+                        xs: 'repeat(2, 1fr)',
+                        sm: 'repeat(4, 1fr)',
+                      },
+                      p: { xs: 2, md: 2.5 },
+                      gap: { xs: 1.5, md: 2 },
+                    }}
+                  >
+                    {[
+                      {
+                        icon: Layers,
+                        label: 'Type',
+                        value: property.propertyType?.name || '—',
+                      },
+                      {
+                        icon: Car,
+                        label: 'Parking',
+                        value: property.parkingType || '—',
+                      },
+                      {
+                        icon: Calendar,
+                        label: 'Built',
+                        value: property.year || '—',
+                      },
+                      {
+                        icon: Wrench,
+                        label: 'Condition',
+                        value: property.condition || '—',
+                      },
+                    ].map((c, i) => {
+                      const Ico = c.icon;
+                      return (
+                        <Box
+                          key={i}
+                          sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 1.25,
+                            minWidth: 0,
+                          }}
+                        >
+                          <Box
+                            sx={{
+                              width: 36,
+                              height: 36,
+                              borderRadius: '8px',
+                              bgcolor: 'rgba(182, 138, 55, 0.1)',
+                              border: '1px solid rgba(182, 138, 55, 0.25)',
+                              color: GOLD_DEEP,
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              flexShrink: 0,
+                            }}
+                          >
+                            <Ico size={15} strokeWidth={2.2} />
+                          </Box>
+                          <Box sx={{ minWidth: 0 }}>
+                            <Typography
+                              sx={{
+                                fontSize: '0.62rem',
+                                fontWeight: 700,
+                                letterSpacing: '0.1em',
+                                textTransform: 'uppercase',
+                                color: INK_MUTED,
+                                lineHeight: 1,
+                                mb: 0.35,
+                              }}
+                            >
+                              {c.label}
+                            </Typography>
+                            <Typography
+                              sx={{
+                                fontSize: '0.95rem',
+                                fontWeight: 700,
+                                color: INK_HEADING,
+                                lineHeight: 1.2,
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              {c.value}
+                            </Typography>
+                          </Box>
+                        </Box>
+                      );
+                    })}
+                  </Box>
+                </Box>
+              )}
+
+              {/* PROPERTY CONDITION & SYSTEMS — only renders when there
+                  are extra system facts to show. */}
+              {(property.roofType || property.view) && (
+                <Box
+                  sx={{
+                    mb: 3,
+                    bgcolor: 'rgba(255, 255, 255, 0.85)',
+                    border: '1px solid rgba(182, 138, 55, 0.22)',
+                    borderRadius: '14px',
+                    overflow: 'hidden',
+                    boxShadow:
+                      '0 6px 18px -8px rgba(123, 90, 31, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+                  }}
+                >
+                  <Box
+                    sx={{
+                      px: { xs: 2.5, md: 3 },
+                      py: 1.75,
+                      borderBottom: '1px solid rgba(182, 138, 55, 0.18)',
+                      bgcolor: 'rgba(182, 138, 55, 0.05)',
+                    }}
+                  >
+                    <Typography
+                      sx={{
+                        fontFamily:
+                          '"Sora", "Inter", -apple-system, system-ui, sans-serif',
+                        fontWeight: 700,
+                        fontSize: '1.1rem',
+                        color: INK_HEADING,
+                        letterSpacing: '-0.01em',
+                      }}
+                    >
+                      Property Condition & Systems
+                    </Typography>
+                  </Box>
+                  <Box
+                    sx={{
+                      display: 'grid',
+                      gridTemplateColumns: {
+                        xs: '1fr',
+                        sm: 'repeat(2, 1fr)',
+                      },
+                      p: { xs: 2, md: 2.5 },
+                      gap: { xs: 1.5, md: 2 },
+                    }}
+                  >
+                    {[
+                      {
+                        icon: Layers,
+                        label: 'Roof Type',
+                        value: property.roofType,
+                      },
+                      {
+                        icon: Trees,
+                        label: 'View',
+                        value: property.view,
+                      },
+                    ]
+                      .filter((c) => !!c.value)
+                      .map((c, i) => {
+                        const Ico = c.icon;
+                        return (
+                          <Box
+                            key={i}
+                            sx={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 1.25,
+                              minWidth: 0,
+                            }}
+                          >
+                            <Box
+                              sx={{
+                                width: 36,
+                                height: 36,
+                                borderRadius: '8px',
+                                bgcolor: 'rgba(182, 138, 55, 0.1)',
+                                border: '1px solid rgba(182, 138, 55, 0.25)',
+                                color: GOLD_DEEP,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                flexShrink: 0,
+                              }}
+                            >
+                              <Ico size={15} strokeWidth={2.2} />
+                            </Box>
+                            <Box sx={{ minWidth: 0 }}>
+                              <Typography
+                                sx={{
+                                  fontSize: '0.62rem',
+                                  fontWeight: 700,
+                                  letterSpacing: '0.1em',
+                                  textTransform: 'uppercase',
+                                  color: INK_MUTED,
+                                  lineHeight: 1,
+                                  mb: 0.35,
+                                }}
+                              >
+                                {c.label}
+                              </Typography>
+                              <Typography
+                                sx={{
+                                  fontSize: '0.95rem',
+                                  fontWeight: 700,
+                                  color: INK_HEADING,
+                                  lineHeight: 1.2,
+                                }}
+                              >
+                                {c.value}
+                              </Typography>
+                            </Box>
+                          </Box>
+                        );
+                      })}
+                  </Box>
+                </Box>
+              )}
+
+              {/* About This Property — same uniform card chrome as
+                  Property Highlights / Additional Details for visual
+                  symmetry across the left column. */}
+              {property.description && (
+                <Box
+                  sx={{
+                    mb: 3,
+                    bgcolor: 'rgba(255, 255, 255, 0.85)',
+                    border: '1px solid rgba(182, 138, 55, 0.22)',
+                    borderRadius: '14px',
+                    overflow: 'hidden',
+                    boxShadow:
+                      '0 6px 18px -8px rgba(123, 90, 31, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+                  }}
+                >
+                  <Box
+                    sx={{
+                      px: { xs: 2.5, md: 3 },
+                      py: 1.75,
+                      borderBottom: '1px solid rgba(182, 138, 55, 0.18)',
+                      bgcolor: 'rgba(182, 138, 55, 0.05)',
+                    }}
+                  >
+                    <Typography
+                      sx={{
+                        fontFamily:
+                          '"Sora", "Inter", -apple-system, system-ui, sans-serif',
+                        fontWeight: 700,
+                        fontSize: '1.1rem',
+                        color: INK_HEADING,
+                        letterSpacing: '-0.01em',
                       }}
                     >
                       About This Property
                     </Typography>
                   </Box>
-
-                  {(() => {
-                    // Split on blank lines AND single newlines so legacy
-                    // pasted descriptions (no `\n\n`) still break into
-                    // readable paragraphs at sentence-line breaks.
-                    const text = String(property.description || '').trim();
-                    const blocks = text
-                      .split(/\n{2,}/)
-                      .flatMap((block) =>
-                        block.split(/\n+/).map((line) => line.trim()).filter(Boolean),
-                      )
-                      .filter((p) => p.length > 0);
-                    if (blocks.length === 0) return null;
-                    return blocks.map((para, i) => (
-                      <Typography
-                        key={i}
-                        sx={{
-                          color: INK_BODY,
-                          fontSize: { xs: '1rem', md: '1.04rem' },
-                          lineHeight: 1.85,
-                          mb: i === blocks.length - 1 ? 0 : 1.75,
-                          // Drop-cap on the first paragraph only — gives the
-                          // overview a magazine/print feel.
-                          ...(i === 0 && {
-                            '&::first-letter': {
-                              float: 'left',
-                              fontFamily:
-                                '"Sora", "Inter", -apple-system, system-ui, sans-serif',
-                              fontWeight: 800,
-                              fontSize: '3.4rem',
-                              lineHeight: 0.9,
-                              paddingTop: '0.35rem',
-                              paddingRight: '0.6rem',
-                              paddingBottom: '0.05rem',
-                              background: goldText,
-                              WebkitBackgroundClip: 'text',
-                              WebkitTextFillColor: 'transparent',
-                              backgroundClip: 'text',
-                            },
-                          }),
-                        }}
-                      >
-                        {para}
-                      </Typography>
-                    ));
-                  })()}
+                  <Box sx={{ p: { xs: 2.5, md: 3 } }}>
+                    {(() => {
+                      const text = String(property.description || '').trim();
+                      const blocks = text
+                        .split(/\n{2,}/)
+                        .flatMap((block) =>
+                          block.split(/\n+/).map((line) => line.trim()).filter(Boolean),
+                        )
+                        .filter((p) => p.length > 0);
+                      if (blocks.length === 0) return null;
+                      return blocks.map((para, i) => (
+                        <Typography
+                          key={i}
+                          sx={{
+                            color: INK_BODY,
+                            fontSize: { xs: '1rem', md: '1.04rem' },
+                            lineHeight: 1.85,
+                            mb: i === blocks.length - 1 ? 0 : 1.75,
+                          }}
+                        >
+                          {para}
+                        </Typography>
+                      ));
+                    })()}
+                  </Box>
                 </Box>
               )}
 
@@ -1609,6 +1932,140 @@ const PropertyDetailPage = () => {
               </Box>
             </Box>
           </Box>
+
+          {/* DEALS NEARBY — competitor pattern. Full-width row of related
+              property cards below the main 2-column content. Uses the
+              same PropertyCard the homepage rails use, so visual language
+              stays consistent. Horizontal scroll with chevron buttons. */}
+          {similarProperties.length > 0 && (
+            <Box sx={{ mt: { xs: 5, md: 7 }, mb: { xs: 4, md: 5 } }}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  mb: 2.5,
+                  flexWrap: 'wrap',
+                  gap: 2,
+                }}
+              >
+                <Box>
+                  <Typography
+                    sx={{
+                      fontSize: { xs: '0.74rem', md: '0.82rem' },
+                      fontWeight: 700,
+                      letterSpacing: '0.22em',
+                      textTransform: 'uppercase',
+                      color: GOLD,
+                      mb: 0.75,
+                    }}
+                  >
+                    Compare The Market
+                  </Typography>
+                  <Typography
+                    component="h2"
+                    sx={{
+                      fontFamily:
+                        '"Sora", "Inter", -apple-system, system-ui, sans-serif',
+                      fontWeight: 800,
+                      fontSize: { xs: '1.6rem', sm: '1.95rem', md: '2.25rem' },
+                      lineHeight: 1.1,
+                      background: goldText,
+                      WebkitBackgroundClip: 'text',
+                      WebkitTextFillColor: 'transparent',
+                      backgroundClip: 'text',
+                      letterSpacing: '-0.015em',
+                    }}
+                  >
+                    Deals Nearby
+                  </Typography>
+                </Box>
+                {/* Scroll buttons (desktop only — mobile uses native swipe) */}
+                <Box sx={{ display: { xs: 'none', sm: 'flex' }, gap: 1 }}>
+                  <IconButton
+                    onClick={() => similarScrollBy(-1)}
+                    aria-label="Scroll left"
+                    sx={{
+                      width: 42,
+                      height: 42,
+                      bgcolor: '#fff',
+                      color: GOLD_DEEP,
+                      border: '1px solid rgba(182, 138, 55, 0.3)',
+                      boxShadow:
+                        '0 6px 14px -6px rgba(123, 90, 31, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+                      '&:hover': { bgcolor: 'rgba(182, 138, 55, 0.08)', color: GOLD },
+                    }}
+                  >
+                    <ChevronLeft size={18} />
+                  </IconButton>
+                  <IconButton
+                    onClick={() => similarScrollBy(1)}
+                    aria-label="Scroll right"
+                    sx={{
+                      width: 42,
+                      height: 42,
+                      bgcolor: '#fff',
+                      color: GOLD_DEEP,
+                      border: '1px solid rgba(182, 138, 55, 0.3)',
+                      boxShadow:
+                        '0 6px 14px -6px rgba(123, 90, 31, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+                      '&:hover': { bgcolor: 'rgba(182, 138, 55, 0.08)', color: GOLD },
+                    }}
+                  >
+                    <ChevronRight size={18} />
+                  </IconButton>
+                </Box>
+              </Box>
+
+              <Box
+                ref={similarScrollRef}
+                sx={{
+                  display: 'flex',
+                  gap: { xs: 2, md: 2.5 },
+                  overflowX: 'auto',
+                  pb: 1,
+                  scrollBehavior: 'smooth',
+                  WebkitOverflowScrolling: 'touch',
+                  '&::-webkit-scrollbar': { display: 'none' },
+                  scrollbarWidth: 'none',
+                }}
+              >
+                {similarProperties.map((p) => {
+                  const liked = similarLikedIds.includes(p._id);
+                  return (
+                    <Box
+                      key={p._id}
+                      sx={{
+                        minWidth: 290,
+                        maxWidth: 320,
+                        flex: '0 0 auto',
+                      }}
+                    >
+                      <PropertyCard
+                        id={p._id}
+                        location={p.location?.address?.streetAddress}
+                        city={p.location?.address?.city}
+                        state={p.location?.address?.state}
+                        rooms={p.bedrooms}
+                        userId={p.user}
+                        bathrooms={p.bathrooms}
+                        area={p.area}
+                        price={p.price}
+                        image={p.images?.[p.mainPhotoIndex || 0]}
+                        liked={liked}
+                        onLike={() => handleSimilarLike(p._id)}
+                        propertyStatus={p.propertyStatus}
+                        createdAt={p.createdAt}
+                        viewCount={p.totalViews}
+                        savedCount={p.watchlistCount}
+                        priceDroppedAt={p.priceDroppedAt}
+                      />
+                    </Box>
+                  );
+                })}
+              </Box>
+            </Box>
+          )}
         </Container>
       </Box>
 

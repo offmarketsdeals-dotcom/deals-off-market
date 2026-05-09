@@ -32,7 +32,7 @@ const formatMoney = (val) => {
   return `$${num.toLocaleString()}`;
 };
 
-const Row = ({ label, value }) => (
+const Row = ({ label, value, highlight = false }) => (
   <Box
     sx={{
       display: 'flex',
@@ -49,17 +49,19 @@ const Row = ({ label, value }) => (
         fontWeight: 600,
         letterSpacing: '0.1em',
         textTransform: 'uppercase',
-        color: 'rgba(240, 233, 214, 0.6)',
+        color: highlight ? '#86EFAC' : 'rgba(240, 233, 214, 0.6)',
       }}
     >
       {label}
     </Typography>
     <Typography
       sx={{
-        fontSize: '1.02rem',
-        fontWeight: 700,
-        color: GOLD_HIGHLIGHT,
-        textShadow: '0 1px 0 rgba(0,0,0,0.4)',
+        fontSize: highlight ? '1.15rem' : '1.02rem',
+        fontWeight: highlight ? 800 : 700,
+        color: highlight ? '#4ADE80' : GOLD_HIGHLIGHT,
+        textShadow: highlight
+          ? '0 1px 0 rgba(0,0,0,0.5), 0 0 16px rgba(74, 222, 128, 0.25)'
+          : '0 1px 0 rgba(0,0,0,0.4)',
       }}
     >
       {value || '—'}
@@ -77,6 +79,12 @@ const PropertySummaryCard = ({
   const arv = property?.arv;
   const rent = property?.rent;
   const rehab = property?.rehab;
+  // Est. Profit = ARV − Asking Price − Rehab. Only meaningful when all
+  // three are present and the result is positive.
+  const priceN = Number(price) || 0;
+  const arvN = Number(arv) || 0;
+  const rehabN = Number(rehab) || 0;
+  const estProfit = arvN > 0 && priceN > 0 ? arvN - priceN - rehabN : 0;
 
   return (
     <Box
@@ -173,6 +181,11 @@ const PropertySummaryCard = ({
         <Row label="ARV" value={formatMoney(arv)} />
         <Row label="Est. Rent / mo" value={formatMoney(rent)} />
         <Row label="Rehab" value={formatMoney(rehab)} />
+        <Row
+          label="Est. Profit"
+          value={estProfit > 0 ? formatMoney(estProfit) : null}
+          highlight
+        />
       </Stack>
 
       {/* Primary CTA — Submit Offer Now */}

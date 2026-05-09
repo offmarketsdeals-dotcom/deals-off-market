@@ -107,24 +107,46 @@ const Pill = ({ active, onClick, children, fullWidth }) => (
       display: 'inline-flex',
       alignItems: 'center',
       justifyContent: 'center',
-      px: 2,
-      py: 1,
+      px: 2.25,
+      py: 1.05,
       borderRadius: '999px',
       fontSize: '0.88rem',
-      fontWeight: 600,
+      fontWeight: active ? 800 : 600,
       cursor: 'pointer',
-      bgcolor: active ? 'rgba(182, 138, 55, 0.15)' : '#fff',
-      color: active ? GOLD_DEEP : INK_BODY,
+      letterSpacing: active ? '0.02em' : 'normal',
+      // Active = filled gold gradient w/ dark text + lift shadow.
+      // Inactive = white pill with gold border + soft hover lift.
+      // Gives the chip a clearly tactile, "alive" feel.
+      background: active
+        ? 'linear-gradient(135deg, #B68A37 0%, #F5DC9A 50%, #B68A37 100%)'
+        : '#fff',
+      color: active ? '#1B1408' : INK_BODY,
       border: active
-        ? '1.5px solid rgba(182, 138, 55, 0.55)'
+        ? '1px solid rgba(255, 235, 165, 0.55)'
         : '1px solid rgba(182, 138, 55, 0.22)',
+      boxShadow: active
+        ? '0 8px 18px -6px rgba(143, 100, 30, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5)'
+        : '0 1px 0 rgba(123, 90, 31, 0.04)',
+      transform: active ? 'translateY(-1px)' : 'translateY(0)',
       transition: 'all 0.2s ease',
       userSelect: 'none',
       flex: fullWidth ? 1 : 'none',
       minWidth: 56,
-      '&:hover': {
-        bgcolor: active ? 'rgba(182, 138, 55, 0.2)' : 'rgba(182, 138, 55, 0.06)',
-        borderColor: 'rgba(182, 138, 55, 0.4)',
+      '&:hover': active
+        ? {
+            transform: 'translateY(-2px)',
+            boxShadow:
+              '0 12px 22px -6px rgba(143, 100, 30, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.6)',
+          }
+        : {
+            color: GOLD_DEEP,
+            borderColor: 'rgba(182, 138, 55, 0.5)',
+            bgcolor: 'rgba(182, 138, 55, 0.06)',
+            transform: 'translateY(-1px)',
+            boxShadow: '0 4px 10px -4px rgba(123, 90, 31, 0.18)',
+          },
+      '&:active': {
+        transform: 'translateY(0)',
       },
     }}
   >
@@ -358,23 +380,53 @@ const BuyBox = () => {
           component="h1"
           sx={{
             fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
-            fontWeight: 700,
-            fontSize: { xs: '2rem', sm: '2.4rem', md: '2.8rem' },
-            lineHeight: 1.1,
-            background: goldText,
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            backgroundClip: 'text',
-            mb: 1.25,
-            letterSpacing: '-0.015em',
+            fontWeight: 800,
+            fontSize: { xs: '2.1rem', sm: '2.6rem', md: '3.1rem' },
+            lineHeight: 1.05,
+            color: INK_HEADING,
+            mb: 1.5,
+            letterSpacing: '-0.02em',
           }}
         >
-          Get Deals That Match EXACTLY What You're Buying
+          Get Deals That Match
+          <Box component="span" sx={{ display: 'block', mt: 0.4 }}>
+            <Box
+              component="span"
+              sx={{
+                position: 'relative',
+                display: 'inline-block',
+                background: goldText,
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                backgroundClip: 'text',
+                fontStyle: 'italic',
+                pr: 0.5,
+                '&::after': {
+                  content: '""',
+                  position: 'absolute',
+                  left: 0,
+                  right: 6,
+                  bottom: -4,
+                  height: 4,
+                  borderRadius: 2,
+                  background:
+                    'linear-gradient(90deg, transparent 0%, #B68A37 20%, #EFD58A 50%, #B68A37 80%, transparent 100%)',
+                  opacity: 0.85,
+                },
+              }}
+            >
+              Exactly
+            </Box>{' '}
+            <Box component="span" sx={{ color: INK_HEADING }}>
+              What You're Buying
+            </Box>
+          </Box>
         </Typography>
         <Typography
           sx={{
-            color: INK_MUTED,
-            fontSize: { xs: '0.95rem', md: '1.02rem' },
+            color: INK_HEADING,
+            fontSize: { xs: '0.97rem', md: '1.05rem' },
+            fontWeight: 500,
             lineHeight: 1.65,
             maxWidth: 620,
           }}
@@ -759,7 +811,7 @@ const BuyBox = () => {
                 Tenancy status
               </Typography>
               <Box sx={{ display: 'flex', gap: 0.85, flexWrap: 'wrap' }}>
-                {['', 'Vacant', 'Occupied', 'Either'].map((s) => (
+                {['', 'Vacant', 'Occupied', 'Section 8', 'Either'].map((s) => (
                   <Pill
                     key={s || 'any'}
                     active={(filters.status || '') === s}
