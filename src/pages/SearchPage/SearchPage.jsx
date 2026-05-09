@@ -572,13 +572,13 @@ const SearchPage = () => {
             gap: { xs: 0, md: 4 },
           }}
         >
-          {/* Sticky filter sidebar (desktop only) — top offset accounts for the 76px sticky navbar + breathing room */}
+          {/* Sticky filter sidebar (desktop only) — top offset accounts for the 88px sticky navbar + breathing room */}
           <Box sx={{ display: { xs: 'none', md: 'block' } }}>
             <Box
               sx={{
                 position: 'sticky',
-                top: 100,
-                maxHeight: 'calc(100vh - 124px)',
+                top: 112,
+                maxHeight: 'calc(100vh - 136px)',
                 overflowY: 'auto',
                 pr: 0.5,
                 /* hide scrollbar visually */
@@ -719,6 +719,8 @@ const SearchPage = () => {
                         propertyStatus={p.propertyStatus}
                         createdAt={p.createdAt}
                         viewCount={p.totalViews}
+                        savedCount={p.watchlistCount}
+                        priceDroppedAt={p.priceDroppedAt}
                       />
                     );
                   })}

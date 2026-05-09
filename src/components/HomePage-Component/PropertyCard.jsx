@@ -11,6 +11,9 @@ import {
   Clock,
   Flame,
   Lock,
+  TrendingDown,
+  Sparkles,
+  CheckCircle2,
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useMutation } from '@tanstack/react-query';
@@ -63,35 +66,189 @@ const formatListedAgo = (createdAt) => {
   return `Listed ${Math.floor(days / 30)}mo ago`;
 };
 
-// Status badge — only ONE shows per spec, in priority order
+// Hash a string to a non-negative int — used to deterministically pick
+// among equally eligible signals so each card shows a stable but varied
+// signal, instead of every card defaulting to the same one.
+const hashId = (id) => {
+  if (!id) return 0;
+  const s = String(id);
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return Math.abs(h);
+};
+
+const hoursSince = (date) => {
+  if (!date) return Infinity;
+  return (Date.now() - new Date(date).getTime()) / (1000 * 60 * 60);
+};
+
+const formatTimeAgo = (date) => {
+  const h = hoursSince(date);
+  if (!isFinite(h) || h < 0) return null;
+  if (h < 1) return `${Math.max(1, Math.floor(h * 60))}m ago`;
+  if (h < 24) return `${Math.floor(h)}h ago`;
+  const d = Math.floor(h / 24);
+  if (d < 7) return `${d}d ago`;
+  if (d < 30) return `${Math.floor(d / 7)}w ago`;
+  return `${Math.floor(d / 30)}mo ago`;
+};
+
+// Status badge — picks ONE based on the property's real status/data.
+// Priority (highest → lowest): SOLD → UNDER CONTRACT → PRICE DROP →
+// JUST LISTED → HOT DEAL → NEW → ACTIVE. Always returns a badge so
+// cards never look "empty" the way they did before.
+//
+// `suppress` lets a parent section silence badges the section header
+// already conveys — e.g. inside a "Most Viewed Deals" rail, HOT DEAL on
+// every card is redundant noise (every card is hot by definition), and
+// since the section is sorted by views, it produces an ugly red→green
+// cluster from top to bottom. Skipping the redundant tier lets each
+// card surface its real distinguishing signal instead (price drop,
+// recency, status).
 const getMainBadge = ({
   propertyStatus,
-  underContract,
   createdAt,
   viewCount,
-  priceDrop,
+  priceDroppedAt,
+  suppress = [],
 }) => {
+  const skip = (label) => suppress.includes(label);
+
   if (propertyStatus === 'sold') {
-    return { label: 'Sold', bg: 'linear-gradient(135deg, #B23A3A 0%, #7A1F1F 100%)' };
+    return { label: 'Sold', bg: 'linear-gradient(135deg, #6B7280 0%, #374151 100%)' };
   }
-  if (underContract) {
+  if (propertyStatus === 'under_contract') {
     return { label: 'Under Contract', bg: 'linear-gradient(135deg, #5A4FCF 0%, #312A88 100%)' };
   }
-  if (priceDrop) {
+  if (!skip('Price Drop') && priceDroppedAt && hoursSince(priceDroppedAt) <= 14 * 24) {
     return { label: 'Price Drop', bg: 'linear-gradient(135deg, #D97706 0%, #92400E 100%)' };
   }
-  if (createdAt) {
-    const hoursSince = (Date.now() - new Date(createdAt).getTime()) / (1000 * 60 * 60);
-    if (hoursSince <= 48 && hoursSince >= 0) {
-      return { label: 'Just Listed', bg: 'linear-gradient(135deg, #1B5E20 0%, #0A3E1C 100%)' };
-    }
+  const ageH = hoursSince(createdAt);
+  if (!skip('Just Listed') && ageH <= 24) {
+    return { label: 'Just Listed', bg: 'linear-gradient(135deg, #1B5E20 0%, #0A3E1C 100%)' };
   }
-  // Hot Deal — only for genuinely high-engagement listings (250+ views)
-  // so it doesn't end up plastered across every card.
-  if (viewCount && viewCount >= 250) {
+  if (!skip('Hot Deal') && viewCount && viewCount >= 200) {
     return { label: 'Hot Deal', bg: 'linear-gradient(135deg, #DC2626 0%, #7F1D1D 100%)' };
   }
-  return null;
+  if (!skip('New') && ageH <= 7 * 24) {
+    return { label: 'New', bg: 'linear-gradient(135deg, #2563EB 0%, #1E3A8A 100%)' };
+  }
+  return { label: 'Active', bg: 'linear-gradient(135deg, #047857 0%, #064E3B 100%)' };
+};
+
+// Activity signal — picks ONE based on what's most distinctive about
+// this specific property. When multiple are eligible we deterministically
+// pick by hashing the property id so different cards show different
+// signals instead of all displaying the same one. Returns null when
+// there's nothing meaningful to surface (some cards intentionally show
+// no signal to keep the feed varied).
+const pickActivitySignal = ({
+  id,
+  propertyStatus,
+  createdAt,
+  viewCount = 0,
+  savedCount = 0,
+  priceDroppedAt,
+  city,
+}) => {
+  if (propertyStatus === 'sold') {
+    return {
+      text: 'Sold',
+      icon: CheckCircle2,
+      tone: 'mute',
+    };
+  }
+  if (propertyStatus === 'under_contract') {
+    return {
+      text: 'Pending close',
+      icon: CheckCircle2,
+      tone: 'info',
+    };
+  }
+
+  const candidates = [];
+
+  if (priceDroppedAt && hoursSince(priceDroppedAt) <= 30 * 24) {
+    const ago = formatTimeAgo(priceDroppedAt);
+    candidates.push({
+      text: hoursSince(priceDroppedAt) < 24 ? 'Price dropped today' : `Price dropped ${ago}`,
+      icon: TrendingDown,
+      tone: 'price',
+    });
+  }
+  if (savedCount >= 3) {
+    candidates.push({
+      text: `${savedCount} ${savedCount === 1 ? 'buyer' : 'buyers'} saved this`,
+      icon: Heart,
+      tone: 'gold',
+    });
+  }
+  if (viewCount >= 200 && city) {
+    candidates.push({
+      text: `Hot in ${city}`,
+      icon: Flame,
+      tone: 'fire',
+    });
+  } else if (viewCount >= 30) {
+    candidates.push({
+      text: `${viewCount.toLocaleString()} investors viewed`,
+      icon: Eye,
+      tone: 'gold',
+    });
+  }
+  const ageH = hoursSince(createdAt);
+  if (ageH <= 48) {
+    candidates.push({
+      text: `Listed ${formatTimeAgo(createdAt)}`,
+      icon: Sparkles,
+      tone: 'fresh',
+    });
+  } else if (ageH <= 7 * 24) {
+    const days = Math.max(1, Math.floor(ageH / 24));
+    candidates.push({
+      text: `${days} ${days === 1 ? 'day' : 'days'} on market`,
+      icon: Clock,
+      tone: 'mute',
+    });
+  }
+
+  if (candidates.length === 0) return null;
+  // Stable per-card pick — same property always surfaces the same signal,
+  // but different properties highlight different ones.
+  return candidates[hashId(id) % candidates.length];
+};
+
+const SIGNAL_TONES = {
+  fire: {
+    bg: 'linear-gradient(135deg, rgba(220, 38, 38, 0.95) 0%, rgba(127, 29, 29, 0.95) 100%)',
+    color: '#fff',
+    border: '1px solid rgba(255, 200, 200, 0.3)',
+  },
+  price: {
+    bg: 'linear-gradient(135deg, rgba(217, 119, 6, 0.95) 0%, rgba(146, 64, 14, 0.95) 100%)',
+    color: '#fff',
+    border: '1px solid rgba(255, 220, 165, 0.35)',
+  },
+  fresh: {
+    bg: 'linear-gradient(135deg, rgba(27, 94, 32, 0.92) 0%, rgba(10, 62, 28, 0.92) 100%)',
+    color: '#fff',
+    border: '1px solid rgba(180, 235, 195, 0.3)',
+  },
+  gold: {
+    bg: 'rgba(11, 12, 13, 0.7)',
+    color: '#EFD58A',
+    border: '1px solid rgba(239, 213, 138, 0.3)',
+  },
+  info: {
+    bg: 'linear-gradient(135deg, rgba(90, 79, 207, 0.95) 0%, rgba(49, 42, 136, 0.95) 100%)',
+    color: '#fff',
+    border: '1px solid rgba(200, 195, 255, 0.3)',
+  },
+  mute: {
+    bg: 'rgba(11, 12, 13, 0.7)',
+    color: 'rgba(247, 243, 233, 0.85)',
+    border: '1px solid rgba(247, 243, 233, 0.18)',
+  },
 };
 
 const PropertyCard = ({
@@ -107,13 +264,16 @@ const PropertyCard = ({
   onLike,
   image,
   userId,
-  // Real-data activity props
+  // Real-data activity props (all derived from backend aggregations)
   propertyStatus,
-  underContract,
   createdAt,
   viewCount,
   savedCount,
-  priceDrop,
+  priceDroppedAt,
+  // Badges the parent section's header already conveys (e.g. "Most Viewed"
+  // → 'Hot Deal'). Suppressing them prevents redundant stamps and the
+  // ugly clustering effect when a section is sorted by that exact metric.
+  suppressBadges,
 }) => {
   const navigate = useNavigate();
   const isLoggedIn = Boolean(localStorage.getItem('token'));
@@ -167,10 +327,20 @@ const PropertyCard = ({
 
   const mainBadge = getMainBadge({
     propertyStatus,
-    underContract,
     createdAt,
     viewCount,
-    priceDrop,
+    priceDroppedAt,
+    suppress: suppressBadges,
+  });
+
+  const activitySignal = pickActivitySignal({
+    id,
+    propertyStatus,
+    createdAt,
+    viewCount,
+    savedCount,
+    priceDroppedAt,
+    city,
   });
 
   // Guest restriction: show only city/state (not exact address)
@@ -179,8 +349,6 @@ const PropertyCard = ({
     ? truncate(location || cityState, 32)
     : cityState || 'Off-market property';
 
-  // Trending tagline: "Hot in [city]" if viewCount >= 50 + city present
-  const isHot = viewCount >= 50 && city;
   const listedAgo = formatListedAgo(createdAt);
 
   return (
@@ -285,88 +453,44 @@ const PropertyCard = ({
           <Heart size={18} strokeWidth={2} fill={liked ? '#DC2626' : 'none'} />
         </IconButton>
 
-        {/* Bottom-row activity bar — views + saved + hot-in-city for FOMO */}
-        {(viewCount > 0 || savedCount > 0 || isHot) && (
-          <Stack
-            direction="row"
-            spacing={0.75}
-            sx={{
-              position: 'absolute',
-              bottom: 10,
-              left: 10,
-              right: 10,
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              rowGap: 0.6,
-            }}
-          >
-            {viewCount > 0 && (
-              <Box
-                sx={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 0.5,
-                  px: 1.25,
-                  py: 0.4,
-                  borderRadius: '999px',
-                  bgcolor: 'rgba(11, 12, 13, 0.7)',
-                  backdropFilter: 'blur(6px)',
-                  color: GOLD_HIGHLIGHT,
-                  fontSize: '0.7rem',
-                  fontWeight: 600,
-                  border: '1px solid rgba(239, 213, 138, 0.25)',
-                }}
-              >
-                <Eye size={11} strokeWidth={2.4} />
-                {viewCount.toLocaleString()}
-              </Box>
-            )}
-            {savedCount > 0 && (
-              <Box
-                sx={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 0.5,
-                  px: 1.25,
-                  py: 0.4,
-                  borderRadius: '999px',
-                  bgcolor: 'rgba(11, 12, 13, 0.7)',
-                  backdropFilter: 'blur(6px)',
-                  color: GOLD_HIGHLIGHT,
-                  fontSize: '0.7rem',
-                  fontWeight: 600,
-                  border: '1px solid rgba(239, 213, 138, 0.25)',
-                }}
-              >
-                <Heart size={11} strokeWidth={2.4} />
-                {savedCount.toLocaleString()}
-              </Box>
-            )}
-            {isHot && (
-              <Box
-                sx={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 0.5,
-                  px: 1.25,
-                  py: 0.4,
-                  borderRadius: '999px',
-                  background:
-                    'linear-gradient(135deg, rgba(220, 38, 38, 0.95) 0%, rgba(127, 29, 29, 0.95) 100%)',
-                  backdropFilter: 'blur(6px)',
-                  color: '#fff',
-                  fontSize: '0.68rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.04em',
-                  border: '1px solid rgba(255, 200, 200, 0.3)',
-                }}
-              >
-                <Flame size={11} strokeWidth={2.4} />
-                Hot in {city}
-              </Box>
-            )}
-          </Stack>
-        )}
+        {/* Single most-relevant activity signal — chosen by pickActivitySignal
+            so different cards highlight different live signals (price drop,
+            saves, views, listing time, sold/pending), instead of every card
+            stamping the same "Hot in city" chip. */}
+        {activitySignal && (() => {
+          const tone = SIGNAL_TONES[activitySignal.tone] || SIGNAL_TONES.gold;
+          const Icon = activitySignal.icon;
+          return (
+            <Box
+              sx={{
+                position: 'absolute',
+                bottom: 10,
+                left: 10,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 0.6,
+                px: 1.4,
+                py: 0.55,
+                borderRadius: '999px',
+                background: tone.bg,
+                backdropFilter: 'blur(6px)',
+                color: tone.color,
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                letterSpacing: '0.03em',
+                border: tone.border,
+                boxShadow: '0 4px 10px -3px rgba(0, 0, 0, 0.35)',
+                maxWidth: 'calc(100% - 20px)',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              <Icon size={12} strokeWidth={2.4} />
+              {activitySignal.text}
+            </Box>
+          );
+        })()}
       </Box>
 
       {/* Content */}

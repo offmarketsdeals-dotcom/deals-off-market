@@ -8,10 +8,9 @@ import PropertyCard from './PropertyCard';
 import PropertyCardSkeleton from './PropertyCardSkeleton';
 import SectionHeader from './SectionHeader';
 
-const PAGE_BG = '#F7F3E9';
 const GOLD = '#B68A37';
 const GOLD_DEEP = '#7B5A1F';
-const INK_MUTED = '#7C786E';
+const INK_MUTED = '#A3A099';
 
 const ScrollButton = ({ direction, onClick }) => (
   <IconButton
@@ -25,11 +24,11 @@ const ScrollButton = ({ direction, onClick }) => (
       zIndex: 2,
       width: 44,
       height: 44,
-      bgcolor: '#fff',
+      bgcolor: 'rgba(247, 243, 233, 0.95)',
       color: GOLD_DEEP,
-      border: '1px solid rgba(182, 138, 55, 0.25)',
+      border: '1px solid rgba(239, 213, 138, 0.4)',
       boxShadow:
-        '0 6px 16px -6px rgba(123, 90, 31, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+        '0 8px 18px -6px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
       transition: 'all 0.25s ease',
       display: { xs: 'none', sm: 'flex' },
       '&:hover': {
@@ -37,7 +36,7 @@ const ScrollButton = ({ direction, onClick }) => (
         color: GOLD,
         transform: 'translateY(-50%) scale(1.06)',
         boxShadow:
-          '0 12px 22px -6px rgba(123, 90, 31, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.8)',
+          '0 12px 22px -6px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.8)',
       },
     }}
   >
@@ -80,13 +79,40 @@ const PopularSocietySection = () => {
     scrollRef.current?.scrollBy({ left: scrollAmount, behavior: 'smooth' });
 
   return (
-    <Box sx={{ py: { xs: 6, md: 9 }, bgcolor: PAGE_BG }}>
-      <Container maxWidth="lg">
+    <Box
+      sx={{
+        position: 'relative',
+        py: { xs: 6, md: 9 },
+        background:
+          'linear-gradient(180deg, #0F1011 0%, #181816 60%, #0F1011 100%)',
+        overflow: 'hidden',
+        '&::before': {
+          content: '""',
+          position: 'absolute',
+          inset: 0,
+          background:
+            'radial-gradient(circle at 15% 20%, rgba(182, 138, 55, 0.18) 0%, transparent 45%), radial-gradient(circle at 85% 80%, rgba(239, 213, 138, 0.10) 0%, transparent 50%)',
+          pointerEvents: 'none',
+        },
+        '&::after': {
+          content: '""',
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          top: 0,
+          height: '1px',
+          background:
+            'linear-gradient(90deg, transparent 0%, rgba(182, 138, 55, 0.5) 50%, transparent 100%)',
+        },
+      }}
+    >
+      <Container maxWidth="lg" sx={{ position: 'relative' }}>
         <SectionHeader
           eyebrow="Just Hit the Network"
           title="Recently Added Deals Near You"
           subtitle="Fresh off-market properties added by sellers in the last few days — first to claim wins."
           align="left"
+          tone="dark"
         />
 
         {isLoading ? (
@@ -139,6 +165,9 @@ const PopularSocietySection = () => {
                       propertyStatus={property.propertyStatus}
                       createdAt={property.createdAt}
                       viewCount={property.totalViews}
+                      savedCount={property.watchlistCount}
+                      priceDroppedAt={property.priceDroppedAt}
+                      suppressBadges={['Just Listed', 'New']}
                     />
                   </Box>
                 );

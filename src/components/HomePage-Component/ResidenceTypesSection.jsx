@@ -29,7 +29,27 @@ const ResidenceTypesSection = () => {
   };
 
   return (
-    <Box sx={{ py: { xs: 6, md: 9 }, bgcolor: PAGE_BG }}>
+    <Box
+      sx={{
+        py: { xs: 6, md: 9 },
+        // Subtle vertical gradient + gold hairlines at top/bottom so this
+        // cream section reads as a distinct surface, not a continuation of
+        // the previous one.
+        background:
+          'linear-gradient(180deg, #F7F3E9 0%, #F2EBD9 100%)',
+        position: 'relative',
+        '&::before': {
+          content: '""',
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          height: '1px',
+          background:
+            'linear-gradient(90deg, transparent 0%, rgba(182, 138, 55, 0.35) 50%, transparent 100%)',
+        },
+      }}
+    >
       <Container maxWidth="lg">
         <SectionHeader
           eyebrow="Find Your Type"

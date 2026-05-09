@@ -1,11 +1,11 @@
 import React from 'react';
 import { Box, Typography, Button, Container } from '@mui/material';
-import { Search, Send } from 'lucide-react';
+import { ShoppingBag, Tag } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import herovideo from '../../assets/offmarket-video.mp4';
 import HeroSearchForm from './HeroSearchForm';
 
-const NAV_HEIGHT = 76;
+const NAV_HEIGHT = 88;
 const GOLD_HIGHLIGHT = '#EFD58A';
 const goldText =
   'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';
@@ -180,16 +180,16 @@ const HeroSection = () => {
           >
             <Button
               onClick={() => navigate('/search')}
-              startIcon={<Search size={18} strokeWidth={2.2} />}
+              startIcon={<ShoppingBag size={18} strokeWidth={2.2} />}
               sx={{
                 position: 'relative',
                 overflow: 'hidden',
                 py: 1.4,
-                px: { xs: 2.75, sm: 3.5 },
-                fontSize: { xs: '0.88rem', sm: '0.95rem' },
-                fontWeight: 700,
-                letterSpacing: '0.04em',
-                textTransform: 'none',
+                px: { xs: 3.5, sm: 4.5 },
+                fontSize: { xs: '0.9rem', sm: '0.98rem' },
+                fontWeight: 800,
+                letterSpacing: '0.18em',
+                textTransform: 'uppercase',
                 color: '#1B1408',
                 background: goldButtonShine,
                 borderRadius: '999px',
@@ -216,19 +216,19 @@ const HeroSection = () => {
                 },
               }}
             >
-              Search Deals
+              Buy
             </Button>
 
             <Button
               onClick={() => navigate('/sell-my-house-ohio')}
-              startIcon={<Send size={18} strokeWidth={2.2} />}
+              startIcon={<Tag size={18} strokeWidth={2.2} />}
               sx={{
                 py: 1.4,
-                px: { xs: 2.75, sm: 3.5 },
-                fontSize: { xs: '0.88rem', sm: '0.95rem' },
-                fontWeight: 700,
-                letterSpacing: '0.04em',
-                textTransform: 'none',
+                px: { xs: 3.5, sm: 4.5 },
+                fontSize: { xs: '0.9rem', sm: '0.98rem' },
+                fontWeight: 800,
+                letterSpacing: '0.18em',
+                textTransform: 'uppercase',
                 color: GOLD_HIGHLIGHT,
                 bgcolor: 'rgba(11, 12, 13, 0.55)',
                 backdropFilter: 'blur(8px)',
@@ -244,7 +244,7 @@ const HeroSection = () => {
                 },
               }}
             >
-              Sell Your Deal
+              Sell
             </Button>
           </Box>
         </Box>

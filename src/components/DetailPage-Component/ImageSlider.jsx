@@ -88,81 +88,124 @@ const ImageSlider = ({ images }) => {
         },
       }}
     >
-      {/* Main Image Layout - 2 small left + 1 big right */}
+      {/* Hero gallery — 1 large image on the left + 2 stacked on the right
+          per competitor reference. Large takes ~2/3 width, column ~1/3, so
+          the hero feels primary instead of competing 50/50. */}
       <Box sx={{
         display: 'flex',
-        gap: 1,
+        gap: { xs: 1, md: 1.5 },
         mb: 2,
         height: {
-          xs: '400px',
+          xs: '320px',
+          sm: '420px',
+          md: '520px',
           xl: '600px'
         }
       }}>
-        {/* Big Right Image */}
+        {/* Big Left Image — primary hero */}
         <Paper
-          elevation={3}
+          elevation={0}
           sx={{
             position: 'relative',
-            flex: 1,
+            flex: { xs: 1.5, md: 2 },
             overflow: 'hidden',
-            borderRadius: 2,
+            borderRadius: '14px',
             cursor: 'pointer',
-            transition: 'all 0.2s ease',
-            '&:hover': {
-              transform: 'scale(1.01)'
+            transition: 'all 0.25s ease',
+            border: '1px solid rgba(182, 138, 55, 0.15)',
+            '&:hover .gallery-img': {
+              transform: 'scale(1.03)'
             }
           }}
           onClick={() => {
-            setGalleryImageIndex(9); // or imgs.length - 1
+            setGalleryImageIndex(0);
             setGalleryModalOpen(true);
-          }}        >
+          }}
+        >
           <Box
             component="img"
-            src={imgs[2] || fallback}
-            alt="Property image 3"
+            className="gallery-img"
+            src={imgs[0] || fallback}
+            alt="Property primary"
             sx={{
               width: '100%',
               height: '100%',
-              objectFit: 'cover'
+              objectFit: 'cover',
+              display: 'block',
+              transition: 'transform 0.5s ease',
             }}
           />
         </Paper>
-        {/* Left Column - Two stacked images */}
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, flex: 1 }}>
-          {[0, 1].map((idx) => (
-            <Paper
-              key={idx}
-              elevation={3}
-              sx={{
-                position: 'relative',
-                height: {
-                  xs: '196px',
-                  xl: '296px'
-                },
-                overflow: 'hidden',
-                borderRadius: 2,
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                '&:hover': {
-                  transform: 'scale(1.02)'
-                }
-              }}
-              onClick={() => {
-                setGalleryImageIndex(9); // or imgs.length - 1
-                setGalleryModalOpen(true);
-              }}            >
-              <Box
-                component="img"
-                src={imgs[idx] || fallback}
-                alt={`Property image ${idx + 1}`}
+        {/* Right Column — two stacked images, narrower than the hero */}
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 1, md: 1.5 }, flex: 1 }}>
+          {[1, 2].map((idx, rowIdx) => {
+            const isLast = rowIdx === 1;
+            const showOverlay = isLast && imgs.length > 3;
+            return (
+              <Paper
+                key={idx}
+                elevation={0}
                 sx={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'cover'
+                  position: 'relative',
+                  flex: 1,
+                  overflow: 'hidden',
+                  borderRadius: '14px',
+                  cursor: 'pointer',
+                  transition: 'all 0.25s ease',
+                  border: '1px solid rgba(182, 138, 55, 0.15)',
+                  '&:hover .gallery-img': {
+                    transform: 'scale(1.05)'
+                  }
                 }}
-              />
-            </Paper>
-          ))}
+                onClick={() => {
+                  setGalleryImageIndex(idx);
+                  setGalleryModalOpen(true);
+                }}
+              >
+                <Box
+                  component="img"
+                  className="gallery-img"
+                  src={imgs[idx] || fallback}
+                  alt={`Property image ${idx + 1}`}
+                  sx={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    display: 'block',
+                    transition: 'transform 0.5s ease',
+                  }}
+                />
+                {/* "Show all photos" overlay on the last visible tile when
+                    there are more photos behind it — competitor pattern. */}
+                {showOverlay && (
+                  <Box
+                    sx={{
+                      position: 'absolute',
+                      inset: 0,
+                      background:
+                        'linear-gradient(135deg, rgba(15, 16, 17, 0.55) 0%, rgba(15, 16, 17, 0.7) 100%)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexDirection: 'column',
+                      gap: 0.5,
+                      color: '#fff',
+                      transition: 'background 0.25s ease',
+                      '&:hover': {
+                        background:
+                          'linear-gradient(135deg, rgba(15, 16, 17, 0.7) 0%, rgba(15, 16, 17, 0.85) 100%)',
+                      },
+                    }}
+                  >
+                    <GridViewIcon sx={{ fontSize: '1.6rem' }} />
+                    <Typography sx={{ fontSize: '0.85rem', fontWeight: 700, letterSpacing: '0.05em' }}>
+                      View all {imgs.length} photos
+                    </Typography>
+                  </Box>
+                )}
+              </Paper>
+            );
+          })}
         </Box>
       </Box>
       {/* Thumbnail Grid */} 

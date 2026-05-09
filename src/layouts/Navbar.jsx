@@ -20,6 +20,7 @@ import {
   Search,
   Bell,
   Inbox as InboxIcon,
+  Mail,
   LayoutDashboard,
   Heart,
   User,
@@ -49,7 +50,7 @@ const goldButtonShine = `linear-gradient(
   #B68A37 100%
 )`;
 
-const NAV_HEIGHT = 76;
+const NAV_HEIGHT = 88;
 
 const NavLink = ({ to, children, active }) => (
   <Box
@@ -57,10 +58,10 @@ const NavLink = ({ to, children, active }) => (
     to={to}
     sx={{
       position: 'relative',
-      px: 1.5,
-      py: 1,
+      px: 1.75,
+      py: 1.25,
       color: active ? GOLD_DEEP : INK_BODY,
-      fontSize: '0.78rem',
+      fontSize: '0.84rem',
       fontWeight: 700,
       letterSpacing: '0.18em',
       textDecoration: 'none',
@@ -168,10 +169,22 @@ const Navbar = () => {
   const notifCount = notifData?.pagination?.count || 0;
   const notifLabel = notifCount > 99 ? '99+' : notifCount;
 
-  // Inbox + watchlist counts share the same endpoints for now; if a dedicated
-  // unread-messages endpoint is added later, point this at that.
-  const inboxCount = notifCount; // placeholder until /chat/unread-count exists
-  const inboxLabel = notifLabel;
+  // Real inbox count — sum unreadCount across all chats. getChats returns
+  // each chat with its own unreadCount via $lookup pipeline; total is the
+  // user's unread messages across the platform.
+  const { data: chatsData } = useQuery({
+    queryKey: ['nav-chats-unread'],
+    queryFn: () => ApiService.getChats(),
+    enabled: isAuthenticated,
+    staleTime: 30_000,
+    refetchInterval: 30_000,
+    retry: false,
+  });
+  const inboxCount = (chatsData?.data || []).reduce(
+    (sum, chat) => sum + (chat?.unreadCount || 0),
+    0,
+  );
+  const inboxLabel = inboxCount > 99 ? '99+' : inboxCount;
 
   const { data: watchlistData } = useQuery({
     queryKey: ['nav-watchlist'],
@@ -214,9 +227,9 @@ const Navbar = () => {
         src={offMarketLogo}
         alt="Deals Off Market"
         sx={{
-          height: 48,
+          height: 56,
           width: 'auto',
-          maxWidth: 140,
+          maxWidth: 160,
           objectFit: 'contain',
           objectPosition: 'left center',
           transition: 'transform 0.2s ease',
@@ -288,23 +301,24 @@ const Navbar = () => {
   ];
   const links = isAuthenticated ? loggedInLinks : guestLinks;
 
-  // Reusable count badge for nav icons
+  // Reusable count badge for nav icons — slightly larger so it reads well
+  // against the bumped-up navbar height + icon size.
   const navBadgeSx = {
     '& .MuiBadge-badge': {
       bgcolor: '#DC2626',
       color: '#fff',
       fontWeight: 700,
-      fontSize: '0.62rem',
-      minWidth: 16,
-      height: 16,
-      padding: '0 4px',
+      fontSize: '0.68rem',
+      minWidth: 18,
+      height: 18,
+      padding: '0 5px',
       border: '2px solid rgba(247, 243, 233, 0.95)',
     },
   };
 
   const navIconBtnSx = {
-    width: 40,
-    height: 40,
+    width: 46,
+    height: 46,
     color: INK_HEADING,
     transition: 'all 0.2s ease',
     '&:hover': {
@@ -455,21 +469,22 @@ const Navbar = () => {
                         badgeContent={notifCount > 0 ? notifLabel : null}
                         sx={navBadgeSx}
                       >
-                        <Bell size={19} strokeWidth={2} />
+                        <Bell size={21} strokeWidth={2} />
                       </Badge>
                     </IconButton>
 
-                    {/* Inbox / Messages */}
+                    {/* Messages — envelope icon, routes to chat. Unread
+                        count badge mirrors the heart's behavior. */}
                     <IconButton
                       onClick={() => navigate('/user/inbox')}
-                      aria-label="Inbox"
+                      aria-label="Messages"
                       sx={navIconBtnSx}
                     >
                       <Badge
                         badgeContent={inboxCount > 0 ? inboxLabel : null}
                         sx={navBadgeSx}
                       >
-                        <InboxIcon size={19} strokeWidth={2} />
+                        <Mail size={21} strokeWidth={2} />
                       </Badge>
                     </IconButton>
 
@@ -483,11 +498,11 @@ const Navbar = () => {
                         badgeContent={watchlistCount > 0 ? watchlistLabel : null}
                         sx={navBadgeSx}
                       >
-                        <Heart size={19} strokeWidth={2} />
+                        <Heart size={21} strokeWidth={2} />
                       </Badge>
                     </IconButton>
 
-                    <Box sx={{ width: '1px', height: 28, bgcolor: 'rgba(182, 138, 55, 0.2)', mx: 1 }} />
+                    <Box sx={{ width: '1px', height: 34, bgcolor: 'rgba(182, 138, 55, 0.25)', mx: 1.25 }} />
 
                     {/* Avatar + name — clean, no boxed pill, just hover */}
                     <Box
@@ -508,12 +523,12 @@ const Navbar = () => {
                         src={user?.imgUrl}
                         alt={user?.name}
                         sx={{
-                          width: 34,
-                          height: 34,
+                          width: 40,
+                          height: 40,
                           bgcolor: GOLD_DEEP,
-                          fontSize: '0.9rem',
+                          fontSize: '1rem',
                           fontWeight: 700,
-                          boxShadow: '0 0 0 2px rgba(182, 138, 55, 0.25)',
+                          boxShadow: '0 0 0 2px rgba(182, 138, 55, 0.3)',
                         }}
                       >
                         {(user?.name || 'U')[0].toUpperCase()}
@@ -521,10 +536,10 @@ const Navbar = () => {
                       <Box
                         sx={{
                           display: { xs: 'none', lg: 'block' },
-                          fontSize: '0.86rem',
+                          fontSize: '0.92rem',
                           fontWeight: 600,
                           color: INK_HEADING,
-                          maxWidth: 120,
+                          maxWidth: 130,
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
@@ -586,7 +601,7 @@ const Navbar = () => {
                         { icon: LayoutDashboard, label: 'Dashboard', to: '/user' },
                         { icon: User, label: 'Profile', to: '/user/profile' },
                         { icon: Heart, label: 'Watchlist', to: '/user/watchlist' },
-                        { icon: InboxIcon, label: 'Inbox', to: '/user/inbox' },
+                        { icon: Mail, label: 'Messages', to: '/user/inbox' },
                       ].map((it) => (
                         <MenuItem
                           key={it.to}
@@ -808,8 +823,8 @@ const Navbar = () => {
                     '&:hover': { bgcolor: 'rgba(182, 138, 55, 0.08)', color: GOLD_DEEP },
                   }}
                 >
-                  <InboxIcon size={18} strokeWidth={2} />
-                  Inbox
+                  <Mail size={18} strokeWidth={2} />
+                  Messages
                   {inboxCount > 0 && (
                     <Box
                       sx={{

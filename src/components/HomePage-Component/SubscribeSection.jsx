@@ -145,7 +145,25 @@ const SubscribeSection = () => {
   };
 
   return (
-    <Box id="subscribe" sx={{ py: { xs: 6, md: 9 }, bgcolor: PAGE_BG }}>
+    <Box
+      id="subscribe"
+      sx={{
+        py: { xs: 6, md: 9 },
+        background:
+          'linear-gradient(180deg, #F7F3E9 0%, #FBF7EC 100%)',
+        position: 'relative',
+        '&::before': {
+          content: '""',
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          height: '1px',
+          background:
+            'linear-gradient(90deg, transparent 0%, rgba(182, 138, 55, 0.4) 50%, transparent 100%)',
+        },
+      }}
+    >
       <Container maxWidth="lg">
         <SectionHeader
           eyebrow="Join the VIP List"

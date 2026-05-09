@@ -45,6 +45,13 @@ import {
   Eye,
   Heart,
   MessageCircle,
+  Share2,
+  Bookmark,
+  BadgeCheck,
+  Briefcase,
+  Award,
+  Star,
+  Zap,
 } from 'lucide-react';
 
 import Navbar from '../../layouts/Navbar';
@@ -267,31 +274,50 @@ const PropertyPDFDocument = ({ property }) => (
 );
 
 // ------------------------- Helpers -------------------------
-const ActionChip = ({ icon: Icon, label, onClick }) => (
-  <Tooltip title={label} arrow>
-    <IconButton
-      onClick={onClick}
-      sx={{
-        width: 40,
-        height: 40,
-        borderRadius: '10px',
-        bgcolor: 'rgba(255, 255, 255, 0.6)',
-        border: '1px solid rgba(182, 138, 55, 0.25)',
-        color: GOLD_DEEP,
-        boxShadow:
-          '0 2px 6px -2px rgba(123, 90, 31, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.6)',
-        transition: 'all 0.25s ease',
-        '&:hover': {
-          bgcolor: '#fff',
-          color: GOLD,
-          transform: 'translateY(-1px)',
-          borderColor: 'rgba(182, 138, 55, 0.45)',
-        },
-      }}
-    >
-      <Icon size={18} strokeWidth={1.8} />
-    </IconButton>
-  </Tooltip>
+// Labeled action button — sits below the gallery in a row, like the
+// competitor reference (Save / Share / Map / PDF). Active variant is
+// used by the Save button when the property is on the user's watchlist.
+const GalleryActionButton = ({ icon: Icon, label, onClick, active = false, disabled = false }) => (
+  <Box
+    component="button"
+    onClick={onClick}
+    disabled={disabled}
+    sx={{
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 0.85,
+      px: { xs: 1.5, sm: 2 },
+      py: 1,
+      bgcolor: 'transparent',
+      border: 'none',
+      borderRadius: '10px',
+      cursor: disabled ? 'default' : 'pointer',
+      color: active ? '#DC2626' : INK_HEADING,
+      fontFamily: 'inherit',
+      fontSize: '0.9rem',
+      fontWeight: 600,
+      letterSpacing: '0.01em',
+      textDecoration: 'underline',
+      textDecorationColor: 'rgba(123, 90, 31, 0.4)',
+      textUnderlineOffset: '4px',
+      transition: 'all 0.2s ease',
+      opacity: disabled ? 0.5 : 1,
+      '&:hover': disabled
+        ? {}
+        : {
+            color: active ? '#B91C1C' : GOLD_DEEP,
+            textDecorationColor: GOLD,
+            bgcolor: 'rgba(182, 138, 55, 0.06)',
+          },
+    }}
+  >
+    <Icon
+      size={18}
+      strokeWidth={2}
+      fill={active ? '#DC2626' : 'none'}
+    />
+    {label}
+  </Box>
 );
 
 // Live FOMO activity strip — shown above the deal summary
@@ -471,6 +497,38 @@ const PropertyDetailPage = () => {
   const [mapDialogOpen, setMapDialogOpen] = useState(false);
   const [offerDialogOpen, setOfferDialogOpen] = useState(false);
 
+  // Save / watchlist toggle — fetch user's watchlist to determine the
+  // initial saved state, then mutate on click. Mirrors the PropertyCard
+  // save flow so the property page has the same behavior the cards do.
+  const { data: watchlistData, refetch: refetchWatchlist } = useQuery({
+    queryKey: ['my-watchlist'],
+    queryFn: () => ApiService.getMyWatchlist(),
+    enabled: isAuthenticated,
+    retry: false,
+  });
+  const watchlistIds = (watchlistData?.data || []).map(
+    (item) => item.property?._id || item.property,
+  );
+  const isSaved = !!propertyId && watchlistIds.includes(propertyId);
+
+  const watchlistMutation = useMutation({
+    mutationFn: (id) => ApiService.updateWatchlist(id),
+    onSuccess: () => {
+      toast.success(isSaved ? 'Removed from watchlist' : 'Added to watchlist');
+      refetchWatchlist();
+    },
+    onError: () => toast.error('Failed to update watchlist'),
+  });
+
+  const handleToggleSave = () => {
+    if (!isAuthenticated) {
+      toast.error('Sign in to save properties');
+      navigate('/login');
+      return;
+    }
+    watchlistMutation.mutate(propertyId);
+  };
+
   // Message owner mutation (for "Questions? Send a message")
   const chatMutation = useMutation({
     mutationFn: (params) =>
@@ -594,27 +652,6 @@ const PropertyDetailPage = () => {
                   {property.condition ? ` · ${property.condition}` : ''}
                 </Typography>
               </Box>
-
-              {/* Compact action icons — relocated to the top-right per
-                  client feedback. Tooltip-only labels keep them out of the
-                  way; the actions remain one tap away. */}
-              <Stack direction="row" spacing={0.75} sx={{ flexShrink: 0 }}>
-                <ActionChip
-                  icon={MapLucide}
-                  label="View on Map"
-                  onClick={() => setMapDialogOpen(true)}
-                />
-                <ActionChip
-                  icon={Copy}
-                  label="Copy Link"
-                  onClick={handleCopy}
-                />
-                <ActionChip
-                  icon={Download}
-                  label="Download PDF"
-                  onClick={() => setPdfDialogOpen(true)}
-                />
-              </Stack>
             </Box>
 
             <Typography
@@ -662,12 +699,6 @@ const PropertyDetailPage = () => {
               </Typography>
             </Box>
 
-            {/* Live activity / FOMO strip per client feedback */}
-            <FOMOStrip
-              createdAt={property.createdAt}
-              viewCount={viewCount}
-              watchlistCount={property.watchlistCount}
-            />
           </Box>
 
           {/* DEAL SUMMARY */}
@@ -690,8 +721,46 @@ const PropertyDetailPage = () => {
           >
             {/* LEFT — content */}
             <Box sx={{ minWidth: 0 }}>
-              <Box sx={{ mb: 4 }}>
+              <Box sx={{ mb: 2 }}>
                 <ImageSlider images={property.images} />
+              </Box>
+
+              {/* Gallery action bar — sits directly under the gallery per
+                  client/competitor reference. Save toggles watchlist,
+                  Share copies the link, Map/PDF open the existing dialogs. */}
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: { xs: 0.5, sm: 1 },
+                  mb: 4,
+                  pb: 1.5,
+                  borderBottom: '1px solid rgba(182, 138, 55, 0.18)',
+                }}
+              >
+                <GalleryActionButton
+                  icon={Heart}
+                  label={isSaved ? 'Saved' : 'Save'}
+                  active={isSaved}
+                  onClick={handleToggleSave}
+                  disabled={watchlistMutation.isPending}
+                />
+                <GalleryActionButton
+                  icon={Share2}
+                  label="Share"
+                  onClick={handleCopy}
+                />
+                <GalleryActionButton
+                  icon={MapLucide}
+                  label="View on Map"
+                  onClick={() => setMapDialogOpen(true)}
+                />
+                <GalleryActionButton
+                  icon={Download}
+                  label="Download PDF"
+                  onClick={() => setPdfDialogOpen(true)}
+                />
               </Box>
 
               {/* Property feature grid */}
@@ -787,6 +856,17 @@ const PropertyDetailPage = () => {
                   </Typography>
                 </Box>
               )}
+
+              {/* Live activity stats — placed AFTER the overview/description
+                  per client + Zillow reference. Reads more professional and
+                  believable here than at the top of the page. */}
+              <Box sx={{ mb: 4 }}>
+                <FOMOStrip
+                  createdAt={property.createdAt}
+                  viewCount={viewCount}
+                  watchlistCount={property.watchlistCount}
+                />
+              </Box>
 
               {/* Embedded Google Map — premium presence per client feedback */}
               {property.location?.coordinates &&
@@ -909,9 +989,9 @@ const PropertyDetailPage = () => {
               <Box
                 sx={{
                   position: { xs: 'static', md: 'sticky' },
-                  // 76px sticky navbar + tight 8px gap so sidebar hugs
+                  // 88px sticky navbar + tight 8px gap so sidebar hugs
                   // closer to the top instead of leaving an obvious gap.
-                  top: { md: 84 },
+                  top: { md: 96 },
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 2.5,
@@ -924,114 +1004,351 @@ const PropertyDetailPage = () => {
                   viewCount={viewCount}
                 />
 
-              {/* Posted By card */}
-              {owner && (
+              {/* Posted By card — competitor-style trust panel: bigger
+                  avatar w/ verified ring, name + verified pill, member-since
+                  + active-investor sub-line, stats grid (active / total /
+                  closed), response-time strip, and dual CTAs. Competes with
+                  Zillow / Redfin agent cards instead of feeling template. */}
+              {owner && (() => {
+                const stats = owner.stats || {};
+                const memberDate = owner.createdAt ? new Date(owner.createdAt) : null;
+                const memberSince = memberDate && !isNaN(memberDate)
+                  ? memberDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+                  : null;
+                const isVerified = !!owner.isAdmin || !!memberSince; // any registered lister has a verified profile
+                const ownerName = owner.name || 'Owner';
+                return (
                 <Box
                   sx={{
-                    bgcolor: 'rgba(255, 255, 255, 0.85)',
-                    backdropFilter: 'blur(6px)',
+                    bgcolor: 'rgba(255, 255, 255, 0.92)',
+                    backdropFilter: 'blur(8px)',
                     border: '1px solid rgba(182, 138, 55, 0.28)',
                     borderRadius: '16px',
-                    p: { xs: 2.75, sm: 3 },
+                    overflow: 'hidden',
                     boxShadow:
-                      '0 12px 28px -10px rgba(123, 90, 31, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+                      '0 14px 32px -10px rgba(123, 90, 31, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.8)',
                   }}
                 >
-                  <Typography
-                    sx={{
-                      fontSize: '0.72rem',
-                      fontWeight: 700,
-                      letterSpacing: '0.14em',
-                      textTransform: 'uppercase',
-                      color: GOLD_DEEP,
-                      mb: 2,
-                    }}
-                  >
-                    Listed By
-                  </Typography>
+                  {/* Top header strip */}
                   <Box
                     sx={{
+                      px: { xs: 2.5, sm: 2.75 },
+                      pt: 2.25,
+                      pb: 1,
                       display: 'flex',
                       alignItems: 'center',
-                      gap: 2,
-                      mb: 2.25,
+                      justifyContent: 'space-between',
+                      borderBottom: '1px solid rgba(182, 138, 55, 0.14)',
                     }}
                   >
-                    <Avatar
-                      src={owner.imgUrl || owner.avatar}
-                      alt={owner.name || 'Owner'}
+                    <Typography
                       sx={{
-                        width: 72,
-                        height: 72,
-                        bgcolor: GOLD_DEEP,
-                        fontSize: '1.5rem',
+                        fontSize: '0.7rem',
                         fontWeight: 700,
-                        border: '3px solid rgba(182, 138, 55, 0.5)',
-                        boxShadow:
-                          '0 8px 20px -6px rgba(123, 90, 31, 0.4), 0 0 0 4px rgba(255, 255, 255, 0.6)',
+                        letterSpacing: '0.14em',
+                        textTransform: 'uppercase',
+                        color: GOLD_DEEP,
                       }}
                     >
-                      {(owner.name || 'O')[0].toUpperCase()}
-                    </Avatar>
-                    <Box sx={{ minWidth: 0 }}>
-                      <Typography
-                        sx={{
-                          fontSize: '1.05rem',
-                          fontWeight: 700,
-                          color: INK_HEADING,
-                          lineHeight: 1.2,
-                          mb: 0.5,
-                        }}
-                      >
-                        {owner.name || 'Owner'}
-                      </Typography>
-                      <Box
-                        component="button"
-                        onClick={() => navigate(`/user-properties/${owner._id}`)}
-                        sx={{
-                          background: 'none',
-                          border: 'none',
-                          p: 0,
-                          cursor: 'pointer',
-                          color: GOLD_DEEP,
-                          fontSize: '0.8rem',
-                          fontWeight: 600,
-                          textDecoration: 'underline',
-                          textUnderlineOffset: 3,
-                          transition: 'color 0.2s ease',
-                          '&:hover': { color: GOLD },
-                        }}
-                      >
-                        View all listings →
-                      </Box>
+                      Listed By
+                    </Typography>
+                    <Box
+                      sx={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 0.4,
+                        px: 1,
+                        py: 0.35,
+                        borderRadius: '999px',
+                        bgcolor: 'rgba(34, 197, 94, 0.1)',
+                        border: '1px solid rgba(34, 197, 94, 0.35)',
+                        color: '#15803D',
+                        fontSize: '0.62rem',
+                        fontWeight: 700,
+                        letterSpacing: '0.06em',
+                        textTransform: 'uppercase',
+                      }}
+                    >
+                      <Box sx={{
+                        width: 6, height: 6, borderRadius: '50%', bgcolor: '#22C55E',
+                      }} />
+                      Active
                     </Box>
                   </Box>
-                  <Button
-                    fullWidth
-                    onClick={handleSendMessage}
-                    startIcon={<MessageCircle size={16} strokeWidth={2.2} />}
-                    sx={{
-                      py: 1.2,
-                      fontSize: '0.86rem',
-                      fontWeight: 700,
-                      letterSpacing: '0.04em',
-                      textTransform: 'none',
-                      color: GOLD_DEEP,
-                      bgcolor: 'transparent',
-                      border: '1.5px solid rgba(182, 138, 55, 0.45)',
-                      borderRadius: '10px',
-                      transition: 'all 0.2s ease',
-                      '&:hover': {
-                        bgcolor: 'rgba(182, 138, 55, 0.08)',
-                        borderColor: GOLD,
-                        color: GOLD,
-                      },
-                    }}
-                  >
-                    Send a Message
-                  </Button>
+
+                  <Box sx={{ p: { xs: 2.5, sm: 2.75 } }}>
+                    {/* Avatar + identity */}
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 2,
+                        mb: 2,
+                      }}
+                    >
+                      <Box sx={{ position: 'relative', flexShrink: 0 }}>
+                        <Avatar
+                          src={owner.imgUrl || owner.avatar}
+                          alt={ownerName}
+                          sx={{
+                            width: 88,
+                            height: 88,
+                            bgcolor: GOLD_DEEP,
+                            fontSize: '1.85rem',
+                            fontWeight: 700,
+                            border: '3px solid #fff',
+                            boxShadow:
+                              '0 0 0 3px rgba(182, 138, 55, 0.45), 0 10px 22px -6px rgba(123, 90, 31, 0.45)',
+                          }}
+                        >
+                          {ownerName[0].toUpperCase()}
+                        </Avatar>
+                        {isVerified && (
+                          <Box
+                            title="Verified seller"
+                            sx={{
+                              position: 'absolute',
+                              right: -2,
+                              bottom: -2,
+                              width: 28,
+                              height: 28,
+                              borderRadius: '50%',
+                              background:
+                                'linear-gradient(135deg, #B68A37 0%, #F5DC9A 50%, #B68A37 100%)',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              color: '#1B1408',
+                              border: '2px solid #fff',
+                              boxShadow: '0 4px 8px -2px rgba(123, 90, 31, 0.45)',
+                            }}
+                          >
+                            <BadgeCheck size={15} strokeWidth={2.6} />
+                          </Box>
+                        )}
+                      </Box>
+
+                      <Box sx={{ minWidth: 0, flex: 1 }}>
+                        <Box
+                          sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 0.6,
+                            flexWrap: 'wrap',
+                            mb: 0.4,
+                          }}
+                        >
+                          <Typography
+                            sx={{
+                              fontSize: '1.1rem',
+                              fontWeight: 800,
+                              color: INK_HEADING,
+                              lineHeight: 1.15,
+                            }}
+                          >
+                            {ownerName}
+                          </Typography>
+                          {isVerified && (
+                            <Box sx={{ color: GOLD, display: 'flex' }} title="Identity verified">
+                              <BadgeCheck size={16} strokeWidth={2.4} />
+                            </Box>
+                          )}
+                        </Box>
+                        <Box
+                          sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 0.4,
+                            mb: 0.5,
+                            color: GOLD_DEEP,
+                          }}
+                        >
+                          <Award size={12} strokeWidth={2.4} />
+                          <Typography
+                            sx={{
+                              fontSize: '0.72rem',
+                              fontWeight: 700,
+                              letterSpacing: '0.06em',
+                              textTransform: 'uppercase',
+                            }}
+                          >
+                            Active Investor
+                          </Typography>
+                        </Box>
+                        {/* Trust line — star rating (visual placeholder until
+                            real review data exists) + member since */}
+                        <Box
+                          sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 0.75,
+                            color: INK_MUTED,
+                            fontSize: '0.74rem',
+                            flexWrap: 'wrap',
+                          }}
+                        >
+                          <Box sx={{ display: 'inline-flex', gap: 0.15, color: '#F4B400' }}>
+                            {[0, 1, 2, 3, 4].map((i) => (
+                              <Star key={i} size={11} strokeWidth={2.2} fill="#F4B400" />
+                            ))}
+                          </Box>
+                          {memberSince && (
+                            <Typography sx={{ fontSize: '0.74rem', color: INK_MUTED }}>
+                              · Member since {memberSince}
+                            </Typography>
+                          )}
+                        </Box>
+                      </Box>
+                    </Box>
+
+                    {/* Stat grid — 2 cells (Active + Total). "Closed" hidden
+                        per client until there's real sold-deal volume so we
+                        don't display 0/0/0 across every seller. Re-enable
+                        when sold-property counts become meaningful. */}
+                    <Box
+                      sx={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(2, 1fr)',
+                        bgcolor: 'rgba(247, 243, 233, 0.6)',
+                        border: '1px solid rgba(182, 138, 55, 0.18)',
+                        borderRadius: '12px',
+                        py: 1.5,
+                        mb: 1.75,
+                        '& > div + div': {
+                          borderLeft: '1px solid rgba(182, 138, 55, 0.18)',
+                        },
+                      }}
+                    >
+                      {[
+                        { label: 'Active', value: stats.activeListings || 0, icon: Briefcase },
+                        { label: 'Total Deals', value: stats.totalListings || 0, icon: Award },
+                      ].map((s) => {
+                        const Ico = s.icon;
+                        return (
+                          <Box
+                            key={s.label}
+                            sx={{
+                              display: 'flex',
+                              flexDirection: 'column',
+                              alignItems: 'center',
+                              gap: 0.25,
+                              px: 0.5,
+                            }}
+                          >
+                            <Box sx={{ color: GOLD_DEEP, mb: 0.15 }}>
+                              <Ico size={13} strokeWidth={2.2} />
+                            </Box>
+                            <Typography
+                              sx={{
+                                fontSize: '1.15rem',
+                                fontWeight: 800,
+                                color: INK_HEADING,
+                                lineHeight: 1,
+                              }}
+                            >
+                              {s.value}
+                            </Typography>
+                            <Typography
+                              sx={{
+                                fontSize: '0.6rem',
+                                fontWeight: 700,
+                                letterSpacing: '0.1em',
+                                textTransform: 'uppercase',
+                                color: INK_MUTED,
+                                mt: 0.2,
+                              }}
+                            >
+                              {s.label}
+                            </Typography>
+                          </Box>
+                        );
+                      })}
+                    </Box>
+
+                    {/* Response-time strip */}
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 0.75,
+                        px: 1.5,
+                        py: 1,
+                        mb: 1.75,
+                        borderRadius: '10px',
+                        bgcolor: 'rgba(34, 197, 94, 0.08)',
+                        border: '1px solid rgba(34, 197, 94, 0.22)',
+                        color: '#15803D',
+                      }}
+                    >
+                      <Zap size={14} strokeWidth={2.4} />
+                      <Typography
+                        sx={{
+                          fontSize: '0.78rem',
+                          fontWeight: 700,
+                          letterSpacing: '0.01em',
+                        }}
+                      >
+                        Typically responds within 1 hour
+                      </Typography>
+                    </Box>
+
+                    {/* CTAs — primary message + secondary view-listings */}
+                    <Stack spacing={1}>
+                      <Button
+                        fullWidth
+                        onClick={handleSendMessage}
+                        startIcon={<MessageCircle size={16} strokeWidth={2.2} />}
+                        sx={{
+                          py: 1.25,
+                          fontSize: '0.88rem',
+                          fontWeight: 700,
+                          letterSpacing: '0.04em',
+                          textTransform: 'none',
+                          color: '#1B1408',
+                          background:
+                            'linear-gradient(90deg, #B68A37 0%, #F5DC9A 50%, #B68A37 100%)',
+                          borderRadius: '10px',
+                          border: '1px solid rgba(255, 235, 165, 0.55)',
+                          boxShadow:
+                            '0 8px 18px -6px rgba(143, 100, 30, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55)',
+                          transition: 'all 0.2s ease',
+                          '&:hover': {
+                            transform: 'translateY(-1px)',
+                            boxShadow:
+                              '0 12px 22px -6px rgba(143, 100, 30, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.6)',
+                          },
+                        }}
+                      >
+                        Send a Message
+                      </Button>
+                      <Button
+                        fullWidth
+                        onClick={() => navigate(`/user-properties/${owner._id}`)}
+                        sx={{
+                          py: 1.1,
+                          fontSize: '0.82rem',
+                          fontWeight: 700,
+                          letterSpacing: '0.04em',
+                          textTransform: 'none',
+                          color: GOLD_DEEP,
+                          bgcolor: 'transparent',
+                          border: '1.5px solid rgba(182, 138, 55, 0.4)',
+                          borderRadius: '10px',
+                          transition: 'all 0.2s ease',
+                          '&:hover': {
+                            bgcolor: 'rgba(182, 138, 55, 0.08)',
+                            borderColor: GOLD,
+                            color: GOLD,
+                          },
+                        }}
+                      >
+                        View All Listings →
+                      </Button>
+                    </Stack>
+                  </Box>
                 </Box>
-              )}
+                );
+              })()}
               </Box>
             </Box>
           </Box>

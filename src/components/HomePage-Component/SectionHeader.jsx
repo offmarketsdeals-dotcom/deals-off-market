@@ -4,6 +4,11 @@ import { Box, Typography } from '@mui/material';
 const GOLD = '#B68A37';
 const INK_HEADING = '#161616';
 const INK_MUTED = '#7C786E';
+// Darker charcoal used for subtitle text on light/cream sections — per
+// client feedback, the previous mid-gray (`INK_MUTED`) blended into the
+// cream bg and made supporting copy easy to skip. Bumping to near-black
+// gives the section hierarchy a much stronger primary→secondary read.
+const INK_SUBTITLE_LIGHT = '#262626';
 
 const goldText =
   'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';
@@ -14,7 +19,10 @@ const SectionHeader = ({
   subtitle,
   align = 'center',
   maxWidth = 720,
+  tone = 'light',
 }) => {
+  const subtitleColor =
+    tone === 'dark' ? 'rgba(247, 243, 233, 0.78)' : INK_SUBTITLE_LIGHT;
   return (
     <Box
       sx={{
@@ -42,13 +50,19 @@ const SectionHeader = ({
         component="h2"
         sx={{
           fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
-          fontWeight: 700,
+          fontWeight: 800,
           fontSize: { xs: '1.85rem', sm: '2.25rem', md: '2.6rem' },
           lineHeight: 1.1,
           background: goldText,
           WebkitBackgroundClip: 'text',
           WebkitTextFillColor: 'transparent',
           backgroundClip: 'text',
+          // Subtle dark drop shadow lifts the gold gradient off the cream
+          // bg without overpowering the metallic sheen — gives headings a
+          // clearer outline/separation as the client asked.
+          filter: tone === 'dark'
+            ? 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35))'
+            : 'drop-shadow(0 1px 1px rgba(20, 18, 10, 0.28)) drop-shadow(0 2px 6px rgba(20, 18, 10, 0.12))',
           mb: subtitle ? 1.25 : 0,
           letterSpacing: '-0.015em',
         }}
@@ -58,8 +72,9 @@ const SectionHeader = ({
       {subtitle && (
         <Typography
           sx={{
-            color: INK_MUTED,
-            fontSize: { xs: '0.95rem', md: '1.02rem' },
+            color: subtitleColor,
+            fontSize: { xs: '0.97rem', md: '1.05rem' },
+            fontWeight: 500,
             lineHeight: 1.65,
             maxWidth: align === 'center' ? 600 : '100%',
             mx: align === 'center' ? 'auto' : 0,

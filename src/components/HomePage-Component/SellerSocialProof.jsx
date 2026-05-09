@@ -106,8 +106,20 @@ const SellerSocialProof = () => {
   return (
     <Box
       sx={{
-        bgcolor: PAGE_BG,
+        position: 'relative',
+        background:
+          'linear-gradient(180deg, #FAF6E9 0%, #F7F3E9 100%)',
         py: { xs: 6, md: 9 },
+        '&::after': {
+          content: '""',
+          position: 'absolute',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          height: '1px',
+          background:
+            'linear-gradient(90deg, transparent 0%, rgba(182, 138, 55, 0.35) 50%, transparent 100%)',
+        },
       }}
     >
       <Container maxWidth="lg">
@@ -127,13 +139,15 @@ const SellerSocialProof = () => {
           <Typography
             sx={{
               fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
-              fontWeight: 700,
+              fontWeight: 800,
               fontSize: { xs: '2rem', md: '2.6rem' },
               lineHeight: 1.1,
               background: goldText,
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
               backgroundClip: 'text',
+              filter:
+                'drop-shadow(0 1px 1px rgba(20, 18, 10, 0.28)) drop-shadow(0 2px 6px rgba(20, 18, 10, 0.12))',
               mb: 1.5,
               letterSpacing: '-0.015em',
             }}
@@ -142,8 +156,9 @@ const SellerSocialProof = () => {
           </Typography>
           <Typography
             sx={{
-              color: INK_MUTED,
-              fontSize: { xs: '0.95rem', md: '1rem' },
+              color: '#262626',
+              fontSize: { xs: '0.97rem', md: '1.05rem' },
+              fontWeight: 500,
               maxWidth: 620,
               mx: 'auto',
               lineHeight: 1.65,

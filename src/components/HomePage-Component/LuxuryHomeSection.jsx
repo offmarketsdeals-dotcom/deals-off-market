@@ -80,8 +80,41 @@ const LuxuryHomeSection = () => {
     scrollRef.current?.scrollBy({ left: scrollAmount, behavior: 'smooth' });
 
   return (
-    <Box sx={{ py: { xs: 6, md: 9 }, bgcolor: PAGE_BG }}>
+    <Box
+      sx={{
+        py: { xs: 6, md: 9 },
+        // Subtle warm-cream gradient (different from flat PAGE_BG) so this
+        // section reads as its own surface even before the elevated panel.
+        background:
+          'linear-gradient(180deg, #F4EEDC 0%, #FBF7EC 50%, #F4EEDC 100%)',
+        position: 'relative',
+        '&::before, &::after': {
+          content: '""',
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          height: '1px',
+          background:
+            'linear-gradient(90deg, transparent 0%, rgba(182, 138, 55, 0.35) 50%, transparent 100%)',
+        },
+        '&::before': { top: 0 },
+        '&::after': { bottom: 0 },
+      }}
+    >
       <Container maxWidth="lg">
+        {/* Elevated white panel — distinguishes this section as a featured
+            surface, breaking the "everything on cream" monotony. */}
+        <Box
+          sx={{
+            bgcolor: 'rgba(255, 255, 255, 0.85)',
+            backdropFilter: 'blur(6px)',
+            border: '1px solid rgba(182, 138, 55, 0.18)',
+            borderRadius: { xs: '14px', md: '20px' },
+            p: { xs: 2.5, md: 4 },
+            boxShadow:
+              '0 24px 48px -16px rgba(123, 90, 31, 0.22), 0 8px 16px -8px rgba(20, 18, 10, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+          }}
+        >
         <SectionHeader
           eyebrow="Buyer Favorites"
           title="Most Saved Deals This Week"
@@ -139,6 +172,8 @@ const LuxuryHomeSection = () => {
                       propertyStatus={property.propertyStatus}
                       createdAt={property.createdAt}
                       viewCount={property.totalViews}
+                      savedCount={property.watchlistCount}
+                      priceDroppedAt={property.priceDroppedAt}
                     />
                   </Box>
                 );
@@ -147,6 +182,7 @@ const LuxuryHomeSection = () => {
             <ScrollButton direction="right" onClick={scrollRight} />
           </Box>
         )}
+        </Box>
       </Container>
     </Box>
   );
