@@ -1,4 +1,4 @@
 export default {
-    baseurl: "http://localhost:3000"
-    //   baseurl: "https://brain.dealsoffmarket.com"
+    // baseurl: "http://localhost:3000"
+      baseurl: "https://brain.dealsoffmarket.com"
 }
