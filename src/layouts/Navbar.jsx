@@ -191,7 +191,10 @@ const Navbar = () => {
 
   const isActive = (path) => location.pathname === path;
 
-  // Common: Logo
+  // Common: Logo + brand wordmark.
+  // Wordmark uses two-tone Sora — "Deals" in dark heading ink, "OffMarket"
+  // in deep gold, so the brand reads premium without competing with the
+  // mark itself. Hidden on xs to keep mobile lean.
   const Logo = (
     <Box
       component={RouterLink}
@@ -201,10 +204,13 @@ const Navbar = () => {
         alignItems: 'center',
         textDecoration: 'none',
         flexShrink: 0,
+        gap: 1.25,
+        '&:hover .brand-mark': { transform: 'scale(1.02)' },
       }}
     >
       <Box
         component="img"
+        className="brand-mark"
         src={offMarketLogo}
         alt="Deals Off Market"
         sx={{
@@ -214,9 +220,56 @@ const Navbar = () => {
           objectFit: 'contain',
           objectPosition: 'left center',
           transition: 'transform 0.2s ease',
-          '&:hover': { transform: 'scale(1.02)' },
         }}
       />
+      <Box
+        sx={{
+          display: { xs: 'none', sm: 'flex' },
+          flexDirection: 'column',
+          lineHeight: 1,
+          pl: 1.25,
+          borderLeft: '1px solid rgba(182, 138, 55, 0.28)',
+        }}
+      >
+        <Box
+          sx={{
+            fontFamily: '"Sora", -apple-system, system-ui, sans-serif',
+            fontWeight: 800,
+            fontSize: { sm: '1.05rem', md: '1.18rem' },
+            letterSpacing: '-0.02em',
+            lineHeight: 1.05,
+            color: INK_HEADING,
+            whiteSpace: 'nowrap',
+          }}
+        >
+          Deals
+          <Box
+            component="span"
+            sx={{
+              background: 'linear-gradient(90deg, #B68A37 0%, #7B5A1F 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              backgroundClip: 'text',
+            }}
+          >
+            OffMarket
+          </Box>
+        </Box>
+        <Box
+          sx={{
+            fontFamily: '"Sora", -apple-system, system-ui, sans-serif',
+            fontSize: '0.6rem',
+            fontWeight: 600,
+            letterSpacing: '0.24em',
+            textTransform: 'uppercase',
+            color: 'rgba(123, 90, 31, 0.78)',
+            mt: 0.4,
+            whiteSpace: 'nowrap',
+          }}
+        >
+          Investor Marketplace
+        </Box>
+      </Box>
     </Box>
   );
 
@@ -285,6 +338,11 @@ const Navbar = () => {
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: 2,
+              // Anchor for absolute-centered nav links — keeps BUY/SELL/
+              // DASHBOARD pinned to the true visual middle of the toolbar
+              // even when left logo block and right profile block differ
+              // in width. Without this they'd drift toward the lighter side.
+              position: 'relative',
             }}
           >
             {/* LEFT — Logo */}
@@ -293,11 +351,14 @@ const Navbar = () => {
             {/* CENTER — Desktop nav links (BUY / SELL / DASHBOARD) + scroll-aware Search pill on home page */}
             <Box
               sx={{
+                position: 'absolute',
+                left: '50%',
+                top: '50%',
+                transform: 'translate(-50%, -50%)',
                 display: { xs: 'none', md: 'flex' },
                 alignItems: 'center',
                 gap: 2.25,
-                flex: 1,
-                justifyContent: 'center',
+                pointerEvents: 'auto',
               }}
             >
               {links.map((link) => (
@@ -377,6 +438,13 @@ const Navbar = () => {
               ) : (
                 <Fade in timeout={300}>
                   <Stack direction="row" alignItems="center" spacing={0.75}>
+                    {/* Post a Deal — primary gold CTA, sits to the left of
+                        the icon cluster so the action stands out before
+                        notifications/inbox/avatar. */}
+                    <Box sx={{ mr: 0.75 }}>
+                      <GoldCTA to="/user/post-property">Post a Deal</GoldCTA>
+                    </Box>
+
                     {/* Notifications — bell icon */}
                     <IconButton
                       onClick={() => navigate('/user/notifications')}
@@ -565,11 +633,6 @@ const Navbar = () => {
                         Log Out
                       </MenuItem>
                     </Menu>
-
-                    {/* Post a Deal — primary gold CTA, positioned at the far right per client spec */}
-                    <Box sx={{ ml: 1 }}>
-                      <GoldCTA to="/user/post-property">Post a Deal</GoldCTA>
-                    </Box>
                   </Stack>
                 </Fade>
               )}
