@@ -1,5 +1,14 @@
-import React, { useState, useEffect } from 'react';
-import { Box, Typography, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Avatar, Stack, Paper, CircularProgress, Tabs, Tab } from '@mui/material';
+import React, { useState, useEffect, useRef } from 'react';
+import { Box, Typography, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Avatar, Stack, Paper, CircularProgress } from '@mui/material';
+import {
+  TrendingUp,
+  Banknote,
+  ShieldCheck,
+  Footprints,
+  MapPin as MapPinIcon,
+  ChevronRight,
+  ChevronLeft,
+} from 'lucide-react';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import KingBedIcon from '@mui/icons-material/KingBed';
@@ -13,11 +22,44 @@ import RegularRentTable from './RegularRentTable';
 import WalkScoreWidget from './WalkScoreWidget';
 import NearbyPlaces from './NearbyPlaces';
 
+const TABS = [
+  { label: 'Comparable Sales', short: 'Comps', icon: TrendingUp },
+  { label: 'Regular Rent', short: 'Rent', icon: Banknote },
+  { label: 'Section 8 Rent', short: 'Sec 8', icon: ShieldCheck },
+  { label: 'Walk Score', short: 'Walk', icon: Footprints },
+  { label: 'Nearby Places', short: 'Nearby', icon: MapPinIcon },
+];
+
 const ComparableSalesTable = ({ propertyId, property }) => {
   const [tab, setTab] = useState(0);
+  const tabsRef = useRef(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
 
-  const handleTabChange = (event, newValue) => {
-    setTab(newValue);
+  const updateScrollHints = () => {
+    const el = tabsRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  };
+
+  useEffect(() => {
+    updateScrollHints();
+    const el = tabsRef.current;
+    if (!el) return;
+    const onScroll = () => updateScrollHints();
+    el.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', updateScrollHints);
+    return () => {
+      el.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', updateScrollHints);
+    };
+  }, []);
+
+  const scrollByDir = (dir) => {
+    const el = tabsRef.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * 180, behavior: 'smooth' });
   };
 
   return (
@@ -34,63 +76,186 @@ const ComparableSalesTable = ({ propertyId, property }) => {
         minHeight: 350,
       }}
     >
-      <Box
-        sx={{
-          mb: 2.5,
-          borderBottom: '1px solid rgba(182, 138, 55, 0.18)',
-          // Horizontal scroll on mobile so all tabs are reachable without
-          // clipping — gold scrollbar hidden but momentum preserved.
-          overflowX: 'auto',
-          '&::-webkit-scrollbar': { display: 'none' },
-          scrollbarWidth: 'none',
-          msOverflowStyle: 'none',
-        }}
-      >
-        <Tabs
-          value={tab}
-          onChange={handleTabChange}
-          variant="scrollable"
-          scrollButtons={false}
-          sx={{
-            minHeight: 0,
-            '& .MuiTabs-flexContainer': { gap: 0.5 },
-            '& .MuiTabs-indicator': {
-              height: 3,
-              borderRadius: '3px 3px 0 0',
+      {/* Custom pill-tab strip — replaces MUI Tabs to give a clearer
+          clickable button feel per client feedback. Mobile-friendly with
+          horizontal scroll + chevron hint buttons. */}
+      <Box sx={{ position: 'relative', mb: 2.5 }}>
+        {/* Edge fades */}
+        {canScrollLeft && (
+          <Box
+            aria-hidden
+            sx={{
+              position: 'absolute',
+              left: 0,
+              top: 0,
+              bottom: 0,
+              width: 32,
+              pointerEvents: 'none',
+              zIndex: 1,
               background:
-                'linear-gradient(90deg, #B68A37 0%, #EFD58A 50%, #B68A37 100%)',
-            },
-            '& .MuiTab-root': {
-              minHeight: 0,
-              py: 1.4,
-              px: 2,
-              fontSize: '0.78rem',
-              fontWeight: 700,
-              letterSpacing: '0.06em',
-              textTransform: 'uppercase',
-              color: '#7C786E',
-              borderRadius: '8px 8px 0 0',
-              transition: 'all 0.2s ease',
-              '&:hover': {
-                color: '#7B5A1F',
-                bgcolor: 'rgba(182, 138, 55, 0.06)',
-              },
-              '&.Mui-selected': {
-                color: '#7B5A1F',
-                fontWeight: 800,
-              },
-              '&.Mui-focusVisible': {
-                bgcolor: 'rgba(182, 138, 55, 0.1)',
-              },
-            },
+                'linear-gradient(90deg, rgba(255, 255, 255, 0.95) 0%, transparent 100%)',
+            }}
+          />
+        )}
+        {canScrollRight && (
+          <Box
+            aria-hidden
+            sx={{
+              position: 'absolute',
+              right: 0,
+              top: 0,
+              bottom: 0,
+              width: 32,
+              pointerEvents: 'none',
+              zIndex: 1,
+              background:
+                'linear-gradient(270deg, rgba(255, 255, 255, 0.95) 0%, transparent 100%)',
+            }}
+          />
+        )}
+
+        {/* Scroll buttons (visible only when overflow exists) */}
+        {canScrollLeft && (
+          <Box
+            component="button"
+            onClick={() => scrollByDir(-1)}
+            aria-label="Scroll tabs left"
+            sx={{
+              position: 'absolute',
+              left: -6,
+              top: '50%',
+              transform: 'translateY(-50%)',
+              zIndex: 2,
+              width: 28,
+              height: 28,
+              borderRadius: '50%',
+              bgcolor: '#fff',
+              color: '#7B5A1F',
+              border: '1px solid rgba(182, 138, 55, 0.35)',
+              boxShadow: '0 4px 10px -2px rgba(123, 90, 31, 0.2)',
+              cursor: 'pointer',
+              display: { xs: 'flex', md: 'none' },
+              alignItems: 'center',
+              justifyContent: 'center',
+              p: 0,
+            }}
+          >
+            <ChevronLeft size={14} strokeWidth={2.4} />
+          </Box>
+        )}
+        {canScrollRight && (
+          <Box
+            component="button"
+            onClick={() => scrollByDir(1)}
+            aria-label="Scroll tabs right"
+            sx={{
+              position: 'absolute',
+              right: -6,
+              top: '50%',
+              transform: 'translateY(-50%)',
+              zIndex: 2,
+              width: 28,
+              height: 28,
+              borderRadius: '50%',
+              bgcolor: '#fff',
+              color: '#7B5A1F',
+              border: '1px solid rgba(182, 138, 55, 0.35)',
+              boxShadow: '0 4px 10px -2px rgba(123, 90, 31, 0.2)',
+              cursor: 'pointer',
+              display: { xs: 'flex', md: 'none' },
+              alignItems: 'center',
+              justifyContent: 'center',
+              p: 0,
+            }}
+          >
+            <ChevronRight size={14} strokeWidth={2.4} />
+          </Box>
+        )}
+
+        <Box
+          ref={tabsRef}
+          sx={{
+            display: 'flex',
+            gap: 1,
+            // overflow-x: auto forces vertical clipping too, which was
+            // chopping the hover lift (top) and the active pill's drop
+            // shadow (bottom). Pad the container vertically so both have
+            // room to breathe; negative margin keeps outer layout aligned.
+            overflowX: 'auto',
+            overflowY: 'visible',
+            scrollSnapType: 'x proximity',
+            pt: 1.5,
+            pb: 2.75,
+            mt: -1.5,
+            mb: -2,
+            WebkitOverflowScrolling: 'touch',
+            '&::-webkit-scrollbar': { display: 'none' },
+            scrollbarWidth: 'none',
+            msOverflowStyle: 'none',
           }}
         >
-          <Tab label="Comparable Sales" />
-          <Tab label="Regular Rent" />
-          <Tab label="Section 8 Rent" />
-          <Tab label="Walk Score" />
-          <Tab label="Nearby Places" />
-        </Tabs>
+          {TABS.map((t, idx) => {
+            const active = tab === idx;
+            const Icon = t.icon;
+            return (
+              <Box
+                key={t.label}
+                component="button"
+                onClick={() => setTab(idx)}
+                sx={{
+                  flexShrink: 0,
+                  scrollSnapAlign: 'start',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 0.85,
+                  px: { xs: 1.75, md: 2.25 },
+                  py: 1.1,
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontFamily: 'inherit',
+                  fontSize: { xs: '0.78rem', md: '0.82rem' },
+                  fontWeight: 700,
+                  letterSpacing: '0.04em',
+                  textTransform: 'none',
+                  borderRadius: '999px',
+                  transition: 'all 0.22s ease',
+                  whiteSpace: 'nowrap',
+                  ...(active
+                    ? {
+                        background:
+                          'linear-gradient(90deg, #B68A37 0%, #F5DC9A 50%, #B68A37 100%)',
+                        color: '#1B1408',
+                        boxShadow:
+                          '0 8px 18px -6px rgba(143, 100, 30, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5)',
+                        border: '1px solid rgba(255, 235, 165, 0.6)',
+                      }
+                    : {
+                        bgcolor: '#fff',
+                        color: '#3A3A3A',
+                        border: '1px solid rgba(182, 138, 55, 0.25)',
+                        boxShadow: '0 1px 0 rgba(123, 90, 31, 0.04)',
+                        '&:hover': {
+                          color: '#7B5A1F',
+                          borderColor: 'rgba(182, 138, 55, 0.5)',
+                          bgcolor: 'rgba(182, 138, 55, 0.06)',
+                          transform: 'translateY(-1px)',
+                          boxShadow: '0 4px 10px -3px rgba(123, 90, 31, 0.15)',
+                        },
+                      }),
+                }}
+              >
+                <Icon size={14} strokeWidth={2.2} />
+                {/* Full label on desktop, short label on mobile to fit */}
+                <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+                  {t.label}
+                </Box>
+                <Box component="span" sx={{ display: { xs: 'inline', sm: 'none' } }}>
+                  {t.short}
+                </Box>
+              </Box>
+            );
+          })}
+        </Box>
       </Box>
       {tab === 0 && (
         <ComparableSalesPanel propertyId={propertyId} />

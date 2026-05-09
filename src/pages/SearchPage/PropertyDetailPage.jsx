@@ -909,8 +909,9 @@ const PropertyDetailPage = () => {
               <Box
                 sx={{
                   position: { xs: 'static', md: 'sticky' },
-                  // Account for the 76px sticky navbar + breathing room
-                  top: { md: 100 },
+                  // 76px sticky navbar + tight 8px gap so sidebar hugs
+                  // closer to the top instead of leaving an obvious gap.
+                  top: { md: 84 },
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 2.5,
