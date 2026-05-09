@@ -18,6 +18,7 @@ import {
   Menu as MenuIcon,
   X as CloseIcon,
   Search,
+  Bell,
   Inbox as InboxIcon,
   LayoutDashboard,
   Heart,
@@ -155,7 +156,7 @@ const Navbar = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, [isHomePage]);
 
-  // Inbox notification count — fetches once on load + every 60s (real data only)
+  // Notification + inbox + watchlist counts — refresh every 60s, only for logged-in users
   const { data: notifData } = useQuery({
     queryKey: ['nav-notif-count'],
     queryFn: () => ApiService.getNotifications({ page: 1, limit: 1 }),
@@ -164,8 +165,23 @@ const Navbar = () => {
     refetchInterval: 60_000,
     retry: false,
   });
-  const inboxCount = notifData?.pagination?.count || 0;
-  const inboxLabel = inboxCount > 99 ? '99+' : inboxCount;
+  const notifCount = notifData?.pagination?.count || 0;
+  const notifLabel = notifCount > 99 ? '99+' : notifCount;
+
+  // Inbox + watchlist counts share the same endpoints for now; if a dedicated
+  // unread-messages endpoint is added later, point this at that.
+  const inboxCount = notifCount; // placeholder until /chat/unread-count exists
+  const inboxLabel = notifLabel;
+
+  const { data: watchlistData } = useQuery({
+    queryKey: ['nav-watchlist'],
+    queryFn: () => ApiService.getMyWatchlist(),
+    enabled: isAuthenticated,
+    staleTime: 60_000,
+    retry: false,
+  });
+  const watchlistCount = watchlistData?.data?.length || 0;
+  const watchlistLabel = watchlistCount > 99 ? '99+' : watchlistCount;
 
   const handleLogout = () => {
     logout();
@@ -204,7 +220,10 @@ const Navbar = () => {
     </Box>
   );
 
-  // Center nav links — minimal luxury labels per client feedback (BUY / SELL)
+  // Center nav links — BUY = browse marketplace (it IS the search/filter page),
+  // SELL = list a deal, DASHBOARD = logged-in user's portal. We deliberately
+  // skip a separate "SEARCH" link because BUY already lands on the search
+  // page; two links to the same destination would just be redundant.
   const guestLinks = [
     { label: 'BUY', path: '/search' },
     { label: 'SELL', path: '/sell-my-house-ohio' },
@@ -215,6 +234,31 @@ const Navbar = () => {
     { label: 'DASHBOARD', path: '/user' },
   ];
   const links = isAuthenticated ? loggedInLinks : guestLinks;
+
+  // Reusable count badge for nav icons
+  const navBadgeSx = {
+    '& .MuiBadge-badge': {
+      bgcolor: '#DC2626',
+      color: '#fff',
+      fontWeight: 700,
+      fontSize: '0.62rem',
+      minWidth: 16,
+      height: 16,
+      padding: '0 4px',
+      border: '2px solid rgba(247, 243, 233, 0.95)',
+    },
+  };
+
+  const navIconBtnSx = {
+    width: 40,
+    height: 40,
+    color: INK_HEADING,
+    transition: 'all 0.2s ease',
+    '&:hover': {
+      color: GOLD_DEEP,
+      bgcolor: 'rgba(182, 138, 55, 0.08)',
+    },
+  };
 
   return (
     <>
@@ -246,28 +290,32 @@ const Navbar = () => {
             {/* LEFT — Logo */}
             {Logo}
 
-            {/* CENTER — Desktop nav links + scroll-aware Search action */}
+            {/* CENTER — Desktop nav links (BUY / SELL / DASHBOARD) + scroll-aware Search pill on home page */}
             <Box
               sx={{
                 display: { xs: 'none', md: 'flex' },
                 alignItems: 'center',
-                gap: 2,
+                gap: 2.25,
                 flex: 1,
                 justifyContent: 'center',
               }}
             >
               {links.map((link) => (
-                <NavLink key={link.path} to={link.path} active={isActive(link.path)}>
+                <NavLink key={link.label} to={link.path} active={isActive(link.path)}>
                   {link.label}
                 </NavLink>
               ))}
 
+              {/* Home-only: once the user scrolls past the hero (its own
+                  search bar is no longer in view), a compact Search pill
+                  fades into the navbar so they always have a quick path
+                  to the listings page. */}
               <Fade in={scrolled} timeout={250} unmountOnExit>
                 <Button
                   onClick={() => navigate('/search')}
                   startIcon={<Search size={15} strokeWidth={2.4} />}
                   sx={{
-                    ml: 1,
+                    ml: 0.5,
                     py: 0.7,
                     px: 2,
                     fontSize: '0.74rem',
@@ -328,43 +376,50 @@ const Navbar = () => {
                 </Fade>
               ) : (
                 <Fade in timeout={300}>
-                  <Stack direction="row" alignItems="center" spacing={1.25}>
-                    {/* Post a Deal — primary gold CTA */}
-                    <GoldCTA to="/user/post-property">Post a Deal</GoldCTA>
+                  <Stack direction="row" alignItems="center" spacing={0.75}>
+                    {/* Notifications — bell icon */}
+                    <IconButton
+                      onClick={() => navigate('/user/notifications')}
+                      aria-label="Notifications"
+                      sx={navIconBtnSx}
+                    >
+                      <Badge
+                        badgeContent={notifCount > 0 ? notifLabel : null}
+                        sx={navBadgeSx}
+                      >
+                        <Bell size={19} strokeWidth={2} />
+                      </Badge>
+                    </IconButton>
 
-                    {/* Inbox — clean elegant icon, just badge */}
+                    {/* Inbox / Messages */}
                     <IconButton
                       onClick={() => navigate('/user/inbox')}
                       aria-label="Inbox"
-                      sx={{
-                        width: 40,
-                        height: 40,
-                        color: INK_HEADING,
-                        transition: 'all 0.2s ease',
-                        '&:hover': {
-                          color: GOLD_DEEP,
-                          bgcolor: 'rgba(182, 138, 55, 0.08)',
-                        },
-                      }}
+                      sx={navIconBtnSx}
                     >
                       <Badge
                         badgeContent={inboxCount > 0 ? inboxLabel : null}
-                        sx={{
-                          '& .MuiBadge-badge': {
-                            bgcolor: '#DC2626',
-                            color: '#fff',
-                            fontWeight: 700,
-                            fontSize: '0.65rem',
-                            minWidth: 18,
-                            height: 18,
-                            padding: '0 5px',
-                            border: '2px solid rgba(247, 243, 233, 0.95)',
-                          },
-                        }}
+                        sx={navBadgeSx}
                       >
-                        <InboxIcon size={20} strokeWidth={2} />
+                        <InboxIcon size={19} strokeWidth={2} />
                       </Badge>
                     </IconButton>
+
+                    {/* Watchlist */}
+                    <IconButton
+                      onClick={() => navigate('/user/watchlist')}
+                      aria-label="Watchlist"
+                      sx={navIconBtnSx}
+                    >
+                      <Badge
+                        badgeContent={watchlistCount > 0 ? watchlistLabel : null}
+                        sx={navBadgeSx}
+                      >
+                        <Heart size={19} strokeWidth={2} />
+                      </Badge>
+                    </IconButton>
+
+                    <Box sx={{ width: '1px', height: 28, bgcolor: 'rgba(182, 138, 55, 0.2)', mx: 1 }} />
 
                     {/* Avatar + name — clean, no boxed pill, just hover */}
                     <Box
@@ -510,6 +565,11 @@ const Navbar = () => {
                         Log Out
                       </MenuItem>
                     </Menu>
+
+                    {/* Post a Deal — primary gold CTA, positioned at the far right per client spec */}
+                    <Box sx={{ ml: 1 }}>
+                      <GoldCTA to="/user/post-property">Post a Deal</GoldCTA>
+                    </Box>
                   </Stack>
                 </Fade>
               )}

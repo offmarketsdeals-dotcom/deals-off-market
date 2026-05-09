@@ -21,30 +21,77 @@ const ComparableSalesTable = ({ propertyId, property }) => {
   };
 
   return (
-    <Box sx={{ mt: 4, bgcolor: '#fff', borderRadius: 3, p: 3, boxShadow: 2, minHeight: 350 }}>
-      <Tabs 
-        value={tab} 
-        onChange={handleTabChange} 
-        sx={{ 
-          mb: 2,
-          '& .MuiTabs-scroller': {
-            overflowX: 'auto',
-            '&::-webkit-scrollbar': {
-              display: 'none'
-            },
-            scrollbarWidth: 'none',
-            msOverflowStyle: 'none'
-          }
+    <Box
+      sx={{
+        mt: 4,
+        bgcolor: 'rgba(255, 255, 255, 0.85)',
+        backdropFilter: 'blur(6px)',
+        border: '1px solid rgba(182, 138, 55, 0.2)',
+        borderRadius: '14px',
+        p: { xs: 2, md: 3 },
+        boxShadow:
+          '0 12px 28px -10px rgba(123, 90, 31, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+        minHeight: 350,
+      }}
+    >
+      <Box
+        sx={{
+          mb: 2.5,
+          borderBottom: '1px solid rgba(182, 138, 55, 0.18)',
+          // Horizontal scroll on mobile so all tabs are reachable without
+          // clipping — gold scrollbar hidden but momentum preserved.
+          overflowX: 'auto',
+          '&::-webkit-scrollbar': { display: 'none' },
+          scrollbarWidth: 'none',
+          msOverflowStyle: 'none',
         }}
-        variant="scrollable"
-        scrollButtons="auto"
       >
-        <Tab label="Comparable Sales (COMPS)" />
-        <Tab label="Regular Rent" />
-        <Tab label="Section 8 Rent" />
-        <Tab label="Walk Score" />
-        <Tab label="Nearby Places" />
-      </Tabs>
+        <Tabs
+          value={tab}
+          onChange={handleTabChange}
+          variant="scrollable"
+          scrollButtons={false}
+          sx={{
+            minHeight: 0,
+            '& .MuiTabs-flexContainer': { gap: 0.5 },
+            '& .MuiTabs-indicator': {
+              height: 3,
+              borderRadius: '3px 3px 0 0',
+              background:
+                'linear-gradient(90deg, #B68A37 0%, #EFD58A 50%, #B68A37 100%)',
+            },
+            '& .MuiTab-root': {
+              minHeight: 0,
+              py: 1.4,
+              px: 2,
+              fontSize: '0.78rem',
+              fontWeight: 700,
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+              color: '#7C786E',
+              borderRadius: '8px 8px 0 0',
+              transition: 'all 0.2s ease',
+              '&:hover': {
+                color: '#7B5A1F',
+                bgcolor: 'rgba(182, 138, 55, 0.06)',
+              },
+              '&.Mui-selected': {
+                color: '#7B5A1F',
+                fontWeight: 800,
+              },
+              '&.Mui-focusVisible': {
+                bgcolor: 'rgba(182, 138, 55, 0.1)',
+              },
+            },
+          }}
+        >
+          <Tab label="Comparable Sales" />
+          <Tab label="Regular Rent" />
+          <Tab label="Section 8 Rent" />
+          <Tab label="Walk Score" />
+          <Tab label="Nearby Places" />
+        </Tabs>
+      </Box>
       {tab === 0 && (
         <ComparableSalesPanel propertyId={propertyId} />
       )}

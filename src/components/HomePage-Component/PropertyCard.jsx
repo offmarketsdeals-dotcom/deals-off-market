@@ -86,7 +86,9 @@ const getMainBadge = ({
       return { label: 'Just Listed', bg: 'linear-gradient(135deg, #1B5E20 0%, #0A3E1C 100%)' };
     }
   }
-  if (viewCount && viewCount >= 50) {
+  // Hot Deal — only for genuinely high-engagement listings (250+ views)
+  // so it doesn't end up plastered across every card.
+  if (viewCount && viewCount >= 250) {
     return { label: 'Hot Deal', bg: 'linear-gradient(135deg, #DC2626 0%, #7F1D1D 100%)' };
   }
   return null;

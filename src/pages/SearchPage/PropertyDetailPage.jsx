@@ -20,6 +20,7 @@ import {
   Slide,
   IconButton,
   Avatar,
+  Stack,
   Tooltip,
 } from '@mui/material';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -559,28 +560,61 @@ const PropertyDetailPage = () => {
         >
           {/* HEADER */}
           <Box sx={{ mb: { xs: 3, md: 4 } }}>
+            {/* Top row: status + condition (left) and compact action icons (right) */}
             <Box
               sx={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: 1.25,
+                justifyContent: 'space-between',
+                gap: 1.5,
                 mb: 1.5,
                 flexWrap: 'wrap',
               }}
             >
-              <StatusChip status={property.propertyStatus} />
-              <Typography
+              <Box
                 sx={{
-                  fontSize: '0.72rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.12em',
-                  textTransform: 'uppercase',
-                  color: INK_MUTED,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1.25,
+                  flexWrap: 'wrap',
+                  minWidth: 0,
                 }}
               >
-                {property.status}
-                {property.condition ? ` · ${property.condition}` : ''}
-              </Typography>
+                <StatusChip status={property.propertyStatus} />
+                <Typography
+                  sx={{
+                    fontSize: '0.72rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.12em',
+                    textTransform: 'uppercase',
+                    color: INK_MUTED,
+                  }}
+                >
+                  {property.status}
+                  {property.condition ? ` · ${property.condition}` : ''}
+                </Typography>
+              </Box>
+
+              {/* Compact action icons — relocated to the top-right per
+                  client feedback. Tooltip-only labels keep them out of the
+                  way; the actions remain one tap away. */}
+              <Stack direction="row" spacing={0.75} sx={{ flexShrink: 0 }}>
+                <ActionChip
+                  icon={MapLucide}
+                  label="View on Map"
+                  onClick={() => setMapDialogOpen(true)}
+                />
+                <ActionChip
+                  icon={Copy}
+                  label="Copy Link"
+                  onClick={handleCopy}
+                />
+                <ActionChip
+                  icon={Download}
+                  label="Download PDF"
+                  onClick={() => setPdfDialogOpen(true)}
+                />
+              </Stack>
             </Box>
 
             <Typography
@@ -626,24 +660,6 @@ const PropertyDetailPage = () => {
                 {address?.state ? `, ${address.state}` : ''}
                 {address?.zipCode ? ` ${address.zipCode}` : ''}
               </Typography>
-            </Box>
-
-            <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2.5 }}>
-              <ActionChip
-                icon={MapLucide}
-                label="View on Map"
-                onClick={() => setMapDialogOpen(true)}
-              />
-              <ActionChip
-                icon={Copy}
-                label="Copy Link"
-                onClick={handleCopy}
-              />
-              <ActionChip
-                icon={Download}
-                label="Download PDF"
-                onClick={() => setPdfDialogOpen(true)}
-              />
             </Box>
 
             {/* Live activity / FOMO strip per client feedback */}
@@ -870,7 +886,7 @@ const PropertyDetailPage = () => {
                     </Box>
                     <Box
                       component="iframe"
-                      src={`https://www.google.com/maps/embed/v1/place?key=AIzaSyCkIXrDkjM4CXGPTzOqG6NK_omT2htLMxM&q=${property.location.coordinates[1]},${property.location.coordinates[0]}&zoom=15`}
+                      src={`https://maps.google.com/maps?q=${property.location.coordinates[1]},${property.location.coordinates[0]}&z=15&output=embed`}
                       title="Property location map"
                       loading="lazy"
                       referrerPolicy="no-referrer-when-downgrade"
@@ -1115,7 +1131,7 @@ const PropertyDetailPage = () => {
             Array.isArray(property.location.coordinates) &&
             property.location.coordinates.length === 2 ? (
               <iframe
-                src={`https://www.google.com/maps/embed/v1/place?key=AIzaSyCkIXrDkjM4CXGPTzOqG6NK_omT2htLMxM&q=${property.location.coordinates[1]},${property.location.coordinates[0]}&zoom=15`}
+                src={`https://maps.google.com/maps?q=${property.location.coordinates[1]},${property.location.coordinates[0]}&z=15&output=embed`}
                 width="100%"
                 height="460"
                 style={{ border: 0, display: 'block' }}
