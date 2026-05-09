@@ -105,9 +105,9 @@ const ImageGalleryModal = ({
           top: '50%',
           left: '50%',
           transform: 'translate(-50%, -50%)',
-          width: { xs: '100vw', md: '94vw' },
-          height: { xs: '100vh', md: '92vh' },
-          maxWidth: 1500,
+          width: { xs: '100vw', md: '96vw' },
+          height: { xs: '100vh', md: '94vh' },
+          maxWidth: 1700,
           bgcolor: '#F7F3E9',
           borderRadius: { xs: 0, md: '16px' },
           overflow: 'hidden',
@@ -160,7 +160,7 @@ const ImageGalleryModal = ({
           sx={{
             flex: 1,
             display: 'grid',
-            gridTemplateColumns: { xs: '1fr', md: '1.65fr 1fr', lg: '2fr 1fr' },
+            gridTemplateColumns: { xs: '1fr', md: '1.35fr 1fr', lg: '1.5fr 1fr' },
             minHeight: 0,
           }}
         >
@@ -458,36 +458,81 @@ const ImageGalleryModal = ({
                 })}
             </Box>
 
-            {/* Overview snippet */}
-            {property?.description && (
-              <Box sx={{ mb: 2.5 }}>
-                <Typography
-                  sx={{
-                    fontSize: '0.68rem',
-                    fontWeight: 700,
-                    letterSpacing: '0.14em',
-                    textTransform: 'uppercase',
-                    color: GOLD_DEEP,
-                    mb: 0.75,
-                  }}
-                >
-                  Overview
-                </Typography>
-                <Typography
-                  sx={{
-                    fontSize: '0.86rem',
-                    color: INK_BODY,
-                    lineHeight: 1.6,
-                    display: '-webkit-box',
-                    WebkitLineClamp: 6,
-                    WebkitBoxOrient: 'vertical',
-                    overflow: 'hidden',
-                  }}
-                >
-                  {property.description}
-                </Typography>
-              </Box>
-            )}
+            {/* Overview — paragraph-aware with subtle paragraph spacing
+                so the modal sidebar reads like real magazine/listing copy
+                rather than one pasted block. */}
+            {property?.description && (() => {
+              const text = String(property.description || '').trim();
+              const blocks = text
+                .split(/\n{2,}/)
+                .flatMap((b) => b.split(/\n+/).map((l) => l.trim()).filter(Boolean));
+              if (blocks.length === 0) return null;
+              return (
+                <Box sx={{ mb: 2.5 }}>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 0.75,
+                      mb: 1,
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        width: 22,
+                        height: 22,
+                        borderRadius: '6px',
+                        bgcolor: 'rgba(182, 138, 55, 0.12)',
+                        border: '1px solid rgba(182, 138, 55, 0.25)',
+                        color: GOLD_DEEP,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <BedDouble size={11} strokeWidth={2.4} />
+                    </Box>
+                    <Typography
+                      sx={{
+                        fontSize: '0.7rem',
+                        fontWeight: 700,
+                        letterSpacing: '0.14em',
+                        textTransform: 'uppercase',
+                        color: GOLD_DEEP,
+                      }}
+                    >
+                      Overview
+                    </Typography>
+                  </Box>
+                  <Box
+                    sx={{
+                      maxHeight: 220,
+                      overflowY: 'auto',
+                      pr: 1,
+                      '&::-webkit-scrollbar': { width: 4 },
+                      '&::-webkit-scrollbar-thumb': {
+                        bgcolor: 'rgba(182, 138, 55, 0.3)',
+                        borderRadius: 2,
+                      },
+                    }}
+                  >
+                    {blocks.map((para, i) => (
+                      <Typography
+                        key={i}
+                        sx={{
+                          fontSize: '0.9rem',
+                          color: INK_BODY,
+                          lineHeight: 1.7,
+                          mb: i === blocks.length - 1 ? 0 : 1.25,
+                        }}
+                      >
+                        {para}
+                      </Typography>
+                    ))}
+                  </Box>
+                </Box>
+              );
+            })()}
 
             {/* Listed By card */}
             {owner && (

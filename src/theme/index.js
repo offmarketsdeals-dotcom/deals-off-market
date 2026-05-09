@@ -51,7 +51,10 @@ const theme = createTheme({
       styleOverrides: {
         maxWidthLg: {
           '@media (min-width: 1200px)': {
-            maxWidth: 1400,
+            maxWidth: 1520,
+          },
+          '@media (min-width: 1600px)': {
+            maxWidth: 1600,
           },
         },
       },

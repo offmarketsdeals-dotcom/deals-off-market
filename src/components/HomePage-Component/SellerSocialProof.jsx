@@ -146,8 +146,6 @@ const SellerSocialProof = () => {
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
               backgroundClip: 'text',
-              filter:
-                'drop-shadow(0 1px 1px rgba(20, 18, 10, 0.28)) drop-shadow(0 2px 6px rgba(20, 18, 10, 0.12))',
               mb: 1.5,
               letterSpacing: '-0.015em',
             }}

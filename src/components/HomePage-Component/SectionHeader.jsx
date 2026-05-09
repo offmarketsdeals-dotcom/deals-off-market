@@ -57,12 +57,14 @@ const SectionHeader = ({
           WebkitBackgroundClip: 'text',
           WebkitTextFillColor: 'transparent',
           backgroundClip: 'text',
-          // Subtle dark drop shadow lifts the gold gradient off the cream
-          // bg without overpowering the metallic sheen — gives headings a
-          // clearer outline/separation as the client asked.
+          // No shadow on light/cream sections — even subtle shadow against
+          // cream creates an unwanted harsh outline. Dark sections keep
+          // their soft shadow because it disappears against the dark bg
+          // anyway. Light sections rely on the gold gradient + bumped
+          // weight (800) for contrast.
           filter: tone === 'dark'
             ? 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35))'
-            : 'drop-shadow(0 1px 1px rgba(20, 18, 10, 0.28)) drop-shadow(0 2px 6px rgba(20, 18, 10, 0.12))',
+            : 'none',
           mb: subtitle ? 1.25 : 0,
           letterSpacing: '-0.015em',
         }}

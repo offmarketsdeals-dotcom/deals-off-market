@@ -52,6 +52,9 @@ import {
   Award,
   Star,
   Zap,
+  Flame,
+  TrendingDown,
+  Users,
 } from 'lucide-react';
 
 import Navbar from '../../layouts/Navbar';
@@ -335,101 +338,283 @@ const formatListedAgo = (createdAt) => {
   return `Listed ${Math.floor(days / 30)} month${Math.floor(days / 30) === 1 ? '' : 's'} ago`;
 };
 
-const FOMOStat = ({ icon: Icon, label, value }) => (
-  <Box
-    sx={{
-      display: 'flex',
-      alignItems: 'center',
-      gap: 1,
-      flex: '1 1 auto',
-      minWidth: { xs: '100%', sm: 0 },
-      px: { xs: 1.5, sm: 2 },
-      py: 1.25,
-    }}
-  >
-    <Box
-      sx={{
-        width: 38,
-        height: 38,
-        borderRadius: '10px',
-        bgcolor: 'rgba(182, 138, 55, 0.12)',
-        border: '1px solid rgba(182, 138, 55, 0.25)',
-        color: GOLD_DEEP,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        flexShrink: 0,
-      }}
-    >
-      <Icon size={17} strokeWidth={2.2} />
-    </Box>
-    <Box sx={{ minWidth: 0 }}>
-      <Typography
-        sx={{
-          fontSize: { xs: '0.95rem', md: '1.02rem' },
-          fontWeight: 800,
-          color: INK_HEADING,
-          lineHeight: 1.15,
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-        }}
-      >
-        {value}
-      </Typography>
-      <Typography
-        sx={{
-          fontSize: '0.68rem',
-          fontWeight: 700,
-          letterSpacing: '0.1em',
-          textTransform: 'uppercase',
-          color: INK_MUTED,
-          mt: 0.25,
-        }}
-      >
-        {label}
-      </Typography>
-    </Box>
-  </Box>
-);
+const formatPriceDropAgo = (priceDroppedAt) => {
+  if (!priceDroppedAt) return null;
+  const diffMs = Date.now() - new Date(priceDroppedAt).getTime();
+  if (!isFinite(diffMs) || diffMs < 0) return null;
+  const hours = diffMs / (1000 * 60 * 60);
+  const days = Math.floor(hours / 24);
+  if (hours < 24) return 'Price dropped today';
+  if (days === 1) return 'Price dropped yesterday';
+  if (days < 7) return `Price dropped ${days} days ago`;
+  if (days < 30) return `Price dropped ${Math.floor(days / 7)}w ago`;
+  return null;
+};
 
-const FOMOStrip = ({ createdAt, viewCount, watchlistCount }) => {
-  const listedAgo = formatListedAgo(createdAt);
-  if (!listedAgo && !viewCount && !watchlistCount) return null;
+// Tone palette for FOMO stat tiles — different signals get different
+// accent colors so the eye groups them by meaning (urgency / engagement /
+// trust) instead of seeing one flat row.
+const STAT_TONES = {
+  default: {
+    bg: 'rgba(182, 138, 55, 0.1)',
+    border: 'rgba(182, 138, 55, 0.25)',
+    icon: GOLD_DEEP,
+  },
+  fire: {
+    bg: 'rgba(220, 38, 38, 0.1)',
+    border: 'rgba(220, 38, 38, 0.3)',
+    icon: '#B91C1C',
+  },
+  price: {
+    bg: 'rgba(217, 119, 6, 0.1)',
+    border: 'rgba(217, 119, 6, 0.3)',
+    icon: '#92400E',
+  },
+  live: {
+    bg: 'rgba(34, 197, 94, 0.1)',
+    border: 'rgba(34, 197, 94, 0.3)',
+    icon: '#15803D',
+  },
+};
+
+const FOMOStat = ({ icon: Icon, label, value, tone = 'default', pulse = false }) => {
+  const t = STAT_TONES[tone] || STAT_TONES.default;
   return (
     <Box
       sx={{
         display: 'flex',
-        flexWrap: { xs: 'wrap', sm: 'nowrap' },
-        alignItems: 'stretch',
-        bgcolor: 'rgba(255, 255, 255, 0.65)',
-        backdropFilter: 'blur(6px)',
-        border: '1px solid rgba(182, 138, 55, 0.2)',
-        borderRadius: '14px',
-        boxShadow:
-          '0 6px 18px -8px rgba(123, 90, 31, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
-        overflow: 'hidden',
-        '& > *:not(:last-child)': {
-          borderRight: { sm: '1px solid rgba(182, 138, 55, 0.18)' },
-          borderBottom: { xs: '1px solid rgba(182, 138, 55, 0.18)', sm: 'none' },
-        },
+        alignItems: 'center',
+        gap: 1.25,
+        px: { xs: 1.5, sm: 1.75 },
+        py: 1.5,
+        position: 'relative',
+        minWidth: 0,
       }}
     >
-      {listedAgo && <FOMOStat icon={Clock} label="On the market" value={listedAgo} />}
-      {viewCount > 0 && (
-        <FOMOStat
-          icon={Eye}
-          label="Investors viewed"
-          value={`${viewCount.toLocaleString()} ${viewCount === 1 ? 'investor' : 'investors'}`}
+      <Box
+        sx={{
+          width: 40,
+          height: 40,
+          borderRadius: '10px',
+          bgcolor: t.bg,
+          border: `1px solid ${t.border}`,
+          color: t.icon,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexShrink: 0,
+          position: 'relative',
+        }}
+      >
+        <Icon size={17} strokeWidth={2.2} />
+        {pulse && (
+          <Box
+            sx={{
+              position: 'absolute',
+              top: 4,
+              right: 4,
+              width: 8,
+              height: 8,
+              borderRadius: '50%',
+              bgcolor: '#22C55E',
+              boxShadow: '0 0 0 0 rgba(34, 197, 94, 0.6)',
+              animation: 'fomoPulse 1.6s infinite',
+              '@keyframes fomoPulse': {
+                '0%': { boxShadow: '0 0 0 0 rgba(34, 197, 94, 0.5)' },
+                '70%': { boxShadow: '0 0 0 8px rgba(34, 197, 94, 0)' },
+                '100%': { boxShadow: '0 0 0 0 rgba(34, 197, 94, 0)' },
+              },
+            }}
+          />
+        )}
+      </Box>
+      <Box sx={{ minWidth: 0, flex: 1 }}>
+        <Typography
+          sx={{
+            fontSize: { xs: '0.95rem', md: '1rem' },
+            fontWeight: 800,
+            color: INK_HEADING,
+            lineHeight: 1.15,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {value}
+        </Typography>
+        <Typography
+          sx={{
+            fontSize: '0.66rem',
+            fontWeight: 700,
+            letterSpacing: '0.1em',
+            textTransform: 'uppercase',
+            color: INK_MUTED,
+            mt: 0.25,
+          }}
+        >
+          {label}
+        </Typography>
+      </Box>
+    </Box>
+  );
+};
+
+// Activity strip — shows real engagement signals on the property page.
+// Built dynamically from real data so different listings light up
+// different signals (no two pages identical). Hot/price/live tones add
+// urgency without faking numbers.
+const FOMOStrip = ({
+  createdAt,
+  viewCount,
+  viewsToday,
+  viewersNow,
+  watchlistCount,
+  priceDroppedAt,
+  city,
+}) => {
+  const listedAgo = formatListedAgo(createdAt);
+  const priceDropText = formatPriceDropAgo(priceDroppedAt);
+  const isHotInCity = viewCount >= 200 && city;
+
+  // Build the visible stats. Order matters: urgency signals first
+  // (live viewers, price drop, hot), then volume signals (views, saves),
+  // then context (days on market).
+  const stats = [];
+  if (viewersNow > 0) {
+    stats.push({
+      icon: Users,
+      tone: 'live',
+      pulse: true,
+      label: 'Viewing now',
+      value: `${viewersNow} ${viewersNow === 1 ? 'investor' : 'investors'}`,
+    });
+  }
+  if (priceDropText) {
+    stats.push({
+      icon: TrendingDown,
+      tone: 'price',
+      label: 'Price update',
+      value: priceDropText,
+    });
+  }
+  if (isHotInCity) {
+    stats.push({
+      icon: Flame,
+      tone: 'fire',
+      label: 'Trending',
+      value: `Hot in ${city}`,
+    });
+  }
+  if (viewsToday > 0) {
+    stats.push({
+      icon: Eye,
+      tone: 'default',
+      label: 'Today',
+      value: `${viewsToday.toLocaleString()} viewed today`,
+    });
+  }
+  if (viewCount > 0) {
+    stats.push({
+      icon: Eye,
+      tone: 'default',
+      label: 'Total views',
+      value: viewCount.toLocaleString(),
+    });
+  }
+  if (watchlistCount > 0) {
+    stats.push({
+      icon: Heart,
+      tone: 'default',
+      label: 'Saves',
+      value: `${watchlistCount.toLocaleString()} ${
+        watchlistCount === 1 ? 'buyer saved' : 'buyers saved'
+      }`,
+    });
+  }
+  if (listedAgo) {
+    stats.push({
+      icon: Clock,
+      tone: 'default',
+      label: 'On the market',
+      value: listedAgo,
+    });
+  }
+
+  if (stats.length === 0) return null;
+
+  return (
+    <Box
+      sx={{
+        bgcolor: 'rgba(255, 255, 255, 0.7)',
+        backdropFilter: 'blur(6px)',
+        border: '1px solid rgba(182, 138, 55, 0.22)',
+        borderRadius: '14px',
+        boxShadow:
+          '0 6px 18px -8px rgba(123, 90, 31, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+        p: 0,
+        overflow: 'hidden',
+      }}
+    >
+      <Box
+        sx={{
+          px: 2,
+          py: 1.25,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+          borderBottom: '1px solid rgba(182, 138, 55, 0.18)',
+          bgcolor: 'rgba(182, 138, 55, 0.06)',
+        }}
+      >
+        <Box
+          sx={{
+            width: 8,
+            height: 8,
+            borderRadius: '50%',
+            bgcolor: '#22C55E',
+            boxShadow: '0 0 0 0 rgba(34, 197, 94, 0.6)',
+            animation: 'fomoPulse 1.6s infinite',
+          }}
         />
-      )}
-      {watchlistCount > 0 && (
-        <FOMOStat
-          icon={Heart}
-          label="On watchlists"
-          value={`${watchlistCount.toLocaleString()} ${watchlistCount === 1 ? 'investor saved' : 'investors saved'}`}
-        />
-      )}
+        <Typography
+          sx={{
+            fontSize: '0.7rem',
+            fontWeight: 700,
+            letterSpacing: '0.14em',
+            textTransform: 'uppercase',
+            color: GOLD_DEEP,
+          }}
+        >
+          Live Marketplace Activity
+        </Typography>
+      </Box>
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: 'repeat(1, 1fr)',
+            sm: 'repeat(2, 1fr)',
+            md: 'repeat(3, 1fr)',
+            lg: 'repeat(4, 1fr)',
+          },
+          '& > div': {
+            borderRight: { sm: '1px solid rgba(182, 138, 55, 0.14)' },
+            borderBottom: '1px solid rgba(182, 138, 55, 0.14)',
+          },
+          '& > div:last-child': { borderBottom: 'none' },
+        }}
+      >
+        {stats.map((s, i) => (
+          <FOMOStat
+            key={i}
+            icon={s.icon}
+            label={s.label}
+            value={s.value}
+            tone={s.tone}
+            pulse={s.pulse}
+          />
+        ))}
+      </Box>
     </Box>
   );
 };
@@ -822,13 +1007,16 @@ const PropertyDetailPage = () => {
                 </Box>
               </Box>
 
-              {/* Description */}
+              {/* Description — paragraph-aware, with a gold drop-cap on
+                  the opening letter and proper paragraph breaks so it
+                  reads as a real listing write-up instead of a wall of
+                  pasted text. */}
               {property.description && (
                 <Box
                   sx={{
-                    bgcolor: 'rgba(255, 255, 255, 0.65)',
+                    bgcolor: 'rgba(255, 255, 255, 0.7)',
                     backdropFilter: 'blur(6px)',
-                    border: '1px solid rgba(182, 138, 55, 0.18)',
+                    border: '1px solid rgba(182, 138, 55, 0.2)',
                     borderRadius: '14px',
                     p: { xs: 3, md: 4 },
                     mb: 4,
@@ -836,28 +1024,89 @@ const PropertyDetailPage = () => {
                       '0 6px 18px -8px rgba(123, 90, 31, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
                   }}
                 >
-                  <Typography
+                  <Box
                     sx={{
-                      fontSize: '0.78rem',
-                      fontWeight: 700,
-                      letterSpacing: '0.14em',
-                      textTransform: 'uppercase',
-                      color: GOLD_DEEP,
-                      mb: 1.5,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1,
+                      mb: 2,
+                      pb: 1.5,
+                      borderBottom: '1px solid rgba(182, 138, 55, 0.15)',
                     }}
                   >
-                    About This Property
-                  </Typography>
-                  <Typography
-                    sx={{
-                      color: INK_BODY,
-                      fontSize: '0.98rem',
-                      lineHeight: 1.75,
-                      whiteSpace: 'pre-wrap',
-                    }}
-                  >
-                    {property.description}
-                  </Typography>
+                    <Box
+                      sx={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: '8px',
+                        bgcolor: 'rgba(182, 138, 55, 0.12)',
+                        border: '1px solid rgba(182, 138, 55, 0.28)',
+                        color: GOLD_DEEP,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <Home size={14} strokeWidth={2.4} />
+                    </Box>
+                    <Typography
+                      sx={{
+                        fontSize: '0.82rem',
+                        fontWeight: 700,
+                        letterSpacing: '0.14em',
+                        textTransform: 'uppercase',
+                        color: GOLD_DEEP,
+                      }}
+                    >
+                      About This Property
+                    </Typography>
+                  </Box>
+
+                  {(() => {
+                    // Split on blank lines AND single newlines so legacy
+                    // pasted descriptions (no `\n\n`) still break into
+                    // readable paragraphs at sentence-line breaks.
+                    const text = String(property.description || '').trim();
+                    const blocks = text
+                      .split(/\n{2,}/)
+                      .flatMap((block) =>
+                        block.split(/\n+/).map((line) => line.trim()).filter(Boolean),
+                      )
+                      .filter((p) => p.length > 0);
+                    if (blocks.length === 0) return null;
+                    return blocks.map((para, i) => (
+                      <Typography
+                        key={i}
+                        sx={{
+                          color: INK_BODY,
+                          fontSize: { xs: '1rem', md: '1.04rem' },
+                          lineHeight: 1.85,
+                          mb: i === blocks.length - 1 ? 0 : 1.75,
+                          // Drop-cap on the first paragraph only — gives the
+                          // overview a magazine/print feel.
+                          ...(i === 0 && {
+                            '&::first-letter': {
+                              float: 'left',
+                              fontFamily:
+                                '"Sora", "Inter", -apple-system, system-ui, sans-serif',
+                              fontWeight: 800,
+                              fontSize: '3.4rem',
+                              lineHeight: 0.9,
+                              paddingTop: '0.35rem',
+                              paddingRight: '0.6rem',
+                              paddingBottom: '0.05rem',
+                              background: goldText,
+                              WebkitBackgroundClip: 'text',
+                              WebkitTextFillColor: 'transparent',
+                              backgroundClip: 'text',
+                            },
+                          }),
+                        }}
+                      >
+                        {para}
+                      </Typography>
+                    ));
+                  })()}
                 </Box>
               )}
 
@@ -868,7 +1117,11 @@ const PropertyDetailPage = () => {
                 <FOMOStrip
                   createdAt={property.createdAt}
                   viewCount={viewCount}
+                  viewsToday={property.viewsToday}
+                  viewersNow={property.viewersNow}
                   watchlistCount={property.watchlistCount}
+                  priceDroppedAt={property.priceDroppedAt}
+                  city={property.location?.address?.city}
                 />
               </Box>
 
