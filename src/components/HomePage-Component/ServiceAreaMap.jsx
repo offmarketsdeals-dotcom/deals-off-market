@@ -47,8 +47,8 @@ const ServiceAreaMap = () => {
       <Container maxWidth="lg">
         <SectionHeader
           eyebrow="Where We Operate"
-          title="Active in Cleveland & Beyond"
-          subtitle="Off-market deals sourced and matched within the markets where our investor network is most active."
+          title="Deals Across the United States"
+          subtitle="Connecting investors with off-market deals across U.S. markets."
           align="center"
         />
 
