@@ -1,0 +1,491 @@
+import React from 'react';
+import { Box, Typography, Button, CircularProgress, LinearProgress } from '@mui/material';
+import { Crown, Check, Zap, MessageSquare, Sparkles } from 'lucide-react';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { toast } from 'react-hot-toast';
+import ApiService from '../../api/api_service';
+
+const GOLD = '#B68A37';
+const GOLD_DEEP = '#7B5A1F';
+const GOLD_HIGHLIGHT = '#EFD58A';
+const INK_HEADING = '#161616';
+const INK_BODY = '#3A3A3A';
+const INK_MUTED = '#7C786E';
+const PAGE_BG = '#F7F3E9';
+
+const goldButtonShine =
+  'linear-gradient(90deg, #B68A37 0%, #F5DC9A 50%, #B68A37 100%)';
+const formGradient =
+  'linear-gradient(180deg, #2A2B2D 0%, #171819 60%, #0B0C0D 100%)';
+
+const TierCard = ({ tier, current, onSelect, isLoading }) => {
+  const isCurrent = tier.isCurrent;
+  const isVip = tier.key === 'vip';
+  const isFree = tier.priceMonthly === 0;
+
+  return (
+    <Box
+      sx={{
+        position: 'relative',
+        bgcolor: isVip ? 'transparent' : '#fff',
+        background: isVip ? formGradient : '#fff',
+        color: isVip ? '#fff' : INK_HEADING,
+        border: isCurrent
+          ? `2px solid ${GOLD}`
+          : isVip
+          ? '1px solid rgba(239, 213, 138, 0.4)'
+          : '1px solid rgba(182, 138, 55, 0.22)',
+        borderRadius: '16px',
+        p: { xs: 3, md: 3.5 },
+        boxShadow: isCurrent
+          ? '0 14px 32px -10px rgba(123, 90, 31, 0.32)'
+          : isVip
+          ? '0 18px 36px -10px rgba(20, 18, 10, 0.4)'
+          : '0 6px 18px -8px rgba(123, 90, 31, 0.15)',
+        display: 'flex',
+        flexDirection: 'column',
+        minHeight: 480,
+      }}
+    >
+      {isCurrent && (
+        <Box
+          sx={{
+            position: 'absolute',
+            top: -12,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            px: 1.5,
+            py: 0.4,
+            borderRadius: '999px',
+            background: goldButtonShine,
+            color: '#1B1408',
+            fontSize: '0.68rem',
+            fontWeight: 800,
+            letterSpacing: '0.12em',
+            textTransform: 'uppercase',
+            boxShadow: '0 6px 14px -4px rgba(143, 100, 30, 0.5)',
+          }}
+        >
+          Current Plan
+        </Box>
+      )}
+
+      {isVip && !isCurrent && (
+        <Box
+          sx={{
+            position: 'absolute',
+            top: -12,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            px: 1.5,
+            py: 0.4,
+            borderRadius: '999px',
+            background: goldButtonShine,
+            color: '#1B1408',
+            fontSize: '0.68rem',
+            fontWeight: 800,
+            letterSpacing: '0.12em',
+            textTransform: 'uppercase',
+            boxShadow: '0 6px 14px -4px rgba(143, 100, 30, 0.5)',
+          }}
+        >
+          Most Popular
+        </Box>
+      )}
+
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.25 }}>
+        {isVip ? (
+          <Crown size={20} color={GOLD_HIGHLIGHT} strokeWidth={2.2} />
+        ) : tier.key === 'premium' ? (
+          <Sparkles size={20} color={GOLD} strokeWidth={2.2} />
+        ) : (
+          <Zap size={20} color={GOLD_DEEP} strokeWidth={2.2} />
+        )}
+        <Typography
+          sx={{
+            fontFamily: '"Sora", sans-serif',
+            fontWeight: 800,
+            fontSize: '1.4rem',
+            color: isVip ? GOLD_HIGHLIGHT : INK_HEADING,
+          }}
+        >
+          {tier.name}
+        </Typography>
+      </Box>
+
+      <Box sx={{ mb: 2.5 }}>
+        <Typography
+          component="span"
+          sx={{
+            fontFamily: '"Sora", sans-serif',
+            fontWeight: 800,
+            fontSize: '2.4rem',
+            color: isVip ? '#fff' : INK_HEADING,
+            lineHeight: 1,
+          }}
+        >
+          {isFree ? 'Free' : `$${tier.priceMonthly}`}
+        </Typography>
+        {!isFree && (
+          <Typography
+            component="span"
+            sx={{
+              fontSize: '0.95rem',
+              color: isVip ? 'rgba(255,255,255,0.6)' : INK_MUTED,
+              ml: 0.5,
+            }}
+          >
+            / month
+          </Typography>
+        )}
+      </Box>
+
+      <Box sx={{ flex: 1, mb: 3 }}>
+        {tier.features.map((f, i) => (
+          <Box
+            key={i}
+            sx={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: 1,
+              mb: 1.25,
+            }}
+          >
+            <Box
+              sx={{
+                width: 18,
+                height: 18,
+                borderRadius: '50%',
+                bgcolor: isVip ? 'rgba(239, 213, 138, 0.18)' : 'rgba(182, 138, 55, 0.12)',
+                color: isVip ? GOLD_HIGHLIGHT : GOLD_DEEP,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+                mt: 0.2,
+              }}
+            >
+              <Check size={11} strokeWidth={3} />
+            </Box>
+            <Typography
+              sx={{
+                fontSize: '0.88rem',
+                color: isVip ? 'rgba(255,255,255,0.85)' : INK_BODY,
+                lineHeight: 1.5,
+              }}
+            >
+              {f}
+            </Typography>
+          </Box>
+        ))}
+      </Box>
+
+      {isCurrent ? (
+        <Button
+          fullWidth
+          disabled
+          sx={{
+            py: 1.3,
+            fontSize: '0.88rem',
+            fontWeight: 700,
+            color: GOLD_DEEP,
+            bgcolor: 'rgba(182, 138, 55, 0.12)',
+            border: '1px solid rgba(182, 138, 55, 0.4)',
+            borderRadius: '10px',
+            textTransform: 'none',
+            '&.Mui-disabled': { color: GOLD_DEEP, opacity: 1 },
+          }}
+        >
+          Active Plan
+        </Button>
+      ) : isFree ? (
+        <Button
+          fullWidth
+          disabled
+          sx={{
+            py: 1.3,
+            fontSize: '0.88rem',
+            fontWeight: 700,
+            color: INK_MUTED,
+            bgcolor: 'rgba(0,0,0,0.04)',
+            borderRadius: '10px',
+            textTransform: 'none',
+            '&.Mui-disabled': { color: INK_MUTED, opacity: 0.7 },
+          }}
+        >
+          Default Plan
+        </Button>
+      ) : (
+        <Button
+          fullWidth
+          onClick={() => onSelect(tier.key)}
+          disabled={isLoading}
+          sx={{
+            py: 1.4,
+            fontSize: '0.92rem',
+            fontWeight: 800,
+            letterSpacing: '0.03em',
+            color: '#1B1408',
+            background: goldButtonShine,
+            border: '1px solid rgba(255, 235, 165, 0.55)',
+            borderRadius: '10px',
+            textTransform: 'none',
+            boxShadow: '0 8px 18px -6px rgba(143, 100, 30, 0.45)',
+            '&:hover': {
+              background: goldButtonShine,
+              transform: 'translateY(-1px)',
+              boxShadow: '0 12px 22px -6px rgba(143, 100, 30, 0.55)',
+            },
+            '&.Mui-disabled': { opacity: 0.65, color: '#1B1408' },
+          }}
+        >
+          {isLoading ? <CircularProgress size={18} /> : `Upgrade to ${tier.name}`}
+        </Button>
+      )}
+    </Box>
+  );
+};
+
+const Subscription = () => {
+  const { data, isLoading } = useQuery({
+    queryKey: ['my-subscription'],
+    queryFn: () => ApiService.getMySubscription(),
+  });
+
+  const checkoutMutation = useMutation({
+    mutationFn: (tier) => ApiService.createCheckoutSession(tier),
+    onSuccess: (res) => {
+      const data = res?.data;
+      if (data?.url) {
+        // Stripe Checkout URL — once Stripe is wired this will redirect
+        window.location.href = data.url;
+      } else if (data?.pending) {
+        toast(
+          'Payment setup is being finalized. Please email info@dealsoffmarket.com to upgrade.',
+          { icon: '✉️', duration: 6000 }
+        );
+      }
+    },
+    onError: (err) => toast.error(err?.message || 'Failed to start checkout'),
+  });
+
+  if (isLoading) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
+        <CircularProgress sx={{ color: GOLD }} />
+      </Box>
+    );
+  }
+
+  const current = data?.data?.current;
+  const tiers = data?.data?.tiers || [];
+
+  const usagePct = current?.monthlyDealLimit
+    ? Math.min(100, (current.dealsPostedThisPeriod / current.monthlyDealLimit) * 100)
+    : 0;
+  const isUnlimited = current?.monthlyDealLimit === null;
+
+  return (
+    <Box sx={{ width: '100%', maxWidth: 1200, mx: 'auto' }}>
+      <Box
+        sx={{
+          bgcolor: PAGE_BG,
+          border: '1px solid rgba(182, 138, 55, 0.22)',
+          borderRadius: '14px',
+          overflow: 'hidden',
+          boxShadow:
+            '0 8px 24px -10px rgba(123, 90, 31, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+        }}
+      >
+        {/* Header */}
+        <Box sx={{ px: { xs: 2.5, md: 4 }, pt: { xs: 3, md: 3.5 }, pb: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 1.25 }}>
+            <Box
+              sx={{
+                width: 28,
+                height: 28,
+                borderRadius: '8px',
+                bgcolor: 'rgba(182, 138, 55, 0.12)',
+                border: '1px solid rgba(182, 138, 55, 0.3)',
+                color: GOLD_DEEP,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Crown size={14} strokeWidth={2.4} />
+            </Box>
+            <Typography
+              sx={{
+                fontSize: { xs: '0.74rem', md: '0.82rem' },
+                fontWeight: 700,
+                letterSpacing: '0.22em',
+                textTransform: 'uppercase',
+                color: GOLD,
+              }}
+            >
+              Subscription & Plans
+            </Typography>
+          </Box>
+          <Typography
+            component="h1"
+            sx={{
+              fontFamily: '"Sora", sans-serif',
+              fontWeight: 800,
+              fontSize: { xs: '2rem', sm: '2.4rem', md: '2.6rem' },
+              lineHeight: 1.05,
+              color: INK_HEADING,
+              mb: 1,
+              letterSpacing: '-0.02em',
+            }}
+          >
+            Choose the Plan That Fits Your Volume
+          </Typography>
+          <Typography
+            sx={{
+              color: INK_HEADING,
+              fontSize: { xs: '0.95rem', md: '1rem' },
+              fontWeight: 500,
+              lineHeight: 1.6,
+              maxWidth: 720,
+            }}
+          >
+            All plans are monthly subscriptions. Upgrade or downgrade anytime — your
+            access adjusts at the next billing cycle.
+          </Typography>
+        </Box>
+
+        {/* Current usage strip */}
+        {current && (
+          <Box
+            sx={{
+              mx: { xs: 2.5, md: 4 },
+              p: 2.5,
+              borderRadius: '12px',
+              bgcolor: '#fff',
+              border: '1px solid rgba(182, 138, 55, 0.22)',
+              mb: 3,
+              display: 'flex',
+              flexDirection: { xs: 'column', sm: 'row' },
+              alignItems: { sm: 'center' },
+              justifyContent: 'space-between',
+              gap: 2,
+            }}
+          >
+            <Box>
+              <Typography
+                sx={{
+                  fontSize: '0.66rem',
+                  fontWeight: 700,
+                  letterSpacing: '0.14em',
+                  textTransform: 'uppercase',
+                  color: GOLD_DEEP,
+                  mb: 0.4,
+                }}
+              >
+                Current Usage
+              </Typography>
+              <Typography sx={{ fontSize: '1.05rem', fontWeight: 700, color: INK_HEADING }}>
+                {current.dealsPostedThisPeriod} / {isUnlimited ? '∞' : current.monthlyDealLimit} deals posted this month
+              </Typography>
+              <Typography sx={{ fontSize: '0.82rem', color: INK_MUTED, mt: 0.4 }}>
+                Plan: <strong style={{ color: GOLD_DEEP }}>{current.name}</strong>
+                {current.currentPeriodEnd && current.status === 'active' && (
+                  <> · Renews {new Date(current.currentPeriodEnd).toLocaleDateString()}</>
+                )}
+              </Typography>
+            </Box>
+            <Box sx={{ minWidth: { sm: 280 }, flex: { sm: '0 0 280px' } }}>
+              {isUnlimited ? (
+                <Box
+                  sx={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 0.6,
+                    px: 1.25,
+                    py: 0.6,
+                    borderRadius: '999px',
+                    bgcolor: 'rgba(34, 197, 94, 0.1)',
+                    border: '1px solid rgba(34, 197, 94, 0.4)',
+                    color: '#15803D',
+                    fontSize: '0.72rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.06em',
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  <Check size={12} strokeWidth={2.6} />
+                  Unlimited posts
+                </Box>
+              ) : (
+                <LinearProgress
+                  variant="determinate"
+                  value={usagePct}
+                  sx={{
+                    height: 10,
+                    borderRadius: 999,
+                    bgcolor: 'rgba(182, 138, 55, 0.12)',
+                    '& .MuiLinearProgress-bar': {
+                      borderRadius: 999,
+                      background: usagePct >= 90 ? '#DC2626' : goldButtonShine,
+                    },
+                  }}
+                />
+              )}
+            </Box>
+          </Box>
+        )}
+
+        {/* Tier cards grid */}
+        <Box sx={{ px: { xs: 2.5, md: 4 }, pb: { xs: 4, md: 5 } }}>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' },
+              gap: { xs: 2.5, md: 3 },
+              mt: 2,
+            }}
+          >
+            {tiers.map((t) => (
+              <TierCard
+                key={t.key}
+                tier={t}
+                current={current}
+                onSelect={(key) => checkoutMutation.mutate(key)}
+                isLoading={
+                  checkoutMutation.isPending && checkoutMutation.variables === t.key
+                }
+              />
+            ))}
+          </Box>
+
+          <Box
+            sx={{
+              mt: 4,
+              p: 2,
+              borderRadius: '10px',
+              bgcolor: 'rgba(182, 138, 55, 0.06)',
+              border: '1px solid rgba(182, 138, 55, 0.2)',
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: 1,
+            }}
+          >
+            <Box sx={{ color: GOLD_DEEP, mt: 0.2 }}>
+              <MessageSquare size={14} strokeWidth={2.2} />
+            </Box>
+            <Typography sx={{ fontSize: '0.82rem', color: INK_BODY, lineHeight: 1.5 }}>
+              Questions about which plan fits you? Email{' '}
+              <Box component="a" href="mailto:info@dealsoffmarket.com" sx={{ color: GOLD_DEEP, fontWeight: 700 }}>
+                info@dealsoffmarket.com
+              </Box>{' '}
+              and our team will help you choose.
+            </Typography>
+          </Box>
+        </Box>
+      </Box>
+    </Box>
+  );
+};
+
+export default Subscription;

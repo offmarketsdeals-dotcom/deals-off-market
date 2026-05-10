@@ -8,6 +8,8 @@ import NotificationsIcon from '@mui/icons-material/Notifications';
 import AddHomeWorkIcon from '@mui/icons-material/AddHomeWork';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import ChatIcon from "@mui/icons-material/Chat";
+import GroupsIcon from '@mui/icons-material/Groups';
+import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
 
 
 
@@ -95,7 +97,7 @@ const SellerSidebar = ({ mobileOpen, onDrawerToggle }) => {
       </Box>
       <Box sx={{ flex: 1, overflowY: 'auto', pb: 8 }}>
         <List>
-          {[ 'Dashboard', 'Inbox', 'My Properties', 'My Watchlist', 'My Profile', 'Notifications', 'Post a Property for Sale' ,'My Buy Box'].map((text, index) => (
+          {[ 'Dashboard', 'Inbox', 'My Properties', 'My Watchlist', 'My Profile', 'Notifications', 'Post a Property for Sale' ,'My Buy Box', 'My Buyers', 'Subscription'].map((text, index) => (
             <ListItem key={text} disablePadding>
               {text === 'Dashboard' ? (
                 <ListItemButton 
@@ -227,16 +229,40 @@ const SellerSidebar = ({ mobileOpen, onDrawerToggle }) => {
               <ListItemText primary={text} primaryTypographyProps={{ fontSize: 13 }} /> 
               </ListItemButton>
             ) : text === 'My Buy Box' ? (
-  <ListItemButton 
-    component={Link} 
+  <ListItemButton
+    component={Link}
     to="/user/buy-box"   // <-- route to your Buy Box page
     onClick={onDrawerToggle}
     sx={{ '&:hover': { bgcolor: 'primary.light' } }}
   >
-    <ListItemIcon sx={{ color: 'white', minWidth: 30 }}> 
-      <ShoppingCartIcon sx={{ fontSize: '1.1rem' }} /> 
+    <ListItemIcon sx={{ color: 'white', minWidth: 30 }}>
+      <ShoppingCartIcon sx={{ fontSize: '1.1rem' }} />
     </ListItemIcon>
-    <ListItemText primary={text} primaryTypographyProps={{ fontSize: 13 }} /> 
+    <ListItemText primary={text} primaryTypographyProps={{ fontSize: 13 }} />
+  </ListItemButton>
+) : text === 'My Buyers' ? (
+  <ListItemButton
+    component={Link}
+    to="/user/my-buyers"
+    onClick={onDrawerToggle}
+    sx={{ '&:hover': { bgcolor: 'primary.light' } }}
+  >
+    <ListItemIcon sx={{ color: 'white', minWidth: 30 }}>
+      <GroupsIcon sx={{ fontSize: '1.1rem' }} />
+    </ListItemIcon>
+    <ListItemText primary={text} primaryTypographyProps={{ fontSize: 13 }} />
+  </ListItemButton>
+) : text === 'Subscription' ? (
+  <ListItemButton
+    component={Link}
+    to="/user/subscription"
+    onClick={onDrawerToggle}
+    sx={{ '&:hover': { bgcolor: 'primary.light' } }}
+  >
+    <ListItemIcon sx={{ color: 'white', minWidth: 30 }}>
+      <WorkspacePremiumIcon sx={{ fontSize: '1.1rem' }} />
+    </ListItemIcon>
+    <ListItemText primary={text} primaryTypographyProps={{ fontSize: 13 }} />
   </ListItemButton>
 ) : null}
 

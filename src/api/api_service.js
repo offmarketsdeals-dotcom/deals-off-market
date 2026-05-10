@@ -356,6 +356,43 @@ async contactUsForm(payload) {
         return response;
     }
 
+    // ---------- Subscription / Tiers (M2) ----------
+    async getMySubscription() {
+        const response = await this.client.get('/subscription');
+        return response;
+    }
+    async createCheckoutSession(tier) {
+        const response = await this.client.post('/subscription/checkout', { tier });
+        return response;
+    }
+
+    // ---------- Buyers (M2 — private buyer lists) ----------
+    async getMyBuyers({ page = 1, limit = 20, q = '' } = {}) {
+        const query = new URLSearchParams({ page, limit, q }).toString();
+        const response = await this.client.get(`/buyer?${query}`);
+        return response;
+    }
+    async getBuyerCount() {
+        const response = await this.client.get('/buyer/count');
+        return response;
+    }
+    async createBuyer(payload) {
+        const response = await this.client.post('/buyer', payload);
+        return response;
+    }
+    async updateBuyer(id, payload) {
+        const response = await this.client.patch(`/buyer/${id}`, payload);
+        return response;
+    }
+    async deleteBuyer(id) {
+        const response = await this.client.delete(`/buyer/${id}`);
+        return response;
+    }
+    async importBuyers(buyers) {
+        const response = await this.client.post('/buyer/import', { buyers });
+        return response;
+    }
+
 }
 
 export default new ApiService(base_client)

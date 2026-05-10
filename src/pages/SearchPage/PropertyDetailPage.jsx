@@ -1117,29 +1117,35 @@ const PropertyDetailPage = () => {
                 </Box>
               </Box>
 
-              {/* ADDITIONAL DETAILS — competitor pattern (Type / Parking /
-                  Built / Condition row). Same card chrome as above. */}
-              {(property.propertyType?.name ||
-                property.parkingType ||
-                property.year ||
-                property.condition) && (
+              {/* ADDITIONAL DETAILS — investor financials per client
+                  feedback: ARV / Est. Rent / Rehab Estimate / Est.
+                  Profit. Pulls real numbers from the property record;
+                  Est. Profit is computed (ARV − price − rehab). */}
+              {(() => {
+                const priceN = Number(property.price) || 0;
+                const arvN = Number(property.arv) || 0;
+                const rentN = Number(property.rent) || 0;
+                const rehabN = Number(property.rehab) || 0;
+                const estProfitN = arvN > 0 && priceN > 0 ? arvN - priceN - rehabN : 0;
+                const fmt$ = (n) => (n > 0 ? `$${Math.round(n).toLocaleString()}` : '—');
+                return (
                 <Box
                   sx={{
                     mb: 3,
                     bgcolor: 'rgba(255, 255, 255, 0.85)',
-                    border: '1px solid rgba(182, 138, 55, 0.22)',
+                    border: '2px solid #B68A37',
                     borderRadius: '14px',
                     overflow: 'hidden',
                     boxShadow:
-                      '0 6px 18px -8px rgba(123, 90, 31, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+                      '0 8px 22px -8px rgba(182, 138, 55, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
                   }}
                 >
                   <Box
                     sx={{
                       px: { xs: 2.5, md: 3 },
                       py: 1.75,
-                      borderBottom: '1px solid rgba(182, 138, 55, 0.18)',
-                      bgcolor: 'rgba(182, 138, 55, 0.05)',
+                      borderBottom: '2px solid rgba(182, 138, 55, 0.4)',
+                      bgcolor: 'rgba(182, 138, 55, 0.08)',
                     }}
                   >
                     <Typography
@@ -1168,24 +1174,25 @@ const PropertyDetailPage = () => {
                   >
                     {[
                       {
-                        icon: Layers,
-                        label: 'Type',
-                        value: property.propertyType?.name || '—',
+                        icon: TrendingUp,
+                        label: 'ARV',
+                        value: fmt$(arvN),
                       },
                       {
-                        icon: Car,
-                        label: 'Parking',
-                        value: property.parkingType || '—',
-                      },
-                      {
-                        icon: Calendar,
-                        label: 'Built',
-                        value: property.year || '—',
+                        icon: Clock,
+                        label: 'Est. Rent / mo',
+                        value: fmt$(rentN),
                       },
                       {
                         icon: Wrench,
-                        label: 'Condition',
-                        value: property.condition || '—',
+                        label: 'Rehab Estimate',
+                        value: fmt$(rehabN),
+                      },
+                      {
+                        icon: TrendingDown,
+                        label: 'Est. Profit',
+                        value: fmt$(estProfitN),
+                        accent: estProfitN > 0,
                       },
                     ].map((c, i) => {
                       const Ico = c.icon;
@@ -1231,9 +1238,9 @@ const PropertyDetailPage = () => {
                             </Typography>
                             <Typography
                               sx={{
-                                fontSize: '0.95rem',
-                                fontWeight: 700,
-                                color: INK_HEADING,
+                                fontSize: c.accent ? '1rem' : '0.95rem',
+                                fontWeight: c.accent ? 800 : 700,
+                                color: c.accent ? GREEN_DEEP : INK_HEADING,
                                 lineHeight: 1.2,
                                 overflow: 'hidden',
                                 textOverflow: 'ellipsis',
@@ -1248,7 +1255,8 @@ const PropertyDetailPage = () => {
                     })}
                   </Box>
                 </Box>
-              )}
+                );
+              })()}
 
               {/* PROPERTY CONDITION & SYSTEMS — only renders when there
                   are extra system facts to show. */}
@@ -1369,27 +1377,27 @@ const PropertyDetailPage = () => {
                 </Box>
               )}
 
-              {/* About This Property — same uniform card chrome as
-                  Property Highlights / Additional Details for visual
-                  symmetry across the left column. */}
+              {/* About This Property — promoted to a full gold-bordered
+                  card per client feedback so it stands out from the
+                  other detail cards. */}
               {property.description && (
                 <Box
                   sx={{
                     mb: 3,
                     bgcolor: 'rgba(255, 255, 255, 0.85)',
-                    border: '1px solid rgba(182, 138, 55, 0.22)',
+                    border: '2px solid #B68A37',
                     borderRadius: '14px',
                     overflow: 'hidden',
                     boxShadow:
-                      '0 6px 18px -8px rgba(123, 90, 31, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+                      '0 8px 22px -8px rgba(182, 138, 55, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
                   }}
                 >
                   <Box
                     sx={{
                       px: { xs: 2.5, md: 3 },
                       py: 1.75,
-                      borderBottom: '1px solid rgba(182, 138, 55, 0.18)',
-                      bgcolor: 'rgba(182, 138, 55, 0.05)',
+                      borderBottom: '2px solid rgba(182, 138, 55, 0.4)',
+                      bgcolor: 'rgba(182, 138, 55, 0.08)',
                     }}
                   >
                     <Typography

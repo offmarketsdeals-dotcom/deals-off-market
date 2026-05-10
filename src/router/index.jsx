@@ -28,6 +28,8 @@ import dashboardLoader from "./loaders/dashboard.loader.js";
 import Contact from '../pages/Contact';
 import SellMyHouseOhio from '../pages/SellMyHouseOhio';
 import BuyBox from '../pages/SellerPage/MyBuyBox.jsx';
+import MyBuyers from '../pages/SellerPage/MyBuyers.jsx';
+import Subscription from '../pages/SellerPage/Subscription.jsx';
 import LandingLead from '../pages/LandingLead.jsx';
 
 const generateRoutes = (isAuthenticated, user) => createBrowserRouter([
@@ -73,6 +75,8 @@ const generateRoutes = (isAuthenticated, user) => createBrowserRouter([
       {path: 'post-property', element: <PostPropertyForSale />},
       {path: 'watchlist', element: <Watchlist />},
             {path: 'buy-box', element: <BuyBox />},
+            {path: 'my-buyers', element: <MyBuyers />},
+            {path: 'subscription', element: <Subscription />},
 
  
 
