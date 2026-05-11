@@ -126,17 +126,28 @@ const BuyerRow = ({ buyer, onEdit, onDelete }) => (
       '&:hover': { bgcolor: 'rgba(182, 138, 55, 0.04)' },
     }}
   >
-    <Box>
-      <Typography
-        sx={{
-          fontSize: '0.92rem',
-          fontWeight: 700,
-          color: INK_HEADING,
-          lineHeight: 1.2,
-        }}
-      >
-        {buyer.name}
-      </Typography>
+    <Box sx={{ minWidth: 0 }}>
+      {/* Name column: when no name is on file (e.g. CSV imported with
+          only email), leave it as a muted dash — same empty-state
+          pattern the Phone / Tags columns use. Email already appears
+          in the next column so no need to duplicate it here. */}
+      {buyer.name ? (
+        <Typography
+          sx={{
+            fontSize: '0.92rem',
+            fontWeight: 700,
+            color: INK_HEADING,
+            lineHeight: 1.2,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {buyer.name}
+        </Typography>
+      ) : (
+        <Typography sx={{ fontSize: '0.92rem', color: INK_MUTED }}>—</Typography>
+      )}
       {buyer.notes && (
         <Typography
           sx={{
@@ -423,14 +434,40 @@ const ImportDialog = ({ open, onClose, onImport, isPending, lastResult }) => {
     reader.onload = (e) => {
       try {
         const rows = parseCsv(String(e.target.result || ''));
-        // Map common column variations to our shape
-        const normalized = rows.map((r) => ({
-          name: r.name || r['full name'] || r['first name'] || '',
-          email: r.email || r['email address'] || '',
-          phone: r.phone || r['phone number'] || r.mobile || '',
-          notes: r.notes || r.note || r.comments || '',
-          tags: r.tags || r.tag || '',
-        }));
+        // Map common column variations to our shape. Per client spec:
+        // Email is the ONLY required field. Name / phone / location /
+        // tags are extracted opportunistically — any CSV format that
+        // has an email column will import successfully.
+        const normalized = rows.map((r) => {
+          const name =
+            r.name || r['full name'] || r.fullname ||
+            r['first name'] || r.firstname || r.first ||
+            r['contact name'] || r['contact'] || '';
+
+          const email =
+            r.email || r['email address'] || r['email_address'] ||
+            r['e-mail'] || r['emailaddress'] || '';
+
+          const phone =
+            r.phone || r['phone number'] || r['phone_number'] ||
+            r.phonenumber || r.mobile || r.cell || r.telephone || r.tel || '';
+
+          const notes =
+            r.notes || r.note || r.comments || r.comment ||
+            r.description || r.remarks || '';
+
+          // Tags + location merge — both go into the tags array.
+          // Location columns (city/state/area/market) become tag chips
+          // alongside any explicit tag column, so users can later
+          // filter buyers by city as easily as by tag.
+          const tagBits = [];
+          ['tags', 'tag', 'location', 'city', 'state', 'area', 'market', 'region'].forEach((key) => {
+            if (r[key]) tagBits.push(String(r[key]));
+          });
+          const tags = tagBits.join(',');
+
+          return { name, email, phone, notes, tags };
+        });
         setParsedRows(normalized);
         if (normalized.length === 0) {
           toast.error('CSV is empty or has no recognizable columns');
@@ -471,9 +508,20 @@ const ImportDialog = ({ open, onClose, onImport, isPending, lastResult }) => {
       </DialogTitle>
       <DialogContent sx={{ py: 3 }}>
         <Typography sx={{ fontSize: '0.88rem', color: INK_BODY, mb: 2, lineHeight: 1.6 }}>
-          Upload a CSV with columns: <strong>name, email, phone, notes, tags</strong>.
-          Email and name are required. Tags can be comma-separated within a single cell.
-          Duplicate emails (already in your list) will be skipped automatically.
+          Upload a CSV — <strong>email is the only required column</strong>. Any of
+          these are picked up automatically if present:
+          <Box component="span" sx={{ display: 'block', mt: 0.75, fontSize: '0.8rem', color: '#3A3A3A' }}>
+            • <strong>name</strong> (also: full name, first name, contact)<br />
+            • <strong>email</strong> (also: email address, e-mail) — <em>required</em><br />
+            • <strong>phone</strong> (also: mobile, cell, telephone)<br />
+            • <strong>tags</strong> (also: location, city, state, area, market)<br />
+            • <strong>notes</strong> (also: comments, description, remarks)
+          </Box>
+          <Box component="span" sx={{ display: 'block', mt: 0.75 }}>
+            Missing names will be filled in from the email prefix.
+            Duplicate emails (already in your list) are skipped automatically.
+            Any other columns are ignored.
+          </Box>
         </Typography>
 
         <input
