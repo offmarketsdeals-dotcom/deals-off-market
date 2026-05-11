@@ -99,11 +99,16 @@ const Signup = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  // Hard nav instead of react-router navigate(): the router regenerates
+  // on auth-state change (router/index.jsx), which unmounts this page
+  // mid-flight and would stale-out a setTimeout'd navigate(). A full
+  // page nav is the simplest robust way to honour the client spec:
+  // "signup → auto account → redirect to Buy Box".
   const finishLogin = (response) => {
     const { user } = response.data || {};
     if (user) dispatch({ type: 'SET_USER', payload: user });
     toast.success("Welcome — let's set up your Buy Box.");
-    setTimeout(() => navigate('/user/buy-box', { replace: true }), 800);
+    setTimeout(() => window.location.assign('/user/buy-box'), 250);
   };
 
   const handleSubmit = async (e) => {
@@ -137,17 +142,16 @@ const Signup = () => {
       const response = await api_service.googleLogin(token);
       try {
         const buyboxResponse = await api_service.getMyBoxBuy();
+        dispatch({ type: 'SET_USER', payload: response.data.user });
         if (buyboxResponse.data?.not_found) {
-          dispatch({ type: 'SET_USER', payload: response.data.user });
           toast.success('Welcome! Set up your Buy Box.');
-          setTimeout(() => navigate('/user/buy-box', { replace: true }), 800);
+          setTimeout(() => window.location.assign('/user/buy-box'), 250);
         } else {
-          dispatch({ type: 'SET_USER', payload: response.data.user });
-          navigate('/user', { replace: true });
+          window.location.assign('/user');
         }
       } catch {
         dispatch({ type: 'SET_USER', payload: response.data.user });
-        navigate('/user/buy-box', { replace: true });
+        window.location.assign('/user/buy-box');
       }
     } catch (e) {
       toast.error(e?.message || 'Google sign-in failed');

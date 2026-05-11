@@ -27,6 +27,9 @@ const initialFormState = {
   coordinates: [74.2603082, 31.4729202], // default static, will be updated from Google Places
   // Pricing
   listingPrice: '',
+  arv: '',
+  rehab: '',
+  rent: '',
   grossIncome: '',
   operatingExpenses: '',
   // Property Details
@@ -105,6 +108,9 @@ const postProperty = async ({ form, editId }) => {
       },
     },
     price: Number(form.listingPrice) || 0,
+    arv: form.arv ? Number(form.arv) : undefined,
+    rehab: form.rehab ? Number(form.rehab) : undefined,
+    rent: form.rent ? Number(form.rent) : undefined,
     grossIncome: form.grossIncome ? Number(form.grossIncome) : undefined,
     operatingExpenses: form.operatingExpenses ? Number(form.operatingExpenses) : undefined,
     propertyType: form.homeType,
@@ -198,6 +204,9 @@ const PostPropertyForSale = () => {
             listingPrice: p.price || '',
             grossIncome: p.grossIncome || '',
             operatingExpenses: p.operatingExpenses || '',
+            arv: p.arv || '',
+            rehab: p.rehab || '',
+            rent: p.rent || '',
             homeType: p.propertyType || '',
             bedrooms: p.bedrooms || '',
             bathrooms: p.bathrooms || '',
@@ -359,6 +368,12 @@ const PostPropertyForSale = () => {
       validate: () => {
         if (!form.listingPrice || Number(form.listingPrice) <= 0)
           return 'Please enter a valid asking price';
+        // If the property is occupied, the seller must provide the
+        // actual monthly rent — the marketplace can't reasonably
+        // estimate rent for an in-place tenant.
+        if (form.status === 'Tenant Occupied' && (!form.rent || Number(form.rent) <= 0)) {
+          return 'Property is tenant-occupied — please enter the current monthly rent';
+        }
         return null;
       },
       render: () => <PricingSection form={form} onChange={handleChange} />,

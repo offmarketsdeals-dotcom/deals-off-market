@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box, Typography, Stack, Button, Container } from '@mui/material';
-import { ArrowRight, Mail, Phone } from 'lucide-react';
+import { ArrowRight, Mail } from 'lucide-react';
 
 const FORM_DARK_1 = '#2A2B2D';
 const FORM_DARK_2 = '#171819';
@@ -104,7 +104,7 @@ const ExpertCard = () => {
         </Box>
 
         <Stack
-          direction={{ xs: 'column', sm: 'row' }}
+          direction="row"
           spacing={1.5}
           sx={{ position: 'relative', zIndex: 1, flexShrink: 0 }}
         >
@@ -115,32 +115,7 @@ const ExpertCard = () => {
             endIcon={<ArrowRight size={16} strokeWidth={2.2} />}
             sx={{
               py: 1.4,
-              px: 2.75,
-              fontSize: '0.9rem',
-              fontWeight: 700,
-              letterSpacing: '0.04em',
-              textTransform: 'none',
-              color: GOLD_HIGHLIGHT,
-              bgcolor: 'transparent',
-              border: '1.5px solid rgba(239, 213, 138, 0.5)',
-              borderRadius: '999px',
-              transition: 'all 0.25s ease',
-              '&:hover': {
-                bgcolor: 'rgba(239, 213, 138, 0.08)',
-                borderColor: GOLD_HIGHLIGHT,
-                color: '#fff',
-              },
-            }}
-          >
-            Email Us
-          </Button>
-          <Button
-            component="a"
-            href="tel:+19208518585"
-            startIcon={<Phone size={16} strokeWidth={2.2} />}
-            sx={{
-              py: 1.4,
-              px: 2.75,
+              px: 3,
               fontSize: '0.9rem',
               fontWeight: 700,
               letterSpacing: '0.04em',
@@ -159,7 +134,7 @@ const ExpertCard = () => {
               },
             }}
           >
-            Call Now
+            Email Us
           </Button>
         </Stack>
       </Box>

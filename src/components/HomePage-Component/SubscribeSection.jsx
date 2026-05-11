@@ -7,6 +7,7 @@ import {
   Snackbar,
   Alert,
   Typography,
+  CircularProgress,
 } from '@mui/material';
 import { Mail, Phone, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -89,7 +90,12 @@ const SubscribeSection = () => {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState(null);
   const [openSnackbar, setOpenSnackbar] = useState(false);
-  const [success, setSuccess] = useState(false);
+  // `redirecting` is just a brief "Setting up your account..." overlay shown
+  // while we hard-navigate to /user/buy-box. We use a full-page nav instead
+  // of react-router's navigate() because the router is regenerated when
+  // auth state changes (router/index.jsx) — that would unmount this
+  // component and stale-out the navigate reference, killing the redirect.
+  const [redirecting, setRedirecting] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -97,16 +103,25 @@ const SubscribeSection = () => {
   };
 
   // Real onboarding flow per client spec:
-  // 1. Hit /auth/lead-signup → creates user (random password emailed)
-  // 2. Set auth token + dispatch user → context now authenticated
-  // 3. Redirect to /user/buy-box so they complete preferences
-  // 4. Only after Buy Box save will deal alerts fire (handled by buybox controller)
+  //   First name / Last name / Phone / Email
+  //     → auto account creation (random password emailed)
+  //     → redirect to Buy Box setup
+  //
+  // Implementation note: we use window.location.assign (hard nav) rather
+  // than react-router navigate() because the router regenerates on auth
+  // state change — that would unmount this component mid-flight and the
+  // navigate reference would go stale. A hard nav is the simplest robust
+  // way to guarantee the redirect actually fires.
+  const goToBuyBox = () => {
+    window.location.assign('/user/buy-box');
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (isAuthenticated) {
-      // Already a member — just send them to Buy Box
+      // Already a member — straight to Buy Box.
       toast.success("You're already a member — set up your Buy Box.");
-      navigate('/user/buy-box');
+      goToBuyBox();
       return;
     }
     if (!form.firstName || !form.lastName || !form.email || !form.phone) {
@@ -128,10 +143,10 @@ const SubscribeSection = () => {
       if (user) {
         dispatch({ type: 'SET_USER', payload: user });
       }
-      setSuccess(true);
       toast.success("Welcome — let's set up your Buy Box.");
-      // Brief moment for the success card animation, then redirect
-      setTimeout(() => navigate('/user/buy-box', { replace: true }), 900);
+      setRedirecting(true);
+      // Tiny delay (~250ms) so the toast paints before the hard nav.
+      setTimeout(goToBuyBox, 250);
     } catch (err) {
       const text =
         err?.statusCode === 409
@@ -178,32 +193,39 @@ const SubscribeSection = () => {
             mb: { xs: 4, md: 6 },
           }}
         >
-          {success ? (
+          {redirecting ? (
             <Box
               sx={{
-                p: { xs: 3, md: 4 },
+                p: { xs: 3, md: 3.5 },
                 borderRadius: '14px',
                 background:
-                  'linear-gradient(135deg, #1B5E20 0%, #155F1F 100%)',
+                  'linear-gradient(135deg, #1B5E20 0%, #0F3F18 100%)',
                 color: '#fff',
                 textAlign: 'center',
                 boxShadow:
                   '0 14px 30px -10px rgba(61, 92, 54, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 1.75,
+                flexWrap: 'wrap',
               }}
             >
+              <CircularProgress
+                size={20}
+                thickness={5}
+                sx={{ color: GOLD_HIGHLIGHT }}
+              />
               <Typography
                 sx={{
-                  fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
+                  fontFamily:
+                    '"Sora", "Inter", -apple-system, system-ui, sans-serif',
                   fontWeight: 700,
-                  fontSize: '1.6rem',
-                  mb: 0.75,
+                  fontSize: { xs: '0.95rem', md: '1rem' },
+                  letterSpacing: '0.02em',
                 }}
               >
-                You're on the list.
-              </Typography>
-              <Typography sx={{ fontSize: '0.95rem', opacity: 0.95 }}>
-                The next exclusive off-market deal will land in your inbox
-                soon.
+                Account created — redirecting to your Buy Box setup…
               </Typography>
             </Box>
           ) : (

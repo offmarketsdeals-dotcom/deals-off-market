@@ -58,6 +58,9 @@ import {
   Users,
   ChevronLeft,
   ChevronRight,
+  BarChart3,
+  Info,
+  Sparkles,
 } from 'lucide-react';
 
 import Navbar from '../../layouts/Navbar';
@@ -990,34 +993,62 @@ const PropertyDetailPage = () => {
                 4-col fact grid) so the column reads as one balanced
                 stack — competitor reference shows this uniform pattern. */}
             <Box sx={{ minWidth: 0 }}>
-              {/* PROPERTY HIGHLIGHTS — primary specs (beds/baths/sqft) */}
+              {/* PROPERTY HIGHLIGHTS — primary specs (beds/baths/sqft).
+                  Header uses the brand gold-shine strip per client
+                  reference (issue2.jpeg) so the 3 main detail cards
+                  read as a uniform stack. */}
               <Box
                 sx={{
                   mb: 3,
-                  bgcolor: 'rgba(255, 255, 255, 0.85)',
-                  border: '1px solid rgba(182, 138, 55, 0.22)',
+                  bgcolor: '#fff',
+                  border: '1px solid rgba(182, 138, 55, 0.35)',
                   borderRadius: '14px',
                   overflow: 'hidden',
                   boxShadow:
-                    '0 6px 18px -8px rgba(123, 90, 31, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+                    '0 8px 22px -8px rgba(123, 90, 31, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
                 }}
               >
                 <Box
                   sx={{
                     px: { xs: 2.5, md: 3 },
-                    py: 1.75,
-                    borderBottom: '1px solid rgba(182, 138, 55, 0.18)',
-                    bgcolor: 'rgba(182, 138, 55, 0.05)',
+                    py: 1.4,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1.25,
+                    background:
+                      'linear-gradient(90deg, #B68A37 0%, #F5DC9A 50%, #B68A37 100%)',
+                    borderBottom: '1px solid rgba(123, 90, 31, 0.45)',
+                    boxShadow:
+                      'inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.08)',
                   }}
                 >
+                  <Box
+                    sx={{
+                      width: 28,
+                      height: 28,
+                      borderRadius: '7px',
+                      bgcolor: 'rgba(27, 20, 8, 0.85)',
+                      color: GOLD_HIGHLIGHT,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                      boxShadow:
+                        'inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.18)',
+                    }}
+                  >
+                    <Sparkles size={14} strokeWidth={2.4} />
+                  </Box>
                   <Typography
                     sx={{
                       fontFamily:
                         '"Sora", "Inter", -apple-system, system-ui, sans-serif',
-                      fontWeight: 700,
-                      fontSize: '1.1rem',
-                      color: INK_HEADING,
-                      letterSpacing: '-0.01em',
+                      fontWeight: 800,
+                      fontSize: { xs: '0.78rem', md: '0.85rem' },
+                      letterSpacing: '0.14em',
+                      textTransform: 'uppercase',
+                      color: '#1B1408',
+                      lineHeight: 1.1,
                     }}
                   >
                     Property Highlights
@@ -1132,30 +1163,55 @@ const PropertyDetailPage = () => {
                 <Box
                   sx={{
                     mb: 3,
-                    bgcolor: 'rgba(255, 255, 255, 0.85)',
-                    border: '2px solid #B68A37',
+                    bgcolor: '#fff',
+                    border: '1px solid rgba(182, 138, 55, 0.35)',
                     borderRadius: '14px',
                     overflow: 'hidden',
                     boxShadow:
-                      '0 8px 22px -8px rgba(182, 138, 55, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+                      '0 8px 22px -8px rgba(123, 90, 31, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
                   }}
                 >
                   <Box
                     sx={{
                       px: { xs: 2.5, md: 3 },
-                      py: 1.75,
-                      borderBottom: '2px solid rgba(182, 138, 55, 0.4)',
-                      bgcolor: 'rgba(182, 138, 55, 0.08)',
+                      py: 1.4,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1.25,
+                      background:
+                        'linear-gradient(90deg, #B68A37 0%, #F5DC9A 50%, #B68A37 100%)',
+                      borderBottom: '1px solid rgba(123, 90, 31, 0.45)',
+                      boxShadow:
+                        'inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.08)',
                     }}
                   >
+                    <Box
+                      sx={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: '7px',
+                        bgcolor: 'rgba(27, 20, 8, 0.85)',
+                        color: GOLD_HIGHLIGHT,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                        boxShadow:
+                          'inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.18)',
+                      }}
+                    >
+                      <BarChart3 size={14} strokeWidth={2.4} />
+                    </Box>
                     <Typography
                       sx={{
                         fontFamily:
                           '"Sora", "Inter", -apple-system, system-ui, sans-serif',
-                        fontWeight: 700,
-                        fontSize: '1.1rem',
-                        color: INK_HEADING,
-                        letterSpacing: '-0.01em',
+                        fontWeight: 800,
+                        fontSize: { xs: '0.78rem', md: '0.85rem' },
+                        letterSpacing: '0.14em',
+                        textTransform: 'uppercase',
+                        color: '#1B1408',
+                        lineHeight: 1.1,
                       }}
                     >
                       Additional Details
@@ -1264,30 +1320,55 @@ const PropertyDetailPage = () => {
                 <Box
                   sx={{
                     mb: 3,
-                    bgcolor: 'rgba(255, 255, 255, 0.85)',
-                    border: '1px solid rgba(182, 138, 55, 0.22)',
+                    bgcolor: '#fff',
+                    border: '1px solid rgba(182, 138, 55, 0.35)',
                     borderRadius: '14px',
                     overflow: 'hidden',
                     boxShadow:
-                      '0 6px 18px -8px rgba(123, 90, 31, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+                      '0 8px 22px -8px rgba(123, 90, 31, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
                   }}
                 >
                   <Box
                     sx={{
                       px: { xs: 2.5, md: 3 },
-                      py: 1.75,
-                      borderBottom: '1px solid rgba(182, 138, 55, 0.18)',
-                      bgcolor: 'rgba(182, 138, 55, 0.05)',
+                      py: 1.4,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1.25,
+                      background:
+                        'linear-gradient(90deg, #B68A37 0%, #F5DC9A 50%, #B68A37 100%)',
+                      borderBottom: '1px solid rgba(123, 90, 31, 0.45)',
+                      boxShadow:
+                        'inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.08)',
                     }}
                   >
+                    <Box
+                      sx={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: '7px',
+                        bgcolor: 'rgba(27, 20, 8, 0.85)',
+                        color: GOLD_HIGHLIGHT,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                        boxShadow:
+                          'inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.18)',
+                      }}
+                    >
+                      <Layers size={14} strokeWidth={2.4} />
+                    </Box>
                     <Typography
                       sx={{
                         fontFamily:
                           '"Sora", "Inter", -apple-system, system-ui, sans-serif',
-                        fontWeight: 700,
-                        fontSize: '1.1rem',
-                        color: INK_HEADING,
-                        letterSpacing: '-0.01em',
+                        fontWeight: 800,
+                        fontSize: { xs: '0.78rem', md: '0.85rem' },
+                        letterSpacing: '0.14em',
+                        textTransform: 'uppercase',
+                        color: '#1B1408',
+                        lineHeight: 1.1,
                       }}
                     >
                       Property Condition & Systems
@@ -1384,30 +1465,55 @@ const PropertyDetailPage = () => {
                 <Box
                   sx={{
                     mb: 3,
-                    bgcolor: 'rgba(255, 255, 255, 0.85)',
-                    border: '2px solid #B68A37',
+                    bgcolor: '#fff',
+                    border: '1px solid rgba(182, 138, 55, 0.35)',
                     borderRadius: '14px',
                     overflow: 'hidden',
                     boxShadow:
-                      '0 8px 22px -8px rgba(182, 138, 55, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+                      '0 8px 22px -8px rgba(123, 90, 31, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
                   }}
                 >
                   <Box
                     sx={{
                       px: { xs: 2.5, md: 3 },
-                      py: 1.75,
-                      borderBottom: '2px solid rgba(182, 138, 55, 0.4)',
-                      bgcolor: 'rgba(182, 138, 55, 0.08)',
+                      py: 1.4,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1.25,
+                      background:
+                        'linear-gradient(90deg, #B68A37 0%, #F5DC9A 50%, #B68A37 100%)',
+                      borderBottom: '1px solid rgba(123, 90, 31, 0.45)',
+                      boxShadow:
+                        'inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.08)',
                     }}
                   >
+                    <Box
+                      sx={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: '7px',
+                        bgcolor: 'rgba(27, 20, 8, 0.85)',
+                        color: GOLD_HIGHLIGHT,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                        boxShadow:
+                          'inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.18)',
+                      }}
+                    >
+                      <Info size={14} strokeWidth={2.4} />
+                    </Box>
                     <Typography
                       sx={{
                         fontFamily:
                           '"Sora", "Inter", -apple-system, system-ui, sans-serif',
-                        fontWeight: 700,
-                        fontSize: '1.1rem',
-                        color: INK_HEADING,
-                        letterSpacing: '-0.01em',
+                        fontWeight: 800,
+                        fontSize: { xs: '0.78rem', md: '0.85rem' },
+                        letterSpacing: '0.14em',
+                        textTransform: 'uppercase',
+                        color: '#1B1408',
+                        lineHeight: 1.1,
                       }}
                     >
                       About This Property
