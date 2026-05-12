@@ -32,42 +32,55 @@ const formatMoney = (val) => {
   return `$${num.toLocaleString()}`;
 };
 
-const Row = ({ label, value, highlight = false }) => (
-  <Box
-    sx={{
-      display: 'flex',
-      justifyContent: 'space-between',
-      alignItems: 'baseline',
-      py: 1.1,
-      borderBottom: '1px solid rgba(201, 161, 78, 0.12)',
-      '&:last-of-type': { borderBottom: 'none' },
-    }}
-  >
-    <Typography
+const Row = ({ label, value, highlight = false, negative = false }) => {
+  // negative = loss row. Overrides `highlight` styling with coral red so
+  // a money-losing deal can't visually masquerade as profit.
+  const labelColor = negative
+    ? '#FCA5A5'
+    : highlight
+    ? '#86EFAC'
+    : 'rgba(240, 233, 214, 0.6)';
+  const valueColor = negative ? '#F87171' : highlight ? '#4ADE80' : GOLD_HIGHLIGHT;
+  const valueGlow = negative
+    ? '0 1px 0 rgba(0,0,0,0.5), 0 0 16px rgba(248, 113, 113, 0.25)'
+    : highlight
+    ? '0 1px 0 rgba(0,0,0,0.5), 0 0 16px rgba(74, 222, 128, 0.25)'
+    : '0 1px 0 rgba(0,0,0,0.4)';
+  return (
+    <Box
       sx={{
-        fontSize: '0.72rem',
-        fontWeight: 600,
-        letterSpacing: '0.1em',
-        textTransform: 'uppercase',
-        color: highlight ? '#86EFAC' : 'rgba(240, 233, 214, 0.6)',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'baseline',
+        py: 1.1,
+        borderBottom: '1px solid rgba(201, 161, 78, 0.12)',
+        '&:last-of-type': { borderBottom: 'none' },
       }}
     >
-      {label}
-    </Typography>
-    <Typography
-      sx={{
-        fontSize: highlight ? '1.15rem' : '1.02rem',
-        fontWeight: highlight ? 800 : 700,
-        color: highlight ? '#4ADE80' : GOLD_HIGHLIGHT,
-        textShadow: highlight
-          ? '0 1px 0 rgba(0,0,0,0.5), 0 0 16px rgba(74, 222, 128, 0.25)'
-          : '0 1px 0 rgba(0,0,0,0.4)',
-      }}
-    >
-      {value || '—'}
-    </Typography>
-  </Box>
-);
+      <Typography
+        sx={{
+          fontSize: '0.72rem',
+          fontWeight: 600,
+          letterSpacing: '0.1em',
+          textTransform: 'uppercase',
+          color: labelColor,
+        }}
+      >
+        {label}
+      </Typography>
+      <Typography
+        sx={{
+          fontSize: highlight || negative ? '1.15rem' : '1.02rem',
+          fontWeight: highlight || negative ? 800 : 700,
+          color: valueColor,
+          textShadow: valueGlow,
+        }}
+      >
+        {value || '—'}
+      </Typography>
+    </Box>
+  );
+};
 
 const PropertySummaryCard = ({
   property,
@@ -79,12 +92,21 @@ const PropertySummaryCard = ({
   const arv = property?.arv;
   const rent = property?.rent;
   const rehab = property?.rehab;
-  // Est. Profit = ARV − Asking Price − Rehab. Only meaningful when all
-  // three are present and the result is positive.
+  // Est. Profit = ARV − Asking Price − Rehab. Computable whenever ARV
+  // and Price are both > 0 (missing rehab treated as 0). Negative
+  // results are shown as a loss row (red) — not hidden — so the buyer
+  // gets a clear signal when the deal would lose money.
   const priceN = Number(price) || 0;
   const arvN = Number(arv) || 0;
   const rehabN = Number(rehab) || 0;
-  const estProfit = arvN > 0 && priceN > 0 ? arvN - priceN - rehabN : 0;
+  const profitComputable = arvN > 0 && priceN > 0;
+  const estProfit = profitComputable ? arvN - priceN - rehabN : 0;
+  const isLoss = profitComputable && estProfit < 0;
+  const profitDisplay = profitComputable
+    ? estProfit >= 0
+      ? `$${estProfit.toLocaleString()}`
+      : `-$${Math.abs(estProfit).toLocaleString()}`
+    : null;
 
   return (
     <Box
@@ -182,9 +204,10 @@ const PropertySummaryCard = ({
         <Row label="Est. Rent / mo" value={formatMoney(rent)} />
         <Row label="Rehab" value={formatMoney(rehab)} />
         <Row
-          label="Est. Profit"
-          value={estProfit > 0 ? formatMoney(estProfit) : null}
-          highlight
+          label={isLoss ? 'Est. Loss' : 'Est. Profit'}
+          value={profitDisplay}
+          highlight={!isLoss}
+          negative={isLoss}
         />
       </Stack>
 

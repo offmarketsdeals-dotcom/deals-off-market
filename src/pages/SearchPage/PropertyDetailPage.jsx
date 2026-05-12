@@ -1570,14 +1570,22 @@ const PropertyDetailPage = () => {
               {/* ADDITIONAL DETAILS — investor financials per client
                   feedback: ARV / Est. Rent / Rehab Estimate / Est.
                   Profit. Pulls real numbers from the property record;
-                  Est. Profit is computed (ARV − price − rehab). */}
+                  Est. Profit is computed (ARV − price − rehab) and shown
+                  with its sign so a loss (negative) is visible in red. */}
               {(() => {
                 const priceN = Number(property.price) || 0;
                 const arvN = Number(property.arv) || 0;
                 const rentN = Number(property.rent) || 0;
                 const rehabN = Number(property.rehab) || 0;
-                const estProfitN = arvN > 0 && priceN > 0 ? arvN - priceN - rehabN : 0;
+                const profitComputable = arvN > 0 && priceN > 0;
+                const estProfitN = profitComputable ? arvN - priceN - rehabN : 0;
+                const isLossN = profitComputable && estProfitN < 0;
                 const fmt$ = (n) => (n > 0 ? `$${Math.round(n).toLocaleString()}` : '—');
+                const profitDisplay = profitComputable
+                  ? estProfitN >= 0
+                    ? `$${Math.round(estProfitN).toLocaleString()}`
+                    : `-$${Math.round(Math.abs(estProfitN)).toLocaleString()}`
+                  : '—';
                 return (
                 <Box
                   sx={{
@@ -1665,9 +1673,10 @@ const PropertyDetailPage = () => {
                       },
                       {
                         icon: TrendingDown,
-                        label: 'Est. Profit',
-                        value: fmt$(estProfitN),
-                        accent: estProfitN > 0,
+                        label: isLossN ? 'Est. Loss' : 'Est. Profit',
+                        value: profitDisplay,
+                        accent: profitComputable && !isLossN,
+                        loss: isLossN,
                       },
                     ].map((c, i) => {
                       const Ico = c.icon;
@@ -1713,9 +1722,13 @@ const PropertyDetailPage = () => {
                             </Typography>
                             <Typography
                               sx={{
-                                fontSize: c.accent ? '1rem' : '0.95rem',
-                                fontWeight: c.accent ? 800 : 700,
-                                color: c.accent ? GREEN_DEEP : INK_HEADING,
+                                fontSize: c.accent || c.loss ? '1rem' : '0.95rem',
+                                fontWeight: c.accent || c.loss ? 800 : 700,
+                                color: c.loss
+                                  ? '#B91C1C'
+                                  : c.accent
+                                  ? GREEN_DEEP
+                                  : INK_HEADING,
                                 lineHeight: 1.2,
                                 overflow: 'hidden',
                                 textOverflow: 'ellipsis',

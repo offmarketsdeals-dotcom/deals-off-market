@@ -93,19 +93,23 @@ const Stat = ({ label, value, accent }) => (
 );
 
 const DealSummary = ({ price, arv, rent, rehab }) => {
-  // Match the formula used by Additional Details (PropertyDetailPage.jsx)
-  // and the right sidebar (PropertySummaryCard.jsx) so all three Est.
-  // Profit displays on this page show the same value:
-  //   - Missing rehab is treated as 0 (no rehab needed is a valid case)
-  //   - Profit is only shown when positive; otherwise render as "—"
-  // Previously this strip required rehab to be explicitly set AND would
-  // render negative values, which made the top number disagree with the
-  // bottom whenever rehab was blank or the deal was underwater.
+  // Profit = ARV − Price − Rehab (missing rehab treated as 0).
+  // Negative results are NOT hidden — they're shown as "-$X" in coral
+  // so the buyer can see the deal would lose money. Hiding the value
+  // when all inputs are filled made it look like the calculator was
+  // broken. Same logic mirrored in PropertyDetailPage.jsx (Additional
+  // Details) and PropertySummaryCard.jsx (right sidebar).
   const priceN = Number(price) || 0;
   const arvN = Number(arv) || 0;
   const rehabN = Number(rehab) || 0;
-  const profitNum = arvN > 0 && priceN > 0 ? arvN - priceN - rehabN : 0;
-  const profitDisplay = profitNum > 0 ? `$${profitNum.toLocaleString()}` : null;
+  const profitComputable = arvN > 0 && priceN > 0;
+  const profitNum = profitComputable ? arvN - priceN - rehabN : 0;
+  const isLoss = profitComputable && profitNum < 0;
+  const profitDisplay = profitComputable
+    ? profitNum >= 0
+      ? `$${Math.round(profitNum).toLocaleString()}`
+      : `-$${Math.round(Math.abs(profitNum)).toLocaleString()}`
+    : null;
 
   return (
     <Box
@@ -155,7 +159,12 @@ const DealSummary = ({ price, arv, rent, rehab }) => {
             py: { xs: 0.9, sm: 2 },
             position: 'relative',
             zIndex: 1,
-            background: `linear-gradient(135deg, ${GREEN_BG} 0%, #155F1F 100%)`,
+            // Switch to a muted dark-red gradient when the deal shows a
+            // loss so the green "profit" framing doesn't visually lie
+            // about a negative outcome. Green stays for profit / unset.
+            background: isLoss
+              ? 'linear-gradient(135deg, #5E1B1B 0%, #3F1212 100%)'
+              : `linear-gradient(135deg, ${GREEN_BG} 0%, #155F1F 100%)`,
             borderTopRightRadius: { sm: '14px' },
             borderBottomRightRadius: { sm: '14px' },
             borderRadius: { xs: '12px', sm: 0 },
@@ -212,7 +221,7 @@ const DealSummary = ({ price, arv, rent, rehab }) => {
                 whiteSpace: 'nowrap',
               }}
             >
-              Est. Profit
+              {isLoss ? 'Est. Loss' : 'Est. Profit'}
             </Typography>
           </Box>
           <Typography
