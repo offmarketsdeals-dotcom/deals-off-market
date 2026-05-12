@@ -94,7 +94,7 @@ const SellerCTABand = () => {
                 mb: 1.25,
               }}
             >
-              Want to sell a deal like this?
+              Reach Thousands of Active Investors in Minutes
             </Typography>
             <Typography
               sx={{
@@ -103,8 +103,7 @@ const SellerCTABand = () => {
                 lineHeight: 1.6,
               }}
             >
-              Submit your property in minutes and we'll get it in front of
-              motivated investors today.
+              List your off-market deal and start getting real buyer attention fast.
             </Typography>
           </Box>
 

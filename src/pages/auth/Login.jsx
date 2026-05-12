@@ -412,7 +412,7 @@ const Login = () => {
       >
         <Box sx={{ minWidth: 0 }}>
           <Typography sx={{ fontSize: '0.84rem', fontWeight: 700, color: INK_HEADING }}>
-            New to OffMarket?
+            New to DealsOffMarket?
           </Typography>
           <Typography sx={{ fontSize: '0.76rem', color: INK_MUTED, mt: 0.25 }}>
             Get instant access to off-market deals.

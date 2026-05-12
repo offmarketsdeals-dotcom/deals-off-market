@@ -45,13 +45,13 @@ const BrowseOffMarketSection = () => {
           <OffMarketCard
             iconSrc={home1Icon}
             title="Buy a property"
-            description="Find your perfect investment with curated off-market deals."
+            description="Find your perfect investment with DealsOffMarket."
             buttonText="Find a home"
           />
           <OffMarketCard
             iconSrc={home2Icon}
             title="Sell a property"
-            description="Get your deal in front of motivated investors today."
+            description="Reach Thousands of Active Cash Buyers Instantly."
             buttonText="Place an Ad"
           />
         </Box>

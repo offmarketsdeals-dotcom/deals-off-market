@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Box, Typography, Button, CircularProgress, LinearProgress } from '@mui/material';
-import { Crown, Check, Zap, MessageSquare, Sparkles } from 'lucide-react';
-import { useQuery, useMutation } from '@tanstack/react-query';
+import { Crown, Check, Zap, MessageSquare, Sparkles, CreditCard } from 'lucide-react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import ApiService from '../../api/api_service';
 
@@ -247,17 +248,48 @@ const TierCard = ({ tier, current, onSelect, isLoading }) => {
 };
 
 const Subscription = () => {
+  const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
+
   const { data, isLoading } = useQuery({
     queryKey: ['my-subscription'],
     queryFn: () => ApiService.getMySubscription(),
   });
+
+  // After returning from Stripe Checkout, show feedback + refresh the
+  // subscription data so the new tier reflects immediately. The webhook
+  // has usually already fired by the time the browser hits this URL, but
+  // we invalidate the query a couple of times in case of slight delay.
+  useEffect(() => {
+    const status = searchParams.get('status');
+    if (!status) return;
+    if (status === 'success') {
+      toast.success('Payment successful — your plan is being activated.', { duration: 5000 });
+      queryClient.invalidateQueries({ queryKey: ['my-subscription'] });
+      const t = setTimeout(() => {
+        queryClient.invalidateQueries({ queryKey: ['my-subscription'] });
+      }, 2500);
+      // Clear ?status= from URL so a reload doesn't re-fire the toast.
+      const next = new URLSearchParams(searchParams);
+      next.delete('status');
+      next.delete('session_id');
+      setSearchParams(next, { replace: true });
+      return () => clearTimeout(t);
+    }
+    if (status === 'canceled') {
+      toast('Checkout canceled — your plan is unchanged.', { icon: 'ℹ️' });
+      const next = new URLSearchParams(searchParams);
+      next.delete('status');
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams, queryClient]);
 
   const checkoutMutation = useMutation({
     mutationFn: (tier) => ApiService.createCheckoutSession(tier),
     onSuccess: (res) => {
       const data = res?.data;
       if (data?.url) {
-        // Stripe Checkout URL — once Stripe is wired this will redirect
+        // Stripe Checkout URL — redirect the browser to the hosted page.
         window.location.href = data.url;
       } else if (data?.pending) {
         toast(
@@ -267,6 +299,18 @@ const Subscription = () => {
       }
     },
     onError: (err) => toast.error(err?.message || 'Failed to start checkout'),
+  });
+
+  const portalMutation = useMutation({
+    mutationFn: () => ApiService.createPortalSession(),
+    onSuccess: (res) => {
+      if (res?.data?.url) {
+        window.location.href = res.data.url;
+      } else if (res?.data?.pending) {
+        toast('Billing portal not configured yet.', { icon: 'ℹ️' });
+      }
+    },
+    onError: (err) => toast.error(err?.message || 'Failed to open billing portal'),
   });
 
   if (isLoading) {
@@ -394,6 +438,38 @@ const Subscription = () => {
                   <> · Renews {new Date(current.currentPeriodEnd).toLocaleDateString()}</>
                 )}
               </Typography>
+              {current.tier !== 'basic' && current.status === 'active' && (
+                <Button
+                  onClick={() => portalMutation.mutate()}
+                  disabled={portalMutation.isPending}
+                  startIcon={
+                    portalMutation.isPending ? (
+                      <CircularProgress size={14} sx={{ color: GOLD_DEEP }} />
+                    ) : (
+                      <CreditCard size={14} strokeWidth={2.2} />
+                    )
+                  }
+                  sx={{
+                    mt: 1,
+                    px: 1.5,
+                    py: 0.5,
+                    fontSize: '0.76rem',
+                    fontWeight: 700,
+                    color: GOLD_DEEP,
+                    bgcolor: 'rgba(182, 138, 55, 0.08)',
+                    border: '1px solid rgba(182, 138, 55, 0.3)',
+                    borderRadius: '8px',
+                    textTransform: 'none',
+                    letterSpacing: '0.02em',
+                    '&:hover': {
+                      bgcolor: 'rgba(182, 138, 55, 0.14)',
+                      borderColor: GOLD,
+                    },
+                  }}
+                >
+                  Manage Billing
+                </Button>
+              )}
             </Box>
             <Box sx={{ minWidth: { sm: 280 }, flex: { sm: '0 0 280px' } }}>
               {isUnlimited ? (

@@ -93,12 +93,19 @@ const Stat = ({ label, value, accent }) => (
 );
 
 const DealSummary = ({ price, arv, rent, rehab }) => {
-  const profitNum =
-    arv !== undefined && price !== undefined && rehab !== undefined
-      ? Number(arv) - Number(price) - Number(rehab)
-      : null;
-  const profitDisplay =
-    profitNum !== null && isFinite(profitNum) ? `$${profitNum.toLocaleString()}` : null;
+  // Match the formula used by Additional Details (PropertyDetailPage.jsx)
+  // and the right sidebar (PropertySummaryCard.jsx) so all three Est.
+  // Profit displays on this page show the same value:
+  //   - Missing rehab is treated as 0 (no rehab needed is a valid case)
+  //   - Profit is only shown when positive; otherwise render as "—"
+  // Previously this strip required rehab to be explicitly set AND would
+  // render negative values, which made the top number disagree with the
+  // bottom whenever rehab was blank or the deal was underwater.
+  const priceN = Number(price) || 0;
+  const arvN = Number(arv) || 0;
+  const rehabN = Number(rehab) || 0;
+  const profitNum = arvN > 0 && priceN > 0 ? arvN - priceN - rehabN : 0;
+  const profitDisplay = profitNum > 0 ? `$${profitNum.toLocaleString()}` : null;
 
   return (
     <Box

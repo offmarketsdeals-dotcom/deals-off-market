@@ -96,192 +96,611 @@ const OFFMARKET_LOGO_SVG =
 
 const pdfStyles = StyleSheet.create({
   page: {
-    paddingBottom: 40,
+    paddingBottom: 50,
     fontFamily: 'Helvetica',
     backgroundColor: '#F7F3E9',
     position: 'relative',
   },
+  // ---------- Header ----------
   header: {
-    backgroundColor: '#1A1408',
-    padding: 18,
+    backgroundColor: '#0F1011',
+    paddingHorizontal: 24,
+    paddingVertical: 16,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    borderBottomWidth: 2,
+    borderBottomColor: '#B68A37',
   },
-  logo: { width: 90, height: 32, marginRight: 18 },
-  headerTitle: {
-    fontSize: 20,
+  brandWordmark: {
+    fontSize: 18,
     fontWeight: 'bold',
-    color: '#EFD58A',
-    letterSpacing: 1,
+    color: '#ffffff',
+    letterSpacing: -0.4,
   },
-  heroBanner: { width: '100%', height: 160, position: 'relative' },
-  heroImage: { width: '100%', height: 160, objectFit: 'cover' },
+  brandGold: { color: '#EFD58A' },
+  eyebrow: {
+    fontSize: 8,
+    fontWeight: 'bold',
+    color: '#B68A37',
+    letterSpacing: 2,
+    textTransform: 'uppercase',
+  },
+  // ---------- Hero ----------
+  heroBanner: { width: '100%', height: 240, position: 'relative' },
+  heroImage: { width: '100%', height: 240, objectFit: 'cover' },
   heroOverlay: {
     position: 'absolute',
     left: 0,
     top: 0,
     width: '100%',
-    height: 160,
-    backgroundColor: 'rgba(20, 14, 8, 0.45)',
+    height: 240,
+    backgroundColor: 'rgba(20, 14, 8, 0.55)',
     justifyContent: 'flex-end',
-    padding: 24,
+    padding: 28,
   },
-  heroText: { color: '#fff', fontSize: 18, fontWeight: 'bold', marginBottom: 4 },
-  heroSubText: { color: '#EFD58A', fontSize: 11, fontWeight: 500 },
+  heroTitle: {
+    color: '#ffffff',
+    fontSize: 24,
+    fontWeight: 'bold',
+    marginBottom: 6,
+    letterSpacing: -0.4,
+  },
+  heroAddress: { color: '#EFD58A', fontSize: 11, fontWeight: 500, letterSpacing: 0.4 },
+  heroPill: {
+    position: 'absolute',
+    top: 18,
+    right: 18,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    backgroundColor: '#EFD58A',
+    borderRadius: 999,
+  },
+  heroPillText: {
+    fontSize: 8,
+    fontWeight: 'bold',
+    color: '#1B1408',
+    letterSpacing: 1.4,
+    textTransform: 'uppercase',
+  },
+  // ---------- Hero-less title (when no image) ----------
+  titleBlock: {
+    paddingHorizontal: 24,
+    paddingTop: 22,
+    paddingBottom: 10,
+  },
+  titleH1: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#161616',
+    marginBottom: 6,
+    letterSpacing: -0.3,
+  },
+  titleAddress: { fontSize: 11, color: '#7B5A1F', fontWeight: 500 },
+  // ---------- Price strip ----------
+  priceStrip: {
+    marginHorizontal: 24,
+    marginTop: 16,
+    marginBottom: 14,
+    backgroundColor: '#0F1011',
+    borderRadius: 10,
+    padding: 18,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-end',
+  },
+  priceLabel: {
+    fontSize: 8,
+    fontWeight: 'bold',
+    color: '#a8a39a',
+    letterSpacing: 2,
+    textTransform: 'uppercase',
+    marginBottom: 4,
+  },
+  priceValue: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#EFD58A',
+    letterSpacing: -0.5,
+    lineHeight: 1,
+  },
+  pricePerSpecs: { textAlign: 'right' },
+  pricePerSpecText: { color: '#cfc8b8', fontSize: 10, marginBottom: 2 },
+  // ---------- Section card ----------
   sectionCard: {
-    backgroundColor: '#fff',
+    backgroundColor: '#ffffff',
     borderRadius: 8,
     marginHorizontal: 24,
-    marginBottom: 18,
-    padding: 18,
-    border: '1px solid #EFE4C8',
+    marginBottom: 14,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#EFE4C8',
   },
   sectionTitle: {
-    fontSize: 14,
+    fontSize: 11,
     fontWeight: 'bold',
     color: '#7B5A1F',
     marginBottom: 12,
-    letterSpacing: 0.5,
+    letterSpacing: 1.4,
     textTransform: 'uppercase',
   },
-  featureGrid: { flexDirection: 'row', flexWrap: 'wrap' },
-  featureItem: {
+  // ---------- 4-up specs row (beds/baths/sqft/year) ----------
+  specsRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  specCell: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: 4,
+    borderRightWidth: 1,
+    borderRightColor: '#EFE4C8',
+  },
+  specCellLast: { borderRightWidth: 0 },
+  specValue: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#161616',
+    marginBottom: 2,
+  },
+  specLabel: {
+    fontSize: 8,
+    fontWeight: 'bold',
+    color: '#7C786E',
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+  },
+  // ---------- Investor metrics grid ----------
+  metricsGrid: { flexDirection: 'row', flexWrap: 'wrap' },
+  metricCell: {
     width: '50%',
     flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
+    paddingVertical: 7,
+    paddingHorizontal: 4,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F4ECD5',
+  },
+  metricLabel: {
+    fontSize: 9,
+    fontWeight: 'bold',
+    color: '#7C786E',
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+  },
+  metricValue: {
+    fontSize: 12,
+    fontWeight: 'bold',
+    color: '#161616',
+  },
+  metricValueGold: { color: '#7B5A1F' },
+  // ---------- Profit highlight box ----------
+  profitBox: {
+    marginTop: 12,
+    backgroundColor: '#0A3E1C',
+    borderRadius: 8,
+    padding: 14,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  profitLabel: {
+    fontSize: 9,
+    fontWeight: 'bold',
+    color: '#EFD58A',
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
+  },
+  profitFormula: {
+    fontSize: 8,
+    color: 'rgba(255, 255, 255, 0.7)',
+    marginTop: 2,
+  },
+  profitValue: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#ffffff',
+  },
+  // ---------- Two-column key/value (details) ----------
+  detailGrid: { flexDirection: 'row', flexWrap: 'wrap' },
+  detailItem: {
+    width: '50%',
+    flexDirection: 'row',
+    paddingVertical: 5,
     paddingRight: 8,
   },
-  featureLabel: {
+  detailLabel: {
     fontWeight: 'bold',
-    fontSize: 11,
+    fontSize: 10,
     color: '#7C786E',
-    marginRight: 4,
-    width: 80,
+    width: 78,
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
   },
-  featureValue: { fontSize: 11, color: '#161616' },
+  detailValue: { fontSize: 10, color: '#161616', flex: 1 },
+  // ---------- Description ----------
+  descriptionText: {
+    fontSize: 10,
+    color: '#3A3A3A',
+    lineHeight: 1.55,
+  },
+  // ---------- Photo gallery ----------
+  galleryPageHeader: {
+    paddingHorizontal: 24,
+    paddingTop: 22,
+    paddingBottom: 10,
+  },
+  galleryTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#161616',
+    letterSpacing: -0.2,
+  },
+  gallerySub: {
+    fontSize: 9,
+    color: '#7B5A1F',
+    fontWeight: 'bold',
+    letterSpacing: 1.4,
+    textTransform: 'uppercase',
+    marginTop: 4,
+  },
+  galleryGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    paddingHorizontal: 18,
+  },
+  galleryCell: {
+    width: '50%',
+    padding: 6,
+  },
+  galleryImage: {
+    width: '100%',
+    height: 175,
+    objectFit: 'cover',
+    borderRadius: 6,
+  },
+  // ---------- Footer ----------
   footerBar: {
-    backgroundColor: '#1A1408',
-    height: 24,
-    justifyContent: 'center',
+    backgroundColor: '#0F1011',
+    height: 30,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
+    paddingHorizontal: 24,
     position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
   },
-  footerText: { color: '#EFD58A', fontSize: 10, textAlign: 'center', width: '100%' },
+  footerText: { color: '#EFD58A', fontSize: 8, fontWeight: 500 },
+  footerPage: { color: '#a8a39a', fontSize: 8 },
 });
 
 const formatNumber = (val) => {
   const num = Number(val);
   return !isNaN(num) && isFinite(num) ? num.toLocaleString() : val;
 };
+const fmt$ = (n) => {
+  const num = Number(n);
+  return num > 0 ? `$${Math.round(num).toLocaleString()}` : '—';
+};
+const fmtPct = (n) => (Number(n) > 0 ? `${Number(n).toFixed(1)}%` : '—');
 
-const PropertyPDFDocument = ({ property }) => (
-  <Document>
-    <Page size="A4" style={pdfStyles.page}>
-      <View style={pdfStyles.header}>
-        <Image src={OFFMARKET_LOGO_SVG} style={pdfStyles.logo} />
-        <Text style={pdfStyles.headerTitle}>Property Details</Text>
-      </View>
-      {property.images?.length > 0 && (
-        <View style={pdfStyles.heroBanner}>
-          <Image
-            src={property.images[property.mainPhotoIndex || 0]}
-            style={pdfStyles.heroImage}
-          />
-          <View style={pdfStyles.heroOverlay}>
-            <Text style={pdfStyles.heroText}>{property.title}</Text>
-            <Text style={pdfStyles.heroSubText}>
-              {property.location?.address?.streetAddress},{' '}
-              {property.location?.address?.city}
-            </Text>
-          </View>
-        </View>
-      )}
-      <View style={pdfStyles.sectionCard}>
-        <Text style={pdfStyles.sectionTitle}>Deal Summary</Text>
-        <View style={pdfStyles.featureGrid}>
-          <View style={pdfStyles.featureItem}>
-            <Text style={pdfStyles.featureLabel}>Price:</Text>
-            <Text style={pdfStyles.featureValue}>
-              ${formatNumber(property.price)}
-            </Text>
-          </View>
-          {property.arv != null && (
-            <View style={pdfStyles.featureItem}>
-              <Text style={pdfStyles.featureLabel}>ARV:</Text>
-              <Text style={pdfStyles.featureValue}>
-                ${formatNumber(property.arv)}
-              </Text>
-            </View>
-          )}
-          {property.rent != null && (
-            <View style={pdfStyles.featureItem}>
-              <Text style={pdfStyles.featureLabel}>Rent / mo:</Text>
-              <Text style={pdfStyles.featureValue}>
-                ${formatNumber(property.rent)}
-              </Text>
-            </View>
-          )}
-          {property.rehab != null && (
-            <View style={pdfStyles.featureItem}>
-              <Text style={pdfStyles.featureLabel}>Rehab:</Text>
-              <Text style={pdfStyles.featureValue}>
-                ${formatNumber(property.rehab)}
-              </Text>
-            </View>
-          )}
-        </View>
-      </View>
-      <View style={pdfStyles.sectionCard}>
-        <Text style={pdfStyles.sectionTitle}>Property</Text>
-        <View style={pdfStyles.featureGrid}>
-          <View style={pdfStyles.featureItem}>
-            <Text style={pdfStyles.featureLabel}>Beds:</Text>
-            <Text style={pdfStyles.featureValue}>{property.bedrooms}</Text>
-          </View>
-          <View style={pdfStyles.featureItem}>
-            <Text style={pdfStyles.featureLabel}>Baths:</Text>
-            <Text style={pdfStyles.featureValue}>{property.bathrooms}</Text>
-          </View>
-          <View style={pdfStyles.featureItem}>
-            <Text style={pdfStyles.featureLabel}>Area:</Text>
-            <Text style={pdfStyles.featureValue}>{property.area} m²</Text>
-          </View>
-          <View style={pdfStyles.featureItem}>
-            <Text style={pdfStyles.featureLabel}>Status:</Text>
-            <Text style={pdfStyles.featureValue}>{property.status}</Text>
-          </View>
-          <View style={pdfStyles.featureItem}>
-            <Text style={pdfStyles.featureLabel}>Condition:</Text>
-            <Text style={pdfStyles.featureValue}>
-              {property.condition || '—'}
-            </Text>
-          </View>
-          <View style={pdfStyles.featureItem}>
-            <Text style={pdfStyles.featureLabel}>Year:</Text>
-            <Text style={pdfStyles.featureValue}>{property.year || '—'}</Text>
-          </View>
-        </View>
-      </View>
-      {property.description && (
-        <View style={pdfStyles.sectionCard}>
-          <Text style={pdfStyles.sectionTitle}>Description</Text>
-          <Text style={[pdfStyles.featureValue, { lineHeight: 1.5 }]}>
-            {property.description}
-          </Text>
-        </View>
-      )}
-      <View style={pdfStyles.footerBar} fixed>
-        <Text style={pdfStyles.footerText}>
-          © {new Date().getFullYear()} OffMarket Deals — www.dealsoffmarket.com
-        </Text>
-      </View>
-    </Page>
-  </Document>
+// Reusable header/footer so all pages share the same brand chrome.
+const PdfHeader = ({ subtitle }) => (
+  <View style={pdfStyles.header} fixed>
+    <Text style={pdfStyles.brandWordmark}>
+      Deals<Text style={pdfStyles.brandGold}>OffMarket</Text>
+    </Text>
+    <Text style={pdfStyles.eyebrow}>{subtitle || 'Investor Marketplace'}</Text>
+  </View>
 );
+
+const PdfFooter = () => (
+  <View style={pdfStyles.footerBar} fixed>
+    <Text style={pdfStyles.footerText}>
+      © {new Date().getFullYear()} DealsOffMarket · dealsoffmarket.com
+    </Text>
+    <Text
+      style={pdfStyles.footerPage}
+      render={({ pageNumber, totalPages }) =>
+        `Page ${pageNumber} / ${totalPages}`
+      }
+    />
+  </View>
+);
+
+const PropertyPDFDocument = ({ property }) => {
+  const images = Array.isArray(property?.images)
+    ? property.images.filter(Boolean)
+    : [];
+  const heroIdx = Math.min(
+    Math.max(0, Number(property?.mainPhotoIndex) || 0),
+    Math.max(0, images.length - 1)
+  );
+  const heroImage = images[heroIdx];
+  // Everything except the hero, in original order, for the gallery pages.
+  const galleryImages = images.filter((_, i) => i !== heroIdx);
+
+  // -------- Investor numbers (mirrors PropertyDetailPage / DealSummary
+  //          / PropertySummaryCard) so the PDF can't disagree with the
+  //          values the user sees on screen. --------
+  const priceN = Number(property?.price) || 0;
+  const arvN = Number(property?.arv) || 0;
+  const rentN = Number(property?.rent) || 0;
+  const rehabN = Number(property?.rehab) || 0;
+  const estProfit = arvN > 0 && priceN > 0 ? arvN - priceN - rehabN : 0;
+  const annualRent = rentN * 12;
+  const grossYield =
+    priceN > 0 && annualRent > 0 ? (annualRent / priceN) * 100 : 0;
+  const grossIncomeN = Number(property?.grossIncome) || 0;
+  const opexN = Number(property?.operatingExpenses) || 0;
+  const annualCashflow =
+    grossIncomeN > 0 && opexN > 0
+      ? grossIncomeN - opexN
+      : annualRent > 0 && opexN > 0
+      ? annualRent - opexN
+      : 0;
+
+  // -------- Address line --------
+  const addr = property?.location?.address || {};
+  const addressParts = [addr.streetAddress, addr.city, addr.state, addr.zipCode].filter(Boolean);
+  const addressFull = addressParts.join(', ');
+
+  // -------- Quick specs --------
+  const beds = property?.bedrooms ?? null;
+  const baths = property?.bathrooms ?? null;
+  const area = property?.area || null;
+  const year = property?.year || null;
+
+  // -------- Property type name (populated from backend) --------
+  const propertyTypeName =
+    property?.propertyType?.name ||
+    (typeof property?.propertyType === 'string' ? property.propertyType : null);
+
+  // Chunk gallery images into groups of 4 (2x2 grid) per page so we
+  // don't overflow a single page when many photos exist.
+  const galleryPages = [];
+  for (let i = 0; i < galleryImages.length; i += 4) {
+    galleryPages.push(galleryImages.slice(i, i + 4));
+  }
+
+  return (
+    <Document
+      title={property?.title || 'Property Details'}
+      author="DealsOffMarket"
+    >
+      {/* ====================== PAGE 1 — Overview ====================== */}
+      <Page size="A4" style={pdfStyles.page}>
+        <PdfHeader subtitle="Property Details" />
+
+        {heroImage ? (
+          <View style={pdfStyles.heroBanner}>
+            <Image src={heroImage} style={pdfStyles.heroImage} />
+            <View style={pdfStyles.heroOverlay}>
+              <Text style={pdfStyles.heroTitle}>
+                {property?.title || 'Off-Market Deal'}
+              </Text>
+              {addressFull ? (
+                <Text style={pdfStyles.heroAddress}>● {addressFull}</Text>
+              ) : null}
+            </View>
+            {property?.status ? (
+              <View style={pdfStyles.heroPill}>
+                <Text style={pdfStyles.heroPillText}>{property.status}</Text>
+              </View>
+            ) : null}
+          </View>
+        ) : (
+          <View style={pdfStyles.titleBlock}>
+            <Text style={pdfStyles.titleH1}>
+              {property?.title || 'Off-Market Deal'}
+            </Text>
+            {addressFull ? (
+              <Text style={pdfStyles.titleAddress}>● {addressFull}</Text>
+            ) : null}
+          </View>
+        )}
+
+        {/* Price strip */}
+        <View style={pdfStyles.priceStrip}>
+          <View>
+            <Text style={pdfStyles.priceLabel}>Asking Price</Text>
+            <Text style={pdfStyles.priceValue}>{fmt$(priceN)}</Text>
+          </View>
+          <View style={pdfStyles.pricePerSpecs}>
+            {beds != null ? (
+              <Text style={pdfStyles.pricePerSpecText}>
+                {beds} bd · {baths != null ? `${baths} ba` : ''}
+                {area ? ` · ${formatNumber(area)} sqft` : ''}
+              </Text>
+            ) : null}
+            {propertyTypeName ? (
+              <Text style={pdfStyles.pricePerSpecText}>{propertyTypeName}</Text>
+            ) : null}
+            {year ? (
+              <Text style={pdfStyles.pricePerSpecText}>Built {year}</Text>
+            ) : null}
+          </View>
+        </View>
+
+        {/* Quick specs */}
+        <View style={pdfStyles.sectionCard}>
+          <Text style={pdfStyles.sectionTitle}>Property Highlights</Text>
+          <View style={pdfStyles.specsRow}>
+            <View style={pdfStyles.specCell}>
+              <Text style={pdfStyles.specValue}>{beds != null ? beds : '—'}</Text>
+              <Text style={pdfStyles.specLabel}>Bedrooms</Text>
+            </View>
+            <View style={pdfStyles.specCell}>
+              <Text style={pdfStyles.specValue}>
+                {baths != null ? baths : '—'}
+              </Text>
+              <Text style={pdfStyles.specLabel}>Bathrooms</Text>
+            </View>
+            <View style={pdfStyles.specCell}>
+              <Text style={pdfStyles.specValue}>
+                {area ? formatNumber(area) : '—'}
+              </Text>
+              <Text style={pdfStyles.specLabel}>Sq Ft</Text>
+            </View>
+            <View style={[pdfStyles.specCell, pdfStyles.specCellLast]}>
+              <Text style={pdfStyles.specValue}>{year || '—'}</Text>
+              <Text style={pdfStyles.specLabel}>Year Built</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Investor metrics */}
+        <View style={pdfStyles.sectionCard}>
+          <Text style={pdfStyles.sectionTitle}>Investor Metrics</Text>
+          <View style={pdfStyles.metricsGrid}>
+            <View style={pdfStyles.metricCell}>
+              <Text style={pdfStyles.metricLabel}>ARV</Text>
+              <Text style={[pdfStyles.metricValue, pdfStyles.metricValueGold]}>
+                {fmt$(arvN)}
+              </Text>
+            </View>
+            <View style={pdfStyles.metricCell}>
+              <Text style={pdfStyles.metricLabel}>Rent / mo</Text>
+              <Text style={[pdfStyles.metricValue, pdfStyles.metricValueGold]}>
+                {fmt$(rentN)}
+              </Text>
+            </View>
+            <View style={pdfStyles.metricCell}>
+              <Text style={pdfStyles.metricLabel}>Rehab Estimate</Text>
+              <Text style={[pdfStyles.metricValue, pdfStyles.metricValueGold]}>
+                {fmt$(rehabN)}
+              </Text>
+            </View>
+            <View style={pdfStyles.metricCell}>
+              <Text style={pdfStyles.metricLabel}>Annual Rent</Text>
+              <Text style={[pdfStyles.metricValue, pdfStyles.metricValueGold]}>
+                {fmt$(annualRent)}
+              </Text>
+            </View>
+            <View style={pdfStyles.metricCell}>
+              <Text style={pdfStyles.metricLabel}>Gross Yield</Text>
+              <Text style={[pdfStyles.metricValue, pdfStyles.metricValueGold]}>
+                {fmtPct(grossYield)}
+              </Text>
+            </View>
+            <View style={pdfStyles.metricCell}>
+              <Text style={pdfStyles.metricLabel}>Annual Cashflow</Text>
+              <Text style={[pdfStyles.metricValue, pdfStyles.metricValueGold]}>
+                {fmt$(annualCashflow)}
+              </Text>
+            </View>
+          </View>
+
+          {/* Profit callout — only when computable */}
+          {estProfit > 0 ? (
+            <View style={pdfStyles.profitBox}>
+              <View>
+                <Text style={pdfStyles.profitLabel}>Estimated Profit</Text>
+                <Text style={pdfStyles.profitFormula}>
+                  ARV − Asking Price − Rehab
+                </Text>
+              </View>
+              <Text style={pdfStyles.profitValue}>{fmt$(estProfit)}</Text>
+            </View>
+          ) : null}
+        </View>
+
+        {/* Additional details (condition / status / type / year etc) */}
+        <View style={pdfStyles.sectionCard}>
+          <Text style={pdfStyles.sectionTitle}>Property Details</Text>
+          <View style={pdfStyles.detailGrid}>
+            <View style={pdfStyles.detailItem}>
+              <Text style={pdfStyles.detailLabel}>Type</Text>
+              <Text style={pdfStyles.detailValue}>{propertyTypeName || '—'}</Text>
+            </View>
+            <View style={pdfStyles.detailItem}>
+              <Text style={pdfStyles.detailLabel}>Status</Text>
+              <Text style={pdfStyles.detailValue}>{property?.status || '—'}</Text>
+            </View>
+            <View style={pdfStyles.detailItem}>
+              <Text style={pdfStyles.detailLabel}>Condition</Text>
+              <Text style={pdfStyles.detailValue}>
+                {property?.condition || '—'}
+              </Text>
+            </View>
+            <View style={pdfStyles.detailItem}>
+              <Text style={pdfStyles.detailLabel}>Year Built</Text>
+              <Text style={pdfStyles.detailValue}>{year || '—'}</Text>
+            </View>
+            {Array.isArray(property?.parkingType) && property.parkingType.length > 0 ? (
+              <View style={pdfStyles.detailItem}>
+                <Text style={pdfStyles.detailLabel}>Parking</Text>
+                <Text style={pdfStyles.detailValue}>
+                  {property.parkingType.join(', ')}
+                </Text>
+              </View>
+            ) : null}
+            {Array.isArray(property?.roofType) && property.roofType.length > 0 ? (
+              <View style={pdfStyles.detailItem}>
+                <Text style={pdfStyles.detailLabel}>Roof</Text>
+                <Text style={pdfStyles.detailValue}>
+                  {property.roofType.join(', ')}
+                </Text>
+              </View>
+            ) : null}
+            {Array.isArray(property?.view) && property.view.length > 0 ? (
+              <View style={pdfStyles.detailItem}>
+                <Text style={pdfStyles.detailLabel}>View</Text>
+                <Text style={pdfStyles.detailValue}>
+                  {property.view.join(', ')}
+                </Text>
+              </View>
+            ) : null}
+            {Array.isArray(property?.houseCondition) &&
+            property.houseCondition.length > 0 ? (
+              <View style={pdfStyles.detailItem}>
+                <Text style={pdfStyles.detailLabel}>Features</Text>
+                <Text style={pdfStyles.detailValue}>
+                  {property.houseCondition.join(', ')}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+        </View>
+
+        {/* Description */}
+        {property?.description ? (
+          <View style={pdfStyles.sectionCard}>
+            <Text style={pdfStyles.sectionTitle}>About This Property</Text>
+            <Text style={pdfStyles.descriptionText}>{property.description}</Text>
+          </View>
+        ) : null}
+
+        <PdfFooter />
+      </Page>
+
+      {/* ====================== PAGE 2+ — Photo Gallery ====================== */}
+      {galleryPages.map((chunk, pageIdx) => (
+        <Page key={`gal-${pageIdx}`} size="A4" style={pdfStyles.page}>
+          <PdfHeader subtitle="Photo Gallery" />
+          <View style={pdfStyles.galleryPageHeader}>
+            <Text style={pdfStyles.galleryTitle}>
+              {property?.title || 'Property'} — Photos
+            </Text>
+            <Text style={pdfStyles.gallerySub}>
+              {galleryImages.length}{' '}
+              {galleryImages.length === 1 ? 'additional photo' : 'additional photos'}
+              {addressFull ? ` · ${addr.city || ''}${addr.state ? ', ' + addr.state : ''}` : ''}
+            </Text>
+          </View>
+          <View style={pdfStyles.galleryGrid}>
+            {chunk.map((src, i) => (
+              <View key={i} style={pdfStyles.galleryCell}>
+                <Image src={src} style={pdfStyles.galleryImage} />
+              </View>
+            ))}
+          </View>
+          <PdfFooter />
+        </Page>
+      ))}
+    </Document>
+  );
+};
 
 // ------------------------- Helpers -------------------------
 // Labeled action button — sits below the gallery in a row, like the

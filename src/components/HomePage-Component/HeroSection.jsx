@@ -166,8 +166,7 @@ const HeroSection = () => {
               fontWeight: 400,
             }}
           >
-            Find under-market investment properties before they hit the public
-            market — or get your deal in front of motivated buyers in minutes.
+            Discover off-market real estate deals before they hit the MLS 
           </Typography>
 
           <Box

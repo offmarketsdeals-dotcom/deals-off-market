@@ -365,6 +365,10 @@ async contactUsForm(payload) {
         const response = await this.client.post('/subscription/checkout', { tier });
         return response;
     }
+    async createPortalSession() {
+        const response = await this.client.post('/subscription/portal');
+        return response;
+    }
 
     // ---------- Buyers (M2 — private buyer lists) ----------
     async getMyBuyers({ page = 1, limit = 20, q = '' } = {}) {

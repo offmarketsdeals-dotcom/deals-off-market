@@ -79,18 +79,46 @@ const SellerSidebar = ({ mobileOpen, onDrawerToggle }) => {
         
         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', mb: 0.5,p:2 }}>
            
-          <Box
-            component="img"
-            src={user?.imgUrl || user?.avatar || "https://images.unsplash.com/photo-1543610892-0b1f7e6d8ac1?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTB8fGF2YXRhcnxlbnwwfHwwfHx8MA%3D%3D"}
-            sx={{
-              width: 55, 
-              height: 55,
-              objectFit:"cover",
-              borderRadius: '50%',
-              bgcolor: 'grey.300', 
-              mb: 1,
-            }}
-          />
+          {/* If the user has a real profile picture (Google sign-in
+              populates this via imgUrl) render the actual image. If
+              not, fall back to the user's initial inside a gold circle
+              — NOT a random stock photo (the prior hardcoded unsplash
+              URL made other users feel logged in as someone else). */}
+          {user?.imgUrl || user?.avatar ? (
+            <Box
+              component="img"
+              src={user.imgUrl || user.avatar}
+              alt={user?.name || 'User'}
+              referrerPolicy="no-referrer"
+              sx={{
+                width: 55,
+                height: 55,
+                objectFit: 'cover',
+                borderRadius: '50%',
+                mb: 1,
+                border: '2px solid rgba(239, 213, 138, 0.35)',
+              }}
+            />
+          ) : (
+            <Box
+              sx={{
+                width: 55,
+                height: 55,
+                borderRadius: '50%',
+                mb: 1,
+                bgcolor: '#7B5A1F',
+                color: '#EFD58A',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontWeight: 700,
+                fontSize: '1.4rem',
+                border: '2px solid rgba(239, 213, 138, 0.35)',
+              }}
+            >
+              {((user?.name || user?.firstName || 'U').trim()[0] || 'U').toUpperCase()}
+            </Box>
+          )}
           <Typography variant="subtitle1" color="inherit" fontSize={14}>{user?.name || 'User'}</Typography> 
         </Box>
         <Divider sx={{ my: 0.5, bgcolor: 'rgba(255,255,255,0.1)' }} />

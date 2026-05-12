@@ -15,25 +15,25 @@ const testimonials = [
     id: 1,
     image:
       'https://images.unsplash.com/photo-1568602471122-7832951cc4c5?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
-    name: 'Marcus Bennett',
-    role: 'Buy & Hold Investor — Cleveland, OH',
-    text: 'I closed three deals in eight months through OffMarket. Two of them I would have never seen on the MLS. Their matching is the real deal.',
+    name: 'Mike R.',
+    role: 'Investor • Cleveland, OH',
+    text: "Honestly didn't expect much at first, but I ended up finding a duplex here that made sense numbers-wise. Way better than wasting hours refreshing Zillow all day.",
   },
   {
     id: 2,
     image:
       'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
-    name: 'Priya Sharma',
-    role: 'Multi-family Investor — Akron, OH',
-    text: 'My Buy Box is dialed in — I only get deals that fit my criteria. Saved hours per week vs scrolling random sites. ROI on this platform is obvious.',
+    name: 'Chris T.',
+    role: 'Wholesaler • Toledo, OH',
+    text: 'Posted a property on Friday night and had several real buyers reach out over the weekend. Most platforms are full of people talking — here the buyers actually move.',
   },
   {
     id: 3,
     image:
       'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
-    name: 'David Chen',
-    role: 'Wholesaler & Flipper — Toledo, OH',
-    text: 'Posted my deal on Friday — had three serious offers by Sunday. The buyer network here is real, fast, and motivated.',
+    name: 'Daniel K.',
+    role: 'Cash Buyer • Akron, OH',
+    text: 'The Buy Box thing is actually useful. I stopped getting spam deals that make no sense and started receiving properties that fit what I buy.',
   },
 ];
 

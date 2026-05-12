@@ -182,8 +182,8 @@ const SubscribeSection = () => {
       <Container maxWidth="lg">
         <SectionHeader
           eyebrow="Join the VIP List"
-          title="Get First Access to Off-Market Deals"
-          subtitle="Exclusive, below-market listings delivered straight to your inbox — before they go public."
+          title="Get Off-Market Deals Before Everyone Else"
+          subtitle="Real investment opportunities sent directly to your inbox."
         />
 
         <Box
