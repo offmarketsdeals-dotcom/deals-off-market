@@ -33,6 +33,9 @@ const Stat = ({ label, value, accent }) => (
       py: { xs: 1.5, sm: 2 },
       position: 'relative',
       zIndex: 1,
+      // Mobile = centered text so each stat mirrors the centered green
+      // profit card below. Desktop = original left-aligned row layout.
+      textAlign: { xs: 'center', sm: 'left' },
       '&:not(:last-of-type)::after': {
         content: '""',
         position: 'absolute',
@@ -129,50 +132,61 @@ const DealSummary = ({ price, arv, rent, rehab }) => {
         <Stat label="Rehab" value={formatMoney(rehab)} />
         <Box
           sx={{
-            flex: '1 1 0',
-            minWidth: { xs: '100%', sm: 0 },
-            // Mobile = compact horizontal row inside a tighter strip;
-            // desktop = the original vertical column. Keeps the visual
-            // weight of the profit banner proportional on small screens
-            // (no more big half-empty green slab).
-            px: { xs: 2, sm: 2.5 },
-            py: { xs: 1.1, sm: 2 },
+            // Mobile = smaller centered card embedded inside the gold
+            // container (gold visible on all sides). Desktop = original
+            // full-height column flush to the right edge of the gold card.
+            flex: { xs: '0 0 auto', sm: '1 1 0' },
+            // Stretch closer to full row width on mobile but keep a
+            // consistent gold gutter on left/right so the card still
+            // reads as "inside" the gold container, not flush to edges.
+            width: { xs: 'calc(100% - 24px)', sm: 'auto' },
+            minWidth: { sm: 0 },
+            mx: { xs: 'auto', sm: 0 },
+            mt: { xs: 1.25, sm: 0 },
+            mb: { xs: 1.5, sm: 0 },
+            px: { xs: 2.25, sm: 2.5 },
+            py: { xs: 0.9, sm: 2 },
             position: 'relative',
             zIndex: 1,
             background: `linear-gradient(135deg, ${GREEN_BG} 0%, #155F1F 100%)`,
             borderTopRightRadius: { sm: '14px' },
             borderBottomRightRadius: { sm: '14px' },
-            borderRadius: { xs: '10px', sm: 0 },
-            mt: { xs: 1, sm: 0 },
-            mx: { xs: 1.25, sm: 0 },
-            mb: { xs: 1.25, sm: 0 },
+            borderRadius: { xs: '12px', sm: 0 },
+            // Gold-tinted hairline + ambient gold glow ring on mobile so
+            // the green card reads as intentionally inset within the
+            // surrounding gold surface.
+            border: { xs: '1px solid rgba(239, 213, 138, 0.5)', sm: 'none' },
             display: 'flex',
             flexDirection: { xs: 'row', sm: 'column' },
-            alignItems: { xs: 'center', sm: 'stretch' },
-            justifyContent: { xs: 'space-between', sm: 'center' },
-            gap: { xs: 1.25, sm: 0 },
-            boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 12px -4px rgba(10, 62, 28, 0.45)',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: { xs: 1, sm: 0 },
+            boxShadow: {
+              xs:
+                '0 6px 16px -6px rgba(10, 62, 28, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 0 4px rgba(255, 247, 215, 0.18)',
+              sm: 'inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 12px -4px rgba(10, 62, 28, 0.45)',
+            },
           }}
         >
           <Box
             sx={{
               display: 'flex',
               alignItems: 'center',
-              gap: 0.75,
+              gap: 0.6,
               minWidth: 0,
             }}
           >
             <Box
               sx={{
                 display: { xs: 'inline-flex', sm: 'none' },
-                width: 22,
-                height: 22,
+                width: 18,
+                height: 18,
                 borderRadius: '50%',
                 bgcolor: 'rgba(255, 255, 255, 0.18)',
                 color: '#fff',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '0.85rem',
+                fontSize: '0.7rem',
                 fontWeight: 800,
                 flexShrink: 0,
               }}
@@ -181,12 +195,12 @@ const DealSummary = ({ price, arv, rent, rehab }) => {
             </Box>
             <Typography
               sx={{
-                fontSize: { xs: '0.66rem', sm: '0.7rem' },
+                fontSize: { xs: '0.6rem', sm: '0.7rem' },
                 fontWeight: 800,
-                letterSpacing: '0.16em',
+                letterSpacing: { xs: '0.14em', sm: '0.16em' },
                 textTransform: 'uppercase',
                 color: '#fff',
-                opacity: 0.9,
+                opacity: 0.92,
                 mb: { xs: 0, sm: 0.5 },
                 whiteSpace: 'nowrap',
               }}
@@ -196,7 +210,7 @@ const DealSummary = ({ price, arv, rent, rehab }) => {
           </Box>
           <Typography
             sx={{
-              fontSize: { xs: '1.25rem', sm: '1.4rem', md: '1.6rem' },
+              fontSize: { xs: '1.05rem', sm: '1.4rem', md: '1.6rem' },
               fontWeight: 800,
               lineHeight: 1.05,
               color: '#fff',

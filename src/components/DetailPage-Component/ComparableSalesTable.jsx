@@ -21,6 +21,7 @@ import Home2Svg from '../../assets/SVG/home2.svg';
 import RegularRentTable from './RegularRentTable';
 import WalkScoreWidget from './WalkScoreWidget';
 import NearbyPlaces from './NearbyPlaces';
+import CompCard from './CompCard';
 
 const TABS = [
   { label: 'Comparable Sales', short: 'Comps', icon: TrendingUp },
@@ -264,13 +265,23 @@ const ComparableSalesTable = ({ propertyId, property }) => {
         <RegularRentTable propertyId={propertyId} />
       )}
       {tab === 2 && (
-        <Box sx={{ width: '100%', height: 450, mt: 2, borderRadius: 2, overflow: 'hidden', boxShadow: 1 }}>
+        <Box
+          sx={{
+            width: '100%',
+            height: { xs: 520, md: 450 },
+            mt: 2,
+            borderRadius: '12px',
+            overflow: 'hidden',
+            border: '1px solid rgba(182, 138, 55, 0.22)',
+            boxShadow: '0 8px 20px -10px rgba(123, 90, 31, 0.18)',
+          }}
+        >
           <iframe
             src="https://apps.cmha.net/rentdetermination/"
             title="Payment Standards"
             width="100%"
             height="100%"
-            style={{ border: 'none', borderRadius: 8 }}
+            style={{ border: 'none', display: 'block' }}
             allowFullScreen
           />
         </Box>
@@ -295,6 +306,12 @@ function ComparableSalesPanel({ propertyId }) {
     queryFn: () => ApiService.getComparableSales(propertyId),
     enabled: !!propertyId,
     retry: false,
+    // Backend Redis cache holds RentCast responses for 1 week so cost-side
+    // is already protected. These frontend windows additionally skip the
+    // backend round-trip during a session — repeated tab switches / page
+    // revisits inside ~30min reuse the in-memory data and fire zero calls.
+    staleTime: 30 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
   });
   const comps = data?.data || [];
 
@@ -307,59 +324,75 @@ function ComparableSalesPanel({ propertyId }) {
 
   return (
     <>
-      <Typography fontSize={20} fontWeight={700} sx={{ mb: 0.5, color: '#6C6C6C' }}>
+      <Typography fontSize={20} fontWeight={700} sx={{ mb: 0.5, color: '#161616' }}>
         Comparable Sales (COMPS)
       </Typography>
-      <Typography fontSize={14} color="#979797" sx={{ mb: 2 }}>
+      <Typography fontSize={14} color="#7C786E" sx={{ mb: 2 }}>
         Recent sales of similar properties to estimate value
       </Typography>
-      <Box sx={{ width: '100%', overflowX: 'auto' }}>
-        <TableContainer sx={{ minWidth: 700, borderRadius: 2, boxShadow: 0 }}>
-          <Table>
-            <TableHead>
-              <TableRow sx={{ background: '#f7f7f7' }}>
-                <TableCell sx={{ fontWeight: 600, color: '#000000', fontSize: 13, borderTopLeftRadius: 12 }}> <LocationOnIcon sx={{ fontSize: 18, verticalAlign: 'middle', mr: 0.5 ,mb:0.4}} /> Address</TableCell>
-                <TableCell sx={{ fontWeight: 600, color: '#000000', fontSize: 13 }}>City</TableCell>
-                <TableCell sx={{ fontWeight: 600, color: '#000000', fontSize: 13 }}>Last Sale Price</TableCell>
-                <TableCell sx={{ fontWeight: 600, color: '#000000', fontSize: 13 }}>Bedrooms</TableCell>
-                <TableCell sx={{ fontWeight: 600, color: '#000000', fontSize: 13 }}>Bathrooms</TableCell>
-                <TableCell sx={{ fontWeight: 600, color: '#000000', fontSize: 13, borderTopRightRadius: 12 }}>Area</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {comps.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={6} align="center">
-                    <Typography color="text.secondary" fontSize={14} sx={{ py: 3 }}>No comparable sales found.</Typography>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                comps.map((row, idx) => (
-                  <TableRow key={idx} sx={{ '&:nth-of-type(odd)': { backgroundColor: '#faf9f6' }, '&:last-child td, &:last-child th': { borderBottom: 0 } }}>
-                    <TableCell sx={{ fontWeight: 500, fontSize: 14 }}>
-                      <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <LocationOnIcon sx={{ fontSize: 16, mr: 0.5, color: '#b87a00' }} />
-                        <span>{row.address}</span>
-                      </Box>
-                    </TableCell>
-                    <TableCell sx={{ fontSize: 14 }}>{row.city}</TableCell>
-                    <TableCell sx={{ color: '#da9500', fontWeight: 700, fontSize: 14 }}>
-                      ${row.lastSalePrice?.toLocaleString() || '-'}
-                    </TableCell>
-                    <TableCell sx={{ fontSize: 14 }}>{row.bedrooms || '-'}</TableCell>
-                    <TableCell sx={{ fontSize: 14 }}>{row.bathrooms || '-'}</TableCell>
-                    <TableCell sx={{ fontSize: 14 }}>{row.area || '-'}</TableCell>
+
+      {comps.length === 0 ? (
+        <Box sx={{ textAlign: 'center', py: 4 }}>
+          <Typography color="text.secondary" fontSize={14}>No comparable sales found.</Typography>
+        </Box>
+      ) : (
+        <>
+          {/* Desktop: full table */}
+          <Box sx={{ width: '100%', overflowX: 'auto', display: { xs: 'none', md: 'block' } }}>
+            <TableContainer sx={{ borderRadius: 2, boxShadow: 0 }}>
+              <Table>
+                <TableHead>
+                  <TableRow sx={{ background: '#f7f7f7' }}>
+                    <TableCell sx={{ fontWeight: 600, color: '#000000', fontSize: 13, borderTopLeftRadius: 12 }}> <LocationOnIcon sx={{ fontSize: 18, verticalAlign: 'middle', mr: 0.5 ,mb:0.4}} /> Address</TableCell>
+                    <TableCell sx={{ fontWeight: 600, color: '#000000', fontSize: 13 }}>City</TableCell>
+                    <TableCell sx={{ fontWeight: 600, color: '#000000', fontSize: 13 }}>Last Sale Price</TableCell>
+                    <TableCell sx={{ fontWeight: 600, color: '#000000', fontSize: 13 }}>Bedrooms</TableCell>
+                    <TableCell sx={{ fontWeight: 600, color: '#000000', fontSize: 13 }}>Bathrooms</TableCell>
+                    <TableCell sx={{ fontWeight: 600, color: '#000000', fontSize: 13, borderTopRightRadius: 12 }}>Area</TableCell>
                   </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </TableContainer>
-      </Box>
+                </TableHead>
+                <TableBody>
+                  {comps.map((row, idx) => (
+                    <TableRow key={idx} sx={{ '&:nth-of-type(odd)': { backgroundColor: '#faf9f6' }, '&:last-child td, &:last-child th': { borderBottom: 0 } }}>
+                      <TableCell sx={{ fontWeight: 500, fontSize: 14 }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                          <LocationOnIcon sx={{ fontSize: 16, mr: 0.5, color: '#b87a00' }} />
+                          <span>{row.address}</span>
+                        </Box>
+                      </TableCell>
+                      <TableCell sx={{ fontSize: 14 }}>{row.city}</TableCell>
+                      <TableCell sx={{ color: '#da9500', fontWeight: 700, fontSize: 14 }}>
+                        ${row.lastSalePrice?.toLocaleString() || '-'}
+                      </TableCell>
+                      <TableCell sx={{ fontSize: 14 }}>{row.bedrooms || '-'}</TableCell>
+                      <TableCell sx={{ fontSize: 14 }}>{row.bathrooms || '-'}</TableCell>
+                      <TableCell sx={{ fontSize: 14 }}>{row.area || '-'}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          </Box>
+
+          {/* Mobile: stacked cards */}
+          <Box sx={{ display: { xs: 'flex', md: 'none' }, flexDirection: 'column', gap: 1.5 }}>
+            {comps.map((row, idx) => (
+              <CompCard
+                key={idx}
+                address={row.address}
+                city={row.city}
+                priceLabel="Sale price"
+                price={row.lastSalePrice}
+                bedrooms={row.bedrooms}
+                bathrooms={row.bathrooms}
+                area={row.area}
+              />
+            ))}
+          </Box>
+        </>
+      )}
     </>
   );
 }
 
-
-
-export default ComparableSalesTable; 
+export default ComparableSalesTable;

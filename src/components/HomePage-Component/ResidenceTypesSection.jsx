@@ -9,8 +9,13 @@ import SectionHeader from './SectionHeader';
 
 const PAGE_BG = '#F7F3E9';
 
+const normalize = (s) => (s || '').toLowerCase().replace(/[\s_-]+/g, '');
+
 const getSvgPathForType = (name) => {
-  const found = staticResidenceTypes.find((type) => type.title === name);
+  const target = normalize(name);
+  const found = staticResidenceTypes.find(
+    (type) => normalize(type.title) === target
+  );
   return found ? found.svgPath : '';
 };
 
