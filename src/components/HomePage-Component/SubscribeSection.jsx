@@ -8,6 +8,7 @@ import {
   Alert,
   Typography,
   CircularProgress,
+  Checkbox,
 } from '@mui/material';
 import { Mail, Phone, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -87,6 +88,10 @@ const SubscribeSection = () => {
     email: '',
     phone: '',
   });
+  // Twilio A2P 10DLC requires explicit SMS opt-in consent. Default off
+  // — submitting the form without this still creates the account (user
+  // gets email alerts), just no SMS until they enable it later.
+  const [smsConsent, setSmsConsent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState(null);
   const [openSnackbar, setOpenSnackbar] = useState(false);
@@ -135,7 +140,10 @@ const SubscribeSection = () => {
     setLoading(true);
     setMessage(null);
     try {
-      const response = await ApiService.leadSignup(form);
+      // Pass SMS consent state to backend so it can flip the user's
+      // SMS notification preference at signup time. Backend stays
+      // backwards-compatible — extra field is ignored if unsupported.
+      const response = await ApiService.leadSignup({ ...form, smsConsent });
       if (response?.data?.token) {
         ApiService.client.setAuthToken(response.data.token);
       }
@@ -343,6 +351,54 @@ const SubscribeSection = () => {
                     ),
                   }}
                 />
+              </Box>
+
+              {/* SMS opt-in disclosure — REQUIRED by Twilio A2P 10DLC.
+                  The exact language below was provided by the client and
+                  must not be paraphrased; Twilio reviewers check for the
+                  STOP/HELP keywords and the "not a condition of purchase"
+                  line. Checkbox defaults to unchecked — explicit opt-in. */}
+              <Box
+                sx={{
+                  mb: 3,
+                  p: 2,
+                  borderRadius: '10px',
+                  bgcolor: 'rgba(239, 213, 138, 0.04)',
+                  border: '1px dashed rgba(201, 161, 78, 0.4)',
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: 1.25,
+                }}
+              >
+                <Checkbox
+                  checked={smsConsent}
+                  onChange={(e) => setSmsConsent(e.target.checked)}
+                  sx={{
+                    p: 0.25,
+                    color: 'rgba(239, 213, 138, 0.55)',
+                    '&.Mui-checked': { color: GOLD_BRIGHT },
+                    '& .MuiSvgIcon-root': { fontSize: 22 },
+                  }}
+                />
+                <Typography
+                  component="label"
+                  onClick={() => setSmsConsent((v) => !v)}
+                  sx={{
+                    fontSize: '0.78rem',
+                    color: 'rgba(240, 233, 214, 0.78)',
+                    lineHeight: 1.55,
+                    cursor: 'pointer',
+                    flex: 1,
+                  }}
+                >
+                  I agree to receive SMS text messages from Off Market Deals
+                  about off-market property deals that match my Buy Box. Message
+                  frequency may vary. Message and data rates may apply. Reply{' '}
+                  <Box component="strong" sx={{ color: GOLD_HIGHLIGHT }}>STOP</Box>{' '}
+                  to opt out at any time and{' '}
+                  <Box component="strong" sx={{ color: GOLD_HIGHLIGHT }}>HELP</Box>{' '}
+                  for assistance. Consent is not a condition of purchase.
+                </Typography>
               </Box>
 
               <Button

@@ -362,19 +362,39 @@ const PricingSection = ({ form, onChange }) => {
               inputProps={{ sx: { fontSize: 13 } }}
             />
           </Box>
-          {/* Monthly Rent — current in-place tenant rent. Optional here
-              (profit comes from Gross Income), but still surfaced on the
-              property detail page for buyers. */}
-          <Box sx={{ mb: 3 }}>
+          {/* ARV + Monthly Rent — both optional for occupied deals.
+              ARV doesn't drive the profit formula here (that's Gross
+              Income − Op Ex), but the property detail page shows it
+              regardless so buyers can also gauge equity / flip potential
+              on the rented unit. Monthly Rent surfaces the current
+              tenant rent on the property card / detail page. */}
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' },
+              gap: 2,
+              mb: 3,
+            }}
+          >
+            <TextField
+              label="After Repair Value (Optional)"
+              variant="outlined"
+              size="small"
+              value={form.arv || ''}
+              onChange={(e) => onChange('arv', e.target.value)}
+              placeholder="e.g. 140000"
+              InputLabelProps={{ sx: { fontSize: 13 } }}
+              InputProps={dollarStart}
+              inputProps={{ sx: { fontSize: 13 } }}
+            />
             <TextField
               label="Monthly Rent (Optional — current tenant rent)"
               variant="outlined"
               size="small"
               value={form.rent || ''}
               onChange={(e) => onChange('rent', e.target.value)}
-              placeholder="e.g. 1000  (actual monthly rent from tenant)"
-              fullWidth
-              InputLabelProps={{ sx: { fontSize: 13 } }}
+              placeholder="e.g. 1000  (actual monthly rent)"
+              InputLabelProps={{ sx: { fontSize: 12 } }}
               InputProps={dollarStart}
               inputProps={{ sx: { fontSize: 13 } }}
             />
