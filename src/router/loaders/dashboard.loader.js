@@ -5,12 +5,12 @@ export default function dashboardLoader(isAuthenticated, user, pathname) {
         return redirect('/login');
     }
 
-    // Per spec PHASE 3: until the user completes Buy Box setup, force them
-    // through the Buy Box page on any dashboard navigation. Only the Buy Box
-    // page itself is exempt so the user can actually fill it.
-    if (user && !user.buyBoxCompleted && pathname && !pathname.startsWith('/user/buy-box')) {
-        return redirect('/user/buy-box');
-    }
-
+    // Buy Box is optional, not a gate. Users without a completed Buy Box
+    // still receive all deals (broad match) and must be able to navigate
+    // freely — especially to /user/inbox?chatId=... deep links from
+    // "Send a message" CTAs on property detail / cards. Earlier this
+    // loader force-redirected every dashboard route to /user/buy-box,
+    // which caused "Chat opened" toasts to fire while the user landed
+    // on Buy Box instead of the actual chat.
     return null;
 };

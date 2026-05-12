@@ -13,6 +13,7 @@ import toast from 'react-hot-toast';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
 import ApiService from '../../api/api_service';
+import { isValidPhone, isValidEmail } from '../../utils/contactValidation';
 
 const initialFormState = {
   // Basic Info
@@ -325,7 +326,18 @@ const PostPropertyForSale = () => {
       toast.error('Please select a valid address from the suggestions.');
       return;
     }
-    
+
+    // Contact info — final defensive gate so a malformed phone/email
+    // can't slip through even if a user bypasses the step's validate().
+    if (!isValidPhone(form.phone)) {
+      toast.error('Please enter a valid phone number (at least 7 digits)');
+      return;
+    }
+    if (!isValidEmail(form.email)) {
+      toast.error('Please enter a valid email address');
+      return;
+    }
+
     isSubmitting.current = true;
     
     // Check if we're editing an existing property
@@ -428,7 +440,13 @@ const PostPropertyForSale = () => {
       label: 'Review & Post',
       hint: 'Contact info and distribution',
       icon: ClipboardCheck,
-      validate: () => null,
+      validate: () => {
+        if (!isValidPhone(form.phone))
+          return 'Please enter a valid phone number (at least 7 digits)';
+        if (!isValidEmail(form.email))
+          return 'Please enter a valid email address';
+        return null;
+      },
       render: () => (
         <Box>
           <ContactInfoSection form={form} onChange={handleChange} />

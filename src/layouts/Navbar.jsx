@@ -157,21 +157,14 @@ const Navbar = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, [isHomePage]);
 
-  // Notification + inbox + watchlist counts — refresh every 60s, only for logged-in users
-  const { data: notifData } = useQuery({
-    queryKey: ['nav-notif-count'],
-    queryFn: () => ApiService.getNotifications({ page: 1, limit: 1 }),
-    enabled: isAuthenticated,
-    staleTime: 60_000,
-    refetchInterval: 60_000,
-    retry: false,
-  });
-  const notifCount = notifData?.pagination?.count || 0;
-  const notifLabel = notifCount > 99 ? '99+' : notifCount;
-
-  // Real inbox count — sum unreadCount across all chats. getChats returns
-  // each chat with its own unreadCount via $lookup pipeline; total is the
-  // user's unread messages across the platform.
+  // Per client feedback: only the messages/inbox icon shows an unread
+  // count badge. Bell + Heart are pure navigation icons; their counts
+  // were visually confusing and the heart's number duplicated info
+  // already visible inside the watchlist page.
+  //
+  // Inbox unread = sum unreadCount across all chats. getChats returns
+  // each chat with its own unreadCount via $lookup pipeline; total is
+  // the user's unread messages across the platform.
   const { data: chatsData } = useQuery({
     queryKey: ['nav-chats-unread'],
     queryFn: () => ApiService.getChats(),
@@ -185,16 +178,6 @@ const Navbar = () => {
     0,
   );
   const inboxLabel = inboxCount > 99 ? '99+' : inboxCount;
-
-  const { data: watchlistData } = useQuery({
-    queryKey: ['nav-watchlist'],
-    queryFn: () => ApiService.getMyWatchlist(),
-    enabled: isAuthenticated,
-    staleTime: 60_000,
-    retry: false,
-  });
-  const watchlistCount = watchlistData?.data?.length || 0;
-  const watchlistLabel = watchlistCount > 99 ? '99+' : watchlistCount;
 
   const handleLogout = () => {
     logout();
@@ -301,18 +284,19 @@ const Navbar = () => {
   ];
   const links = isAuthenticated ? loggedInLinks : guestLinks;
 
-  // Reusable count badge for nav icons — slightly larger so it reads well
-  // against the bumped-up navbar height + icon size.
+  // Inbox unread badge — sized up so the number reads clearly against
+  // the navbar (per client feedback the prior 18px badge felt cramped).
   const navBadgeSx = {
     '& .MuiBadge-badge': {
       bgcolor: '#DC2626',
       color: '#fff',
-      fontWeight: 700,
-      fontSize: '0.68rem',
-      minWidth: 18,
-      height: 18,
-      padding: '0 5px',
+      fontWeight: 800,
+      fontSize: '0.78rem',
+      minWidth: 22,
+      height: 22,
+      padding: '0 6px',
       border: '2px solid rgba(247, 243, 233, 0.95)',
+      boxShadow: '0 2px 6px rgba(220, 38, 38, 0.35)',
     },
   };
 
@@ -459,22 +443,17 @@ const Navbar = () => {
                       <GoldCTA to="/user/post-property">Post a Deal</GoldCTA>
                     </Box>
 
-                    {/* Notifications — bell icon */}
+                    {/* Notifications — bell, pure navigation, no badge */}
                     <IconButton
                       onClick={() => navigate('/user/notifications')}
                       aria-label="Notifications"
                       sx={navIconBtnSx}
                     >
-                      <Badge
-                        badgeContent={notifCount > 0 ? notifLabel : null}
-                        sx={navBadgeSx}
-                      >
-                        <Bell size={21} strokeWidth={2} />
-                      </Badge>
+                      <Bell size={21} strokeWidth={2} />
                     </IconButton>
 
-                    {/* Messages — envelope icon, routes to chat. Unread
-                        count badge mirrors the heart's behavior. */}
+                    {/* Messages — only icon that carries an unread count
+                        badge per client direction. */}
                     <IconButton
                       onClick={() => navigate('/user/inbox')}
                       aria-label="Messages"
@@ -488,18 +467,13 @@ const Navbar = () => {
                       </Badge>
                     </IconButton>
 
-                    {/* Watchlist */}
+                    {/* Watchlist — pure navigation, no badge */}
                     <IconButton
                       onClick={() => navigate('/user/watchlist')}
                       aria-label="Watchlist"
                       sx={navIconBtnSx}
                     >
-                      <Badge
-                        badgeContent={watchlistCount > 0 ? watchlistLabel : null}
-                        sx={navBadgeSx}
-                      >
-                        <Heart size={21} strokeWidth={2} />
-                      </Badge>
+                      <Heart size={21} strokeWidth={2} />
                     </IconButton>
 
                     <Box sx={{ width: '1px', height: 34, bgcolor: 'rgba(182, 138, 55, 0.25)', mx: 1.25 }} />
@@ -831,13 +805,14 @@ const Navbar = () => {
                         ml: 'auto',
                         bgcolor: '#DC2626',
                         color: '#fff',
-                        fontSize: '0.7rem',
-                        fontWeight: 700,
-                        px: 1,
-                        py: 0.25,
+                        fontSize: '0.82rem',
+                        fontWeight: 800,
+                        px: 1.25,
+                        py: 0.35,
                         borderRadius: '999px',
-                        minWidth: 22,
+                        minWidth: 26,
                         textAlign: 'center',
+                        boxShadow: '0 2px 6px rgba(220, 38, 38, 0.35)',
                       }}
                     >
                       {inboxLabel}

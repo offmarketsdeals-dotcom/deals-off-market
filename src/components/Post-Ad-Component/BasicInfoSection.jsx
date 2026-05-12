@@ -52,61 +52,45 @@ const BasicInfoSection = ({ form, onChange, onAddressFromGoogle }) => {
       </Typography>
 
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-        <TextField
-          label="Title"
-          variant="outlined"
-          size="small"
-          value={form.title}
-          onChange={e => onChange('title', e.target.value)}
-          fullWidth
-          InputLabelProps={{ sx: { fontSize: 13 } }}
-          inputProps={{ sx: { fontSize: 13 } }}
-        />
+        {/* PROPERTY ADDRESS — first so Google Places autocomplete can
+            populate city / state / country / zip / coordinates in one
+            keystroke. Makes the form feel fast for the seller and
+            guarantees we get valid geo data before any other input. */}
+        <Box>
+          {isLoaded ? (
+            <Autocomplete
+              onLoad={ac => setAutocomplete(ac)}
+              onPlaceChanged={onPlaceChanged}
+            >
+              <TextField
+                label="Property Address *"
+                variant="outlined"
+                size="small"
+                value={form.streetAddress}
+                onChange={e => onChange('streetAddress', e.target.value)}
+                fullWidth
+                placeholder="Start typing — we'll auto-fill city, state and zip"
+                InputLabelProps={{ sx: { fontSize: 13 } }}
+                inputProps={{ sx: { fontSize: 13 } }}
+                helperText="Select a suggestion to auto-fill the rest"
+              />
+            </Autocomplete>
+          ) : (
+            <TextField
+              label="Property Address *"
+              variant="outlined"
+              size="small"
+              value={form.streetAddress}
+              onChange={e => onChange('streetAddress', e.target.value)}
+              fullWidth
+              placeholder="Start typing — we'll auto-fill city, state and zip"
+              InputLabelProps={{ sx: { fontSize: 13 } }}
+              inputProps={{ sx: { fontSize: 13 } }}
+              helperText="Select a suggestion to auto-fill the rest"
+            />
+          )}
+        </Box>
 
-        <TextField
-          label="Description *"
-          variant="outlined"
-          size="small"
-          value={form.description || ''}
-          onChange={e => onChange('description', e.target.value)}
-          fullWidth
-          multiline
-          rows={4}
-          required
-          placeholder="Describe your property in detail. Include key features, condition, unique selling points, and any other relevant information that would help buyers understand the property better."
-          InputLabelProps={{ sx: { fontSize: 13 } }}
-          inputProps={{ sx: { fontSize: 13 } }}
-          helperText="Detailed description helps attract serious buyers"
-        />
-
-        {isLoaded ? (
-          <Autocomplete
-            onLoad={ac => setAutocomplete(ac)}
-            onPlaceChanged={onPlaceChanged}
-          >
-          <TextField
-            label="Street Address"
-            variant="outlined"
-            size="small"
-            value={form.streetAddress}
-            onChange={e => onChange('streetAddress', e.target.value)}
-            fullWidth
-            InputLabelProps={{ sx: { fontSize: 13 } }}
-            inputProps={{ sx: { fontSize: 13 } }}
-          />
-          </Autocomplete>
-        ) : (
-          <TextField
-            label="Street Address"
-            variant="outlined"
-            size="small"
-            value={form.streetAddress}
-            onChange={e => onChange('streetAddress', e.target.value)}
-            fullWidth
-            InputLabelProps={{ sx: { fontSize: 13 } }}
-            inputProps={{ sx: { fontSize: 13 } }}
-          />
-        )}
         <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 3, flexWrap: 'wrap' }}>
           <TextField
             label="City"
@@ -119,7 +103,7 @@ const BasicInfoSection = ({ form, onChange, onAddressFromGoogle }) => {
             InputProps={{ readOnly: true }}
           />
           <TextField
-              label="State"
+            label="State"
             variant="outlined"
             size="small"
             value={form.state || ''}
@@ -160,6 +144,37 @@ const BasicInfoSection = ({ form, onChange, onAddressFromGoogle }) => {
             sx={{ flex: '1 1 0%', minWidth: 0 }}
           />
         </Box>
+
+        {/* TITLE + DESCRIPTION come after the address so the seller sees
+            quick wins (auto-filled fields) before tackling the longer
+            free-text inputs. */}
+        <TextField
+          label="Title *"
+          variant="outlined"
+          size="small"
+          value={form.title}
+          onChange={e => onChange('title', e.target.value)}
+          fullWidth
+          placeholder="e.g. 3-Bed Turnkey Rental in Houston Heights"
+          InputLabelProps={{ sx: { fontSize: 13 } }}
+          inputProps={{ sx: { fontSize: 13 } }}
+        />
+
+        <TextField
+          label="Description *"
+          variant="outlined"
+          size="small"
+          value={form.description || ''}
+          onChange={e => onChange('description', e.target.value)}
+          fullWidth
+          multiline
+          rows={4}
+          required
+          placeholder="Describe your property in detail. Include key features, condition, unique selling points, and any other relevant information that would help buyers understand the property better."
+          InputLabelProps={{ sx: { fontSize: 13 } }}
+          inputProps={{ sx: { fontSize: 13 } }}
+          helperText="Detailed description helps attract serious buyers"
+        />
       </Box>
     </Box>
   );
