@@ -380,11 +380,14 @@ const PostPropertyForSale = () => {
       validate: () => {
         if (!form.listingPrice || Number(form.listingPrice) <= 0)
           return 'Please enter a valid asking price';
-        // If the property is occupied, the seller must provide the
-        // actual monthly rent — the marketplace can't reasonably
-        // estimate rent for an in-place tenant.
-        if (form.status === 'Tenant Occupied' && (!form.rent || Number(form.rent) <= 0)) {
-          return 'Property is tenant-occupied — please enter the current monthly rent';
+        // Occupied deals use Gross Income (annual) to compute the
+        // Estimated Profit / Cap Rate — so it's the required rental
+        // input. Monthly rent isn't asked on the pricing step anymore.
+        if (
+          form.status === 'Tenant Occupied' &&
+          (!form.grossIncome || Number(form.grossIncome) <= 0)
+        ) {
+          return 'Occupied rental — please enter the annual Gross Income (monthly rent × 12)';
         }
         return null;
       },

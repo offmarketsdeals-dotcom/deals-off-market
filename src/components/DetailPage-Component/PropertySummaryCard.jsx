@@ -92,15 +92,26 @@ const PropertySummaryCard = ({
   const arv = property?.arv;
   const rent = property?.rent;
   const rehab = property?.rehab;
-  // Est. Profit = ARV − Asking Price − Rehab. Computable whenever ARV
-  // and Price are both > 0 (missing rehab treated as 0). Negative
-  // results are shown as a loss row (red) — not hidden — so the buyer
-  // gets a clear signal when the deal would lose money.
+  // Est. Profit formula depends on deal type — mirrors PricingSection
+  // and DealSummary so the three "Profit" displays on this page agree.
+  //   Vacant   → ARV − Listing − Rehab            (flip)
+  //   Occupied → Gross Income − Operating Expenses (annual NOI)
   const priceN = Number(price) || 0;
   const arvN = Number(arv) || 0;
   const rehabN = Number(rehab) || 0;
-  const profitComputable = arvN > 0 && priceN > 0;
-  const estProfit = profitComputable ? arvN - priceN - rehabN : 0;
+  const grossIncomeN = Number(property?.grossIncome) || 0;
+  const opexN = Number(property?.operatingExpenses) || 0;
+  const isOccupied = property?.status === 'Tenant Occupied';
+
+  let profitComputable = false;
+  let estProfit = 0;
+  if (isOccupied) {
+    profitComputable = grossIncomeN > 0;
+    estProfit = profitComputable ? grossIncomeN - opexN : 0;
+  } else {
+    profitComputable = arvN > 0 && priceN > 0;
+    estProfit = profitComputable ? arvN - priceN - rehabN : 0;
+  }
   const isLoss = profitComputable && estProfit < 0;
   const profitDisplay = profitComputable
     ? estProfit >= 0

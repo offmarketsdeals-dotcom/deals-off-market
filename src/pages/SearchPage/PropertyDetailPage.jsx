@@ -211,6 +211,10 @@ const pdfStyles = StyleSheet.create({
     backgroundColor: '#ffffff',
     borderRadius: 8,
     marginHorizontal: 24,
+    // marginTop ensures sections that wrap onto a new page (Property
+    // Details, COMPS tables, etc.) don't butt up against the fixed
+    // header strip. On page 1 it adds a small consistent rhythm too.
+    marginTop: 14,
     marginBottom: 14,
     padding: 16,
     borderWidth: 1,
@@ -357,6 +361,43 @@ const pdfStyles = StyleSheet.create({
     objectFit: 'cover',
     borderRadius: 6,
   },
+  // ---------- Comps / Rent table ----------
+  compsHeader: {
+    flexDirection: 'row',
+    backgroundColor: '#FBF6E6',
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: '#EFE4C8',
+    marginBottom: 4,
+  },
+  compsRow: {
+    flexDirection: 'row',
+    paddingVertical: 7,
+    paddingHorizontal: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F4ECD5',
+  },
+  compsRowAlt: { backgroundColor: '#FBF9F1' },
+  compsCellAddress: { flex: 2.4, fontSize: 9, color: '#161616', fontWeight: 'bold', paddingRight: 6 },
+  compsCellCity: { flex: 1.2, fontSize: 9, color: '#3A3A3A', paddingRight: 6 },
+  compsCellPrice: { flex: 1.2, fontSize: 9, color: '#7B5A1F', fontWeight: 'bold', paddingRight: 6 },
+  compsCellSpec: { flex: 0.6, fontSize: 9, color: '#3A3A3A', textAlign: 'center' },
+  compsHeaderText: {
+    fontSize: 8,
+    fontWeight: 'bold',
+    color: '#7B5A1F',
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+  },
+  compsEmpty: {
+    paddingVertical: 16,
+    textAlign: 'center',
+    fontSize: 10,
+    color: '#7C786E',
+    fontStyle: 'italic',
+  },
   // ---------- Footer ----------
   footerBar: {
     backgroundColor: '#0F1011',
@@ -408,7 +449,52 @@ const PdfFooter = () => (
   </View>
 );
 
-const PropertyPDFDocument = ({ property }) => {
+// Small reusable comps table for the PDF. Pass title + columns + rows.
+// columns is array of { label, key, accessor, flex, color } where accessor
+// receives the row object and returns the cell text. Falls back to "—".
+const PdfCompsTable = ({ title, rows, priceLabel, priceKey }) => {
+  if (!Array.isArray(rows) || rows.length === 0) {
+    return (
+      <View style={pdfStyles.sectionCard} wrap={false}>
+        <Text style={pdfStyles.sectionTitle}>{title}</Text>
+        <Text style={pdfStyles.compsEmpty}>No data available for this property.</Text>
+      </View>
+    );
+  }
+  return (
+    <View style={pdfStyles.sectionCard} wrap={false}>
+      <Text style={pdfStyles.sectionTitle}>{title}</Text>
+      <View style={pdfStyles.compsHeader}>
+        <Text style={[pdfStyles.compsCellAddress, pdfStyles.compsHeaderText]}>Address</Text>
+        <Text style={[pdfStyles.compsCellCity, pdfStyles.compsHeaderText]}>City</Text>
+        <Text style={[pdfStyles.compsCellPrice, pdfStyles.compsHeaderText]}>{priceLabel}</Text>
+        <Text style={[pdfStyles.compsCellSpec, pdfStyles.compsHeaderText]}>Bd</Text>
+        <Text style={[pdfStyles.compsCellSpec, pdfStyles.compsHeaderText]}>Ba</Text>
+        <Text style={[pdfStyles.compsCellSpec, pdfStyles.compsHeaderText]}>SqFt</Text>
+      </View>
+      {rows.slice(0, 12).map((row, i) => {
+        const priceVal = row[priceKey];
+        const priceTxt = priceVal ? `$${Number(priceVal).toLocaleString()}` : '—';
+        return (
+          <View
+            key={i}
+            style={[pdfStyles.compsRow, i % 2 === 1 ? pdfStyles.compsRowAlt : null]}
+            wrap={false}
+          >
+            <Text style={pdfStyles.compsCellAddress}>{row.address || '—'}</Text>
+            <Text style={pdfStyles.compsCellCity}>{row.city || '—'}</Text>
+            <Text style={pdfStyles.compsCellPrice}>{priceTxt}</Text>
+            <Text style={pdfStyles.compsCellSpec}>{row.bedrooms || '—'}</Text>
+            <Text style={pdfStyles.compsCellSpec}>{row.bathrooms || '—'}</Text>
+            <Text style={pdfStyles.compsCellSpec}>{row.area || '—'}</Text>
+          </View>
+        );
+      })}
+    </View>
+  );
+};
+
+const PropertyPDFDocument = ({ property, comps = [], rentComps = [] }) => {
   const images = Array.isArray(property?.images)
     ? property.images.filter(Boolean)
     : [];
@@ -605,8 +691,11 @@ const PropertyPDFDocument = ({ property }) => {
           ) : null}
         </View>
 
-        {/* Additional details (condition / status / type / year etc) */}
-        <View style={pdfStyles.sectionCard}>
+        {/* Additional details (condition / status / type / year etc).
+            wrap={false} prevents the section from splitting across pages
+            mid-content. If it doesn't fit on the remaining page space,
+            react-pdf moves the entire block to the next page. */}
+        <View style={pdfStyles.sectionCard} wrap={false}>
           <Text style={pdfStyles.sectionTitle}>Property Details</Text>
           <View style={pdfStyles.detailGrid}>
             <View style={pdfStyles.detailItem}>
@@ -665,12 +754,36 @@ const PropertyPDFDocument = ({ property }) => {
 
         {/* Description */}
         {property?.description ? (
-          <View style={pdfStyles.sectionCard}>
+          <View style={pdfStyles.sectionCard} wrap={false}>
             <Text style={pdfStyles.sectionTitle}>About This Property</Text>
             <Text style={pdfStyles.descriptionText}>{property.description}</Text>
           </View>
         ) : null}
 
+        <PdfFooter />
+      </Page>
+
+      {/* ====================== COMPS PAGE — Comparable Sales + Rent ====================== */}
+      <Page size="A4" style={pdfStyles.page}>
+        <PdfHeader subtitle="Market Comparables" />
+        <View style={pdfStyles.titleBlock}>
+          <Text style={pdfStyles.titleH1}>Market Comparables</Text>
+          <Text style={pdfStyles.titleAddress}>
+            Recent sales and rentals for similar properties nearby
+          </Text>
+        </View>
+        <PdfCompsTable
+          title="Comparable Sales (COMPS)"
+          rows={comps}
+          priceLabel="Sale Price"
+          priceKey="lastSalePrice"
+        />
+        <PdfCompsTable
+          title="Regular Rent Comparables"
+          rows={rentComps}
+          priceLabel="Rent / mo"
+          priceKey="rent"
+        />
         <PdfFooter />
       </Page>
 
@@ -1207,7 +1320,29 @@ const PropertyDetailPage = () => {
 
   const handleDownloadPDF = async () => {
     setPdfDialogOpen(false);
-    const blob = await pdf(<PropertyPDFDocument property={property} />).toBlob();
+    // Pull comps + rent comps before generating the PDF so the
+    // "Market Comparables" page actually has rows. Both endpoints are
+    // Redis-cached on the backend (1 week TTL) and react-query also
+    // caches them client-side, so this is cheap on re-download.
+    let comps = [];
+    let rentComps = [];
+    try {
+      const [compsRes, rentRes] = await Promise.allSettled([
+        ApiService.getComparableSales(property._id),
+        ApiService.getRegularReport(property._id),
+      ]);
+      if (compsRes.status === 'fulfilled') comps = compsRes.value?.data || [];
+      if (rentRes.status === 'fulfilled') rentComps = rentRes.value?.data || [];
+    } catch (_) {
+      // Non-fatal — PDF still renders with empty comps tables.
+    }
+    const blob = await pdf(
+      <PropertyPDFDocument
+        property={property}
+        comps={comps}
+        rentComps={rentComps}
+      />
+    ).toBlob();
     saveAs(blob, `${property.title || 'property'}.pdf`);
   };
 
@@ -1350,6 +1485,9 @@ const PropertyDetailPage = () => {
               arv={property.arv}
               rent={property.rent}
               rehab={property.rehab}
+              status={property.status}
+              grossIncome={property.grossIncome}
+              operatingExpenses={property.operatingExpenses}
             />
           </Box>
 
@@ -1567,18 +1705,29 @@ const PropertyDetailPage = () => {
                 </Box>
               </Box>
 
-              {/* ADDITIONAL DETAILS — investor financials per client
-                  feedback: ARV / Est. Rent / Rehab Estimate / Est.
-                  Profit. Pulls real numbers from the property record;
-                  Est. Profit is computed (ARV − price − rehab) and shown
-                  with its sign so a loss (negative) is visible in red. */}
+              {/* ADDITIONAL DETAILS — investor financials. Est. Profit
+                  formula is status-aware (same as DealSummary +
+                  PropertySummaryCard + post-property PricingSection):
+                    Vacant   → ARV − Listing − Rehab
+                    Occupied → Gross Income − Operating Expenses
+                  Loss (negative) rendered in red. */}
               {(() => {
                 const priceN = Number(property.price) || 0;
                 const arvN = Number(property.arv) || 0;
                 const rentN = Number(property.rent) || 0;
                 const rehabN = Number(property.rehab) || 0;
-                const profitComputable = arvN > 0 && priceN > 0;
-                const estProfitN = profitComputable ? arvN - priceN - rehabN : 0;
+                const grossIncomeN = Number(property.grossIncome) || 0;
+                const opexN = Number(property.operatingExpenses) || 0;
+                const isOccupiedN = property.status === 'Tenant Occupied';
+                let profitComputable = false;
+                let estProfitN = 0;
+                if (isOccupiedN) {
+                  profitComputable = grossIncomeN > 0;
+                  estProfitN = profitComputable ? grossIncomeN - opexN : 0;
+                } else {
+                  profitComputable = arvN > 0 && priceN > 0;
+                  estProfitN = profitComputable ? arvN - priceN - rehabN : 0;
+                }
                 const isLossN = profitComputable && estProfitN < 0;
                 const fmt$ = (n) => (n > 0 ? `$${Math.round(n).toLocaleString()}` : '—');
                 const profitDisplay = profitComputable

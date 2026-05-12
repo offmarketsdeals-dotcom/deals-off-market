@@ -954,6 +954,48 @@ const BuyBox = () => {
             />
           </Box>
 
+          {/* SMS opt-in disclosure — REQUIRED by Twilio A2P 10DLC for
+              the Brand/Campaign approval. Text is verbatim what the
+              client confirmed needs to appear next to the SMS opt-in.
+              Do not paraphrase — Twilio reviewers check for the exact
+              consent language, STOP/HELP keywords, and the "consent is
+              not a condition of purchase" line. */}
+          <Box
+            sx={{
+              p: 1.75,
+              borderRadius: '12px',
+              bgcolor: 'rgba(182, 138, 55, 0.05)',
+              border: '1px dashed rgba(182, 138, 55, 0.35)',
+            }}
+          >
+            <Typography
+              sx={{
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
+                color: GOLD_DEEP,
+                mb: 0.75,
+              }}
+            >
+              SMS Consent
+            </Typography>
+            <Typography
+              sx={{
+                fontSize: '0.78rem',
+                color: INK_MUTED,
+                lineHeight: 1.6,
+              }}
+            >
+              By enabling SMS alerts above, I agree to receive SMS text messages
+              from Off Market Deals about off-market property deals that match my
+              Buy Box. Message frequency may vary. Message and data rates may apply.
+              Reply <strong>STOP</strong> to opt out at any time and{' '}
+              <strong>HELP</strong> for assistance. Consent is not a condition of
+              purchase.
+            </Typography>
+          </Box>
+
           {/* Frequency */}
           <Box
             sx={{

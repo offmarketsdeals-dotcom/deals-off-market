@@ -92,18 +92,29 @@ const Stat = ({ label, value, accent }) => (
   </Box>
 );
 
-const DealSummary = ({ price, arv, rent, rehab }) => {
-  // Profit = ARV − Price − Rehab (missing rehab treated as 0).
-  // Negative results are NOT hidden — they're shown as "-$X" in coral
-  // so the buyer can see the deal would lose money. Hiding the value
-  // when all inputs are filled made it look like the calculator was
-  // broken. Same logic mirrored in PropertyDetailPage.jsx (Additional
-  // Details) and PropertySummaryCard.jsx (right sidebar).
+const DealSummary = ({ price, arv, rent, rehab, status, grossIncome, operatingExpenses }) => {
+  // Estimated Profit formula depends on the deal type (matches the
+  // logic in PricingSection on the post-property flow):
+  //   Vacant   → ARV − Listing − Rehab            (flip / equity spread)
+  //   Occupied → Gross Income − Operating Expenses (annual NOI / cash flow)
+  // Same metric label, different formula. Cap Rate is also surfaced on
+  // occupied deals so the buyer sees both $ profit and % return.
   const priceN = Number(price) || 0;
   const arvN = Number(arv) || 0;
   const rehabN = Number(rehab) || 0;
-  const profitComputable = arvN > 0 && priceN > 0;
-  const profitNum = profitComputable ? arvN - priceN - rehabN : 0;
+  const grossIncomeN = Number(grossIncome) || 0;
+  const opexN = Number(operatingExpenses) || 0;
+  const isOccupied = status === 'Tenant Occupied';
+
+  let profitComputable = false;
+  let profitNum = 0;
+  if (isOccupied) {
+    profitComputable = grossIncomeN > 0;
+    profitNum = profitComputable ? grossIncomeN - opexN : 0;
+  } else {
+    profitComputable = arvN > 0 && priceN > 0;
+    profitNum = profitComputable ? arvN - priceN - rehabN : 0;
+  }
   const isLoss = profitComputable && profitNum < 0;
   const profitDisplay = profitComputable
     ? profitNum >= 0
@@ -237,8 +248,8 @@ const DealSummary = ({ price, arv, rent, rehab }) => {
           >
             {profitDisplay || '—'}
           </Typography>
-          {/* Sub-line "ARV − Price − Rehab" — desktop only. On mobile
-              we drop it: the compact row already implies the metric. */}
+          {/* Formula sub-line — desktop only. Mobile is compact so the
+              metric name implies it. Formula text adapts to deal type. */}
           <Typography
             sx={{
               display: { xs: 'none', sm: 'block' },
@@ -251,7 +262,7 @@ const DealSummary = ({ price, arv, rent, rehab }) => {
               mt: 0.25,
             }}
           >
-            ARV − Price − Rehab
+            {isOccupied ? 'Gross Income − Op Ex' : 'ARV − Price − Rehab'}
           </Typography>
         </Box>
       </Box>

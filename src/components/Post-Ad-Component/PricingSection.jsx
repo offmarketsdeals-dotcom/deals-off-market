@@ -1,5 +1,62 @@
 import React from 'react';
 import { Box, Typography, TextField, InputAdornment } from '@mui/material';
+import { Home as HomeIcon, KeyRound } from 'lucide-react';
+
+// Property Status toggle for the pricing step. Vacant → flip path
+// (ARV / Rehab → Estimated Profit). Occupied → rental path
+// (Gross Income / Op Ex → Estimated Profit). Same metric name in both,
+// different formula.
+const StatusToggleButton = ({ icon: Icon, label, sublabel, active, onClick }) => (
+  <Box
+    component="button"
+    type="button"
+    onClick={onClick}
+    sx={{
+      flex: '1 1 0',
+      minWidth: 0,
+      cursor: 'pointer',
+      textAlign: 'left',
+      px: 2,
+      py: 1.5,
+      borderRadius: '10px',
+      border: active ? '2px solid #B68A37' : '2px solid rgba(182, 138, 55, 0.2)',
+      bgcolor: active ? 'rgba(182, 138, 55, 0.12)' : '#fff',
+      transition: 'all 0.2s ease',
+      display: 'flex',
+      alignItems: 'flex-start',
+      gap: 1.25,
+      fontFamily: 'inherit',
+      '&:hover': {
+        bgcolor: active ? 'rgba(182, 138, 55, 0.16)' : 'rgba(182, 138, 55, 0.06)',
+        borderColor: active ? '#B68A37' : 'rgba(182, 138, 55, 0.4)',
+      },
+    }}
+  >
+    <Box
+      sx={{
+        width: 30,
+        height: 30,
+        borderRadius: '7px',
+        bgcolor: active ? '#7B5A1F' : 'rgba(182, 138, 55, 0.1)',
+        color: active ? '#fff' : '#7B5A1F',
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0,
+      }}
+    >
+      <Icon size={15} strokeWidth={2.2} />
+    </Box>
+    <Box sx={{ minWidth: 0 }}>
+      <Typography sx={{ fontSize: '0.88rem', fontWeight: 800, color: active ? '#7B5A1F' : '#161616', lineHeight: 1.15, mb: 0.4 }}>
+        {label}
+      </Typography>
+      <Typography sx={{ fontSize: '0.72rem', color: '#7C786E', lineHeight: 1.4 }}>
+        {sublabel}
+      </Typography>
+    </Box>
+  </Box>
+);
 
 const GOLD = '#B68A37';
 const GOLD_DEEP = '#7B5A1F';
@@ -86,38 +143,48 @@ const MetricDivider = ({ dark }) => (
 );
 
 const PricingSection = ({ form, onChange }) => {
-  // Flip metric — EST. PROFIT = ARV − (ASKING PRICE + REHAB)
   const price = Number(form.listingPrice) || 0;
   const arv = Number(form.arv) || 0;
   const rehab = Number(form.rehab) || 0;
-  const totalInvestment = price + rehab;
-  const estProfit = arv > 0 && price > 0 ? arv - totalInvestment : 0;
-  const hasProfit = estProfit > 0;
-
-  // Rental metrics — Annual Rent = Monthly Rent × 12,
-  //                  Gross Yield % = Annual Rent ÷ Asking Price × 100,
-  //                  Annual Cashflow = Annual Gross Income − Operating Expenses
-  //                  (falls back to Annual Rent − Op Ex when gross income blank)
-  const monthlyRent = Number(form.rent) || 0;
-  const annualRent = monthlyRent * 12;
-  const grossYieldPct = price > 0 && annualRent > 0 ? (annualRent / price) * 100 : 0;
-  const hasYield = grossYieldPct > 0;
-
   const annualGrossIncome = Number(form.grossIncome) || 0;
   const annualOpex = Number(form.operatingExpenses) || 0;
-  const effectiveAnnualIncome = annualGrossIncome > 0 ? annualGrossIncome : annualRent;
-  const annualCashflow =
-    effectiveAnnualIncome > 0 && annualOpex > 0
-      ? effectiveAnnualIncome - annualOpex
-      : 0;
-  const hasCashflow = annualCashflow !== 0;
-
-  const hasAnyMetric = hasProfit || hasYield || hasCashflow;
 
   const isOccupied = form.status === 'Tenant Occupied';
-  const rentLabel = isOccupied
-    ? 'Monthly Rent (Required — tenant in place)'
-    : 'Monthly Rent (Optional — auto-estimated from area average if blank)';
+
+  // Estimated Profit — the metric name is the SAME for both paths, only
+  // the formula differs:
+  //   Vacant   → ARV − Listing Price − Rehab  (flip / equity spread)
+  //   Occupied → Gross Income − Operating Expenses  (annual NOI / cash flow)
+  let estProfit = 0;
+  let profitComputable = false;
+  let profitFormulaText = '';
+  if (isOccupied) {
+    profitComputable = annualGrossIncome > 0;
+    estProfit = profitComputable ? annualGrossIncome - annualOpex : 0;
+    profitFormulaText = profitComputable
+      ? `Gross Income ${fmt$(annualGrossIncome)} − Op Ex ${fmt$(annualOpex)}`
+      : 'Annual Gross Income − Operating Expenses';
+  } else {
+    profitComputable = arv > 0 && price > 0;
+    estProfit = profitComputable ? arv - price - rehab : 0;
+    profitFormulaText = profitComputable
+      ? `ARV ${fmt$(arv)} − Asking ${fmt$(price)} − Rehab ${fmt$(rehab)}`
+      : 'ARV − Listing Price − Rehab Estimate';
+  }
+  const isLoss = profitComputable && estProfit < 0;
+  const profitDisplay = profitComputable
+    ? estProfit >= 0
+      ? `$${Math.round(estProfit).toLocaleString()}`
+      : `-$${Math.round(Math.abs(estProfit)).toLocaleString()}`
+    : '—';
+
+  // Cap Rate — only for Occupied + computable. Per client spec it shows
+  // alongside Profit in the rental case.
+  const capRateComputable = isOccupied && profitComputable && price > 0;
+  const capRatePct = capRateComputable ? (estProfit / price) * 100 : 0;
+  const isNegativeCapRate = capRateComputable && capRatePct < 0;
+
+  const hasAnyMetric = profitComputable;
 
   const dollarStart = {
     startAdornment: <InputAdornment position="start">$</InputAdornment>,
@@ -125,6 +192,42 @@ const PricingSection = ({ form, onChange }) => {
 
   return (
     <Box>
+      {/* PROPERTY STATUS TOGGLE — decides which fields seller fills and
+          which profit formula we use. */}
+      <Box sx={{ mb: 3 }}>
+        <Typography
+          sx={{
+            fontSize: '0.7rem',
+            fontWeight: 700,
+            letterSpacing: '0.14em',
+            textTransform: 'uppercase',
+            color: GOLD_DEEP,
+            mb: 1,
+          }}
+        >
+          Property Status *
+        </Typography>
+        <Typography sx={{ fontSize: '0.78rem', color: INK_MUTED, mb: 1.5, lineHeight: 1.5 }}>
+          Pick the deal type — this changes which fields we ask for and how Estimated Profit is calculated.
+        </Typography>
+        <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 1.5 }}>
+          <StatusToggleButton
+            icon={HomeIcon}
+            label="Vacant / Rehab"
+            sublabel="Flip play — profit from ARV, Listing & Rehab"
+            active={!isOccupied}
+            onClick={() => onChange('status', 'Vacant')}
+          />
+          <StatusToggleButton
+            icon={KeyRound}
+            label="Occupied (Rental)"
+            sublabel="Cash-flow play — profit from income vs expenses"
+            active={isOccupied}
+            onClick={() => onChange('status', 'Tenant Occupied')}
+          />
+        </Box>
+      </Box>
+
       {/* LISTING PRICE — primary input, full width */}
       <Box sx={{ mb: 3 }}>
         <TextField
@@ -141,80 +244,150 @@ const PricingSection = ({ form, onChange }) => {
         />
       </Box>
 
-      {/* INVESTOR METRICS — ARV / Rehab / Rent row */}
-      <Typography
-        sx={{
-          fontSize: '0.7rem',
-          fontWeight: 700,
-          letterSpacing: '0.14em',
-          textTransform: 'uppercase',
-          color: GOLD_DEEP,
-          mb: 1.25,
-        }}
-      >
-        Investor Metrics
-      </Typography>
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' },
-          gap: 2,
-          mb: 1.5,
-        }}
-      >
-        <TextField
-          label="After Repair Value (ARV)"
-          variant="outlined"
-          size="small"
-          value={form.arv || ''}
-          onChange={(e) => onChange('arv', e.target.value)}
-          placeholder="e.g. 140000"
-          InputLabelProps={{ sx: { fontSize: 13 } }}
-          InputProps={dollarStart}
-          inputProps={{ sx: { fontSize: 13 } }}
-        />
-        <TextField
-          label="Rehab Estimate"
-          variant="outlined"
-          size="small"
-          value={form.rehab || ''}
-          onChange={(e) => onChange('rehab', e.target.value)}
-          placeholder="e.g. 25000"
-          InputLabelProps={{ sx: { fontSize: 13 } }}
-          InputProps={dollarStart}
-          inputProps={{ sx: { fontSize: 13 } }}
-        />
-        <TextField
-          label={rentLabel}
-          variant="outlined"
-          size="small"
-          value={form.rent || ''}
-          onChange={(e) => onChange('rent', e.target.value)}
-          placeholder={isOccupied ? 'Actual rent — required' : 'Leave blank to auto-estimate'}
-          required={isOccupied}
-          InputLabelProps={{ sx: { fontSize: 12 } }}
-          InputProps={dollarStart}
-          inputProps={{ sx: { fontSize: 13 } }}
-          sx={{
-            ...(isOccupied && {
-              '& .MuiOutlinedInput-notchedOutline': {
-                borderColor: 'rgba(182, 138, 55, 0.45)',
-              },
-            }),
-          }}
-        />
-      </Box>
+      {/* VACANT INPUTS — ARV + Rehab (flip path) */}
+      {!isOccupied && (
+        <>
+          <Typography
+            sx={{
+              fontSize: '0.7rem',
+              fontWeight: 700,
+              letterSpacing: '0.14em',
+              textTransform: 'uppercase',
+              color: GOLD_DEEP,
+              mb: 1.25,
+            }}
+          >
+            Flip Inputs
+          </Typography>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' },
+              gap: 2,
+              mb: 1.5,
+            }}
+          >
+            <TextField
+              label="After Repair Value (ARV)"
+              variant="outlined"
+              size="small"
+              value={form.arv || ''}
+              onChange={(e) => onChange('arv', e.target.value)}
+              placeholder="e.g. 140000"
+              InputLabelProps={{ sx: { fontSize: 13 } }}
+              InputProps={dollarStart}
+              inputProps={{ sx: { fontSize: 13 } }}
+            />
+            <TextField
+              label="Rehab Estimate"
+              variant="outlined"
+              size="small"
+              value={form.rehab || ''}
+              onChange={(e) => onChange('rehab', e.target.value)}
+              placeholder="e.g. 25000"
+              InputLabelProps={{ sx: { fontSize: 13 } }}
+              InputProps={dollarStart}
+              inputProps={{ sx: { fontSize: 13 } }}
+            />
+          </Box>
+          {/* Monthly Rent — optional projection for vacant deals. Not
+              used in Profit formula here, but shown on the property
+              detail page so buyers can gauge potential rental income. */}
+          <Box sx={{ mb: 3 }}>
+            <TextField
+              label="Estimated Monthly Rent (Optional)"
+              variant="outlined"
+              size="small"
+              value={form.rent || ''}
+              onChange={(e) => onChange('rent', e.target.value)}
+              placeholder="e.g. 1200  (projected rent if rented)"
+              fullWidth
+              InputLabelProps={{ sx: { fontSize: 13 } }}
+              InputProps={dollarStart}
+              inputProps={{ sx: { fontSize: 13 } }}
+            />
+          </Box>
+        </>
+      )}
 
-      {/* LIVE DEAL METRICS — auto-computed dashboard:
-            • Estimated Profit (flip)  = ARV − (Asking + Rehab)
-            • Gross Yield % (rental)   = (Monthly Rent × 12) ÷ Asking × 100
-            • Annual Cashflow          = Annual Income − Operating Expenses
-          Each row only renders when its inputs are present, so flip-only
-          deals show profit, rental deals show yield/cashflow, hybrid
-          deals show everything. */}
+      {/* OCCUPIED INPUTS — Gross Income + Op Ex (cash-flow path) */}
+      {isOccupied && (
+        <>
+          <Typography
+            sx={{
+              fontSize: '0.7rem',
+              fontWeight: 700,
+              letterSpacing: '0.14em',
+              textTransform: 'uppercase',
+              color: GOLD_DEEP,
+              mb: 1.25,
+            }}
+          >
+            Rental Income Inputs
+          </Typography>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' },
+              gap: 2,
+              mb: 1.5,
+            }}
+          >
+            <TextField
+              label="Gross Income (annual) *"
+              variant="outlined"
+              size="small"
+              value={form.grossIncome || ''}
+              onChange={(e) => onChange('grossIncome', e.target.value)}
+              placeholder="e.g. 12000  (monthly rent × 12)"
+              required
+              InputLabelProps={{ sx: { fontSize: 13 } }}
+              InputProps={dollarStart}
+              inputProps={{ sx: { fontSize: 13 } }}
+              sx={{
+                '& .MuiOutlinedInput-notchedOutline': {
+                  borderColor: 'rgba(182, 138, 55, 0.45)',
+                },
+              }}
+            />
+            <TextField
+              label="Operating Expenses (annual)"
+              variant="outlined"
+              size="small"
+              value={form.operatingExpenses || ''}
+              onChange={(e) => onChange('operatingExpenses', e.target.value)}
+              placeholder="e.g. 1200  (taxes, insurance, repairs…)"
+              InputLabelProps={{ sx: { fontSize: 13 } }}
+              InputProps={dollarStart}
+              inputProps={{ sx: { fontSize: 13 } }}
+            />
+          </Box>
+          {/* Monthly Rent — current in-place tenant rent. Optional here
+              (profit comes from Gross Income), but still surfaced on the
+              property detail page for buyers. */}
+          <Box sx={{ mb: 3 }}>
+            <TextField
+              label="Monthly Rent (Optional — current tenant rent)"
+              variant="outlined"
+              size="small"
+              value={form.rent || ''}
+              onChange={(e) => onChange('rent', e.target.value)}
+              placeholder="e.g. 1000  (actual monthly rent from tenant)"
+              fullWidth
+              InputLabelProps={{ sx: { fontSize: 13 } }}
+              InputProps={dollarStart}
+              inputProps={{ sx: { fontSize: 13 } }}
+            />
+          </Box>
+        </>
+      )}
+
+      {/* LIVE METRICS CARD — Estimated Profit row (same label both paths,
+          different formula). For Occupied, also show Cap Rate as a bonus
+          % so the seller can see ROI alongside dollar profit. */}
       <Box
         sx={{
-          mb: 3,
+          mb: 1,
           p: { xs: 2, md: 2.25 },
           borderRadius: '12px',
           background: hasAnyMetric
@@ -229,94 +402,35 @@ const PricingSection = ({ form, onChange }) => {
             : '0 6px 18px -8px rgba(123, 90, 31, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.5)',
         }}
       >
-        {/* Profit row — flip deal */}
         <MetricRow
-          label="Estimated Profit"
-          formula={
-            arv > 0 && (price > 0 || rehab > 0)
-              ? `ARV ${fmt$(arv)} − (Asking ${fmt$(price)} + Rehab ${fmt$(rehab)})`
-              : 'ARV − (Asking Price + Rehab)'
-          }
-          value={fmt$(estProfit)}
+          label={isLoss ? 'Estimated Loss' : 'Estimated Profit'}
+          formula={profitFormulaText}
+          value={profitDisplay}
           dark={hasAnyMetric}
-          dim={!hasProfit}
+          dim={!profitComputable}
+          negative={isLoss}
         />
 
-        {/* Gross Yield row — rental deal */}
-        {hasYield && (
+        {/* Cap Rate — Occupied only, ROI as a % of asking price */}
+        {capRateComputable && (
           <>
             <MetricDivider dark={hasAnyMetric} />
             <MetricRow
-              label="Gross Yield"
-              formula={`Annual Rent ${fmt$(annualRent)} ÷ Asking ${fmt$(price)}`}
-              value={fmtPct(grossYieldPct)}
+              label="Cap Rate"
+              formula={`Profit ${fmt$(estProfit)} ÷ Asking ${fmt$(price)} × 100`}
+              value={fmtPct(capRatePct)}
               dark={hasAnyMetric}
-            />
-          </>
-        )}
-
-        {/* Annual Cashflow row — rental income vs expenses */}
-        {hasCashflow && (
-          <>
-            <MetricDivider dark={hasAnyMetric} />
-            <MetricRow
-              label="Annual Cashflow"
-              formula={
-                annualGrossIncome > 0
-                  ? `Gross Income ${fmt$(annualGrossIncome)} − Op Ex ${fmt$(annualOpex)}`
-                  : `Annual Rent ${fmt$(annualRent)} − Op Ex ${fmt$(annualOpex)}`
-              }
-              value={fmt$(annualCashflow)}
-              dark={hasAnyMetric}
-              negative={annualCashflow < 0}
+              negative={isNegativeCapRate}
             />
           </>
         )}
       </Box>
 
-      {/* OPTIONAL — Gross income / Operating expenses (for cap-rate calc) */}
-      <Typography
-        sx={{
-          fontSize: '0.7rem',
-          fontWeight: 700,
-          letterSpacing: '0.14em',
-          textTransform: 'uppercase',
-          color: GOLD_DEEP,
-          mb: 1.25,
-        }}
-      >
-        Optional Income Details
+      <Typography sx={{ fontSize: '0.72rem', color: INK_MUTED, mt: 1.5, lineHeight: 1.5 }}>
+        {isOccupied
+          ? 'Rental deal — Estimated Profit = Gross Income − Operating Expenses (annual NOI). Cap Rate shows that profit as a % of the listing price.'
+          : 'Flip / rehab deal — Estimated Profit = ARV − Listing Price − Rehab Estimate. Switch to Occupied if a tenant is in place.'}
       </Typography>
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' },
-          gap: 2,
-        }}
-      >
-        <TextField
-          label="Gross Income (Optional)"
-          variant="outlined"
-          size="small"
-          value={form.grossIncome || ''}
-          onChange={(e) => onChange('grossIncome', e.target.value)}
-          placeholder="Annual gross income"
-          InputLabelProps={{ sx: { fontSize: 13 } }}
-          InputProps={dollarStart}
-          inputProps={{ sx: { fontSize: 13 } }}
-        />
-        <TextField
-          label="Operating Expenses (Optional)"
-          variant="outlined"
-          size="small"
-          value={form.operatingExpenses || ''}
-          onChange={(e) => onChange('operatingExpenses', e.target.value)}
-          placeholder="Annual operating expenses"
-          InputLabelProps={{ sx: { fontSize: 13 } }}
-          InputProps={dollarStart}
-          inputProps={{ sx: { fontSize: 13 } }}
-        />
-      </Box>
     </Box>
   );
 };
