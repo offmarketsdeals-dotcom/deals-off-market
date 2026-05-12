@@ -137,6 +137,16 @@ const SubscribeSection = () => {
       setOpenSnackbar(true);
       return;
     }
+    // SMS consent is required to proceed per client direction. Block
+    // submission until the user explicitly ticks the disclosure box.
+    if (!smsConsent) {
+      setMessage({
+        type: 'error',
+        text: 'Please agree to the SMS terms below to continue.',
+      });
+      setOpenSnackbar(true);
+      return;
+    }
     setLoading(true);
     setMessage(null);
     try {
@@ -353,21 +363,26 @@ const SubscribeSection = () => {
                 />
               </Box>
 
-              {/* SMS opt-in disclosure — REQUIRED by Twilio A2P 10DLC.
-                  The exact language below was provided by the client and
-                  must not be paraphrased; Twilio reviewers check for the
-                  STOP/HELP keywords and the "not a condition of purchase"
-                  line. Checkbox defaults to unchecked — explicit opt-in. */}
+              {/* SMS opt-in disclosure — Twilio A2P 10DLC language.
+                  Per client direction this checkbox is REQUIRED to
+                  submit — the submit handler refuses to proceed unless
+                  smsConsent is true, and the button is disabled until
+                  then so the requirement is visible up-front. */}
               <Box
                 sx={{
                   mb: 3,
                   p: 2,
                   borderRadius: '10px',
-                  bgcolor: 'rgba(239, 213, 138, 0.04)',
-                  border: '1px dashed rgba(201, 161, 78, 0.4)',
+                  bgcolor: smsConsent
+                    ? 'rgba(217, 180, 95, 0.08)'
+                    : 'rgba(239, 213, 138, 0.04)',
+                  border: smsConsent
+                    ? '1px solid rgba(217, 180, 95, 0.55)'
+                    : '1px dashed rgba(201, 161, 78, 0.4)',
                   display: 'flex',
                   alignItems: 'flex-start',
                   gap: 1.25,
+                  transition: 'all 0.2s ease',
                 }}
               >
                 <Checkbox
@@ -391,6 +406,12 @@ const SubscribeSection = () => {
                     flex: 1,
                   }}
                 >
+                  <Box
+                    component="span"
+                    sx={{ color: GOLD_HIGHLIGHT, fontWeight: 700, mr: 0.4 }}
+                  >
+                    *
+                  </Box>
                   I agree to receive SMS text messages from Off Market Deals
                   about off-market property deals that match my Buy Box. Message
                   frequency may vary. Message and data rates may apply. Reply{' '}
@@ -404,7 +425,7 @@ const SubscribeSection = () => {
               <Button
                 type="submit"
                 fullWidth
-                disabled={loading}
+                disabled={loading || !smsConsent}
                 endIcon={<ArrowRight size={18} strokeWidth={2.2} />}
                 sx={{
                   position: 'relative',
