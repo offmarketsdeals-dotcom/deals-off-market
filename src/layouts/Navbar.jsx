@@ -428,9 +428,12 @@ const Navbar = () => {
                         '&:hover': { color: GOLD_DEEP },
                       }}
                     >
-                      Sign In
+                      Log In
                     </Box>
-                    <GoldCTA to="/signup">Join VIP</GoldCTA>
+                    {/* Primary CTA — "Sign Up" reads as a clear free-account
+                        action. Prior copy "Join VIP" confused guests into
+                        thinking signup was a paid upgrade. */}
+                    <GoldCTA to="/signup">Sign Up</GoldCTA>
                   </Stack>
                 </Fade>
               ) : (
@@ -876,7 +879,7 @@ const Navbar = () => {
                     navigate('/signup');
                   }}
                 >
-                  Join VIP
+                  Sign Up
                 </GoldCTA>
                 <Button
                   fullWidth
@@ -901,7 +904,7 @@ const Navbar = () => {
                     },
                   }}
                 >
-                  Sign In
+                  Log In
                 </Button>
               </Stack>
             ) : (
