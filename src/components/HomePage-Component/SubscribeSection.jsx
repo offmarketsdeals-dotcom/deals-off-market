@@ -88,9 +88,11 @@ const SubscribeSection = () => {
     email: '',
     phone: '',
   });
-  // Twilio A2P 10DLC requires explicit SMS opt-in consent. Default off
-  // — submitting the form without this still creates the account (user
-  // gets email alerts), just no SMS until they enable it later.
+  // Twilio Toll-Free Verification requires SMS consent to be OPTIONAL and
+  // never pre-checked — only users who explicitly tick this box may receive
+  // SMS. Default off; submitting without it still creates the account (email
+  // alerts only). The consent state is forwarded to the backend so SMS stays
+  // off for anyone who didn't opt in.
   const [smsConsent, setSmsConsent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState(null);
@@ -137,16 +139,9 @@ const SubscribeSection = () => {
       setOpenSnackbar(true);
       return;
     }
-    // SMS consent is required to proceed per client direction. Block
-    // submission until the user explicitly ticks the disclosure box.
-    if (!smsConsent) {
-      setMessage({
-        type: 'error',
-        text: 'Please agree to the SMS terms below to continue.',
-      });
-      setOpenSnackbar(true);
-      return;
-    }
+    // SMS consent is OPTIONAL — do not block submission on it. Whatever the
+    // user chose is passed through to the backend (smsConsent), which only
+    // enables SMS for those who explicitly opted in.
     setLoading(true);
     setMessage(null);
     try {
@@ -363,11 +358,11 @@ const SubscribeSection = () => {
                 />
               </Box>
 
-              {/* SMS opt-in disclosure — Twilio A2P 10DLC language.
-                  Per client direction this checkbox is REQUIRED to
-                  submit — the submit handler refuses to proceed unless
-                  smsConsent is true, and the button is disabled until
-                  then so the requirement is visible up-front. */}
+              {/* SMS opt-in disclosure — Twilio Toll-Free Verification
+                  language. This checkbox is OPTIONAL and starts unchecked.
+                  The form submits regardless of its state; only users who
+                  explicitly tick it have smsConsent=true sent to the backend
+                  and thus receive SMS. */}
               <Box
                 sx={{
                   mb: 3,
@@ -406,12 +401,6 @@ const SubscribeSection = () => {
                     flex: 1,
                   }}
                 >
-                  <Box
-                    component="span"
-                    sx={{ color: GOLD_HIGHLIGHT, fontWeight: 700, mr: 0.4 }}
-                  >
-                    *
-                  </Box>
                   I agree to receive SMS text messages from Off Market Deals
                   about off-market property deals that match my Buy Box. Message
                   frequency may vary. Message and data rates may apply. Reply{' '}
@@ -425,7 +414,7 @@ const SubscribeSection = () => {
               <Button
                 type="submit"
                 fullWidth
-                disabled={loading || !smsConsent}
+                disabled={loading}
                 endIcon={<ArrowRight size={18} strokeWidth={2.2} />}
                 sx={{
                   position: 'relative',
