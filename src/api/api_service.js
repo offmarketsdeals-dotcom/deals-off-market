@@ -89,6 +89,14 @@ class ApiService {
         return response;
     }
 
+    // Public, shareable Buy Box submit — for guests. Sends the buy box
+    // criteria plus name/email/phone; backend auto-creates the account,
+    // emails login details, saves the buy box, and returns a JWT.
+    async savePublicBuyBox(payload) {
+        const response = await this.client.post('/property/buybox/public', payload);
+        return response;
+    }
+
     /**
      * Fetch a single property by ID
      * @param {string} id

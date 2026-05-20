@@ -10,10 +10,15 @@ import {
   Collapse,
   Switch,
   Stack,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
 } from '@mui/material';
 import { useJsApiLoader, Autocomplete } from '@react-google-maps/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom';
 import {
   MapPin,
   Search,
@@ -179,9 +184,25 @@ const formatLocation = (location) => {
   return 'Unknown location';
 };
 
-const BuyBox = () => {
+const BuyBox = ({ publicMode = false }) => {
   const queryClient = useQueryClient();
-  const { user } = useApp();
+  const { user, dispatch } = useApp();
+  const navigate = useNavigate();
+
+  // After a successful save we show a brief thank-you screen, then send the
+  // user to the deals page (per client direction).
+  const [saved, setSaved] = useState(false);
+
+  // Public (guest) mode: the shareable Buy Box link. Guest fills the form,
+  // then we collect name/email/phone in a dialog and auto-register them.
+  const [contactOpen, setContactOpen] = useState(false);
+  const [contact, setContact] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+  });
+  const [publicSubmitting, setPublicSubmitting] = useState(false);
 
   // Core state
   const [locations, setLocations] = useState([]);
@@ -223,13 +244,18 @@ const BuyBox = () => {
     queryKey: ['my-buy-box'],
     queryFn: () => ApiService.getMyBoxBuy(),
     retry: false,
+    // Guests (public link) aren't authenticated — don't hit the protected
+    // endpoint; they start with an empty form.
+    enabled: !publicMode,
   });
 
   const saveBuyBoxMutation = useMutation({
     mutationFn: (payload) => ApiService.saveMyBoxBuy(payload),
     onSuccess: () => {
-      toast.success('Your Buy Box is live — deals will land in your inbox.');
       queryClient.invalidateQueries(['my-buy-box']);
+      // Show the thank-you screen, then take the user to the deals page.
+      setSaved(true);
+      setTimeout(() => navigate('/search'), 2200);
     },
     onError: (error) => {
       toast.error(error?.message || 'Failed to save Buy Box');
@@ -310,7 +336,7 @@ const BuyBox = () => {
     }));
   };
 
-  const handleSave = async () => {
+  const buildBuyboxPayload = () => {
     const payload = {
       locations,
       minPrice: filters.minPrice ? parseInt(filters.minPrice) : undefined,
@@ -336,14 +362,129 @@ const BuyBox = () => {
     Object.keys(payload).forEach((k) => {
       if (payload[k] === undefined) delete payload[k];
     });
+    return payload;
+  };
+
+  const handleSave = async () => {
+    // Public link + guest: collect contact details first, then register.
+    if (publicMode) {
+      setContactOpen(true);
+      return;
+    }
     try {
-      await saveBuyBoxMutation.mutateAsync(payload);
+      await saveBuyBoxMutation.mutateAsync(buildBuyboxPayload());
     } catch (err) {
       console.error('Save error:', err);
     }
   };
 
-  if (isLoadingBuyBox) {
+  // Guest submit: send buy box + contact details → backend auto-creates the
+  // account, emails login details, saves the buy box, returns a JWT so we
+  // log them straight in. Then the same thank-you → deals flow.
+  const handlePublicSubmit = async () => {
+    if (!contact.firstName || !contact.email || !contact.phone) {
+      toast.error('Please add your name, email and phone.');
+      return;
+    }
+    setPublicSubmitting(true);
+    try {
+      const res = await ApiService.savePublicBuyBox({
+        buybox: buildBuyboxPayload(),
+        firstName: contact.firstName,
+        lastName: contact.lastName,
+        email: contact.email,
+        phone: contact.phone,
+      });
+      if (res?.data?.token) {
+        ApiService.client.setAuthToken(res.data.token);
+      }
+      if (res?.data?.user) {
+        dispatch({ type: 'SET_USER', payload: res.data.user });
+      }
+      setContactOpen(false);
+      setSaved(true);
+      setTimeout(() => navigate('/search'), 2500);
+    } catch (err) {
+      const text =
+        err?.statusCode === 409
+          ? "You're already a member — please log in."
+          : err?.message || 'Submission failed. Please try again.';
+      toast.error(text);
+    } finally {
+      setPublicSubmitting(false);
+    }
+  };
+
+  if (saved) {
+    return (
+      <Box
+        sx={{
+          minHeight: '70vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          px: 2,
+          bgcolor: PAGE_BG,
+        }}
+      >
+        <Box
+          sx={{
+            textAlign: 'center',
+            maxWidth: 480,
+            width: '100%',
+            p: { xs: 4, md: 5 },
+            borderRadius: '20px',
+            bgcolor: '#fff',
+            border: '1px solid rgba(182, 138, 55, 0.25)',
+            boxShadow: '0 30px 60px -25px rgba(20, 18, 10, 0.28)',
+          }}
+        >
+          <Box
+            sx={{
+              width: 72,
+              height: 72,
+              mx: 'auto',
+              mb: 2.5,
+              borderRadius: '50%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              background: `linear-gradient(135deg, ${GREEN_DEEP} 0%, #13662F 100%)`,
+              boxShadow: '0 10px 24px -8px rgba(10, 62, 28, 0.5)',
+            }}
+          >
+            <CheckCircle2 size={38} strokeWidth={2.2} color={GOLD_HIGHLIGHT} />
+          </Box>
+          <Typography
+            sx={{
+              fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
+              fontWeight: 800,
+              fontSize: { xs: '1.5rem', md: '1.8rem' },
+              color: INK_HEADING,
+              mb: 1,
+            }}
+          >
+            Thank you! Your Buy Box is set.
+          </Typography>
+          <Typography sx={{ fontSize: '0.98rem', color: INK_MUTED, lineHeight: 1.6, mb: 3 }}>
+            We'll match off-market deals to your criteria and send them your way.
+            Taking you to the deals now…
+          </Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
+            <CircularProgress size={18} thickness={5} sx={{ color: GOLD }} />
+            <Button
+              onClick={() => navigate('/search')}
+              sx={{ textTransform: 'none', fontWeight: 700, color: GOLD_DEEP }}
+            >
+              Go to deals now
+            </Button>
+          </Box>
+        </Box>
+      </Box>
+    );
+  }
+
+  if (!publicMode && isLoadingBuyBox) {
     return (
       <Box
         sx={{
@@ -1056,7 +1197,7 @@ const BuyBox = () => {
         <Button
           fullWidth
           onClick={handleSave}
-          disabled={saveBuyBoxMutation.isPending}
+          disabled={saveBuyBoxMutation.isPending || publicSubmitting}
           endIcon={<ArrowRight size={18} strokeWidth={2.2} />}
           sx={{
             position: 'relative',
@@ -1093,7 +1234,7 @@ const BuyBox = () => {
             '&.Mui-disabled': { opacity: 0.7, color: '#1B1408' },
           }}
         >
-          {saveBuyBoxMutation.isPending ? 'Saving...' : 'Get My Deals Now'}
+          {saveBuyBoxMutation.isPending || publicSubmitting ? 'Saving...' : 'Get My Deals Now'}
         </Button>
 
         <Stack
@@ -1119,6 +1260,89 @@ const BuyBox = () => {
           </Box>
         </Stack>
       </Box>
+
+      {/* Public link (guest): collect contact details, then auto-register */}
+      <Dialog
+        open={contactOpen}
+        onClose={() => !publicSubmitting && setContactOpen(false)}
+        fullWidth
+        maxWidth="xs"
+        PaperProps={{ sx: { borderRadius: '16px', p: 1 } }}
+      >
+        <DialogTitle
+          sx={{
+            fontFamily: '"Sora", "Inter", sans-serif',
+            fontWeight: 800,
+            color: INK_HEADING,
+            pb: 0.5,
+          }}
+        >
+          Almost there — where should we send your deals?
+        </DialogTitle>
+        <DialogContent>
+          <Typography sx={{ fontSize: '0.85rem', color: INK_MUTED, mb: 2 }}>
+            We'll create your account and email your login details.
+          </Typography>
+          <Stack spacing={1.75}>
+            <Box sx={{ display: 'flex', gap: 1.5 }}>
+              <TextField
+                label="First name"
+                fullWidth
+                size="small"
+                value={contact.firstName}
+                onChange={(e) => setContact((c) => ({ ...c, firstName: e.target.value }))}
+              />
+              <TextField
+                label="Last name"
+                fullWidth
+                size="small"
+                value={contact.lastName}
+                onChange={(e) => setContact((c) => ({ ...c, lastName: e.target.value }))}
+              />
+            </Box>
+            <TextField
+              label="Email"
+              type="email"
+              fullWidth
+              size="small"
+              value={contact.email}
+              onChange={(e) => setContact((c) => ({ ...c, email: e.target.value }))}
+            />
+            <TextField
+              label="Phone"
+              type="tel"
+              fullWidth
+              size="small"
+              value={contact.phone}
+              onChange={(e) => setContact((c) => ({ ...c, phone: e.target.value }))}
+            />
+          </Stack>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button
+            onClick={() => setContactOpen(false)}
+            disabled={publicSubmitting}
+            sx={{ textTransform: 'none', color: INK_MUTED }}
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={handlePublicSubmit}
+            disabled={publicSubmitting}
+            variant="contained"
+            sx={{
+              textTransform: 'none',
+              fontWeight: 700,
+              color: '#1B1408',
+              background: goldButtonShine,
+              '&:hover': { background: goldButtonShine },
+              '&.Mui-disabled': { opacity: 0.7, color: '#1B1408' },
+            }}
+          >
+            {publicSubmitting ? 'Submitting…' : 'Create my account & save'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 };

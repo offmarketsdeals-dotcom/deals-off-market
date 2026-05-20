@@ -28,6 +28,7 @@ import dashboardLoader from "./loaders/dashboard.loader.js";
 import Contact from '../pages/Contact';
 import SellMyHouseOhio from '../pages/SellMyHouseOhio';
 import BuyBox from '../pages/SellerPage/MyBuyBox.jsx';
+import PublicBuyBox from '../pages/SellerPage/PublicBuyBox.jsx';
 import MyBuyers from '../pages/SellerPage/MyBuyers.jsx';
 import Subscription from '../pages/SellerPage/Subscription.jsx';
 import LandingLead from '../pages/LandingLead.jsx';
@@ -46,6 +47,10 @@ const generateRoutes = (isAuthenticated, user) => createBrowserRouter([
       {path: 'terms-of-use', element: <TermsOfUse />},
       {path: 'contact', element: <Contact />},
       {path: 'our-services', element: <OurServices />},
+      // Public, shareable Buy Box link (sent to buyers). Guests can fill it
+      // and get auto-registered; logged-in users are redirected to their
+      // dashboard Buy Box.
+      {path: 'buy-box', element: <PublicBuyBox />},
     ],
   },
   //Authentication Stack
