@@ -139,6 +139,11 @@ const SubscribeSection = () => {
       setOpenSnackbar(true);
       return;
     }
+    if ((form.phone || '').replace(/\D/g, '').length < 10) {
+      setMessage({ type: 'error', text: 'Please enter a valid phone number.' });
+      setOpenSnackbar(true);
+      return;
+    }
     // SMS consent is OPTIONAL — do not block submission on it. Whatever the
     // user chose is passed through to the backend (smsConsent), which only
     // enables SMS for those who explicitly opted in.
@@ -162,9 +167,10 @@ const SubscribeSection = () => {
       setTimeout(goToBuyBox, 250);
     } catch (err) {
       const text =
-        err?.statusCode === 409
+        err?.message ||
+        (err?.statusCode === 409
           ? "You're already a member — sign in instead."
-          : err?.message || 'Submission failed. Please try again.';
+          : 'Submission failed. Please try again.');
       setMessage({ type: 'error', text });
       setOpenSnackbar(true);
     } finally {

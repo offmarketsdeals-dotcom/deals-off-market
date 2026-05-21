@@ -122,6 +122,10 @@ const Signup = () => {
       toast.error('Please fill all the fields');
       return;
     }
+    if ((formData.phone || '').replace(/\D/g, '').length < 10) {
+      toast.error('Please enter a valid phone number.');
+      return;
+    }
     setLoading(true);
     try {
       const response = await api_service.leadSignup(formData);

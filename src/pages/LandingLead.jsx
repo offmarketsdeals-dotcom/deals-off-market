@@ -25,6 +25,10 @@ const LandingLead = () => {
     e.preventDefault();
     setError('');
     setSuccess('');
+    if ((form.phone || '').replace(/\D/g, '').length < 10) {
+      setError('Please enter a valid phone number.');
+      return;
+    }
     setLoading(true);
     try {
       const result = await ApiService.leadSignup({...form, name: form.fullName});

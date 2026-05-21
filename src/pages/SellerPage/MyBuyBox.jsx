@@ -386,6 +386,10 @@ const BuyBox = ({ publicMode = false }) => {
       toast.error('Please add your name, email and phone.');
       return;
     }
+    if ((contact.phone || '').replace(/\D/g, '').length < 10) {
+      toast.error('Please enter a valid phone number.');
+      return;
+    }
     setPublicSubmitting(true);
     try {
       const res = await ApiService.savePublicBuyBox({
@@ -406,9 +410,10 @@ const BuyBox = ({ publicMode = false }) => {
       setTimeout(() => navigate('/search'), 2500);
     } catch (err) {
       const text =
-        err?.statusCode === 409
+        err?.message ||
+        (err?.statusCode === 409
           ? "You're already a member — please log in."
-          : err?.message || 'Submission failed. Please try again.';
+          : 'Submission failed. Please try again.');
       toast.error(text);
     } finally {
       setPublicSubmitting(false);
