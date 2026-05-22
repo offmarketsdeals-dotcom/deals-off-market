@@ -407,9 +407,10 @@ const SubscribeSection = () => {
                     flex: 1,
                   }}
                 >
-                  I agree to receive SMS text messages from Off Market Deals
-                  about off-market property deals that match my Buy Box. Message
-                  frequency may vary. Message and data rates may apply. Reply{' '}
+                  I agree to receive SMS text messages from Deals Off Market
+                  related to my account activity and saved Buy Box property
+                  preferences. Message frequency may vary. Message and data
+                  rates may apply. Reply{' '}
                   <Box component="strong" sx={{ color: GOLD_HIGHLIGHT }}>STOP</Box>{' '}
                   to opt out at any time and{' '}
                   <Box component="strong" sx={{ color: GOLD_HIGHLIGHT }}>HELP</Box>{' '}

@@ -25,19 +25,34 @@ const Home = () => {
   const subscribeSectionRef = useRef(null);
 
   useEffect(() => {
-    if (
-      location.state?.scrollTo === 'subscribe-section' &&
-      subscribeSectionRef.current
-    ) {
+    const scrollToSubscribe = () => {
+      const target =
+        subscribeSectionRef.current || document.getElementById('subscribe');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+
+    // Internal navigation (e.g. navbar button passes router state).
+    if (location.state?.scrollTo === 'subscribe-section') {
       window.history.replaceState({}, document.title);
-      requestAnimationFrame(() => {
-        subscribeSectionRef.current.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start',
-        });
-      });
+      requestAnimationFrame(scrollToSubscribe);
+      return;
     }
-  }, [location.state]);
+
+    // External / shareable deep link — this is the URL handed to ActiveTrail:
+    //   https://dealsoffmarket.com/#subscribe
+    // Opening it lands on the home page and scrolls down to the SMS opt-in
+    // section. We fire twice (300ms + 900ms) so the scroll still lands
+    // correctly after the image-heavy sections above finish laying out.
+    if (location.hash === '#subscribe') {
+      const timers = [
+        setTimeout(scrollToSubscribe, 300),
+        setTimeout(scrollToSubscribe, 900),
+      ];
+      return () => timers.forEach(clearTimeout);
+    }
+  }, [location.state, location.hash]);
 
   return (
     <Box
