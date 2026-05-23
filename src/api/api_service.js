@@ -53,10 +53,15 @@ class ApiService {
      * @param {string} params.status - 'sold' for sold properties, undefined for active properties
      * @returns {Promise}
      */
-    async getMyProperties({ page = 1, limit = 10, status } = {}) {
+    async getMyProperties({ page = 1, limit = 10, status, q } = {}) {
         let url = `/property/my?page=${page}&limit=${limit}`;
         if (status) {
             url += `&status=${status}`;
+        }
+        // Forward the search term so the backend can filter by title/address.
+        // (Previously dropped here, so the search box did nothing.)
+        if (q && q.trim()) {
+            url += `&q=${encodeURIComponent(q.trim())}`;
         }
         const response = await this.client.get(url);
         return response;
@@ -402,6 +407,29 @@ async contactUsForm(payload) {
     }
     async importBuyers(buyers) {
         const response = await this.client.post('/buyer/import', { buyers });
+        return response;
+    }
+
+    // ---------- Exposure Reports (M2) ----------
+    // All-time per-property stat tiles for the "My Properties" list.
+    async getExposureSummary() {
+        const response = await this.client.get('/property/exposure/summary');
+        return response;
+    }
+    // Full marketing/engagement report for one property.
+    // range: '7d' | '30d' | '90d' | 'all'
+    async getPropertyExposure(propertyId, range = '30d') {
+        const response = await this.client.get(`/property/exposure/${propertyId}?range=${range}`);
+        return response;
+    }
+    // Fire-and-forget buyer-activity tracking from the public property page.
+    // Never throws — tracking must not interrupt the buyer's experience.
+    async trackPropertyEvent(payload) {
+        try { await this.client.post('/property/track', payload); } catch (_) { /* ignore */ }
+    }
+    // Premium "Send to Matched Buyers" — emails the property to matching buyers only.
+    async sendToMatchedBuyers(propertyId) {
+        const response = await this.client.post(`/property/${propertyId}/send-to-buyers`);
         return response;
     }
 

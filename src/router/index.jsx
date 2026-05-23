@@ -31,7 +31,10 @@ import BuyBox from '../pages/SellerPage/MyBuyBox.jsx';
 import PublicBuyBox from '../pages/SellerPage/PublicBuyBox.jsx';
 import MyBuyers from '../pages/SellerPage/MyBuyers.jsx';
 import Subscription from '../pages/SellerPage/Subscription.jsx';
+import ExposureReport from '../pages/SellerPage/ExposureReport.jsx';
 import LandingLead from '../pages/LandingLead.jsx';
+import CardPreview from '../pages/__CardPreview.jsx'; // TEMP preview — remove later
+import ReportPreview from '../pages/__ReportPreview.jsx'; // TEMP preview — remove later
 
 const generateRoutes = (isAuthenticated, user) => createBrowserRouter([
   //Home Stack
@@ -74,6 +77,7 @@ const generateRoutes = (isAuthenticated, user) => createBrowserRouter([
       {index: true, element: <SellerDashboard />},
       {path: 'inbox', element: <Inbox />},
       {path: 'properties', element: <MyProperties />},
+      {path: 'properties/:propertyId/report', element: <ExposureReport />},
       {path: 'profile', element: <MyProfile />},
   
       {path: 'notifications', element: <Notifications />},
@@ -97,6 +101,9 @@ const generateRoutes = (isAuthenticated, user) => createBrowserRouter([
     path: '/exclusive-deals',
     element: <LandingLead />,
   },
+  // TEMP card preview (public, no auth) — remove with __CardPreview.jsx
+  {path: '/__preview', element: <CardPreview />},
+  {path: '/__report-preview', element: <ReportPreview />},
   //Utils
   {path: "*", element: <NotFound />},
 ]);

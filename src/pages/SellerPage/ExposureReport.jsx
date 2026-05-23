@@ -1,0 +1,488 @@
+import React, { useMemo, useState } from 'react';
+import { Box, Typography, Button, CircularProgress, Avatar } from '@mui/material';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import {
+  Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, ArcElement, Tooltip, Filler, Legend,
+} from 'chart.js';
+import { Line, Doughnut } from 'react-chartjs-2';
+import {
+  Eye, Send, MailOpen, MousePointerClick, Users, MessageSquare, Flame, TrendingUp, TrendingDown,
+  ArrowLeft, Download, Activity as ActivityIcon, LineChart as LineChartIcon, PieChart as PieChartIcon,
+  Megaphone, Lightbulb, Repeat, UserCheck, MapPin, Clock, Image as ImageIcon, FileSignature, CalendarClock, Sparkles, Loader,
+  Map as MapIcon, Grid3x3, Lock,
+} from 'lucide-react';
+import toast from 'react-hot-toast';
+import ApiService from '../../api/api_service';
+import { SemiGauge } from '../../components/SellerPage-Component/InterestGauge';
+import ExposureReportPDF from '../../components/SellerPage-Component/ExposureReportPDF';
+import { pdf } from '@react-pdf/renderer';
+
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, ArcElement, Tooltip, Filler, Legend);
+
+const PAGE_BG = '#F7F3E9';
+const INK = '#161616';
+const INK_BODY = '#3A3A3A';
+const INK_MUTED = '#7C786E';
+const GOLD_HIGHLIGHT = '#EFD58A';
+const GOLD_BASE = '#B68A37';
+const GOLD_DEEP = '#7B5A1F';
+const GREEN = '#2E9E5B';
+const RED = '#C0392B';
+const CARD_BORDER = '1px solid rgba(182,138,55,0.16)';
+const CARD_SHADOW = '0 2px 4px rgba(20,18,10,0.04), 0 14px 30px -22px rgba(123,90,31,0.32)';
+const formGradient = 'linear-gradient(155deg, #2A2B2D 0%, #18191A 55%, #0B0C0D 100%)';
+const goldText = 'linear-gradient(135deg, #F6E4A8 0%, #D9B45F 45%, #B68A37 100%)';
+const goldButtonShine = 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)';
+
+const DONUT_COLORS = ['#B68A37', '#E0BE6C', '#7FA876', '#C77D3A', '#5B8DB8', '#9A6FB0', '#9A8050'];
+const RANGES = [{ key: '7d', label: '7D' }, { key: '30d', label: '30D' }, { key: '90d', label: '90D' }, { key: 'all', label: 'All' }];
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const BADGE_TONES = {
+  red: { bg: 'rgba(216,76,58,0.12)', fg: '#C0392B', bd: 'rgba(216,76,58,0.35)' },
+  green: { bg: 'rgba(46,158,91,0.12)', fg: '#2E7D49', bd: 'rgba(46,158,91,0.35)' },
+  purple: { bg: 'rgba(154,111,176,0.14)', fg: '#7E57C2', bd: 'rgba(154,111,176,0.4)' },
+  gold: { bg: 'rgba(217,180,95,0.18)', fg: GOLD_DEEP, bd: 'rgba(182,138,55,0.4)' },
+};
+
+const fmt = (n) => (n ?? 0).toLocaleString('en-US');
+const shortDate = (iso) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const secToMS = (s) => (!s ? '0s' : s >= 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${s}s`);
+const timeAgo = (t) => {
+  if (!t) return '';
+  const mins = Math.floor((Date.now() - new Date(t).getTime()) / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  return `${Math.floor(hrs / 24)}d ago`;
+};
+
+// ---- reusable ----
+const Panel = ({ title, icon: Icon, action, children, sx }) => (
+  <Box sx={{ bgcolor: '#fff', borderRadius: '16px', border: CARD_BORDER, boxShadow: CARD_SHADOW, p: { xs: 2, md: 2.5 }, display: 'flex', flexDirection: 'column', ...sx }}>
+    {title && (
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          {Icon && <Box sx={{ width: 28, height: 28, borderRadius: '8px', display: 'grid', placeItems: 'center', bgcolor: 'rgba(217,180,95,0.16)', color: GOLD_DEEP }}><Icon size={15} strokeWidth={2.2} /></Box>}
+          <Typography sx={{ fontWeight: 800, fontSize: '0.98rem', color: INK }}>{title}</Typography>
+        </Box>
+        {action}
+      </Box>
+    )}
+    {children}
+  </Box>
+);
+
+const Collecting = ({ title = 'Collecting buyer activity…', note, icon: Ic = Loader }) => (
+  <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', py: 4, minHeight: 150 }}>
+    <Box sx={{ width: 48, height: 48, borderRadius: '50%', display: 'grid', placeItems: 'center', mb: 1.5, bgcolor: 'rgba(182,138,55,0.1)', color: GOLD_DEEP, animation: 'pulse 1.8s ease-in-out infinite', '@keyframes pulse': { '0%,100%': { opacity: 0.45 }, '50%': { opacity: 1 } } }}>
+      <Ic size={22} />
+    </Box>
+    <Typography sx={{ fontSize: '0.88rem', fontWeight: 800, color: INK, mb: 0.5 }}>{title}</Typography>
+    <Typography sx={{ fontSize: '0.78rem', color: INK_MUTED, maxWidth: 300, lineHeight: 1.5 }}>{note}</Typography>
+  </Box>
+);
+
+const Delta = ({ value, light }) => {
+  if (value === null || value === undefined) return null;
+  const up = value >= 0;
+  const upC = light ? '#86C98A' : GREEN;
+  const dnC = light ? '#E68A7A' : RED;
+  return (
+    <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.25, color: up ? upC : dnC, fontSize: '0.7rem', fontWeight: 800 }}>
+      {up ? <TrendingUp size={12} /> : <TrendingDown size={12} />}{up ? '+' : ''}{value}%
+    </Box>
+  );
+};
+
+// KPI tile (light hero)
+const HeroKpi = ({ icon: Icon, value, suffix = '', label, delta, level, sub }) => (
+  <Box sx={{ p: 1.25, borderRadius: '12px', bgcolor: '#FBFAF7', border: '1px solid rgba(0,0,0,0.06)' }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 0.6 }}>
+      <Box sx={{ width: 28, height: 28, borderRadius: '8px', display: 'grid', placeItems: 'center', bgcolor: 'rgba(217,180,95,0.16)', color: GOLD_DEEP }}>
+        <Icon size={14} strokeWidth={2.1} />
+      </Box>
+      <Delta value={delta} />
+    </Box>
+    <Typography sx={{ fontWeight: 800, fontSize: '1.45rem', lineHeight: 1, color: INK }}>
+      {fmt(value)}{suffix}{level ? <Box component="span" sx={{ fontSize: '0.7rem', ml: 0.5, color: INK_MUTED }}>{level}</Box> : null}
+    </Typography>
+    <Typography sx={{ fontSize: '0.66rem', color: INK_MUTED, fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase', mt: 0.4 }}>{label}</Typography>
+    {sub && <Typography sx={{ fontSize: '0.62rem', color: INK_MUTED, mt: 0.1 }}>{sub}</Typography>}
+  </Box>
+);
+
+const QualityTile = ({ icon: Icon, value, label, color, soft }) => (
+  <Box sx={{ p: 1.25, borderRadius: '12px', border: '1px solid rgba(0,0,0,0.06)', bgcolor: '#FBFAF7', textAlign: 'center' }}>
+    <Box sx={{ width: 30, height: 30, mx: 'auto', mb: 0.6, borderRadius: '9px', display: 'grid', placeItems: 'center', bgcolor: soft, color }}><Icon size={16} strokeWidth={2.2} /></Box>
+    <Typography sx={{ fontWeight: 800, fontSize: '1.2rem', color: INK, lineHeight: 1 }}>{value}</Typography>
+    <Typography sx={{ fontSize: '0.64rem', color: INK_MUTED, fontWeight: 600, mt: 0.3 }}>{label}</Typography>
+  </Box>
+);
+
+const ACTIVITY_ICON = {
+  property_view: Eye, photo_click: ImageIcon, offer_button_click: FileSignature,
+  showing_request: CalendarClock, message_sent: MessageSquare, open: MailOpen, click: MousePointerClick, message: MessageSquare,
+};
+
+// Locked preview shown to non-subscribed sellers — teases the report behind
+// a blur with an upgrade CTA.
+const LockedReport = ({ property, onBack, onUpgrade }) => {
+  const img = property?.images?.[property?.mainPhotoIndex || 0] || property?.images?.[0] || '';
+  const addr = property?.location?.address || {};
+  const addrLine = [addr.city, addr.state, addr.zipCode].filter(Boolean).join(', ');
+  return (
+    <Box sx={{ bgcolor: PAGE_BG, minHeight: '100%', p: { xs: 1.5, md: 2.5 } }}>
+      <Button startIcon={<ArrowLeft size={16} />} onClick={onBack} sx={{ textTransform: 'none', color: GOLD_DEEP, fontWeight: 700, fontSize: '0.85rem', mb: 1.5 }}>My Properties</Button>
+      <Box sx={{ position: 'relative', borderRadius: '20px', overflow: 'hidden', border: CARD_BORDER, bgcolor: '#fff', minHeight: 460 }}>
+        {/* blurred skeleton teaser (no real numbers) */}
+        <Box sx={{ filter: 'blur(7px)', opacity: 0.55, p: 3, pointerEvents: 'none' }} aria-hidden>
+          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 1.5, mb: 2 }}>
+            {Array.from({ length: 8 }).map((_, i) => <Box key={i} sx={{ height: 64, borderRadius: '12px', bgcolor: 'rgba(0,0,0,0.07)' }} />)}
+          </Box>
+          <Box sx={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: 1.5 }}>
+            <Box sx={{ height: 200, borderRadius: '12px', bgcolor: 'rgba(0,0,0,0.07)' }} />
+            <Box sx={{ height: 200, borderRadius: '12px', bgcolor: 'rgba(0,0,0,0.07)' }} />
+          </Box>
+        </Box>
+        {/* lock overlay */}
+        <Box sx={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', p: 3, background: 'rgba(247,243,233,0.55)' }}>
+          {img && <Box sx={{ width: 60, height: 60, borderRadius: '14px', overflow: 'hidden', mb: 1.5, border: '1px solid rgba(182,138,55,0.3)', backgroundImage: `url(${img})`, backgroundSize: 'cover', backgroundPosition: 'center' }} />}
+          <Box sx={{ width: 52, height: 52, borderRadius: '50%', display: 'grid', placeItems: 'center', mb: 1.5, background: 'linear-gradient(135deg, #EFD58A, #B68A37)', color: '#1B1408', boxShadow: '0 10px 24px -10px rgba(123,90,31,0.6)' }}><Lock size={24} /></Box>
+          <Typography sx={{ fontFamily: '"Playfair Display", Georgia, serif', fontStyle: 'italic', fontWeight: 700, fontSize: { xs: '1.5rem', md: '1.9rem' }, color: INK, mb: 0.75 }}>Unlock Full Exposure Report</Typography>
+          <Typography sx={{ fontSize: '0.9rem', color: INK_BODY, maxWidth: 460, mb: 0.5 }}>{property?.title}{addrLine ? ` · ${addrLine}` : ''}</Typography>
+          <Typography sx={{ fontSize: '0.86rem', color: INK_MUTED, maxWidth: 480, mb: 2.5 }}>Upgrade to Premium to see buyer activity, email performance, traffic sources, buyer quality, and smart insights for this property.</Typography>
+          <Button onClick={onUpgrade} sx={{ textTransform: 'none', fontWeight: 800, fontSize: '0.95rem', color: '#1B1408', background: goldButtonShine, borderRadius: '10px', px: 3, py: 1.1, border: '1px solid rgba(184,139,56,0.7)', boxShadow: '0 10px 22px -10px rgba(143,100,30,0.55)', '&:hover': { background: goldButtonShine, transform: 'translateY(-1px)' } }}>Upgrade to Premium</Button>
+        </Box>
+      </Box>
+    </Box>
+  );
+};
+
+const ExposureReport = ({ previewData }) => {
+  document.title = 'Exposure Report';
+  const { propertyId } = useParams();
+  const navigate = useNavigate();
+  const [range, setRange] = useState('30d');
+
+  const { data, isLoading, isError, error } = useQuery({
+    queryKey: ['exposure', propertyId, range],
+    queryFn: () => ApiService.getPropertyExposure(propertyId, range),
+    keepPreviousData: true,
+    enabled: !!propertyId && !previewData,
+  });
+  const report = previewData || data?.data;
+
+  // Subscription gate — full report is Premium-only. previewData bypasses.
+  const { data: subData } = useQuery({
+    queryKey: ['my-subscription'],
+    queryFn: () => ApiService.getMySubscription(),
+    staleTime: 300_000,
+    enabled: !previewData,
+  });
+  const isPremium = previewData ? previewData.__premium !== false : !!subData?.data?.current?.autoEmailEnabled;
+
+  const hasEngagement = useMemo(() => (report?.engagement || []).some((e) => e.views || e.opens || e.clicks), [report]);
+
+  const lineData = useMemo(() => {
+    const eng = report?.engagement || [];
+    return {
+      labels: eng.map((e) => shortDate(e.date)),
+      datasets: [
+        { label: 'Views', data: eng.map((e) => e.views), borderColor: GOLD_BASE, backgroundColor: 'rgba(182,138,55,0.14)', fill: true, tension: 0.4, pointRadius: 0, borderWidth: 2.5 },
+        { label: 'Opens', data: eng.map((e) => e.opens), borderColor: GREEN, backgroundColor: 'rgba(46,158,91,0.1)', fill: true, tension: 0.4, pointRadius: 0, borderWidth: 2.5 },
+        { label: 'Clicks', data: eng.map((e) => e.clicks), borderColor: '#C77D3A', backgroundColor: 'rgba(199,125,58,0.08)', fill: true, tension: 0.4, pointRadius: 0, borderWidth: 2.5 },
+      ],
+    };
+  }, [report]);
+  const lineOptions = {
+    responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+    plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 7, font: { size: 11 }, color: INK_BODY } }, tooltip: { backgroundColor: '#171819', padding: 10, cornerRadius: 8, titleColor: GOLD_HIGHLIGHT } },
+    scales: { x: { grid: { display: false }, ticks: { color: INK_MUTED, font: { size: 10 }, maxTicksLimit: 8 } }, y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { color: INK_MUTED, font: { size: 10 }, precision: 0 } } },
+  };
+  const donutData = useMemo(() => {
+    const src = report?.trafficSources || [];
+    return { labels: src.map((s) => s.label), datasets: [{ data: src.map((s) => s.value), backgroundColor: DONUT_COLORS, borderWidth: 3, borderColor: '#fff', hoverOffset: 6 }] };
+  }, [report]);
+  const donutOptions = { responsive: true, maintainAspectRatio: false, cutout: '66%', plugins: { legend: { display: false }, tooltip: { backgroundColor: '#171819', padding: 10, cornerRadius: 8, titleColor: GOLD_HIGHLIGHT } } };
+
+  const handleExport = async () => {
+    if (!report) return;
+    try {
+      const rangeLabel = RANGES.find((r) => r.key === range)?.label || '';
+      const blob = await pdf(<ExposureReportPDF report={report} rangeLabel={rangeLabel} />).toBlob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `exposure-report-${(report.property?.title || 'property').replace(/\s+/g, '-').toLowerCase()}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success('Report exported as PDF');
+    } catch (e) {
+      toast.error('Could not export the report');
+    }
+  };
+
+  if (isLoading && !previewData) return <Box sx={{ minHeight: '70vh', display: 'grid', placeItems: 'center', bgcolor: PAGE_BG }}><CircularProgress sx={{ color: GOLD_BASE }} /></Box>;
+  if ((isError || !report) && !previewData) return (
+    <Box sx={{ p: 4, bgcolor: PAGE_BG, minHeight: '70vh' }}>
+      <Button startIcon={<ArrowLeft size={16} />} onClick={() => navigate('/user/properties')} sx={{ textTransform: 'none', color: GOLD_DEEP, mb: 2 }}>Back to My Properties</Button>
+      <Typography color="error">{error?.message || 'Could not load this report.'}</Typography>
+    </Box>
+  );
+
+  // Non-subscribed sellers get a locked preview, not the full report.
+  if (!isPremium) {
+    return <LockedReport property={report.property} onBack={() => navigate('/user/properties')} onUpgrade={() => navigate('/user/subscription')} />;
+  }
+
+  const { property, kpis, badges = [], buyerMatch, topCampaigns, buyerActivity, buyerQuality, trafficSources, insights, topLocations = [], heatmap = [] } = report;
+  const maxHeat = Math.max(1, ...heatmap.flat());
+  const hasHeatmap = heatmap.length > 0 && heatmap.flat().some((v) => v > 0);
+  const maxLoc = Math.max(1, ...topLocations.map((l) => l.count));
+  const img = property.images?.[property.mainPhotoIndex || 0] || property.images?.[0] || '';
+  const addr = property.location?.address || {};
+  const addrLine = [addr.city, addr.state, addr.zipCode].filter(Boolean).join(', ');
+  const trafficTotal = (trafficSources || []).reduce((a, s) => a + s.value, 0);
+  const q = buyerQuality || {};
+  const hasEventData = (q.uniqueBuyers || 0) > 0 || (trafficSources || []).length > 0 || (q.photoClicks || 0) > 0 || (q.offerClicks || 0) > 0 || (q.showingRequests || 0) > 0;
+  const maxCampaign = Math.max(1, ...(topCampaigns || []).map((c) => c.openRate));
+
+  return (
+    <Box sx={{ bgcolor: PAGE_BG, minHeight: '100%', p: { xs: 1.5, md: 2.5 } }}>
+      {/* ===== HERO ===== */}
+      <Box sx={{ position: 'relative', borderRadius: '20px', bgcolor: '#fff', border: CARD_BORDER, p: { xs: 2, md: 3 }, mb: { xs: 2, md: 2.5 }, boxShadow: CARD_SHADOW }}>
+        {/* top bar */}
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.5, mb: 2.5 }}>
+          <Button startIcon={<ArrowLeft size={16} />} onClick={() => navigate('/user/properties')} sx={{ textTransform: 'none', color: GOLD_DEEP, fontWeight: 700, fontSize: '0.85rem', p: 0.5, '&:hover': { bgcolor: 'rgba(182,138,55,0.08)' } }}>My Properties</Button>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Box sx={{ display: 'inline-flex', bgcolor: '#FBFAF7', border: '1px solid rgba(182,138,55,0.25)', borderRadius: '10px', p: 0.4 }}>
+              {RANGES.map((r) => (
+                <Box key={r.key} onClick={() => setRange(r.key)} sx={{ px: 1.4, py: 0.5, borderRadius: '7px', cursor: 'pointer', fontSize: '0.76rem', fontWeight: 700, color: range === r.key ? '#1B1408' : INK_MUTED, background: range === r.key ? goldButtonShine : 'transparent' }}>{r.label}</Box>
+              ))}
+            </Box>
+            <Button onClick={handleExport} startIcon={<Download size={15} />} sx={{ textTransform: 'none', fontWeight: 700, fontSize: '0.8rem', color: GOLD_DEEP, border: '1px solid rgba(182,138,55,0.4)', borderRadius: '9px', px: 1.5, py: 0.7, '&:hover': { bgcolor: 'rgba(182,138,55,0.08)' } }}>Export</Button>
+          </Box>
+        </Box>
+
+        {/* identity + badges */}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2.5, flexWrap: 'wrap' }}>
+          <Box sx={{ width: { xs: 64, md: 84 }, height: { xs: 64, md: 84 }, borderRadius: '15px', overflow: 'hidden', flexShrink: 0, bgcolor: '#ECE5D6', border: '1px solid rgba(182,138,55,0.25)', backgroundImage: img ? `url(${img})` : 'none', backgroundSize: 'cover', backgroundPosition: 'center' }} />
+          <Box sx={{ flex: 1, minWidth: 220 }}>
+            <Typography sx={{ color: GOLD_DEEP, fontSize: '0.7rem', fontWeight: 800, letterSpacing: '0.16em', textTransform: 'uppercase', mb: 0.4 }}>Exposure Report</Typography>
+            <Typography sx={{ fontFamily: '"Playfair Display", Georgia, serif', fontStyle: 'italic', fontWeight: 700, fontSize: { xs: '1.4rem', md: '1.85rem' }, color: INK, lineHeight: 1.05, mb: 0.5 }}>{property.title}</Typography>
+            {addrLine && <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.4, color: INK_MUTED, fontSize: '0.82rem' }}><MapPin size={13} /> {addrLine}</Box>}
+          </Box>
+          {!!badges.length && (
+            <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', alignItems: 'center' }}>
+              {badges.map((b) => {
+                const t = BADGE_TONES[b.tone] || BADGE_TONES.gold;
+                return (
+                  <Box key={b.label} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.4, px: 1, py: 0.45, borderRadius: '999px', bgcolor: t.bg, color: t.fg, border: `1px solid ${t.bd}`, fontSize: '0.72rem', fontWeight: 800 }}>
+                    {b.label === 'Hot Property' && <Flame size={12} />} {b.label}
+                  </Box>
+                );
+              })}
+            </Box>
+          )}
+        </Box>
+
+        <Box sx={{ height: '1px', background: 'linear-gradient(90deg, rgba(182,138,55,0.25) 0%, rgba(182,138,55,0.05) 70%, transparent 100%)', mb: 2 }} />
+
+        {/* KPI grid (8) */}
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2,1fr)', sm: 'repeat(4,1fr)', lg: 'repeat(8,1fr)' }, gap: 1.25 }}>
+          <HeroKpi icon={Eye} value={kpis.views.value} label="Total Views" delta={kpis.views.deltaPct} />
+          <HeroKpi icon={Send} value={kpis.emailsSent.value} label="Emails Sent" delta={kpis.emailsSent.deltaPct} />
+          <HeroKpi icon={MailOpen} value={kpis.emailOpens.value} label="Email Opens" delta={kpis.emailOpens.deltaPct} sub={kpis.emailsSent.value ? `${kpis.emailOpens.openRate}% rate` : null} />
+          <HeroKpi icon={MousePointerClick} value={kpis.clicks.value} label="Clicks" delta={kpis.clicks.deltaPct} sub={kpis.emailsSent.value ? `${kpis.clicks.clickRate}% CTR` : null} />
+          <HeroKpi icon={Users} value={kpis.buyersMatched.value} label="Buyers Matched" />
+          <HeroKpi icon={MessageSquare} value={kpis.conversations.value} label="Conversations" delta={kpis.conversations.deltaPct} />
+          <HeroKpi icon={Flame} value={kpis.interestScore.value} label="Interest Score" level={kpis.interestScore.level} />
+          <HeroKpi icon={TrendingUp} value={kpis.weeklyGrowth.value == null ? '—' : kpis.weeklyGrowth.value} suffix={kpis.weeklyGrowth.value == null ? '' : '%'} label="Weekly Growth" />
+        </Box>
+      </Box>
+
+      {/* ===== CHARTS ===== */}
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1.5fr 1fr' }, gap: { xs: 2, md: 2.5 }, mb: { xs: 2, md: 2.5 } }}>
+        <Panel title="Engagement Over Time" icon={LineChartIcon}>
+          {hasEngagement ? <Box sx={{ height: 280 }}><Line data={lineData} options={lineOptions} /></Box> : <Collecting icon={LineChartIcon} title="No engagement yet" note="Daily views, opens and clicks will start charting here the moment buyers begin interacting with this listing." />}
+        </Panel>
+        <Panel title="Traffic Sources" icon={PieChartIcon}>
+          {trafficTotal > 0 ? (
+            <Box>
+              <Box sx={{ position: 'relative', height: 190 }}>
+                <Doughnut data={donutData} options={donutOptions} />
+                <Box sx={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+                  <Typography sx={{ fontWeight: 800, fontSize: '1.5rem', color: INK }}>{fmt(trafficTotal)}</Typography>
+                  <Typography sx={{ fontSize: '0.64rem', color: INK_MUTED, fontWeight: 700, textTransform: 'uppercase' }}>Visits</Typography>
+                </Box>
+              </Box>
+              <Box sx={{ mt: 1.5 }}>
+                {trafficSources.map((s, i) => (
+                  <Box key={s.label} sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 0.4 }}>
+                    <Box sx={{ width: 9, height: 9, borderRadius: '50%', bgcolor: DONUT_COLORS[i % DONUT_COLORS.length] }} />
+                    <Typography sx={{ fontSize: '0.78rem', color: INK_BODY, flex: 1 }}>{s.label}</Typography>
+                    <Typography sx={{ fontSize: '0.78rem', fontWeight: 800, color: INK }}>{s.pct}%</Typography>
+                  </Box>
+                ))}
+              </Box>
+            </Box>
+          ) : <Collecting icon={PieChartIcon} title="No traffic data yet" note="Once buyers start visiting, you'll see where they came from — email, Buy Box, Google, Facebook, direct and shared links." />}
+        </Panel>
+      </Box>
+
+      {/* ===== BUYER ACTIVITY + QUALITY + MATCH ===== */}
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1.2fr 1.3fr 0.9fr' }, gap: { xs: 2, md: 2.5 }, mb: { xs: 2, md: 2.5 } }}>
+        <Panel title="Live Buyer Activity" icon={ActivityIcon} sx={{ minHeight: 300 }}>
+          {buyerActivity?.length ? (
+            <Box sx={{ position: 'relative' }}>
+              {buyerActivity.map((e, i) => {
+                const Ic = ACTIVITY_ICON[e.type] || ActivityIcon;
+                return (
+                  <Box key={i} sx={{ display: 'flex', gap: 1.25, pb: i < buyerActivity.length - 1 ? 1.5 : 0, position: 'relative' }}>
+                    {i < buyerActivity.length - 1 && <Box sx={{ position: 'absolute', left: 14, top: 28, bottom: -2, width: '2px', bgcolor: 'rgba(182,138,55,0.16)' }} />}
+                    <Box sx={{ width: 29, height: 29, borderRadius: '50%', flexShrink: 0, display: 'grid', placeItems: 'center', bgcolor: 'rgba(217,180,95,0.16)', color: GOLD_DEEP, zIndex: 1 }}><Ic size={14} /></Box>
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                      <Typography sx={{ fontSize: '0.82rem', fontWeight: 700, color: INK, lineHeight: 1.3 }}>{e.label}</Typography>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexWrap: 'wrap' }}>
+                        <Typography sx={{ fontSize: '0.68rem', color: INK_MUTED }}>{timeAgo(e.time)}</Typography>
+                        {e.duration && <Typography sx={{ fontSize: '0.66rem', color: GREEN, fontWeight: 700 }}>· spent {e.duration}</Typography>}
+                        {e.source && <Box sx={{ fontSize: '0.62rem', fontWeight: 700, color: GOLD_DEEP, bgcolor: 'rgba(217,180,95,0.14)', px: 0.6, py: 0.1, borderRadius: '5px' }}>{e.source}</Box>}
+                      </Box>
+                    </Box>
+                  </Box>
+                );
+              })}
+            </Box>
+          ) : <Collecting icon={ActivityIcon} title="No buyer activity yet" note="Buyer views, photo clicks and offers will appear here as buyers engage with this listing." />}
+        </Panel>
+
+        <Panel title="Buyer Quality" icon={UserCheck} sx={{ minHeight: 300 }}>
+          {hasEventData ? (
+            <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1.25 }}>
+              <QualityTile icon={Repeat} value={fmt(q.returningBuyers)} label="Returning Buyers" color="#5B8DB8" soft="rgba(91,141,184,0.12)" />
+              <QualityTile icon={Eye} value={fmt(q.repeatViews)} label="Repeat Views" color="#2F6FB3" soft="rgba(47,111,179,0.1)" />
+              <QualityTile icon={UserCheck} value={fmt(q.highIntentBuyers)} label="High-Intent" color="#2E9E5B" soft="rgba(46,158,91,0.12)" />
+              <QualityTile icon={Clock} value={secToMS(q.avgTimeOnPage)} label="Avg Time" color={GOLD_DEEP} soft="rgba(217,180,95,0.16)" />
+              <QualityTile icon={ActivityIcon} value={fmt(q.activeLast24h)} label="Active 24h" color="#D8593E" soft="rgba(216,89,62,0.12)" />
+              <QualityTile icon={ImageIcon} value={fmt(q.photoClicks)} label="Photo Clicks" color="#C77D3A" soft="rgba(199,125,58,0.12)" />
+              <QualityTile icon={FileSignature} value={fmt(q.offerClicks)} label="Offer Clicks" color="#7E57C2" soft="rgba(126,87,194,0.12)" />
+              <QualityTile icon={CalendarClock} value={fmt(q.showingRequests)} label="Showings" color="#2E7D49" soft="rgba(46,125,73,0.12)" />
+            </Box>
+          ) : <Collecting icon={UserCheck} title="No buyer data yet" note="Returning buyers, repeat views, high-intent buyers and average time-on-page will appear once buyers start visiting." />}
+        </Panel>
+
+        <Panel title="Buyer Match" icon={Users} sx={{ minHeight: 300 }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', py: 1, flex: 1 }}>
+            <Box sx={{ position: 'relative', width: 100, height: 100, mb: 1.5 }}>
+              <Box sx={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'conic-gradient(from 180deg, #EFD58A, #B68A37, #EFD58A)', p: '3px' }}>
+                <Box sx={{ width: '100%', height: '100%', borderRadius: '50%', bgcolor: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                  <Typography sx={{ fontWeight: 800, fontSize: '1.9rem', color: INK, lineHeight: 1 }}>{fmt(buyerMatch?.matchedCount)}</Typography>
+                </Box>
+              </Box>
+            </Box>
+            <Typography sx={{ fontSize: '0.88rem', fontWeight: 800, color: INK, mb: 0.3 }}>Buyers Matched</Typography>
+            <Typography sx={{ fontSize: '0.74rem', color: INK_MUTED, textAlign: 'center', mb: 1.5, px: 1 }}>Matches the Buy Box of {fmt(buyerMatch?.matchedCount)} buyer{buyerMatch?.matchedCount === 1 ? '' : 's'}.</Typography>
+            <Button onClick={() => navigate('/user/my-buyers')} sx={{ textTransform: 'none', fontWeight: 700, fontSize: '0.8rem', color: '#1B1408', background: goldButtonShine, borderRadius: '9px', px: 2, py: 0.85, border: '1px solid rgba(184,139,56,0.7)', '&:hover': { background: goldButtonShine, transform: 'translateY(-1px)' } }}>View Matched Buyers</Button>
+          </Box>
+        </Panel>
+      </Box>
+
+      {/* ===== TOP LOCATIONS + ACTIVITY HEATMAP ===== */}
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1fr 1.6fr' }, gap: { xs: 2, md: 2.5 }, mb: { xs: 2, md: 2.5 } }}>
+        <Panel title="Top Buyer Locations" icon={MapIcon} sx={{ minHeight: 240 }}>
+          {topLocations.length ? (
+            topLocations.map((l, i) => (
+              <Box key={i} sx={{ py: 0.9, borderBottom: i < topLocations.length - 1 ? '1px solid rgba(0,0,0,0.05)' : 'none' }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6 }}><MapPin size={13} color={GOLD_DEEP} /><Typography sx={{ fontSize: '0.83rem', fontWeight: 700, color: INK }}>{l.name}</Typography></Box>
+                  <Typography sx={{ fontSize: '0.78rem', fontWeight: 800, color: GOLD_DEEP }}>{l.count} buyer{l.count === 1 ? '' : 's'}</Typography>
+                </Box>
+                <Box sx={{ height: 6, borderRadius: '99px', bgcolor: 'rgba(182,138,55,0.12)', overflow: 'hidden' }}>
+                  <Box sx={{ height: '100%', width: `${Math.round((l.count / maxLoc) * 100)}%`, background: goldButtonShine, borderRadius: '99px' }} />
+                </Box>
+              </Box>
+            ))
+          ) : <Collecting icon={MapIcon} title="No location data yet" note="The cities your matched buyers are searching in will appear here." />}
+        </Panel>
+
+        <Panel title="Activity Heatmap" icon={Grid3x3} sx={{ minHeight: 240 }}>
+          {hasHeatmap ? (
+            <Box>
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                {heatmap.map((row, d) => (
+                  <Box key={d} sx={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
+                    <Typography sx={{ width: 30, fontSize: '0.6rem', color: INK_MUTED, fontWeight: 700, flexShrink: 0 }}>{DAYS[d]}</Typography>
+                    <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(24, 1fr)', gap: '3px', flex: 1 }}>
+                      {row.map((c, h) => (
+                        <Box key={h} title={`${DAYS[d]} ${h}:00 — ${c} event${c === 1 ? '' : 's'}`} sx={{ aspectRatio: '1 / 1', borderRadius: '2px', bgcolor: c > 0 ? `rgba(182,138,55,${0.16 + 0.8 * (c / maxHeat)})` : 'rgba(0,0,0,0.045)' }} />
+                      ))}
+                    </Box>
+                  </Box>
+                ))}
+              </Box>
+              <Box sx={{ display: 'flex', mt: 0.75, pl: '33px' }}>
+                {['12a', '6a', '12p', '6p', '11p'].map((t, i) => (
+                  <Typography key={i} sx={{ flex: 1, fontSize: '0.56rem', color: INK_MUTED, textAlign: i === 0 ? 'left' : i === 4 ? 'right' : 'center' }}>{t}</Typography>
+                ))}
+              </Box>
+            </Box>
+          ) : <Collecting icon={Grid3x3} title="Not enough activity yet" note="The best days and times for buyer engagement will appear here as visits add up." />}
+        </Panel>
+      </Box>
+
+      {/* ===== SMART INSIGHTS ===== */}
+      <Box sx={{ mb: { xs: 2, md: 2.5 } }}>
+        <Panel title="Smart Insights" icon={Sparkles}>
+          {!insights?.ready ? (
+            <Collecting icon={Sparkles} title="Not enough data for insights yet" note="Suggestions appear automatically once enough buyer activity is collected — usually within 24–48 hours." />
+          ) : insights.items.length ? (
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 1.5 }}>
+              {insights.items.map((it, i) => (
+                <Box key={i} sx={{ display: 'flex', gap: 1.25, p: 1.5, borderRadius: '12px', bgcolor: 'rgba(217,180,95,0.06)', border: '1px solid rgba(182,138,55,0.18)' }}>
+                  <Box sx={{ width: 30, height: 30, flexShrink: 0, borderRadius: '9px', display: 'grid', placeItems: 'center', bgcolor: 'rgba(217,180,95,0.18)', color: GOLD_DEEP }}><Lightbulb size={16} /></Box>
+                  <Box>
+                    <Typography sx={{ fontSize: '0.85rem', fontWeight: 800, color: INK, mb: 0.3 }}>{it.title}</Typography>
+                    <Typography sx={{ fontSize: '0.78rem', color: INK_BODY, lineHeight: 1.45 }}><Box component="span" sx={{ fontWeight: 700, color: GOLD_DEEP }}>Suggestion: </Box>{it.solution}</Typography>
+                  </Box>
+                </Box>
+              ))}
+            </Box>
+          ) : (
+            <Box sx={{ py: 3, textAlign: 'center', color: INK_MUTED, fontSize: '0.85rem' }}>✅ Performance looks healthy — no issues detected right now.</Box>
+          )}
+        </Panel>
+      </Box>
+
+      {/* ===== CAMPAIGN PERFORMANCE ===== */}
+      <Panel title="Campaign Performance" icon={Megaphone}>
+        {topCampaigns?.length ? (
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 1.5 }}>
+            {topCampaigns.map((c, i) => (
+              <Box key={i} sx={{ p: 1.75, borderRadius: '12px', border: '1px solid rgba(0,0,0,0.06)', bgcolor: '#FBFAF7' }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
+                  <Typography sx={{ fontSize: '0.88rem', fontWeight: 800, color: INK, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', pr: 1 }}>{c.name}</Typography>
+                  <Box sx={{ flexShrink: 0, fontSize: '0.66rem', fontWeight: 800, color: GOLD_DEEP, bgcolor: 'rgba(217,180,95,0.18)', px: 0.8, py: 0.3, borderRadius: '999px' }}>{c.heat}</Box>
+                </Box>
+                <Box sx={{ height: 7, borderRadius: '99px', bgcolor: 'rgba(182,138,55,0.12)', overflow: 'hidden', mb: 1 }}>
+                  <Box sx={{ height: '100%', width: `${Math.round((c.openRate / maxCampaign) * 100)}%`, background: goldButtonShine, borderRadius: '99px' }} />
+                </Box>
+                <Box sx={{ display: 'flex', gap: 2 }}>
+                  {[['Sent', c.sent], ['Opens', c.opens], ['Clicks', c.clicks], ['CTR', `${c.ctr}%`]].map(([l, v]) => (
+                    <Box key={l}>
+                      <Typography sx={{ fontWeight: 800, fontSize: '0.95rem', color: INK }}>{typeof v === 'number' ? fmt(v) : v}</Typography>
+                      <Typography sx={{ fontSize: '0.64rem', color: INK_MUTED, fontWeight: 600 }}>{l}</Typography>
+                    </Box>
+                  ))}
+                </Box>
+              </Box>
+            ))}
+          </Box>
+        ) : <Collecting icon={Megaphone} title="No campaigns sent yet" note="Open rates, clicks and CTR will appear here after this deal is emailed to your matching buyers." />}
+      </Panel>
+    </Box>
+  );
+};
+
+export default ExposureReport;

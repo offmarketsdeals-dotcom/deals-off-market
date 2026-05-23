@@ -76,6 +76,7 @@ import DealSummary from '../../components/DetailPage-Component/DealSummary';
 import PropertySummaryCard from '../../components/DetailPage-Component/PropertySummaryCard';
 import MobilePriceBar from '../../components/DetailPage-Component/MobilePriceBar';
 import OfferDialog from '../../components/DetailPage-Component/OfferDialog';
+import { track } from '../../utils/track';
 
 // ------------------------- Design tokens -------------------------
 const PAGE_BG = '#F7F3E9';
@@ -1216,10 +1217,35 @@ const PropertyDetailPage = () => {
     };
   }, []);
 
+  // Exposure tracking — record ONE property_view per visit, carrying how long
+  // the buyer stayed + where they came from. Fires once (on tab-hide or when
+  // leaving the page) so views aren't double-counted.
+  useEffect(() => {
+    if (!propertyId) return;
+    const start = Date.now();
+    let fired = false;
+    const fire = () => {
+      if (fired) return;
+      fired = true;
+      track(propertyId, 'property_view', { durationSec: Math.round((Date.now() - start) / 1000) });
+    };
+    const onHide = () => { if (document.visibilityState === 'hidden') fire(); };
+    document.addEventListener('visibilitychange', onHide);
+    return () => {
+      document.removeEventListener('visibilitychange', onHide);
+      fire();
+    };
+  }, [propertyId]);
+
   // Dialogs
   const [pdfDialogOpen, setPdfDialogOpen] = useState(false);
   const [mapDialogOpen, setMapDialogOpen] = useState(false);
   const [offerDialogOpen, setOfferDialogOpen] = useState(false);
+
+  // Buyer clicked the Offer button — tracked for the Exposure Report.
+  useEffect(() => {
+    if (offerDialogOpen && propertyId) track(propertyId, 'offer_button_click');
+  }, [offerDialogOpen, propertyId]);
 
   // Save / watchlist toggle — fetch user's watchlist to determine the
   // initial saved state, then mutate on click. Mirrors the PropertyCard
@@ -1316,6 +1342,38 @@ const PropertyDetailPage = () => {
       userId: property.user._id,
       propertyId: property._id,
     });
+  };
+
+  // Request a Showing — sends a templated message to the seller (lands in
+  // their inbox) and records a showing_request event for the Exposure Report.
+  const showingMutation = useMutation({
+    mutationFn: async () => {
+      const res = await ApiService.getChatId(property.user._id, property._id);
+      const chatId = res.data;
+      if (chatId) {
+        await ApiService.sendMessage(chatId, "Hi — I'd like to request a showing for this property. When would it be available to view?");
+      }
+      return chatId;
+    },
+    onSuccess: (chatId) => {
+      track(property._id, 'showing_request');
+      toast.success('Showing request sent to the seller');
+      if (chatId) navigate(`/user/inbox?chatId=${chatId}`);
+    },
+    onError: () => toast.error('Could not send your showing request. Please try again.'),
+  });
+
+  const handleRequestShowing = () => {
+    if (!isAuthenticated) {
+      toast.error('Sign in to request a showing');
+      navigate('/login');
+      return;
+    }
+    if (!property?.user?._id) {
+      toast.error('Seller information not available');
+      return;
+    }
+    showingMutation.mutate();
   };
 
   const handleDownloadPDF = async () => {
@@ -2276,6 +2334,8 @@ const PropertyDetailPage = () => {
                   property={property}
                   onMakeOffer={() => setOfferDialogOpen(true)}
                   onSendMessage={handleSendMessage}
+                  onRequestShowing={handleRequestShowing}
+                  requestingShowing={showingMutation.isPending}
                   viewCount={viewCount}
                 />
 

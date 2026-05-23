@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box, Typography, Button, Stack } from '@mui/material';
-import { MessageCircle, Sparkles } from 'lucide-react';
+import { MessageCircle, Sparkles, CalendarClock } from 'lucide-react';
 
 const GOLD_HIGHLIGHT = '#EFD58A';
 const GOLD_BRIGHT = '#D9B45F';
@@ -86,6 +86,8 @@ const PropertySummaryCard = ({
   property,
   onMakeOffer,
   onSendMessage,
+  onRequestShowing,
+  requestingShowing = false,
   viewCount = 0,
 }) => {
   const price = property?.price;
@@ -290,6 +292,35 @@ const PropertySummaryCard = ({
       >
         Questions? Send a message
       </Button>
+
+      {/* Secondary CTA — Request a Showing */}
+      {onRequestShowing && (
+        <Button
+          fullWidth
+          onClick={onRequestShowing}
+          disabled={requestingShowing}
+          startIcon={<CalendarClock size={18} strokeWidth={1.8} />}
+          sx={{
+            mt: 1,
+            py: 1.3,
+            fontSize: '0.86rem',
+            fontWeight: 600,
+            textTransform: 'none',
+            color: GOLD_HIGHLIGHT,
+            bgcolor: 'transparent',
+            border: '1px solid rgba(239, 213, 138, 0.3)',
+            borderRadius: '8px',
+            transition: 'all 0.25s ease',
+            '&:hover': {
+              bgcolor: 'rgba(239, 213, 138, 0.06)',
+              borderColor: 'rgba(239, 213, 138, 0.55)',
+              color: '#fff',
+            },
+          }}
+        >
+          {requestingShowing ? 'Sending…' : 'Request a Showing'}
+        </Button>
+      )}
 
       {/* Trust line */}
       <Box

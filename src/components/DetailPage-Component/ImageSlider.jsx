@@ -14,6 +14,7 @@ import slider8 from '../../assets/slider8.png';
 import slider9 from '../../assets/slider9.png';
 import slider10 from '../../assets/slider10.png';
 import ImageGalleryModal from './ImageGalleryModal';
+import { track } from '../../utils/track';
 
 const staticImages = [
   slider1, slider2, slider3, slider4, slider5,
@@ -32,6 +33,8 @@ const ImageSlider = ({ images, property }) => {
   const totalCount = imgs.length;
 
   const openModalAt = (idx) => {
+    // Buyer opened the photo gallery — tracked for the Exposure Report.
+    if (property?._id) track(property._id, 'photo_click');
     setGalleryImageIndex(idx);
     setGalleryModalOpen(true);
   };

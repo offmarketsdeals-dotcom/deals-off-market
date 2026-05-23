@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
-import { Box, Typography, TextField, Button, Grid, CircularProgress, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions } from '@mui/material';
-import SearchPropertyCard from '../../components/SearchPage-Component/SearchPropertyCard';
-import SearchIcon from '@mui/icons-material/Search';
+import React, { useState, useMemo } from 'react';
+import { Box, Typography, TextField, Button, CircularProgress, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions } from '@mui/material';
+import { Search, Plus, Sparkles, ArrowRight } from 'lucide-react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import ApiService from '../../api/api_service';
 import Home2Svg from '../../assets/SVG/home2.svg';
@@ -9,9 +8,19 @@ import { useNavigate } from 'react-router-dom';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import toast from 'react-hot-toast';
+import SellerPropertyCard from '../../components/SellerPage-Component/SellerPropertyCard';
+import PortfolioOverview from '../../components/SellerPage-Component/PortfolioOverview';
+
+const PAGE_BG = '#F7F3E9';
+const INK = '#161616';
+const INK_MUTED = '#7C786E';
+const GOLD_DEEP = '#7B5A1F';
+// Single clean gold sheen (dark-light-dark) — no repeated bands.
+const goldButtonShine =
+  'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)';
 
 const MyProperties = () => {
-  document.title = "My Properties";
+  document.title = 'My Properties';
   const [page, setPage] = useState(1);
   const limit = 6;
   const navigate = useNavigate();
@@ -19,66 +28,67 @@ const MyProperties = () => {
   const [query, setQuery] = useState('');
   const [deleteDialog, setDeleteDialog] = useState({ open: false, propertyId: null, title: '' });
   const [propertyBeingDeleted, setPropertyBeingDeleted] = useState(null);
-  
-  // Query for active properties (default)
+
+  // Active properties
   const { data: activeData, isLoading: activeLoading, isError: activeError, error: activeErrorMsg, refetch: refetchActive } = useQuery({
     queryKey: ['my-properties-active', page, query],
     queryFn: () => ApiService.getMyProperties({ page, limit, q: query }),
     keepPreviousData: true,
   });
 
-  // Query for sold properties
+  // Sold properties
   const { data: soldData, isLoading: soldLoading, isError: soldError, error: soldErrorMsg, refetch: refetchSold } = useQuery({
     queryKey: ['my-properties-sold', page, query],
     queryFn: () => ApiService.getMyProperties({ page, limit, status: 'sold', q: query }),
     keepPreviousData: true,
   });
 
-  // Temporary query to see all properties and their statuses
-  const { data: allPropertiesData } = useQuery({
-    queryKey: ['all-my-properties'],
-    queryFn: () => ApiService.getAllMyProperties(),
+  // All-time per-property exposure stats (Views / Emails / Opens / Clicks / Messages).
+  const { data: summaryData } = useQuery({
+    queryKey: ['exposure-summary'],
+    queryFn: () => ApiService.getExposureSummary(),
+    staleTime: 60_000,
   });
 
-  // Use the appropriate data based on current tab
+  const statsMap = useMemo(() => {
+    const map = {};
+    (summaryData?.data || []).forEach((s) => { map[s.propertyId] = s; });
+    return map;
+  }, [summaryData]);
+
+  // Subscription — gates "Send to Matched Buyers" (Premium/VIP only).
+  const { data: subData } = useQuery({
+    queryKey: ['my-subscription'],
+    queryFn: () => ApiService.getMySubscription(),
+    staleTime: 300_000,
+  });
+  const canSend = !!subData?.data?.current?.autoEmailEnabled;
+
+  // Send-to-matched-buyers (premium, owner-scoped, 7-day cooldown server-side).
+  const sendMutation = useMutation({
+    mutationFn: (propertyId) => ApiService.sendToMatchedBuyers(propertyId),
+    onSuccess: (res) => toast.success(res?.message || 'Property sent to matched buyers.'),
+    onError: (e) => {
+      toast.error(e?.message || 'Could not send to matched buyers.');
+      if (e?.upgrade) navigate('/user/subscription');
+    },
+  });
+  const handleSend = (property) => {
+    if (!canSend) { navigate('/user/subscription'); return; }
+    sendMutation.mutate(property._id);
+  };
+
   const currentData = tab === 'active' ? activeData : soldData;
   const isLoading = tab === 'active' ? activeLoading : soldLoading;
   const isError = tab === 'active' ? activeError : soldError;
   const error = tab === 'active' ? activeErrorMsg : soldErrorMsg;
-  
+
   const properties = currentData?.data || [];
   const meta = currentData?.meta || { pages: 1, count: properties.length };
 
-  // Debug logging
-  // console.log('Current tab:', tab);
-  // console.log('Active data:', activeData);
-  // console.log('Sold data:', soldData);
-  // console.log('Current data:', currentData);
-  // console.log('Properties:', properties);
-  
-  // Log the sold property to see its status
-  if (soldData?.data?.length > 0) {
-    console.log('Sold property status:', soldData.data[0].status);
-  }
-
-  // Log all properties and their statuses
-  if (allPropertiesData?.data) {
-    console.log('All properties and their statuses:');
-    allPropertiesData.data.forEach((prop, index) => {
-      console.log(`Property ${index + 1}:`, {
-        id: prop._id,
-        title: prop.title,
-        status: prop.status
-      });
-    });
-  }
-
   const refetch = () => {
-    if (tab === 'active') {
-      refetchActive();
-    } else {
-      refetchSold();
-    }
+    if (tab === 'active') refetchActive();
+    else refetchSold();
   };
 
   const deleteMutation = useMutation({
@@ -132,160 +142,136 @@ const MyProperties = () => {
   };
 
   return (
-    <Box sx={{ p: 3 ,backgroundColor:"#fff",borderRadius:2}}>
-      <Typography variant="h6" component="h1" gutterBottom sx={{ fontWeight: 600, mb: 2 }}>
-        My Properties
-      </Typography>
-      <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
+    <Box sx={{ p: { xs: 2, md: 3 }, bgcolor: PAGE_BG, minHeight: '100%', borderRadius: 2 }}>
+      {/* Header */}
+      <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2, mb: 2.5 }}>
+        <Box>
+          <Typography sx={{ fontFamily: '"Playfair Display", Georgia, serif', fontStyle: 'italic', fontWeight: 700, fontSize: { xs: '1.7rem', md: '2.1rem' }, color: INK, lineHeight: 1.05 }}>
+            My Properties
+          </Typography>
+          <Typography sx={{ fontSize: '0.88rem', color: INK_MUTED, mt: 0.4 }}>
+            Manage your listings and track their performance.
+          </Typography>
+        </Box>
+        <Button
+          onClick={() => navigate('/user/post-property')}
+          startIcon={<Plus size={18} strokeWidth={2.4} />}
+          sx={{ textTransform: 'none', fontWeight: 700, fontSize: '0.9rem', color: '#1B1408', background: goldButtonShine, borderRadius: '9px', px: 2.25, py: 1, border: '1px solid rgba(184,139,56,0.7)', boxShadow: '0 6px 14px -7px rgba(143,100,30,0.45)', '&:hover': { background: goldButtonShine, transform: 'translateY(-1px)' } }}
+        >
+          Add New Property
+        </Button>
+      </Box>
+
+      {/* Portfolio performance band */}
+      <PortfolioOverview summary={summaryData?.data || []} />
+
+      {/* Upgrade nudge — only for non-subscribed sellers */}
+      {!canSend && (
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap', mb: 3, p: 2, borderRadius: '14px', border: '1px dashed rgba(182,138,55,0.55)', bgcolor: 'rgba(217,180,95,0.08)' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
+            <Box sx={{ width: 42, height: 42, flexShrink: 0, borderRadius: '11px', display: 'grid', placeItems: 'center', bgcolor: 'rgba(217,180,95,0.22)', color: GOLD_DEEP }}><Sparkles size={20} /></Box>
+            <Box sx={{ minWidth: 0 }}>
+              <Typography sx={{ fontWeight: 800, color: INK, fontSize: '0.95rem' }}>Unlock “Send to Matched Buyers”</Typography>
+              <Typography sx={{ fontSize: '0.82rem', color: INK_MUTED }}>Upgrade to Premium to email your deals to buyers whose Buy Box matches — and unlock full Exposure Reports.</Typography>
+            </Box>
+          </Box>
+          <Button onClick={() => navigate('/user/subscription')} endIcon={<ArrowRight size={16} />} sx={{ textTransform: 'none', fontWeight: 700, color: '#1B1408', background: goldButtonShine, borderRadius: '9px', px: 2.25, py: 1, flexShrink: 0, '&:hover': { background: goldButtonShine, transform: 'translateY(-1px)' } }}>
+            Upgrade to Premium
+          </Button>
+        </Box>
+      )}
+
+      {/* Search + tabs */}
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1.5, flexWrap: 'wrap' }}>
         <TextField
           value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setPage(1);
-          }}
+          onChange={(e) => { setQuery(e.target.value); setPage(1); }}
           placeholder="Search by title or address"
           size="small"
-          InputProps={{
-            startAdornment: <SearchIcon sx={{ mr: 1 }} />
-          }}
-          sx={{ width: { xs: '100%', sm: 360 } }}
+          InputProps={{ startAdornment: <Box sx={{ display: 'flex', mr: 1, color: INK_MUTED }}><Search size={17} /></Box> }}
+          sx={{ width: { xs: '100%', sm: 340 }, bgcolor: '#fff', borderRadius: '9px', '& .MuiOutlinedInput-root': { borderRadius: '9px' } }}
         />
-        {query && (
-          <Button variant="text" onClick={() => setQuery('')}>Clear</Button>
-        )}
+        {query && <Button variant="text" onClick={() => setQuery('')} sx={{ color: GOLD_DEEP, textTransform: 'none' }}>Clear</Button>}
       </Box>
+
       <Tabs
         value={tab}
-        onChange={(_, v) => {
-          setTab(v);
-          setPage(1); // Reset to first page when switching tabs
-        }}
-        sx={{ mb: 3 }}
-        textColor="primary"
-        indicatorColor="primary"
+        onChange={(_, v) => { setTab(v); setPage(1); }}
+        sx={{ mb: 3, '& .MuiTab-root': { textTransform: 'none', fontWeight: 700 }, '& .Mui-selected': { color: `${GOLD_DEEP} !important` }, '& .MuiTabs-indicator': { backgroundColor: GOLD_DEEP } }}
       >
         <Tab label="Active Properties" value="active" />
         <Tab label="Sold Properties" value="sold" />
       </Tabs>
 
-
       {isLoading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 200 }}>
-          <CircularProgress />
+          <CircularProgress sx={{ color: '#B68A37' }} />
         </Box>
       ) : isError ? (
         <Typography color="error">{error?.message || 'Failed to load properties.'}</Typography>
       ) : properties.length === 0 ? (
-        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: 300 }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: 300, bgcolor: '#fff', borderRadius: '14px', border: '1px solid rgba(182,138,55,0.16)', p: 4 }}>
           <img src={Home2Svg} alt="No properties" style={{ width: 80, height: 80, marginBottom: 16, opacity: 0.7 }} />
-          <Typography color="text.secondary" fontSize={18} sx={{ mb: 1, fontWeight: 500 }}>
+          <Typography color="text.secondary" fontSize={18} sx={{ mb: 1, fontWeight: 600 }}>
             No properties listed yet
           </Typography>
           <Typography color="text.secondary" fontSize={14} textAlign="center" sx={{ mb: 3 }}>
             Start by posting your first property for sale to see it listed here.
           </Typography>
-          <Button 
-            variant="contained" 
-            color="primary"
-            onClick={() => window.location.href = '/user/post-property'}
-            sx={{ 
-              bgcolor: 'primary.main', 
-              color: 'white', 
-              '&:hover': { bgcolor: '#b87a00' },
-              px: 3,
-              py: 1
-            }}
+          <Button
+            onClick={() => navigate('/user/post-property')}
+            sx={{ textTransform: 'none', fontWeight: 700, color: '#1B1408', background: goldButtonShine, borderRadius: '9px', px: 3, py: 1 }}
           >
             Post Your First Property
           </Button>
         </Box>
       ) : (
-      <>
-      <Grid container spacing={3} direction="column" alignItems="start">
-        {properties.map((property) => (
-          <Grid item key={property._id} xs={12}>
-            <SearchPropertyCard
-              property={{
-                id: property._id,
-                userId: property.user,
-                price: property.price,
-                year: property.year,
-                isTurnKey: property.condition === 'Turnkey',
-                isRehab: property.condition === 'Needs Rehabilitation',
-                location: property.location?.address?.streetAddress || '',
-                rooms: property.bedrooms,
-                bathrooms: property.bathrooms,
-                area: property.area,
-                monthlyRent: property.monthlyRent || '',
-                tenantStatus: property.status,
-                status: property.status,
-                postDate: new Date(property.createdAt).toLocaleDateString(),
-                images: property.images,
-                title: property.title,
-              }}
-              isSellerPage={true}
-              onMarkAsSold={() => handleMarkAsSold(property._id)}
-              showMarkAsSold={tab === 'active'}
-              onMarkAsActive={() => handleMarkAsActive(property._id)}
-              showMarkAsActive={tab === 'sold'}
-              onDelete={() => handleOpenDeleteDialog(property)}
-              deleteLoading={deleteMutation.isPending && propertyBeingDeleted === property._id}
-            />
-          </Grid>
-        ))}
-      </Grid>
-      {/* Pagination Controls */}
-      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4, minHeight: 40 }}>
-        <Button
-          variant="outlined"
-          size="small"
-          onClick={() => setPage(Math.max(1, page - 1))}
-          disabled={page === 1}
-          sx={{ mr: 2, minHeight: 32, px: 2, py: 0.5, fontSize: 14 }}
-        >
-          Previous
-        </Button>
-        <Typography sx={{ alignSelf: 'center', mx: 2, fontSize: 15 }}>
-          Page {page} of {meta.pages}
-        </Typography>
-        <Button
-          variant="outlined"
-          size="small"
-          onClick={() => setPage(Math.min(meta.pages, page + 1))}
-          disabled={page === meta.pages}
-          sx={{ ml: 2, minHeight: 32, px: 2, py: 0.5, fontSize: 14 }}
-        >
-          Next
-        </Button>
-      </Box>
-      </>
+        <>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            {properties.map((property) => (
+              <SellerPropertyCard
+                key={property._id}
+                property={property}
+                stats={statsMap[property._id]}
+                onViewReport={() => navigate(`/user/properties/${property._id}/report`)}
+                onMarkAsSold={() => handleMarkAsSold(property._id)}
+                showMarkAsSold={tab === 'active'}
+                onMarkAsActive={() => handleMarkAsActive(property._id)}
+                showMarkAsActive={tab === 'sold'}
+                onDelete={() => handleOpenDeleteDialog(property)}
+                deleteLoading={deleteMutation.isPending && propertyBeingDeleted === property._id}
+                canSend={canSend}
+                onSend={() => handleSend(property)}
+                sending={sendMutation.isPending && sendMutation.variables === property._id}
+              />
+            ))}
+          </Box>
+
+          {/* Pagination */}
+          <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', mt: 4, gap: 2 }}>
+            <Button variant="outlined" size="small" onClick={() => setPage(Math.max(1, page - 1))} disabled={page === 1} sx={{ textTransform: 'none', borderColor: 'rgba(182,138,55,0.4)', color: GOLD_DEEP }}>
+              Previous
+            </Button>
+            <Typography sx={{ fontSize: 14, color: INK_MUTED }}>Page {page} of {meta.pages}</Typography>
+            <Button variant="outlined" size="small" onClick={() => setPage(Math.min(meta.pages, page + 1))} disabled={page === meta.pages} sx={{ textTransform: 'none', borderColor: 'rgba(182,138,55,0.4)', color: GOLD_DEEP }}>
+              Next
+            </Button>
+          </Box>
+        </>
       )}
-      <Dialog
-        open={deleteDialog.open}
-        onClose={handleCloseDeleteDialog}
-        aria-labelledby="delete-property-dialog-title"
-      >
+
+      <Dialog open={deleteDialog.open} onClose={handleCloseDeleteDialog} aria-labelledby="delete-property-dialog-title">
         <DialogTitle id="delete-property-dialog-title">Delete Property</DialogTitle>
         <DialogContent>
           <DialogContentText>
             Are you sure you want to delete{' '}
-            <Typography component="span" fontWeight={600}>
-              {deleteDialog.title || 'this property'}
-            </Typography>
+            <Typography component="span" fontWeight={600}>{deleteDialog.title || 'this property'}</Typography>
             ? This action cannot be undone.
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleCloseDeleteDialog} disabled={deleteMutation.isPending}>
-            Cancel
-          </Button>
-          <Button
-            onClick={handleConfirmDelete}
-            color="error"
-            variant="contained"
-            disabled={deleteMutation.isPending}
-            sx={{ textTransform: 'none' }}
-          >
+          <Button onClick={handleCloseDeleteDialog} disabled={deleteMutation.isPending}>Cancel</Button>
+          <Button onClick={handleConfirmDelete} color="error" variant="contained" disabled={deleteMutation.isPending} sx={{ textTransform: 'none' }}>
             {deleteMutation.isPending ? <CircularProgress size={20} color="inherit" /> : 'Delete'}
           </Button>
         </DialogActions>
@@ -294,4 +280,4 @@ const MyProperties = () => {
   );
 };
 
-export default MyProperties; 
+export default MyProperties;
