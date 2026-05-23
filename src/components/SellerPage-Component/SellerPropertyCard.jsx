@@ -205,7 +205,7 @@ const SellerPropertyCard = ({
       </Box>
 
       {/* actions */}
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.6, flexShrink: 0, order: { xs: 6, md: 0 }, ml: { xs: 'auto', md: 0 }, width: { xs: '100%', md: 178 } }}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.6, flexShrink: 0, order: { xs: 6, md: 0 }, ml: { xs: 'auto', md: 0 }, width: { xs: '100%', md: 190 } }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
           <Button
             onClick={onViewReport}
@@ -223,12 +223,14 @@ const SellerPropertyCard = ({
           </IconButton>
         </Box>
         <Button
+          fullWidth
           onClick={onSend}
           disabled={sending}
           startIcon={sending ? <CircularProgress size={13} sx={{ color: 'inherit' }} /> : canSend ? <Send size={14} strokeWidth={2.3} /> : <Lock size={13} strokeWidth={2.3} />}
           title={canSend ? 'Send this deal to buyers whose Buy Box matches' : 'Upgrade to Premium to Send to Matched Buyers'}
           sx={{
-            textTransform: 'none', fontWeight: 700, fontSize: '0.76rem', borderRadius: '9px', py: 0.7, whiteSpace: 'nowrap',
+            textTransform: 'none', fontWeight: 700, fontSize: '0.74rem', borderRadius: '9px', py: 0.7, px: 1.25, whiteSpace: 'nowrap', justifyContent: 'center',
+            '& .MuiButton-startIcon': { mr: 0.6 },
             ...(canSend
               ? { color: GOLD_DEEP, border: '1.5px solid rgba(182,138,55,0.5)', bgcolor: '#fff', '&:hover': { bgcolor: GOLD_BRIGHT, color: '#1B1408', borderColor: GOLD_BRIGHT } }
               : { color: GOLD_DEEP, border: '1.5px dashed rgba(182,138,55,0.45)', bgcolor: 'rgba(217,180,95,0.07)', '&:hover': { bgcolor: 'rgba(217,180,95,0.16)' } }),
