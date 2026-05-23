@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Modal, Box, IconButton, Typography, Avatar, Button } from '@mui/material';
+import { Modal, Box, IconButton, Typography, Avatar, Button, CircularProgress } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
@@ -44,6 +44,11 @@ const ImageGalleryModal = ({
   currentImageIndex,
   setCurrentImageIndex,
   property,
+  onSave,
+  isSaved,
+  saveLoading,
+  onContactSeller,
+  contactLoading,
 }) => {
   const [lightboxIdx, setLightboxIdx] = useState(null); // null | number
   const scrollRef = useRef(null);
@@ -643,12 +648,23 @@ const ImageGalleryModal = ({
               </Box>
             )}
 
-            {/* CTAs */}
+            {/* CTAs — close the modal first, then run the parent handler.
+                Modal must close before the parent route changes (Contact
+                Seller navigates to /user/inbox); leaving Save open is fine
+                but we close it too so the toast lands on the page below. */}
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
               <Button
                 fullWidth
-                onClick={onClose}
-                startIcon={<MessageCircle size={16} strokeWidth={2.2} />}
+                disabled={contactLoading}
+                onClick={() => {
+                  onClose();
+                  onContactSeller?.();
+                }}
+                startIcon={
+                  contactLoading
+                    ? <CircularProgress size={14} sx={{ color: '#1B1408' }} />
+                    : <MessageCircle size={16} strokeWidth={2.2} />
+                }
                 sx={{
                   py: 1.2,
                   fontSize: '0.86rem',
@@ -664,14 +680,24 @@ const ImageGalleryModal = ({
                   '&:hover': {
                     transform: 'translateY(-1px)',
                   },
+                  '&.Mui-disabled': { opacity: 0.7, color: '#1B1408' },
                 }}
               >
                 Contact Seller
               </Button>
               <Button
                 fullWidth
-                onClick={onClose}
-                startIcon={<Heart size={15} strokeWidth={2.2} />}
+                disabled={saveLoading}
+                onClick={() => onSave?.()}
+                startIcon={
+                  saveLoading
+                    ? <CircularProgress size={13} sx={{ color: GOLD_DEEP }} />
+                    : <Heart
+                        size={15}
+                        strokeWidth={2.2}
+                        fill={isSaved ? GOLD_DEEP : 'none'}
+                      />
+                }
                 sx={{
                   py: 1.05,
                   fontSize: '0.82rem',
@@ -679,17 +705,18 @@ const ImageGalleryModal = ({
                   letterSpacing: '0.04em',
                   textTransform: 'none',
                   color: GOLD_DEEP,
-                  bgcolor: 'transparent',
+                  bgcolor: isSaved ? 'rgba(182, 138, 55, 0.1)' : 'transparent',
                   border: '1.5px solid rgba(182, 138, 55, 0.4)',
                   borderRadius: '10px',
                   '&:hover': {
-                    bgcolor: 'rgba(182, 138, 55, 0.08)',
+                    bgcolor: 'rgba(182, 138, 55, 0.12)',
                     borderColor: GOLD,
                     color: GOLD,
                   },
+                  '&.Mui-disabled': { opacity: 0.7 },
                 }}
               >
-                Save Property
+                {isSaved ? 'Saved' : 'Save Property'}
               </Button>
             </Box>
           </Box>

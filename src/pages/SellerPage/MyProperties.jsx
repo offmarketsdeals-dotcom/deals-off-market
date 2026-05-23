@@ -78,6 +78,23 @@ const MyProperties = () => {
     sendMutation.mutate(property._id);
   };
 
+  // Send-to-my-buyers (the seller's own private buyer list). When the
+  // seller has zero buyers we route them to the Add Buyers page instead.
+  const sendMyMutation = useMutation({
+    mutationFn: (propertyId) => ApiService.sendToMyBuyers(propertyId),
+    onSuccess: (res) => {
+      const count = res?.data?.count ?? 0;
+      if (count === 0) {
+        toast('Add a buyer first — taking you there.', { icon: '👥' });
+        navigate('/user/my-buyers');
+      } else {
+        toast.success(res?.message || `Sending to ${count} of your buyers.`);
+      }
+    },
+    onError: (e) => toast.error(e?.message || 'Could not send to your buyers.'),
+  });
+  const handleSendMy = (property) => sendMyMutation.mutate(property._id);
+
   const currentData = tab === 'active' ? activeData : soldData;
   const isLoading = tab === 'active' ? activeLoading : soldLoading;
   const isError = tab === 'active' ? activeError : soldError;
@@ -243,6 +260,8 @@ const MyProperties = () => {
                 canSend={canSend}
                 onSend={() => handleSend(property)}
                 sending={sendMutation.isPending && sendMutation.variables === property._id}
+                onSendMyBuyers={() => handleSendMy(property)}
+                sendingMyBuyers={sendMyMutation.isPending && sendMyMutation.variables === property._id}
               />
             ))}
           </Box>

@@ -432,6 +432,13 @@ async contactUsForm(payload) {
         const response = await this.client.post(`/property/${propertyId}/send-to-buyers`);
         return response;
     }
+    // On-demand "Send to My Buyers" — blasts the property to the seller's
+    // own private buyer list. Response.data.count is 0 when the seller has
+    // no buyers yet (frontend should route them to the Add Buyers page).
+    async sendToMyBuyers(propertyId) {
+        const response = await this.client.post(`/property/${propertyId}/send-to-my-buyers`);
+        return response;
+    }
 
 }
 

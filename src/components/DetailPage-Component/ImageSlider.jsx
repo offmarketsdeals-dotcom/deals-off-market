@@ -24,7 +24,15 @@ const staticImages = [
 // Zillow / Redfin-style hero gallery — 1 large left + 2×2 grid right.
 // Single connected layout (one outer radius, hairline inner gaps) so the
 // 5 tiles read as one premium gallery panel rather than 5 separate cards.
-const ImageSlider = ({ images, property }) => {
+const ImageSlider = ({
+  images,
+  property,
+  onSave,
+  isSaved,
+  saveLoading,
+  onContactSeller,
+  contactLoading,
+}) => {
   const [galleryModalOpen, setGalleryModalOpen] = useState(false);
   const [galleryImageIndex, setGalleryImageIndex] = useState(0);
 
@@ -170,6 +178,11 @@ const ImageSlider = ({ images, property }) => {
         currentImageIndex={galleryImageIndex}
         setCurrentImageIndex={setGalleryImageIndex}
         property={property}
+        onSave={onSave}
+        isSaved={isSaved}
+        saveLoading={saveLoading}
+        onContactSeller={onContactSeller}
+        contactLoading={contactLoading}
       />
     </Box>
   );

@@ -208,7 +208,9 @@ const PostPropertyForSale = () => {
             arv: p.arv || '',
             rehab: p.rehab || '',
             rent: p.rent || '',
-            homeType: p.propertyType || '',
+            // propertyType comes back populated as { _id, name }; the Select
+            // needs the raw id string to match a MenuItem.
+            homeType: p.propertyType?._id || p.propertyType || '',
             bedrooms: p.bedrooms || '',
             bathrooms: p.bathrooms || '',
             squareFeet: p.area || '',

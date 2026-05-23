@@ -61,6 +61,7 @@ import {
   BarChart3,
   Info,
   Sparkles,
+  Pencil,
 } from 'lucide-react';
 
 import Navbar from '../../layouts/Navbar';
@@ -1192,7 +1193,7 @@ const StatusChip = ({ status }) => {
 const PropertyDetailPage = () => {
   const { propertyId } = useParams();
   const navigate = useNavigate();
-  const { isAuthenticated } = useApp();
+  const { isAuthenticated, user } = useApp();
 
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ['property-detail', propertyId],
@@ -1453,7 +1454,9 @@ const PropertyDetailPage = () => {
         >
           {/* HEADER */}
           <Box sx={{ mb: { xs: 3, md: 4 } }}>
-            {/* Top row: status + condition (left) and compact action icons (right) */}
+            {/* Top row: status + condition (left) and OWNER-ONLY action buttons (right).
+                Edit + View Full Report sit here per client direction so they're
+                large and immediately visible above the price band. */}
             <Box
               sx={{
                 display: 'flex',
@@ -1487,6 +1490,60 @@ const PropertyDetailPage = () => {
                   {property.condition ? ` · ${property.condition}` : ''}
                 </Typography>
               </Box>
+
+              {user?._id && property?.user?._id && String(user._id) === String(property.user._id) && (
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                  <Button
+                    onClick={() => navigate(`/user/post-property?edit=${property._id}`)}
+                    startIcon={<Pencil size={16} strokeWidth={2.3} />}
+                    sx={{
+                      textTransform: 'none',
+                      fontWeight: 700,
+                      fontSize: '0.86rem',
+                      letterSpacing: '0.02em',
+                      color: '#1B1408',
+                      background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 50%, #B68A37 100%)',
+                      borderRadius: '10px',
+                      border: '1px solid rgba(255, 235, 165, 0.55)',
+                      px: 2.25,
+                      py: 1,
+                      boxShadow:
+                        '0 10px 22px -8px rgba(143, 100, 30, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.55)',
+                      '&:hover': {
+                        background:
+                          'linear-gradient(90deg, #B68A37 0%, #F5DC9A 50%, #B68A37 100%)',
+                        transform: 'translateY(-1px)',
+                      },
+                    }}
+                  >
+                    Edit Property
+                  </Button>
+                  <Button
+                    onClick={() => navigate(`/user/properties/${property._id}/report`)}
+                    startIcon={<BarChart3 size={16} strokeWidth={2.3} />}
+                    sx={{
+                      textTransform: 'none',
+                      fontWeight: 700,
+                      fontSize: '0.86rem',
+                      letterSpacing: '0.02em',
+                      color: '#7B5A1F',
+                      bgcolor: '#fff',
+                      borderRadius: '10px',
+                      border: '1.5px solid rgba(182, 138, 55, 0.55)',
+                      px: 2.25,
+                      py: 1,
+                      boxShadow: '0 4px 10px -4px rgba(123, 90, 31, 0.18)',
+                      '&:hover': {
+                        bgcolor: 'rgba(182, 138, 55, 0.08)',
+                        borderColor: '#B68A37',
+                        transform: 'translateY(-1px)',
+                      },
+                    }}
+                  >
+                    View Full Report
+                  </Button>
+                </Box>
+              )}
             </Box>
 
             <Typography
@@ -1554,7 +1611,15 @@ const PropertyDetailPage = () => {
               starts BELOW the gallery instead of competing for horizontal
               space next to it. Reads as one premium hero panel. */}
           <Box sx={{ mb: 2 }}>
-            <ImageSlider images={property.images} property={property} />
+            <ImageSlider
+              images={property.images}
+              property={property}
+              onSave={handleToggleSave}
+              isSaved={isSaved}
+              saveLoading={watchlistMutation.isPending}
+              onContactSeller={handleSendMessage}
+              contactLoading={chatMutation.isPending}
+            />
           </Box>
 
           {/* Gallery action bar — sits directly under the gallery (also

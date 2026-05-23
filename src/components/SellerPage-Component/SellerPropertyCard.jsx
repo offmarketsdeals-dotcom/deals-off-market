@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Box, Typography, Button, IconButton, Menu, MenuItem, CircularProgress, Divider } from '@mui/material';
 import {
   Eye,
@@ -79,9 +80,12 @@ const SellerPropertyCard = ({
   canSend,
   onSend,
   sending,
+  onSendMyBuyers,
+  sendingMyBuyers,
 }) => {
   const [anchorEl, setAnchorEl] = useState(null);
   const openMenu = Boolean(anchorEl);
+  const navigate = useNavigate();
 
   const img = property.images?.[property.mainPhotoIndex || 0] || property.images?.[0] || '';
   const addr = property.location?.address || {};
@@ -127,19 +131,32 @@ const SellerPropertyCard = ({
         },
       }}
     >
-      {/* image */}
-      <Box sx={{ position: 'relative', width: { xs: 88, md: 104 }, height: { xs: 70, md: 80 }, flexShrink: 0, borderRadius: '12px', overflow: 'hidden', bgcolor: '#ECE5D6', border: '1px solid rgba(182,138,55,0.22)' }}>
+      {/* image — sized to anchor the card visually (client wanted this hero-sized).
+          Click jumps to the public ad page so sellers can preview their own listing. */}
+      <Box
+        onClick={() => property?._id && navigate(`/property/${property._id}`)}
+        sx={{
+          position: 'relative', width: { xs: 130, md: 200 }, height: { xs: 105, md: 150 }, flexShrink: 0,
+          borderRadius: '14px', overflow: 'hidden', bgcolor: '#ECE5D6',
+          border: '1px solid rgba(182,138,55,0.22)',
+          cursor: 'pointer',
+          transition: 'transform 0.22s ease, box-shadow 0.22s ease',
+          '&:hover img': { transform: 'scale(1.04)' },
+          '&:hover': { boxShadow: '0 10px 22px -8px rgba(123,90,31,0.35)' },
+          '& img': { transition: 'transform 0.45s ease' },
+        }}
+      >
         {img ? (
           <Box component="img" src={img} alt={line1} loading="lazy" sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
         ) : (
-          <Box sx={{ width: '100%', height: '100%', display: 'grid', placeItems: 'center', color: 'rgba(123,90,31,0.4)' }}><HomeIcon size={24} /></Box>
+          <Box sx={{ width: '100%', height: '100%', display: 'grid', placeItems: 'center', color: 'rgba(123,90,31,0.4)' }}><HomeIcon size={40} /></Box>
         )}
-        <Box sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,0.25) 0%, transparent 40%, transparent 55%, rgba(0,0,0,0.45) 100%)' }} />
+        <Box sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,0.28) 0%, transparent 38%, transparent 55%, rgba(0,0,0,0.5) 100%)' }} />
         {price && (
-          <Box sx={{ position: 'absolute', top: 5, left: 5, px: 0.7, py: 0.2, borderRadius: '6px', bgcolor: 'rgba(11,12,13,0.74)', color: GOLD_HIGHLIGHT, fontSize: '0.66rem', fontWeight: 800 }}>{price}</Box>
+          <Box sx={{ position: 'absolute', top: 7, left: 7, px: 0.9, py: 0.3, borderRadius: '7px', bgcolor: 'rgba(11,12,13,0.78)', color: GOLD_HIGHLIGHT, fontSize: '0.78rem', fontWeight: 800, letterSpacing: '0.01em' }}>{price}</Box>
         )}
-        <Box sx={{ position: 'absolute', bottom: 5, left: 5, display: 'inline-flex', alignItems: 'center', gap: 0.35, px: 0.6, py: 0.2, borderRadius: '999px', bgcolor: status.chip, color: status.fg, fontSize: '0.58rem', fontWeight: 800 }}>
-          <Box sx={{ width: 4, height: 4, borderRadius: '50%', bgcolor: status.dot }} />{status.label}
+        <Box sx={{ position: 'absolute', bottom: 7, left: 7, display: 'inline-flex', alignItems: 'center', gap: 0.4, px: 0.75, py: 0.25, borderRadius: '999px', bgcolor: status.chip, color: status.fg, fontSize: '0.64rem', fontWeight: 800 }}>
+          <Box sx={{ width: 5, height: 5, borderRadius: '50%', bgcolor: status.dot }} />{status.label}
         </Box>
       </Box>
 
@@ -186,11 +203,20 @@ const SellerPropertyCard = ({
         </Box>
       </Box>
 
-      {/* last activity feed */}
+      {/* last activity feed — falls back to "Listed" so a fresh property still
+          reads alive instead of an empty "no activity" column */}
       <Box sx={{ width: { xs: '100%', md: 188 }, flexShrink: 0, order: { xs: 5, md: 0 }, borderLeft: { md: '1px solid rgba(0,0,0,0.06)' }, pl: { md: 1.75 } }}>
         <Typography sx={{ fontSize: '0.6rem', color: INK_MUTED, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', mb: 0.5 }}>Last Activity</Typography>
-        {recent.length ? (
-          recent.map((a, i) => (
+        {(() => {
+          const feed = recent.length
+            ? recent
+            : property.createdAt
+              ? [{ label: 'Listed', at: property.createdAt }]
+              : [];
+          if (!feed.length) {
+            return <Typography sx={{ fontSize: '0.72rem', color: INK_MUTED }}>No activity yet</Typography>;
+          }
+          return feed.map((a, i) => (
             <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 0.55, mb: 0.45 }}>
               <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: activityColor(a.at), flexShrink: 0 }} />
               <Box sx={{ minWidth: 0, flex: 1 }}>
@@ -198,10 +224,8 @@ const SellerPropertyCard = ({
               </Box>
               <Typography sx={{ fontSize: '0.62rem', color: INK_MUTED, whiteSpace: 'nowrap', flexShrink: 0 }}>{timeAgo(a.at)}</Typography>
             </Box>
-          ))
-        ) : (
-          <Typography sx={{ fontSize: '0.72rem', color: INK_MUTED }}>No activity yet</Typography>
-        )}
+          ));
+        })()}
       </Box>
 
       {/* actions */}
@@ -237,6 +261,26 @@ const SellerPropertyCard = ({
           }}
         >
           {canSend ? 'Send to Matched Buyers' : 'Upgrade to Send'}
+        </Button>
+        {/* Send to MY (private) Buyers — owner's own buyer list. Always
+            available (no subscription gate). If list is empty the parent
+            redirects to the Add Buyers page. */}
+        <Button
+          fullWidth
+          onClick={onSendMyBuyers}
+          disabled={sendingMyBuyers}
+          startIcon={sendingMyBuyers ? <CircularProgress size={13} sx={{ color: 'inherit' }} /> : <Users size={14} strokeWidth={2.3} />}
+          title="Send this deal to the buyers in your own list"
+          sx={{
+            textTransform: 'none', fontWeight: 700, fontSize: '0.74rem', borderRadius: '9px', py: 0.7, px: 1.25, whiteSpace: 'nowrap', justifyContent: 'center',
+            '& .MuiButton-startIcon': { mr: 0.6 },
+            color: '#1B1408', background: goldButtonShine, border: '1px solid rgba(184,139,56,0.7)',
+            boxShadow: '0 6px 14px -7px rgba(143,100,30,0.45)',
+            '&:hover': { background: goldButtonShine, transform: 'translateY(-1px)' },
+            '&.Mui-disabled': { opacity: 0.7, color: '#1B1408' },
+          }}
+        >
+          Send to My Buyers
         </Button>
         <Menu anchorEl={anchorEl} open={openMenu} onClose={() => setAnchorEl(null)} PaperProps={{ sx: { borderRadius: '10px', mt: 0.5 } }}>
           {showMarkAsSold && (
