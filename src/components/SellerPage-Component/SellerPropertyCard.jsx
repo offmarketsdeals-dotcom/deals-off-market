@@ -15,6 +15,8 @@ import {
   Home as HomeIcon,
   Flame,
   Lock,
+  ChevronDown,
+  Target,
 } from 'lucide-react';
 import InterestGauge, { LEVEL_COLORS } from './InterestGauge';
 
@@ -85,6 +87,11 @@ const SellerPropertyCard = ({
 }) => {
   const [anchorEl, setAnchorEl] = useState(null);
   const openMenu = Boolean(anchorEl);
+  // Send-dropdown anchor — single secondary button "Send Deal To Buyers ▾"
+  // opens a menu with both targets (matched + private). Client direction:
+  // one consolidated button instead of two siblings on the card.
+  const [sendAnchorEl, setSendAnchorEl] = useState(null);
+  const openSendMenu = Boolean(sendAnchorEl);
   const navigate = useNavigate();
 
   const img = property.images?.[property.mainPhotoIndex || 0] || property.images?.[0] || '';
@@ -246,42 +253,73 @@ const SellerPropertyCard = ({
             {deleteLoading ? <CircularProgress size={16} /> : <MoreVertical size={16} />}
           </IconButton>
         </Box>
+        {/* Consolidated Send dropdown — one secondary button opens a menu
+            with both targets (Matched Buyers + My private Buyers). Client
+            direction: replace the two stacked buttons with a single ▾ menu. */}
         <Button
           fullWidth
-          onClick={onSend}
-          disabled={sending}
-          startIcon={sending ? <CircularProgress size={13} sx={{ color: 'inherit' }} /> : canSend ? <Send size={14} strokeWidth={2.3} /> : <Lock size={13} strokeWidth={2.3} />}
-          title={canSend ? 'Send this deal to buyers whose Buy Box matches' : 'Upgrade to Premium to Send to Matched Buyers'}
+          onClick={(e) => setSendAnchorEl(e.currentTarget)}
+          disabled={sending || sendingMyBuyers}
+          startIcon={(sending || sendingMyBuyers) ? <CircularProgress size={13} sx={{ color: GOLD_DEEP }} /> : <Send size={14} strokeWidth={2.3} />}
+          endIcon={<ChevronDown size={14} strokeWidth={2.4} />}
+          title="Choose who to send this deal to"
           sx={{
-            textTransform: 'none', fontWeight: 700, fontSize: '0.74rem', borderRadius: '9px', py: 0.7, px: 1.25, whiteSpace: 'nowrap', justifyContent: 'center',
-            '& .MuiButton-startIcon': { mr: 0.6 },
-            ...(canSend
-              ? { color: GOLD_DEEP, border: '1.5px solid rgba(182,138,55,0.5)', bgcolor: '#fff', '&:hover': { bgcolor: GOLD_BRIGHT, color: '#1B1408', borderColor: GOLD_BRIGHT } }
-              : { color: GOLD_DEEP, border: '1.5px dashed rgba(182,138,55,0.45)', bgcolor: 'rgba(217,180,95,0.07)', '&:hover': { bgcolor: 'rgba(217,180,95,0.16)' } }),
+            textTransform: 'none', fontWeight: 700, fontSize: '0.78rem', borderRadius: '9px', py: 0.75, px: 1.25, whiteSpace: 'nowrap', justifyContent: 'center',
+            color: GOLD_DEEP, border: '1.5px solid rgba(182,138,55,0.5)', bgcolor: '#fff',
+            '& .MuiButton-startIcon': { mr: 0.6 }, '& .MuiButton-endIcon': { ml: 0.5 },
+            '&:hover': { bgcolor: 'rgba(217,180,95,0.1)', borderColor: GOLD_BRIGHT, color: '#1B1408' },
+            '&.Mui-disabled': { opacity: 0.7 },
           }}
         >
-          {canSend ? 'Send to Matched Buyers' : 'Upgrade to Send'}
+          {(sending || sendingMyBuyers) ? 'Sending…' : 'Send Deal To Buyers'}
         </Button>
-        {/* Send to MY (private) Buyers — owner's own buyer list. Always
-            available (no subscription gate). If list is empty the parent
-            redirects to the Add Buyers page. */}
-        <Button
-          fullWidth
-          onClick={onSendMyBuyers}
-          disabled={sendingMyBuyers}
-          startIcon={sendingMyBuyers ? <CircularProgress size={13} sx={{ color: 'inherit' }} /> : <Users size={14} strokeWidth={2.3} />}
-          title="Send this deal to the buyers in your own list"
-          sx={{
-            textTransform: 'none', fontWeight: 700, fontSize: '0.74rem', borderRadius: '9px', py: 0.7, px: 1.25, whiteSpace: 'nowrap', justifyContent: 'center',
-            '& .MuiButton-startIcon': { mr: 0.6 },
-            color: '#1B1408', background: goldButtonShine, border: '1px solid rgba(184,139,56,0.7)',
-            boxShadow: '0 6px 14px -7px rgba(143,100,30,0.45)',
-            '&:hover': { background: goldButtonShine, transform: 'translateY(-1px)' },
-            '&.Mui-disabled': { opacity: 0.7, color: '#1B1408' },
-          }}
+        <Menu
+          anchorEl={sendAnchorEl}
+          open={openSendMenu}
+          onClose={() => setSendAnchorEl(null)}
+          PaperProps={{ sx: { borderRadius: '12px', mt: 0.5, minWidth: 280, border: '1px solid rgba(182,138,55,0.22)', boxShadow: '0 16px 36px -16px rgba(20,18,10,0.32)' } }}
+          anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+          transformOrigin={{ vertical: 'top', horizontal: 'right' }}
         >
-          Send to My Buyers
-        </Button>
+          {/* Matched Buyers — subscription-gated (Premium/VIP) */}
+          <MenuItem
+            onClick={() => { setSendAnchorEl(null); onSend?.(); }}
+            disabled={sending}
+            sx={{ alignItems: 'flex-start', gap: 1.25, py: 1.25, px: 1.5, '&:hover': { bgcolor: 'rgba(217,180,95,0.08)' } }}
+          >
+            <Box sx={{ width: 32, height: 32, flexShrink: 0, borderRadius: '8px', display: 'grid', placeItems: 'center', bgcolor: canSend ? 'rgba(217,180,95,0.16)' : 'rgba(0,0,0,0.06)', color: canSend ? GOLD_DEEP : INK_MUTED, mt: 0.25 }}>
+              {canSend ? <Target size={16} strokeWidth={2.3} /> : <Lock size={14} strokeWidth={2.4} />}
+            </Box>
+            <Box sx={{ minWidth: 0, flex: 1 }}>
+              <Typography sx={{ fontWeight: 800, fontSize: '0.88rem', color: INK, lineHeight: 1.25 }}>
+                Send to Matched Buyers
+                {!canSend && <Box component="span" sx={{ ml: 0.75, fontSize: '0.6rem', fontWeight: 800, color: GOLD_DEEP, bgcolor: 'rgba(217,180,95,0.16)', px: 0.6, py: 0.15, borderRadius: '999px', letterSpacing: '0.06em' }}>PREMIUM</Box>}
+              </Typography>
+              <Typography sx={{ fontSize: '0.74rem', color: INK_MUTED, mt: 0.3, whiteSpace: 'normal', lineHeight: 1.4 }}>
+                Automatically send this property only to buyers matched by the Buy Box engine.
+              </Typography>
+            </Box>
+          </MenuItem>
+          <Divider sx={{ my: 0.25 }} />
+          {/* My Buyers — owner's private list (no gate) */}
+          <MenuItem
+            onClick={() => { setSendAnchorEl(null); onSendMyBuyers?.(); }}
+            disabled={sendingMyBuyers}
+            sx={{ alignItems: 'flex-start', gap: 1.25, py: 1.25, px: 1.5, '&:hover': { bgcolor: 'rgba(217,180,95,0.08)' } }}
+          >
+            <Box sx={{ width: 32, height: 32, flexShrink: 0, borderRadius: '8px', display: 'grid', placeItems: 'center', bgcolor: 'rgba(217,180,95,0.16)', color: GOLD_DEEP, mt: 0.25 }}>
+              <Users size={16} strokeWidth={2.3} />
+            </Box>
+            <Box sx={{ minWidth: 0, flex: 1 }}>
+              <Typography sx={{ fontWeight: 800, fontSize: '0.88rem', color: INK, lineHeight: 1.25 }}>
+                Send to My Buyers
+              </Typography>
+              <Typography sx={{ fontSize: '0.74rem', color: INK_MUTED, mt: 0.3, whiteSpace: 'normal', lineHeight: 1.4 }}>
+                Send this property only to your private buyer list.
+              </Typography>
+            </Box>
+          </MenuItem>
+        </Menu>
         <Menu anchorEl={anchorEl} open={openMenu} onClose={() => setAnchorEl(null)} PaperProps={{ sx: { borderRadius: '10px', mt: 0.5 } }}>
           {showMarkAsSold && (
             <MenuItem onClick={handleMenuAction(onMarkAsSold)} sx={{ fontSize: '0.88rem', gap: 1 }}><CheckCircle2 size={16} /> Mark as Sold</MenuItem>
