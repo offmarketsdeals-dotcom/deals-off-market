@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Box, Typography, Button, CircularProgress, Avatar } from '@mui/material';
+import { Box, Typography, Button, CircularProgress, Avatar, IconButton, Popover } from '@mui/material';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -11,11 +11,12 @@ import {
   ArrowLeft, Download, Activity as ActivityIcon, LineChart as LineChartIcon, PieChart as PieChartIcon,
   Megaphone, Lightbulb, Repeat, UserCheck, MapPin, Clock, Image as ImageIcon, FileSignature, CalendarClock, Sparkles, Loader,
   Map as MapIcon, Grid3x3, Lock, Zap, Gem, Brain, Radio, Crown, BellRing, Wand2,
-  Target, ShieldCheck, CreditCard,
+  Target, ShieldCheck, CreditCard, HelpCircle, Trophy, Camera, Rocket,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import ApiService from '../../api/api_service';
 import { SemiGauge } from '../../components/SellerPage-Component/InterestGauge';
+import USStatesMap from '../../components/SellerPage-Component/USStatesMap';
 import ExposureReportPDF from '../../components/SellerPage-Component/ExposureReportPDF';
 import { pdf } from '@react-pdf/renderer';
 
@@ -107,6 +108,25 @@ const HeroKpi = ({ icon: Icon, value, suffix = '', label, delta, level, sub }) =
   </Box>
 );
 
+// KPI tile with embedded sparkline (used on the new report layout). The
+// number lives top, the delta % shows next to a colored sub-line, and the
+// sparkline anchors the bottom — pulling the eye down through the tile.
+const SparkKpi = ({ icon: Icon, value, label, delta, sub, series, color = GOLD_BASE, fmtValue = fmt }) => (
+  <Box sx={{ p: 1.25, borderRadius: '12px', bgcolor: '#fff', border: '1px solid rgba(0,0,0,0.06)', boxShadow: '0 1px 2px rgba(20,18,10,0.04)', display: 'flex', flexDirection: 'column', minHeight: 124 }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 0.6 }}>
+      <Box sx={{ width: 28, height: 28, borderRadius: '8px', display: 'grid', placeItems: 'center', bgcolor: `${color}1F`, color }}>
+        <Icon size={14} strokeWidth={2.1} />
+      </Box>
+      <Delta value={delta} />
+    </Box>
+    <Typography sx={{ fontSize: '0.66rem', color: INK_MUTED, fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase' }}>{label}</Typography>
+    <Typography sx={{ fontWeight: 800, fontSize: '1.55rem', lineHeight: 1.1, color: INK, mt: 0.2 }}>{fmtValue(value)}</Typography>
+    {sub && <Typography sx={{ fontSize: '0.64rem', color: INK_MUTED, mt: 0.1, fontWeight: 600 }}>{sub}</Typography>}
+    <Box sx={{ flex: 1 }} />
+    <Sparkline series={series} color={color} />
+  </Box>
+);
+
 // Basic-tier (non-Premium) replacement for a KPI tile. Shows the icon
 // + label but blurs the value behind a lock pill — keeps the layout intact
 // while teasing real data. Client direction (2026-05-24): only Views stays
@@ -168,11 +188,107 @@ const LockedPanelStub = ({ title, icon: Icon, note, onUpgrade, sx }) => (
   </Box>
 );
 
-const QualityTile = ({ icon: Icon, value, label, color, soft }) => (
+const QualityTile = ({ icon: Icon, value, label, color, soft, delta }) => (
   <Box sx={{ p: 1.25, borderRadius: '12px', border: '1px solid rgba(0,0,0,0.06)', bgcolor: '#FBFAF7', textAlign: 'center' }}>
     <Box sx={{ width: 30, height: 30, mx: 'auto', mb: 0.6, borderRadius: '9px', display: 'grid', placeItems: 'center', bgcolor: soft, color }}><Icon size={16} strokeWidth={2.2} /></Box>
     <Typography sx={{ fontWeight: 800, fontSize: '1.2rem', color: INK, lineHeight: 1 }}>{value}</Typography>
     <Typography sx={{ fontSize: '0.64rem', color: INK_MUTED, fontWeight: 600, mt: 0.3 }}>{label}</Typography>
+    {typeof delta === 'number' && (
+      <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.2, mt: 0.5, color: delta >= 0 ? GREEN : RED, fontSize: '0.62rem', fontWeight: 800 }}>
+        {delta >= 0 ? <TrendingUp size={10} /> : <TrendingDown size={10} />}{delta >= 0 ? '+' : ''}{delta}%
+      </Box>
+    )}
+  </Box>
+);
+
+// Mini sparkline — renders a smooth SVG line from a small numeric series.
+// Used inside KPI tiles to show the per-day trend behind the headline
+// number. Pure SVG, no chart library overhead.
+const Sparkline = ({ series = [], color = GOLD_BASE, height = 26, fill = true }) => {
+  if (!series || series.length < 2) {
+    return <Box sx={{ height, opacity: 0.4, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.6rem', color: INK_MUTED }}>—</Box>;
+  }
+  const max = Math.max(...series, 1);
+  const min = Math.min(...series, 0);
+  const range = max - min || 1;
+  const W = 100;
+  const H = height;
+  const step = W / (series.length - 1);
+  const pts = series.map((v, i) => `${i * step},${H - ((v - min) / range) * (H - 4) - 2}`);
+  const linePath = `M ${pts.join(' L ')}`;
+  const fillPath = `${linePath} L ${W},${H} L 0,${H} Z`;
+  return (
+    <Box sx={{ height, width: '100%', mt: 0.5 }}>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" width="100%" height={H} style={{ display: 'block' }}>
+        {fill && <path d={fillPath} fill={color} opacity={0.14} />}
+        <path d={linePath} fill="none" stroke={color} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </Box>
+  );
+};
+
+// 4-card insight strip below the KPI row. Each card derives from real
+// report data via a heuristic. Tones map to the soft-gradient palette
+// the client loved on My Properties.
+const INSIGHT_TONES = {
+  red:    { bg: 'linear-gradient(135deg, #FFE2D8 0%, #FFC7B0 100%)', fg: '#9B2A14', icon: '#D8593E', soft: 'rgba(216,89,62,0.18)' },
+  green:  { bg: 'linear-gradient(135deg, #D6F0DB 0%, #A6DBB1 100%)', fg: '#1F5A30', icon: '#2E9E5B', soft: 'rgba(46,158,91,0.18)' },
+  blue:   { bg: 'linear-gradient(135deg, #D9EAFB 0%, #A4C5E8 100%)', fg: '#1B4A78', icon: '#2F6FB3', soft: 'rgba(47,111,179,0.18)' },
+  purple: { bg: 'linear-gradient(135deg, #ECDDFB 0%, #C8AEE6 100%)', fg: '#4A2A75', icon: '#7E57C2', soft: 'rgba(126,87,194,0.18)' },
+};
+const InsightCard = ({ tone = 'blue', icon: Ic, title, text }) => {
+  const t = INSIGHT_TONES[tone] || INSIGHT_TONES.blue;
+  return (
+    <Box sx={{
+      position: 'relative', p: 1.75, borderRadius: '14px',
+      background: t.bg, border: `1px solid ${t.soft}`,
+      boxShadow: '0 4px 12px -8px rgba(20,18,10,0.12), inset 0 1px 0 rgba(255,255,255,0.45)',
+      transition: 'transform 0.22s ease, box-shadow 0.22s ease',
+      '&:hover': { transform: 'translateY(-2px)', boxShadow: '0 10px 22px -10px rgba(20,18,10,0.2), inset 0 1px 0 rgba(255,255,255,0.55)' },
+    }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.85, mb: 0.7 }}>
+        <Box sx={{ width: 28, height: 28, borderRadius: '8px', display: 'grid', placeItems: 'center', bgcolor: 'rgba(255,255,255,0.7)', color: t.icon, flexShrink: 0 }}>
+          {Ic ? <Ic size={15} strokeWidth={2.4} /> : null}
+        </Box>
+        <Typography sx={{ fontSize: '0.82rem', fontWeight: 800, color: t.fg, letterSpacing: '0.01em' }}>{title}</Typography>
+      </Box>
+      <Typography sx={{ fontSize: '0.78rem', fontWeight: 600, color: t.fg, lineHeight: 1.45 }}>{text}</Typography>
+    </Box>
+  );
+};
+
+// US choropleth lives in its own component — see
+// components/SellerPage-Component/USStatesMap.jsx. It uses real public-
+// domain US states GeoJSON paths (rendered via _us_state_paths.js) and
+// fills each state by per-state buyer count from topLocations.
+
+// Horizontal comparison bar — this property vs portfolio average. Used in
+// the Compare Performance panel.
+const CompareBar = ({ label, value, max, format = (v) => v, accent = GOLD_BASE }) => {
+  const pctFill = Math.min(100, Math.round((value / Math.max(max, 1)) * 100));
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 0.9 }}>
+      <Typography sx={{ fontSize: '0.78rem', fontWeight: 700, color: INK_BODY, width: 130, flexShrink: 0 }}>{label}</Typography>
+      <Box sx={{ flex: 1, height: 8, borderRadius: '99px', bgcolor: 'rgba(0,0,0,0.05)', overflow: 'hidden' }}>
+        <Box sx={{ height: '100%', width: `${pctFill}%`, background: `linear-gradient(90deg, ${accent}AA 0%, ${accent} 100%)`, borderRadius: '99px', transition: 'width 0.5s ease' }} />
+      </Box>
+      <Typography sx={{ fontSize: '0.82rem', fontWeight: 800, color: INK, width: 56, textAlign: 'right', flexShrink: 0 }}>{format(value)}</Typography>
+    </Box>
+  );
+};
+
+// Recommended-action card — icon + headline + supporting copy + action button.
+// Used in the new "Recommended Actions" panel.
+const ActionCard = ({ icon: Ic, title, note, buttonLabel, onClick }) => (
+  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1.4, borderRadius: '12px', border: '1px solid rgba(0,0,0,0.06)', bgcolor: '#FBFAF7' }}>
+    <Box sx={{ width: 36, height: 36, borderRadius: '10px', display: 'grid', placeItems: 'center', bgcolor: 'rgba(217,180,95,0.18)', color: GOLD_DEEP, flexShrink: 0 }}>
+      {Ic ? <Ic size={18} strokeWidth={2.2} /> : null}
+    </Box>
+    <Box sx={{ flex: 1, minWidth: 0 }}>
+      <Typography sx={{ fontSize: '0.86rem', fontWeight: 800, color: INK, lineHeight: 1.3 }}>{title}</Typography>
+      <Typography sx={{ fontSize: '0.72rem', color: INK_MUTED, mt: 0.2, lineHeight: 1.4 }}>{note}</Typography>
+    </Box>
+    <Button onClick={onClick} sx={{ textTransform: 'none', fontWeight: 700, fontSize: '0.74rem', color: INK, border: '1px solid rgba(0,0,0,0.18)', borderRadius: '8px', px: 1.5, py: 0.55, flexShrink: 0, whiteSpace: 'nowrap', '&:hover': { bgcolor: 'rgba(217,180,95,0.1)', borderColor: GOLD_BASE } }}>{buttonLabel}</Button>
   </Box>
 );
 
@@ -304,7 +420,7 @@ const LockedReport = ({ property, onBack, onUpgrade }) => {
         <Box sx={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', p: 3, background: 'rgba(247,243,233,0.55)' }}>
           {img && <Box sx={{ width: 60, height: 60, borderRadius: '14px', overflow: 'hidden', mb: 1.5, border: '1px solid rgba(182,138,55,0.3)', backgroundImage: `url(${img})`, backgroundSize: 'cover', backgroundPosition: 'center' }} />}
           <Box sx={{ width: 52, height: 52, borderRadius: '50%', display: 'grid', placeItems: 'center', mb: 1.5, background: 'linear-gradient(135deg, #EFD58A, #B68A37)', color: '#1B1408', boxShadow: '0 10px 24px -10px rgba(123,90,31,0.6)' }}><Lock size={24} /></Box>
-          <Typography sx={{ fontFamily: '"Playfair Display", Georgia, serif', fontStyle: 'italic', fontWeight: 700, fontSize: { xs: '1.5rem', md: '1.9rem' }, color: INK, mb: 0.75 }}>Unlock Full Exposure Report</Typography>
+          <Typography sx={{ fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif', fontWeight: 700, fontSize: { xs: '1.5rem', md: '1.9rem' }, color: INK, mb: 0.75 }}>Unlock Full Exposure Report</Typography>
           <Typography sx={{ fontSize: '0.9rem', color: INK_BODY, maxWidth: 460, mb: 0.5 }}>{property?.title}{addrLine ? ` · ${addrLine}` : ''}</Typography>
           <Typography sx={{ fontSize: '0.86rem', color: INK_MUTED, maxWidth: 480, mb: 2.5 }}>Upgrade to Premium to see buyer activity, email performance, traffic sources, buyer quality, and smart insights for this property.</Typography>
           <Button onClick={onUpgrade} sx={{ textTransform: 'none', fontWeight: 800, fontSize: '0.95rem', color: '#1B1408', background: goldButtonShine, borderRadius: '10px', px: 3, py: 1.1, border: '1px solid rgba(184,139,56,0.7)', boxShadow: '0 10px 22px -10px rgba(143,100,30,0.55)', '&:hover': { background: goldButtonShine, transform: 'translateY(-1px)' } }}>Upgrade to Premium</Button>
@@ -319,6 +435,8 @@ const ExposureReport = ({ previewData }) => {
   const { propertyId } = useParams();
   const navigate = useNavigate();
   const [range, setRange] = useState('30d');
+  const [explainAnchor, setExplainAnchor] = useState(null);
+  const explainOpen = Boolean(explainAnchor);
 
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ['exposure', propertyId, range],
@@ -373,6 +491,62 @@ const ExposureReport = ({ previewData }) => {
   const ticker = useMemo(() => buildActivityTicker(report?.kpis), [report]);
   const psychInsights = useMemo(() => computePsychologyInsights(report?.buyerQuality), [report]);
 
+  // Per-day series extracted for KPI sparklines (real engagement data —
+  // skipped where no daily history exists, e.g. Buyers Matched / Score).
+  const engagementSeries = useMemo(() => {
+    const eng = report?.engagement || [];
+    return {
+      views: eng.map((e) => e.views || 0),
+      sent: eng.map((e) => e.sent || 0),
+      opens: eng.map((e) => e.opens || 0),
+      clicks: eng.map((e) => e.clicks || 0),
+      messages: eng.map((e) => e.messages || 0),
+    };
+  }, [report]);
+
+  // The 4 colored insight cards under the KPI row. Derived from real
+  // numbers (weeklyGrowth, portfolioComparison, buyerMatch, buyerQuality)
+  // — never canned. Falls back to encouraging copy when the metric isn't
+  // ready yet so the row stays alive.
+  const reportInsights = useMemo(() => {
+    const kp = report?.kpis || {};
+    const cmp = report?.portfolioComparison || {};
+    const bm = report?.buyerMatch || {};
+    const bq = report?.buyerQuality || {};
+    const wg = kp.weeklyGrowth?.value;
+    const matched = bm.matchedCount || 0;
+    const outPct = cmp.outperformancePct;
+    const propertyCount = cmp.propertyCount || 0;
+
+    // 1) HOT ACTIVITY — buyer-activity growth signal
+    const hot = typeof wg === 'number' && wg > 0
+      ? { tone: 'red', icon: Flame, title: 'Hot Activity', text: `Buyer activity is up ${wg}% vs last 30 days` }
+      : typeof wg === 'number' && wg < 0
+        ? { tone: 'red', icon: Flame, title: 'Cooling Off', text: `Buyer activity is down ${Math.abs(wg)}% — consider re-blasting` }
+        : { tone: 'red', icon: Flame, title: 'Just Listed', text: 'Buyer activity will heat up soon — share to accelerate' };
+
+    // 2) TOP PERFORMING — vs portfolio ranking (only valid if > 1 property)
+    const top = propertyCount > 1 && typeof outPct === 'number'
+      ? { tone: 'green', icon: TrendingUp, title: 'Top Performing', text: outPct >= 50 ? `This property is in the top ${100 - outPct}% of your portfolio` : `Currently ranked below ${100 - outPct}% of your portfolio — boost to climb` }
+      : { tone: 'green', icon: TrendingUp, title: 'Top Performing', text: 'Add more listings to see how this property ranks against your portfolio' };
+
+    // 3) BUYER MATCH — eligible buyer count
+    const match = matched > 0
+      ? { tone: 'blue', icon: Users, title: 'Buyer Match', text: `${matched} high-intent buyer${matched === 1 ? '' : 's'} matched this property` }
+      : { tone: 'blue', icon: Users, title: 'Buyer Match', text: 'No buyers matched yet — encourage buyers to fill their Buy Box' };
+
+    // 4) AI TIP — heuristic from the strongest signal
+    let aiTip = 'Share this listing on social to grow buyer reach';
+    if ((bq.photoClicks || 0) > 0 && (bq.offerClicks || 0) === 0) aiTip = 'Add interior photos to increase engagement';
+    else if ((bq.highIntentBuyers || 0) > 0) aiTip = 'Send a personal follow-up to your high-intent buyers';
+    else if (kp.emailOpens?.openRate >= 40 && (kp.clicks?.value || 0) === 0) aiTip = 'High opens but no clicks — refresh the cover photo';
+    else if ((kp.views?.value || 0) >= 30 && (kp.conversations?.value || 0) === 0) aiTip = 'Strong views but no messages — sharpen the deal summary';
+    else if ((bq.returningBuyers || 0) >= 2) aiTip = 'Returning buyers detected — schedule a follow-up campaign';
+    const ai = { tone: 'purple', icon: Wand2, title: 'AI Tip', text: aiTip };
+
+    return [hot, top, match, ai];
+  }, [report]);
+
   const handleExport = async () => {
     if (!report) return;
     try {
@@ -404,7 +578,7 @@ const ExposureReport = ({ previewData }) => {
   const locked = false; // kept for the (now dead) ternary branches below
   const goUpgrade = () => navigate('/user/subscription');
 
-  const { property, kpis, badges = [], buyerMatch, topCampaigns, buyerActivity, buyerQuality, trafficSources, insights, topLocations = [], heatmap = [] } = report;
+  const { property, kpis, badges = [], buyerMatch, topCampaigns, buyerActivity, buyerQuality, trafficSources, insights, topLocations = [], heatmap = [], thisPropertyMetrics, portfolioComparison } = report;
   const interestRaw = Math.max(0, Math.min(100, Number(kpis?.interestScore?.value || 0)));
   const interestTone = SCORE_TONE[kpis?.interestScore?.level] || SCORE_TONE.Low;
   const maxHeat = Math.max(1, ...heatmap.flat());
@@ -467,7 +641,7 @@ const ExposureReport = ({ previewData }) => {
               Upgrade to Premium to Unlock
             </Typography>
             <Typography sx={{
-              fontFamily: '"Playfair Display", Georgia, serif', fontStyle: 'italic',
+              fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
               fontWeight: 700, fontSize: { xs: '1.5rem', md: '1.9rem' }, lineHeight: 1.1, mb: 1.5,
               background: 'linear-gradient(135deg, #F6E4A8 0%, #D9B45F 45%, #B68A37 100%)',
               WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
@@ -569,138 +743,130 @@ const ExposureReport = ({ previewData }) => {
       >
       {/* ===== HERO ===== */}
       <Box sx={{ position: 'relative', borderRadius: '20px', bgcolor: '#fff', border: CARD_BORDER, p: { xs: 2, md: 3 }, mb: { xs: 2, md: 2.5 }, boxShadow: CARD_SHADOW }}>
-        {/* top bar */}
+        {/* top bar — back link left, range + export right */}
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.5, mb: 2.5 }}>
-          <Button startIcon={<ArrowLeft size={16} />} onClick={() => navigate('/user/properties')} sx={{ textTransform: 'none', color: GOLD_DEEP, fontWeight: 700, fontSize: '0.85rem', p: 0.5, '&:hover': { bgcolor: 'rgba(182,138,55,0.08)' } }}>My Properties</Button>
+          <Button startIcon={<ArrowLeft size={16} />} onClick={() => navigate('/user/properties')} sx={{ textTransform: 'none', color: GOLD_DEEP, fontWeight: 700, fontSize: '0.85rem', p: 0.5, '&:hover': { bgcolor: 'rgba(182,138,55,0.08)' } }}>Back to My Properties</Button>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <Box sx={{ display: 'inline-flex', bgcolor: '#FBFAF7', border: '1px solid rgba(182,138,55,0.25)', borderRadius: '10px', p: 0.4 }}>
               {RANGES.map((r) => (
                 <Box key={r.key} onClick={() => setRange(r.key)} sx={{ px: 1.4, py: 0.5, borderRadius: '7px', cursor: 'pointer', fontSize: '0.76rem', fontWeight: 700, color: range === r.key ? '#1B1408' : INK_MUTED, background: range === r.key ? goldButtonShine : 'transparent' }}>{r.label}</Box>
               ))}
             </Box>
-            <Button onClick={handleExport} startIcon={<Download size={15} />} sx={{ textTransform: 'none', fontWeight: 700, fontSize: '0.8rem', color: GOLD_DEEP, border: '1px solid rgba(182,138,55,0.4)', borderRadius: '9px', px: 1.5, py: 0.7, '&:hover': { bgcolor: 'rgba(182,138,55,0.08)' } }}>Export</Button>
+            <Button onClick={handleExport} startIcon={<Download size={15} />} sx={{ textTransform: 'none', fontWeight: 700, fontSize: '0.8rem', color: GOLD_DEEP, border: '1px solid rgba(182,138,55,0.4)', borderRadius: '9px', px: 1.5, py: 0.7, '&:hover': { bgcolor: 'rgba(182,138,55,0.08)' } }}>Export Report</Button>
           </Box>
         </Box>
 
-        {/* identity + badges */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2.5, flexWrap: 'wrap' }}>
-          <Box sx={{ width: { xs: 64, md: 84 }, height: { xs: 64, md: 84 }, borderRadius: '15px', overflow: 'hidden', flexShrink: 0, bgcolor: '#ECE5D6', border: '1px solid rgba(182,138,55,0.25)', backgroundImage: img ? `url(${img})` : 'none', backgroundSize: 'cover', backgroundPosition: 'center' }} />
+        {/* identity row — image (with price overlay) | title + chips + listed/ID/status | interest gauge */}
+        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: { xs: 2, md: 2.5 }, flexWrap: { xs: 'wrap', md: 'nowrap' } }}>
+          {/* image */}
+          <Box sx={{ position: 'relative', width: { xs: '100%', sm: 200, md: 220 }, height: { xs: 160, sm: 145, md: 155 }, borderRadius: '14px', overflow: 'hidden', flexShrink: 0, bgcolor: '#ECE5D6', border: '1px solid rgba(182,138,55,0.25)', backgroundImage: img ? `url(${img})` : 'none', backgroundSize: 'cover', backgroundPosition: 'center' }}>
+            {property.price > 0 && (
+              <Box sx={{ position: 'absolute', left: 10, bottom: 10, bgcolor: 'rgba(20,18,10,0.82)', color: '#fff', fontSize: '0.86rem', fontWeight: 800, px: 1, py: 0.4, borderRadius: '8px', letterSpacing: '0.01em' }}>
+                ${fmt(property.price)}
+              </Box>
+            )}
+          </Box>
+
+          {/* title + chips + meta */}
           <Box sx={{ flex: 1, minWidth: 220 }}>
-            <Typography sx={{ color: GOLD_DEEP, fontSize: '0.7rem', fontWeight: 800, letterSpacing: '0.16em', textTransform: 'uppercase', mb: 0.4 }}>Exposure Report</Typography>
-            <Typography sx={{ fontFamily: '"Playfair Display", Georgia, serif', fontStyle: 'italic', fontWeight: 700, fontSize: { xs: '1.4rem', md: '1.85rem' }, color: INK, lineHeight: 1.05, mb: 0.5 }}>{property.title}</Typography>
-            {addrLine && <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.4, color: INK_MUTED, fontSize: '0.82rem' }}><MapPin size={13} /> {addrLine}</Box>}
+            <Typography sx={{ fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif', fontWeight: 800, fontSize: { xs: '1.55rem', md: '1.95rem' }, color: INK, lineHeight: 1.05, mb: 0.5 }}>{property.title}</Typography>
+            {addrLine && <Typography sx={{ color: INK_BODY, fontSize: '0.92rem', mb: 1.25 }}>{addrLine}</Typography>}
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mb: 1.25 }}>
+              {property.propertyType?.name && (
+                <Box sx={{ px: 1, py: 0.35, borderRadius: '8px', bgcolor: '#FBFAF7', border: '1px solid rgba(0,0,0,0.08)', fontSize: '0.74rem', color: INK_BODY, fontWeight: 700 }}>{property.propertyType.name}</Box>
+              )}
+              {property.bedrooms > 0 && (
+                <Box sx={{ px: 1, py: 0.35, borderRadius: '8px', bgcolor: '#FBFAF7', border: '1px solid rgba(0,0,0,0.08)', fontSize: '0.74rem', color: INK_BODY, fontWeight: 700 }}>{property.bedrooms} Bed</Box>
+              )}
+              {property.bathrooms > 0 && (
+                <Box sx={{ px: 1, py: 0.35, borderRadius: '8px', bgcolor: '#FBFAF7', border: '1px solid rgba(0,0,0,0.08)', fontSize: '0.74rem', color: INK_BODY, fontWeight: 700 }}>{property.bathrooms} Bath</Box>
+              )}
+              {property.area > 0 && (
+                <Box sx={{ px: 1, py: 0.35, borderRadius: '8px', bgcolor: '#FBFAF7', border: '1px solid rgba(0,0,0,0.08)', fontSize: '0.74rem', color: INK_BODY, fontWeight: 700 }}>{fmt(property.area)} Sq Ft</Box>
+              )}
+            </Box>
+            <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1.25, fontSize: '0.78rem', color: INK_MUTED }}>
+              <Box>Listed {new Date(property.createdAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</Box>
+              <Box>·</Box>
+              <Box>ID: DOM-{String(property._id).slice(-6).toUpperCase()}</Box>
+              <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.4, ml: 0.25, px: 0.85, py: 0.25, borderRadius: '999px', bgcolor: property.propertyStatus === 'active' ? 'rgba(46,158,91,0.14)' : 'rgba(0,0,0,0.08)', color: property.propertyStatus === 'active' ? '#1F5A30' : INK_MUTED, border: `1px solid ${property.propertyStatus === 'active' ? 'rgba(46,158,91,0.35)' : 'rgba(0,0,0,0.15)'}`, fontSize: '0.7rem', fontWeight: 800, textTransform: 'capitalize' }}>
+                <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: property.propertyStatus === 'active' ? GREEN : INK_MUTED }} />
+                {property.propertyStatus === 'active' ? 'Active' : property.propertyStatus === 'under_contract' ? 'Under Contract' : 'Sold'}
+              </Box>
+            </Box>
           </Box>
-          {/* Hot badges teases activity intelligence — locked for Basic. */}
-          {!locked && hotBadges.length > 0 && (
-            <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', alignItems: 'center' }}>
-              {hotBadges.map((b) => {
-                const t = HOT_BADGE_TONES[b.tone] || HOT_BADGE_TONES.purple;
-                const Ic = b.icon || Flame;
-                return (
-                  <Box key={b.label} sx={{
-                    display: 'inline-flex', alignItems: 'center', gap: 0.5,
-                    px: 1.25, py: 0.6, borderRadius: '999px',
-                    background: t.bg, color: t.fg, border: `1px solid ${t.bd}`,
-                    fontSize: '0.74rem', fontWeight: 800, letterSpacing: '0.02em',
-                    boxShadow: '0 4px 10px -4px rgba(20,18,10,0.18), inset 0 1px 0 rgba(255,255,255,0.45)',
-                  }}>
-                    <Ic size={13} strokeWidth={2.4} /> {b.label}
-                  </Box>
-                );
-              })}
+
+          {/* right: interest gauge + Explain ? */}
+          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: { xs: '100%', md: 180 }, flexShrink: 0, pt: { md: 0.5 } }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}>
+              <Typography sx={{ fontSize: '0.62rem', color: GOLD_DEEP, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase' }}>Interest Score</Typography>
+              <IconButton
+                size="small"
+                aria-label="Explain Interest Score"
+                onClick={(e) => setExplainAnchor(explainAnchor ? null : e.currentTarget)}
+                sx={{ p: 0.25, color: explainOpen ? GOLD_DEEP : INK_MUTED, bgcolor: explainOpen ? 'rgba(182,138,55,0.12)' : 'transparent', '&:hover': { bgcolor: 'rgba(182,138,55,0.15)', color: GOLD_DEEP } }}
+              >
+                <HelpCircle size={13} strokeWidth={2.3} />
+              </IconButton>
             </Box>
-          )}
-          {locked && (
-            <Box onClick={goUpgrade} sx={{
-              display: 'inline-flex', alignItems: 'center', gap: 0.5, cursor: 'pointer',
-              px: 1.25, py: 0.6, borderRadius: '999px',
-              background: 'linear-gradient(135deg, #1B1408 0%, #2A2010 100%)', color: GOLD_HIGHLIGHT,
-              border: '1px solid rgba(239,213,138,0.35)', fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.04em',
-              '&:hover': { transform: 'translateY(-1px)' },
-            }}>
-              <Lock size={12} strokeWidth={2.4} /> Unlock smart badges
-            </Box>
-          )}
+            <SemiGauge score={interestRaw} level={kpis?.interestScore?.level || 'Low'} size={108} stroke={9} />
+            {typeof kpis?.weeklyGrowth?.value === 'number' && (
+              <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.3, mt: -0.5, fontSize: '0.7rem', fontWeight: 800, color: kpis.weeklyGrowth.value >= 0 ? GREEN : RED }}>
+                {kpis.weeklyGrowth.value >= 0 ? <TrendingUp size={11} /> : <TrendingDown size={11} />}
+                {kpis.weeklyGrowth.value >= 0 ? '+' : ''}{kpis.weeklyGrowth.value}% vs last period
+              </Box>
+            )}
+          </Box>
         </Box>
 
-        <Box sx={{ height: '1px', background: 'linear-gradient(90deg, rgba(182,138,55,0.25) 0%, rgba(182,138,55,0.05) 70%, transparent 100%)', mb: 2 }} />
-
-        {/* KPI grid (8). For Basic sellers ONLY "Total Views" is real;
-            every other tile is replaced by a LockedKpiTile teasing upgrade. */}
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2,1fr)', sm: 'repeat(4,1fr)', lg: 'repeat(8,1fr)' }, gap: 1.25 }}>
-          {/* Views — always real, this is the proof-of-activity that
-              creates trust and motivates the upgrade. */}
-          <HeroKpi icon={Eye} value={kpis.views.value} label="Total Views" delta={kpis.views.deltaPct} />
-          {locked ? (
-            <>
-              <LockedKpiTile icon={Send} label="Emails Sent" onUpgrade={goUpgrade} />
-              <LockedKpiTile icon={MailOpen} label="Email Opens" onUpgrade={goUpgrade} />
-              <LockedKpiTile icon={MousePointerClick} label="Clicks" onUpgrade={goUpgrade} />
-              <LockedKpiTile icon={Users} label="Buyers Matched" onUpgrade={goUpgrade} />
-              <LockedKpiTile icon={MessageSquare} label="Conversations" onUpgrade={goUpgrade} />
-              <LockedKpiTile icon={Flame} label="Interest Score" onUpgrade={goUpgrade} />
-              <LockedKpiTile icon={TrendingUp} label="Weekly Growth" onUpgrade={goUpgrade} />
-            </>
-          ) : (
-            <>
-              <HeroKpi icon={Send} value={kpis.emailsSent.value} label="Emails Sent" delta={kpis.emailsSent.deltaPct} />
-              <HeroKpi icon={MailOpen} value={kpis.emailOpens.value} label="Email Opens" delta={kpis.emailOpens.deltaPct} sub={kpis.emailsSent.value ? `${kpis.emailOpens.openRate}% rate` : null} />
-              <HeroKpi icon={MousePointerClick} value={kpis.clicks.value} label="Clicks" delta={kpis.clicks.deltaPct} sub={kpis.emailsSent.value ? `${kpis.clicks.clickRate}% CTR` : null} />
-              <HeroKpi icon={Users} value={kpis.buyersMatched.value} label="Buyers Matched" />
-              <HeroKpi icon={MessageSquare} value={kpis.conversations.value} label="Conversations" delta={kpis.conversations.deltaPct} />
-              <HeroKpi icon={Flame} value={kpis.interestScore.value} label="Interest Score" level={kpis.interestScore.level} />
-              <HeroKpi icon={TrendingUp} value={kpis.weeklyGrowth.value == null ? '—' : kpis.weeklyGrowth.value} suffix={kpis.weeklyGrowth.value == null ? '' : '%'} label="Weekly Growth" />
-            </>
-          )}
-        </Box>
-
-        {/* Live activity ticker — real for Premium; locked tease for Basic. */}
-        {locked ? (
-          <Box
-            onClick={goUpgrade}
-            sx={{
-              mt: 1.75, display: 'flex', alignItems: 'center', gap: 1.25, cursor: 'pointer',
-              p: 1.15, px: 1.5, borderRadius: '10px',
-              background: 'linear-gradient(90deg, rgba(27,20,8,0.05) 0%, rgba(217,180,95,0.08) 100%)',
-              border: '1px dashed rgba(182,138,55,0.45)',
-              transition: 'all 0.2s ease',
-              '&:hover': { bgcolor: 'rgba(217,180,95,0.08)', transform: 'translateY(-1px)' },
-            }}
-          >
-            <Box sx={{ width: 28, height: 28, borderRadius: '8px', display: 'grid', placeItems: 'center', bgcolor: 'rgba(27,20,8,0.85)', color: GOLD_HIGHLIGHT, flexShrink: 0 }}>
-              <Lock size={14} strokeWidth={2.4} />
-            </Box>
-            <Typography sx={{ fontSize: '0.84rem', fontWeight: 700, color: GOLD_DEEP, flex: 1 }}>
-              Unlock the live buyer activity ticker — see growth, surges and drops in real time.
-            </Typography>
-            <Box sx={{ fontSize: '0.7rem', fontWeight: 800, color: '#1B1408', background: goldButtonShine, border: '1px solid rgba(184,139,56,0.7)', px: 1.25, py: 0.4, borderRadius: '8px', flexShrink: 0 }}>Upgrade</Box>
+        {/* Explain popover — stays open until clicked outside (client direction). */}
+        <Popover
+          open={explainOpen}
+          anchorEl={explainAnchor}
+          onClose={() => setExplainAnchor(null)}
+          anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+          transformOrigin={{ vertical: 'top', horizontal: 'center' }}
+          slotProps={{ paper: { sx: { mt: 1, p: 2.25, maxWidth: 340, borderRadius: '14px', border: '1px solid rgba(182,138,55,0.25)', boxShadow: '0 16px 40px -16px rgba(20,18,10,0.32)' } } }}
+        >
+          <Typography sx={{ fontSize: '0.92rem', fontWeight: 800, color: INK, mb: 0.6 }}>Interest Score</Typography>
+          <Typography sx={{ fontSize: '0.78rem', color: INK_BODY, lineHeight: 1.55, mb: 1.25 }}>Measures how strongly buyers are engaging with this listing.</Typography>
+          <Typography sx={{ fontSize: '0.66rem', color: GOLD_DEEP, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', mb: 0.85 }}>Calculated using</Typography>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.55, mb: 1.4 }}>
+            {[
+              { label: 'Property views',                       color: '#2F6FB3' },
+              { label: 'Email opens',                          color: '#2E9E5B' },
+              { label: 'Buyer matches',                        color: '#7E57C2' },
+              { label: 'Returning buyer activity',             color: '#E0A12E' },
+              { label: 'Buyer actions and engagement trends',  color: '#D8593E' },
+            ].map((f) => (
+              <Box key={f.label} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: f.color, flexShrink: 0 }} />
+                <Typography sx={{ fontSize: '0.78rem', color: INK_BODY, fontWeight: 600 }}>{f.label}</Typography>
+              </Box>
+            ))}
           </Box>
-        ) : (
-          <Box sx={{
-            mt: 1.75,
-            display: 'flex', alignItems: 'center', gap: 1.25,
-            p: 1.15, px: 1.5, borderRadius: '10px',
-            bgcolor: 'rgba(46,158,91,0.05)',
-            border: '1px solid rgba(0,0,0,0.06)',
-          }}>
-            <Box sx={{
-              position: 'relative', width: 10, height: 10, borderRadius: '50%', bgcolor: ticker.dot, flexShrink: 0,
-              boxShadow: `0 0 0 0 ${ticker.dot}`,
-              animation: 'livePulse 2s infinite',
-              '@keyframes livePulse': {
-                '0%':   { boxShadow: `0 0 0 0 ${ticker.dot}66` },
-                '70%':  { boxShadow: `0 0 0 10px transparent` },
-                '100%': { boxShadow: `0 0 0 0 transparent` },
-              },
-            }} />
-            <Typography sx={{ fontSize: '0.84rem', fontWeight: 700, color: ticker.color, flex: 1 }}>{ticker.text}</Typography>
-            <Box sx={{
-              fontSize: '0.62rem', fontWeight: 800, letterSpacing: '0.12em', color: GREEN,
-              bgcolor: 'rgba(46,158,91,0.12)', border: '1px solid rgba(46,158,91,0.25)',
-              px: 0.8, py: 0.25, borderRadius: '999px', textTransform: 'uppercase', flexShrink: 0,
-            }}>● Live</Box>
-          </Box>
-        )}
+          <Typography sx={{ fontSize: '0.74rem', color: INK_MUTED, lineHeight: 1.55, fontStyle: 'italic' }}>Higher scores indicate stronger buyer demand and greater exposure across your portfolio.</Typography>
+        </Popover>
+      </Box>
+
+      {/* ===== KPI ROW — 7 sparkline tiles ===== */}
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2,1fr)', sm: 'repeat(4,1fr)', lg: 'repeat(7,1fr)' }, gap: 1.25, mb: { xs: 2, md: 2.5 } }}>
+        <SparkKpi icon={Eye}      label="Property Views" value={kpis.views.value}        delta={kpis.views.deltaPct}        series={engagementSeries.views}     color="#2F6FB3" />
+        <SparkKpi icon={Send}     label="Emails Sent"    value={kpis.emailsSent.value}   delta={kpis.emailsSent.deltaPct}   series={engagementSeries.sent}      color={GOLD_DEEP} />
+        <SparkKpi icon={MailOpen} label="Email Opens"    value={kpis.emailOpens.value}   delta={kpis.emailOpens.deltaPct}   series={engagementSeries.opens}     color={GREEN}
+                  sub={kpis.emailsSent.value ? `${kpis.emailOpens.openRate}% open rate` : null} />
+        <SparkKpi icon={MousePointerClick} label="Clicks" value={kpis.clicks.value}      delta={kpis.clicks.deltaPct}       series={engagementSeries.clicks}    color="#C77D3A"
+                  sub={kpis.emailsSent.value ? `${kpis.clicks.clickRate}% CTR` : null} />
+        <SparkKpi icon={Users}    label="Buyers Matched" value={kpis.buyersMatched.value} delta={kpis.buyersMatched.deltaPct} color="#7E57C2" />
+        <SparkKpi icon={MessageSquare} label="Conversations" value={kpis.conversations.value} delta={kpis.conversations.deltaPct} series={engagementSeries.messages} color="#D8593E" />
+        <SparkKpi icon={Brain}    label="Interest Score" value={kpis.interestScore.value} color={GOLD_BASE} />
+      </Box>
+
+      {/* ===== 4 INSIGHT CARDS ===== */}
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' }, gap: 1.5, mb: { xs: 2, md: 2.5 } }}>
+        {reportInsights.map((it, i) => (
+          <InsightCard key={i} tone={it.tone} icon={it.icon} title={it.title} text={it.text} />
+        ))}
       </Box>
 
       {/* ===== CHARTS ===== */}
@@ -740,26 +906,13 @@ const ExposureReport = ({ previewData }) => {
         )}
       </Box>
 
-      {/* ===== BUYER ACTIVITY + QUALITY + MATCH ===== */}
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1.2fr 1.3fr 0.9fr' }, gap: { xs: 2, md: 2.5 }, mb: { xs: 2, md: 2.5 } }}>
-        {locked ? (
-          <LockedPanelStub title="Live Buyer Activity" icon={ActivityIcon} note="Real-time stream of every buyer view, photo click and message." onUpgrade={goUpgrade} sx={{ minHeight: 300 }} />
-        ) : (
-        <Panel title="Live Buyer Activity" icon={ActivityIcon} sx={{ minHeight: 300 }}>
+      {/* ===== ACTIVITY + QUALITY + LOCATIONS (with US map) ===== */}
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1.05fr 1.3fr 1.05fr' }, gap: { xs: 2, md: 2.5 }, mb: { xs: 2, md: 2.5 } }}>
+        <Panel title="Live Buyer Activity" icon={ActivityIcon} sx={{ minHeight: 320 }} action={
+          <Box sx={{ fontSize: '0.6rem', fontWeight: 800, letterSpacing: '0.12em', color: GREEN, bgcolor: 'rgba(46,158,91,0.12)', border: '1px solid rgba(46,158,91,0.25)', px: 0.7, py: 0.2, borderRadius: '999px', textTransform: 'uppercase' }}>● Live</Box>
+        }>
           {buyerActivity?.length ? (
-            <Box
-              sx={{
-                position: 'relative',
-                // Cap height so a long activity log doesn't stretch the row
-                // past the neighbouring Buyer Quality / Buyer Match panels.
-                maxHeight: 360,
-                overflowY: 'auto',
-                pr: 0.5,
-                '&::-webkit-scrollbar': { width: 6 },
-                '&::-webkit-scrollbar-thumb': { bgcolor: 'rgba(182,138,55,0.32)', borderRadius: 3 },
-                '&::-webkit-scrollbar-thumb:hover': { bgcolor: 'rgba(182,138,55,0.5)' },
-              }}
-            >
+            <Box sx={{ position: 'relative', maxHeight: 380, overflowY: 'auto', pr: 0.5, '&::-webkit-scrollbar': { width: 6 }, '&::-webkit-scrollbar-thumb': { bgcolor: 'rgba(182,138,55,0.32)', borderRadius: 3 } }}>
               {buyerActivity.map((e, i) => {
                 const Ic = ACTIVITY_ICON[e.type] || ActivityIcon;
                 const tone = ACTIVITY_TONE[e.type] || { fg: GOLD_DEEP, bg: 'rgba(217,180,95,0.16)' };
@@ -772,7 +925,6 @@ const ExposureReport = ({ previewData }) => {
                       display: 'grid', placeItems: 'center',
                       bgcolor: tone.bg, color: tone.fg, zIndex: 1,
                       ...(isFirst && {
-                        // Pulse the most-recent event so the feed feels live.
                         boxShadow: `0 0 0 0 ${tone.fg}66`,
                         animation: 'feedPulse 2.2s infinite',
                         '@keyframes feedPulse': {
@@ -788,123 +940,58 @@ const ExposureReport = ({ previewData }) => {
                         <Typography sx={{ fontSize: '0.68rem', color: INK_MUTED }}>{timeAgo(e.time)}</Typography>
                         {e.duration && <Typography sx={{ fontSize: '0.66rem', color: GREEN, fontWeight: 700 }}>· spent {e.duration}</Typography>}
                         {e.source && <Box sx={{ fontSize: '0.62rem', fontWeight: 700, color: tone.fg, bgcolor: tone.bg, px: 0.6, py: 0.1, borderRadius: '5px' }}>{e.source}</Box>}
-                        {isFirst && (
-                          <Box sx={{ fontSize: '0.58rem', fontWeight: 800, color: GREEN, bgcolor: 'rgba(46,158,91,0.12)', border: '1px solid rgba(46,158,91,0.25)', px: 0.6, py: 0.05, borderRadius: '999px', letterSpacing: '0.08em', textTransform: 'uppercase' }}>● Live</Box>
-                        )}
                       </Box>
                     </Box>
                   </Box>
                 );
               })}
+              <Box onClick={() => navigate('/user/inbox')} sx={{ cursor: 'pointer', mt: 1, textAlign: 'center', fontSize: '0.74rem', fontWeight: 700, color: GOLD_DEEP, '&:hover': { color: GOLD_BASE } }}>View All Activity →</Box>
             </Box>
           ) : <Collecting icon={ActivityIcon} title="No buyer activity yet" note="Buyer views, photo clicks and offers will appear here as buyers engage with this listing." />}
         </Panel>
-        )}
 
-        {locked ? (
-          <LockedPanelStub title="Buyer Quality" icon={UserCheck} note="Returning buyers, repeat views, high-intent, avg time on page." onUpgrade={goUpgrade} sx={{ minHeight: 300 }} />
-        ) : (
-        <Panel title="Buyer Quality" icon={UserCheck} sx={{ minHeight: 300 }}>
+        <Panel title="Buyer Quality Breakdown" icon={UserCheck} sx={{ minHeight: 320 }}>
           {hasEventData ? (
             <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1.25 }}>
-              <QualityTile icon={Repeat} value={fmt(q.returningBuyers)} label="Returning Buyers" color="#5B8DB8" soft="rgba(91,141,184,0.12)" />
-              <QualityTile icon={Eye} value={fmt(q.repeatViews)} label="Repeat Views" color="#2F6FB3" soft="rgba(47,111,179,0.1)" />
-              <QualityTile icon={UserCheck} value={fmt(q.highIntentBuyers)} label="High-Intent" color="#2E9E5B" soft="rgba(46,158,91,0.12)" />
-              <QualityTile icon={Clock} value={secToMS(q.avgTimeOnPage)} label="Avg Time" color={GOLD_DEEP} soft="rgba(217,180,95,0.16)" />
-              <QualityTile icon={ActivityIcon} value={fmt(q.activeLast24h)} label="Active 24h" color="#D8593E" soft="rgba(216,89,62,0.12)" />
-              <QualityTile icon={ImageIcon} value={fmt(q.photoClicks)} label="Photo Clicks" color="#C77D3A" soft="rgba(199,125,58,0.12)" />
-              <QualityTile icon={FileSignature} value={fmt(q.offerClicks)} label="Offer Clicks" color="#7E57C2" soft="rgba(126,87,194,0.12)" />
-              <QualityTile icon={CalendarClock} value={fmt(q.showingRequests)} label="Showings" color="#2E7D49" soft="rgba(46,125,73,0.12)" />
+              <QualityTile icon={Repeat}        value={fmt(q.returningBuyers)}    label="Returning Buyers" color="#5B8DB8" soft="rgba(91,141,184,0.12)" />
+              <QualityTile icon={UserCheck}     value={fmt(q.highIntentBuyers)}   label="High-Intent Buyers" color="#2E9E5B" soft="rgba(46,158,91,0.12)" />
+              <QualityTile icon={Eye}           value={fmt(q.repeatViews)}        label="Repeat Views"     color="#2F6FB3" soft="rgba(47,111,179,0.1)" />
+              <QualityTile icon={Clock}         value={secToMS(q.avgTimeOnPage)}  label="Avg. Time on Page" color={GOLD_DEEP} soft="rgba(217,180,95,0.16)" />
+              <QualityTile icon={ImageIcon}     value={fmt(q.photoClicks)}        label="Photo Clicks"     color="#C77D3A" soft="rgba(199,125,58,0.12)" />
+              <QualityTile icon={CalendarClock} value={fmt(q.showingRequests)}    label="Showings Requested" color="#2E7D49" soft="rgba(46,125,73,0.12)" />
             </Box>
           ) : <Collecting icon={UserCheck} title="No buyer data yet" note="Returning buyers, repeat views, high-intent buyers and average time-on-page will appear once buyers start visiting." />}
         </Panel>
-        )}
 
-        {locked ? (
-          <LockedPanelStub title="Interest Score" icon={Brain} note="0-100 AI-scored signal plus matched-buyer count." onUpgrade={goUpgrade} sx={{ minHeight: 300 }} />
-        ) : (
-        <Panel title="Interest Score" icon={Brain} sx={{ minHeight: 300 }}>
-          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', py: 1, flex: 1, gap: 1 }}>
-            {/* Score on /100 with a colored conic ring + numeric center */}
-            <Box sx={{ position: 'relative', width: 132, height: 132 }}>
-              <Box sx={{
-                position: 'absolute', inset: 0, borderRadius: '50%',
-                background: `conic-gradient(${interestTone.ring} ${interestRaw * 3.6}deg, ${interestTone.track} 0)`,
-                p: '5px',
-              }}>
-                <Box sx={{ width: '100%', height: '100%', borderRadius: '50%', bgcolor: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                  <Typography sx={{ fontWeight: 900, fontSize: '2rem', color: INK, lineHeight: 1, letterSpacing: '-0.04em' }}>{interestRaw}</Typography>
-                  <Typography sx={{ fontSize: '0.6rem', color: INK_MUTED, fontWeight: 700, letterSpacing: '0.14em', mt: 0.2 }}>/ 100</Typography>
-                </Box>
-              </Box>
-            </Box>
-            <Box sx={{
-              display: 'inline-flex', alignItems: 'center', gap: 0.5,
-              px: 1.25, py: 0.45, borderRadius: '999px',
-              bgcolor: interestTone.soft, color: interestTone.ring,
-              border: `1px solid ${interestTone.ring}55`,
-              fontSize: '0.7rem', fontWeight: 800, letterSpacing: '0.08em',
-            }}>
-              {interestTone.emoji} {interestTone.label}
-            </Box>
-            <Typography sx={{ fontSize: '0.74rem', color: INK_MUTED, textAlign: 'center', px: 1.5, lineHeight: 1.45 }}>
-              {kpis?.interestScore?.level === 'High' && 'Buyers are heavily engaging — strike while it\'s hot.'}
-              {kpis?.interestScore?.level === 'Medium' && 'Steady interest building — consider a re-blast to push it higher.'}
-              {(kpis?.interestScore?.level === 'Low' || !kpis?.interestScore?.level) && 'Early stage — share or re-blast to grow engagement.'}
-            </Typography>
-            {/* Mini "Buyers Matched" row — preserves the old data point */}
-            <Box sx={{ mt: 0.5, display: 'flex', alignItems: 'center', gap: 1, p: 1, borderRadius: '10px', bgcolor: '#FBFAF7', border: '1px solid rgba(0,0,0,0.06)', width: '100%' }}>
-              <Box sx={{ width: 30, height: 30, borderRadius: '8px', display: 'grid', placeItems: 'center', bgcolor: 'rgba(217,180,95,0.16)', color: GOLD_DEEP, flexShrink: 0 }}><Users size={15} /></Box>
-              <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography sx={{ fontSize: '0.82rem', fontWeight: 800, color: INK, lineHeight: 1.2 }}>{fmt(buyerMatch?.matchedCount)} buyers matched</Typography>
-                <Typography sx={{ fontSize: '0.66rem', color: INK_MUTED }}>Eligible to receive this deal</Typography>
-              </Box>
-              <Box onClick={() => navigate('/user/my-buyers')} sx={{ cursor: 'pointer', fontSize: '0.7rem', fontWeight: 800, color: GOLD_DEEP, '&:hover': { color: GOLD_BASE } }}>View →</Box>
-            </Box>
-          </Box>
-        </Panel>
-        )}
-      </Box>
-
-      {/* ===== TOP LOCATIONS + ACTIVITY HEATMAP ===== */}
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1fr 1.6fr' }, gap: { xs: 2, md: 2.5 }, mb: { xs: 2, md: 2.5 } }}>
-        {locked ? (
-          <LockedPanelStub title="Top Buyer Locations" icon={MapIcon} note="The cities your buyers are coming from." onUpgrade={goUpgrade} sx={{ minHeight: 240 }} />
-        ) : (
-        <Panel title="Top Buyer Locations" icon={MapIcon} sx={{ minHeight: 240 }}>
+        <Panel title="Top Buyer Locations" icon={MapIcon} sx={{ minHeight: 320 }}>
           {topLocations.length ? (
-            topLocations.map((l, i) => {
-              const totalCount = topLocations.reduce((a, x) => a + x.count, 0) || 1;
-              const pct = Math.round((l.count / totalCount) * 100);
-              const tone = LOCATION_TONES[i % LOCATION_TONES.length];
-              // "Cleveland Investors" — append a descriptor for readability.
-              const labelCity = (l.name || '').split(',')[0];
-              return (
-                <Box key={i} sx={{ py: 0.9, borderBottom: i < topLocations.length - 1 ? '1px solid rgba(0,0,0,0.05)' : 'none' }}>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5, gap: 1 }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6, minWidth: 0 }}>
-                      <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: tone, flexShrink: 0 }} />
-                      <Typography sx={{ fontSize: '0.83rem', fontWeight: 700, color: INK, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{labelCity} Investors</Typography>
+            <Box>
+              <USStatesMap topLocations={topLocations} />
+              <Box sx={{ mt: 0.5 }}>
+                {topLocations.slice(0, 5).map((l, i) => {
+                  const totalCount = topLocations.reduce((a, x) => a + x.count, 0) || 1;
+                  const pct = Math.round((l.count / totalCount) * 100);
+                  const tone = LOCATION_TONES[i % LOCATION_TONES.length];
+                  return (
+                    <Box key={i} sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', py: 0.55, borderBottom: i < Math.min(topLocations.length, 5) - 1 ? '1px solid rgba(0,0,0,0.05)' : 'none' }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6, minWidth: 0 }}>
+                        <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: tone, flexShrink: 0 }} />
+                        <Typography sx={{ fontSize: '0.8rem', fontWeight: 700, color: INK, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{l.name}</Typography>
+                      </Box>
+                      <Typography sx={{ fontSize: '0.78rem', fontWeight: 800, color: INK, flexShrink: 0, ml: 1 }}>{pct}%</Typography>
                     </Box>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexShrink: 0 }}>
-                      <Typography sx={{ fontSize: '0.72rem', color: INK_MUTED, fontWeight: 600 }}>{l.count} buyer{l.count === 1 ? '' : 's'}</Typography>
-                      <Box sx={{ fontSize: '0.68rem', fontWeight: 800, color: tone, bgcolor: `${tone}1F`, px: 0.7, py: 0.15, borderRadius: '999px' }}>{pct}%</Box>
-                    </Box>
-                  </Box>
-                  <Box sx={{ height: 6, borderRadius: '99px', bgcolor: `${tone}22`, overflow: 'hidden' }}>
-                    <Box sx={{ height: '100%', width: `${pct}%`, background: `linear-gradient(90deg, ${tone}AA 0%, ${tone} 100%)`, borderRadius: '99px' }} />
-                  </Box>
-                </Box>
-              );
-            })
+                  );
+                })}
+              </Box>
+              <Box onClick={() => navigate('/user/my-buyers')} sx={{ cursor: 'pointer', mt: 1, textAlign: 'center', fontSize: '0.74rem', fontWeight: 700, color: GOLD_DEEP, '&:hover': { color: GOLD_BASE } }}>View Full Map →</Box>
+            </Box>
           ) : <Collecting icon={MapIcon} title="No location data yet" note="The cities your matched buyers are searching in will appear here." />}
         </Panel>
-        )}
+      </Box>
 
-        {locked ? (
-          <LockedPanelStub title="Activity Heatmap" icon={Grid3x3} note="Best days and times for buyer engagement." onUpgrade={goUpgrade} sx={{ minHeight: 240 }} />
-        ) : (
-        <Panel title="Activity Heatmap" icon={Grid3x3} sx={{ minHeight: 240 }}>
+      {/* ===== ACTIVITY HEATMAP + BUYER PSYCHOLOGY (kept side by side) ===== */}
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1.15fr 1fr' }, gap: { xs: 2, md: 2.5 }, mb: { xs: 2, md: 2.5 } }}>
+        <Panel title="Activity Heatmap" icon={Grid3x3} sx={{ minHeight: 280 }}>
           {hasHeatmap ? (
             <Box>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
@@ -920,184 +1007,136 @@ const ExposureReport = ({ previewData }) => {
                 ))}
               </Box>
               <Box sx={{ display: 'flex', mt: 0.75, pl: '33px' }}>
-                {['12a', '6a', '12p', '6p', '11p'].map((t, i) => (
-                  <Typography key={i} sx={{ flex: 1, fontSize: '0.56rem', color: INK_MUTED, textAlign: i === 0 ? 'left' : i === 4 ? 'right' : 'center' }}>{t}</Typography>
+                {['12a', '3a', '6a', '9a', '12p', '3p', '6p', '9p', '12a'].map((t, i, arr) => (
+                  <Typography key={i} sx={{ flex: 1, fontSize: '0.56rem', color: INK_MUTED, textAlign: i === 0 ? 'left' : i === arr.length - 1 ? 'right' : 'center' }}>{t}</Typography>
                 ))}
+              </Box>
+              {/* Low → High legend */}
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1.5, justifyContent: 'flex-end' }}>
+                <Typography sx={{ fontSize: '0.62rem', color: INK_MUTED, fontWeight: 600 }}>Low Activity</Typography>
+                <Box sx={{ display: 'flex', gap: 0.4 }}>
+                  {[0.16, 0.32, 0.5, 0.7, 0.95].map((a) => (
+                    <Box key={a} sx={{ width: 14, height: 9, borderRadius: '2px', bgcolor: `rgba(182,138,55,${a})` }} />
+                  ))}
+                </Box>
+                <Typography sx={{ fontSize: '0.62rem', color: INK_MUTED, fontWeight: 600 }}>High Activity</Typography>
               </Box>
             </Box>
           ) : <Collecting icon={Grid3x3} title="Not enough activity yet" note="The best days and times for buyer engagement will appear here as visits add up." />}
         </Panel>
-        )}
-      </Box>
 
-      {/* ===== BUYER PSYCHOLOGY INSIGHTS — auto-derived behavioral read =====
-          Drives the "AI investor intelligence" feel the client asked for.
-          Severity-coded (good / warn / neutral) from buyerQuality fields. */}
-      <Box sx={{ mb: { xs: 2, md: 2.5 } }}>
-        {locked ? (
-          <LockedPanelStub title="Buyer Psychology Insights" icon={Brain} note="AI-read behavioral patterns — what your buyers really think." onUpgrade={goUpgrade} />
-        ) : (
         <Panel
           title="Buyer Psychology Insights"
           icon={Brain}
+          sx={{ minHeight: 280 }}
           action={
             <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.4, px: 0.85, py: 0.25, borderRadius: '999px', bgcolor: 'rgba(126,87,194,0.1)', color: '#7E57C2', border: '1px solid rgba(126,87,194,0.3)', fontSize: '0.6rem', fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
-              <Wand2 size={11} strokeWidth={2.4} /> AI Read
+              <Wand2 size={11} strokeWidth={2.4} /> AI Powered
             </Box>
           }
         >
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 1.25 }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
             {psychInsights.map((it, i) => {
               const tone = SEV_TONE[it.sev] || SEV_TONE.neutral;
               return (
                 <Box key={i} sx={{
                   display: 'flex', alignItems: 'flex-start', gap: 1,
-                  p: 1.3, borderRadius: '12px', bgcolor: tone.soft, border: `1px solid ${tone.bd}`,
+                  p: 1.15, borderRadius: '12px', bgcolor: tone.soft, border: `1px solid ${tone.bd}`,
                 }}>
                   <Box sx={{
-                    width: 10, height: 10, borderRadius: '50%', bgcolor: tone.dot, flexShrink: 0, mt: '5px',
+                    width: 9, height: 9, borderRadius: '50%', bgcolor: tone.dot, flexShrink: 0, mt: '5px',
                     boxShadow: `0 0 0 4px ${tone.dot}22`,
                   }} />
-                  <Typography sx={{ fontSize: '0.84rem', fontWeight: 700, color: tone.fg, lineHeight: 1.45 }}>{it.text}</Typography>
+                  <Typography sx={{ fontSize: '0.8rem', fontWeight: 700, color: tone.fg, lineHeight: 1.45 }}>{it.text}</Typography>
                 </Box>
               );
             })}
           </Box>
         </Panel>
-        )}
       </Box>
 
-      {/* ===== SMART INSIGHTS ===== */}
-      <Box sx={{ mb: { xs: 2, md: 2.5 } }}>
-        {locked ? (
-          <LockedPanelStub title="Smart Insights" icon={Sparkles} note="Suggested actions to grow exposure and engagement." onUpgrade={goUpgrade} />
-        ) : (
-        <Panel title="Smart Insights" icon={Sparkles}>
-          {!insights?.ready ? (
-            <Collecting icon={Sparkles} title="Not enough data for insights yet" note="Suggestions appear automatically once enough buyer activity is collected — usually within 24–48 hours." />
-          ) : insights.items.length ? (
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 1.5 }}>
-              {insights.items.map((it, i) => (
-                <Box key={i} sx={{ display: 'flex', gap: 1.25, p: 1.5, borderRadius: '12px', bgcolor: 'rgba(217,180,95,0.06)', border: '1px solid rgba(182,138,55,0.18)' }}>
-                  <Box sx={{ width: 30, height: 30, flexShrink: 0, borderRadius: '9px', display: 'grid', placeItems: 'center', bgcolor: 'rgba(217,180,95,0.18)', color: GOLD_DEEP }}><Lightbulb size={16} /></Box>
-                  <Box>
-                    <Typography sx={{ fontSize: '0.85rem', fontWeight: 800, color: INK, mb: 0.3 }}>{it.title}</Typography>
-                    <Typography sx={{ fontSize: '0.78rem', color: INK_BODY, lineHeight: 1.45 }}><Box component="span" sx={{ fontWeight: 700, color: GOLD_DEEP }}>Suggestion: </Box>{it.solution}</Typography>
-                  </Box>
-                </Box>
-              ))}
-            </Box>
-          ) : (
-            <Box sx={{ py: 3, textAlign: 'center', color: INK_MUTED, fontSize: '0.85rem' }}>✅ Performance looks healthy — no issues detected right now.</Box>
-          )}
-        </Panel>
-        )}
-      </Box>
-
-      {/* ===== CAMPAIGN PERFORMANCE ===== */}
-      {locked ? (
-        <LockedPanelStub title="Campaign Performance" icon={Megaphone} note="Sends, opens, clicks and CTR per email campaign." onUpgrade={goUpgrade} sx={{ mb: { xs: 2, md: 2.5 } }} />
-      ) : (
-      <Panel title="Campaign Performance" icon={Megaphone} sx={{ mb: { xs: 2, md: 2.5 } }}>
-        {topCampaigns?.length ? (
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 1.5 }}>
-            {topCampaigns.map((c, i) => {
-              const t = ctrTone(c.ctr || 0);
-              const TrendIc = (c.ctr || 0) >= 10 ? TrendingUp : TrendingDown;
-              return (
-                <Box key={i} sx={{ p: 1.75, borderRadius: '12px', border: '1px solid rgba(0,0,0,0.06)', bgcolor: '#FBFAF7' }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-                    <Typography sx={{ fontSize: '0.88rem', fontWeight: 800, color: INK, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', pr: 1 }}>{c.name}</Typography>
-                    <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.35, flexShrink: 0, fontSize: '0.66rem', fontWeight: 800, color: t.chip, bgcolor: t.soft, px: 0.8, py: 0.3, borderRadius: '999px' }}>
-                      <TrendIc size={11} strokeWidth={2.6} /> {c.heat}
-                    </Box>
-                  </Box>
-                  <Box sx={{ height: 8, borderRadius: '99px', bgcolor: 'rgba(0,0,0,0.06)', overflow: 'hidden', mb: 1 }}>
-                    <Box sx={{ height: '100%', width: `${Math.round((c.openRate / maxCampaign) * 100)}%`, background: t.bar, borderRadius: '99px', transition: 'width 0.4s ease' }} />
-                  </Box>
-                  <Box sx={{ display: 'flex', gap: 2 }}>
-                    {[['Sent', c.sent], ['Opens', c.opens], ['Clicks', c.clicks], ['CTR', `${c.ctr}%`]].map(([l, v]) => (
-                      <Box key={l}>
-                        <Typography sx={{ fontWeight: 800, fontSize: '0.95rem', color: l === 'CTR' ? t.chip : INK }}>{typeof v === 'number' ? fmt(v) : v}</Typography>
-                        <Typography sx={{ fontSize: '0.64rem', color: INK_MUTED, fontWeight: 600 }}>{l}</Typography>
-                      </Box>
-                    ))}
-                  </Box>
-                </Box>
-              );
-            })}
-          </Box>
-        ) : <Collecting icon={Megaphone} title="No campaigns sent yet" note="Open rates, clicks and CTR will appear here after this deal is emailed to your matching buyers." />}
-      </Panel>
-      )}
-
-      {/* ===== LOCKED PREMIUM TEASERS =====
-          Shown to Basic sellers only — the Premium/VIP upsell framing for
-          paying users is pending client clarification (asked 2026-05-24). */}
-      {locked && (
-      <Box sx={{ mt: { xs: 2, md: 2.5 }, position: 'relative', borderRadius: '20px', overflow: 'hidden', border: '1px solid rgba(182,138,55,0.35)', background: 'linear-gradient(135deg, #1B1408 0%, #2A2010 60%, #1B1408 100%)', boxShadow: '0 20px 40px -20px rgba(20,18,10,0.45)' }}>
-        {/* decorative gold radial */}
-        <Box sx={{ position: 'absolute', top: -60, right: -60, width: 220, height: 220, borderRadius: '50%', background: 'radial-gradient(circle, rgba(217,180,95,0.25) 0%, transparent 70%)', pointerEvents: 'none' }} />
-        <Box sx={{ position: 'relative', p: { xs: 2.5, md: 3 } }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.5, mb: 2 }}>
+      {/* ===== COMPARE PERFORMANCE + RECOMMENDED ACTIONS ===== */}
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1.15fr 1fr' }, gap: { xs: 2, md: 2.5 }, mb: { xs: 2, md: 2.5 } }}>
+        <Panel title="Compare Performance" icon={Trophy} sx={{ minHeight: 240 }}>
+          {portfolioComparison && portfolioComparison.propertyCount > 1 ? (
             <Box>
-              <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, px: 1, py: 0.3, borderRadius: '999px', bgcolor: 'rgba(239,213,138,0.14)', color: GOLD_HIGHLIGHT, border: '1px solid rgba(239,213,138,0.35)', fontSize: '0.62rem', fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', mb: 1 }}>
-                <Crown size={11} strokeWidth={2.4} /> VIP Unlocks
+              <Typography sx={{ fontSize: '0.78rem', color: INK_MUTED, mb: 1.5 }}>How this property compares to your portfolio.</Typography>
+              <CompareBar label="Views" value={thisPropertyMetrics?.views || 0} max={Math.max(thisPropertyMetrics?.views || 0, portfolioComparison.portfolioAvg.views, 1)} accent="#2F6FB3" />
+              <CompareBar label="Email Open Rate" value={thisPropertyMetrics?.openRate || 0} max={100} accent={GREEN} format={(v) => `${v}%`} />
+              <CompareBar label="Click Through Rate" value={thisPropertyMetrics?.clickRate || 0} max={100} accent="#C77D3A" format={(v) => `${v}%`} />
+              <CompareBar label="Interest Score" value={thisPropertyMetrics?.interestScore || 0} max={100} accent={GOLD_BASE} />
+              <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1, pt: 1, borderTop: '1px solid rgba(0,0,0,0.06)' }}>
+                <Typography sx={{ fontSize: '0.74rem', color: INK_MUTED, fontWeight: 600 }}>
+                  Portfolio avg.{' '}
+                  <Box component="span" sx={{ color: INK, fontWeight: 800 }}>{portfolioComparison.portfolioAvg.interestScore}%</Box>
+                </Typography>
               </Box>
-              <Typography sx={{ fontFamily: '"Playfair Display", Georgia, serif', fontStyle: 'italic', fontWeight: 700, fontSize: { xs: '1.35rem', md: '1.7rem' }, color: '#fff', lineHeight: 1.15 }}>
-                You're missing <Box component="span" sx={{ background: goldText, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>premium exposure</Box>
-              </Typography>
-              <Typography sx={{ fontSize: '0.84rem', color: '#C9BFA8', mt: 0.5, maxWidth: 520 }}>
-                Sellers on VIP get up to <strong style={{ color: '#fff' }}>3.2× more buyer engagement</strong>. Unlock these to push this listing further.
-              </Typography>
             </Box>
-            <Button
-              onClick={() => navigate('/user/subscription')}
-              endIcon={<TrendingUp size={15} />}
-              sx={{
-                textTransform: 'none', fontWeight: 800, fontSize: '0.9rem', color: '#1B1408',
-                background: goldButtonShine, borderRadius: '10px', px: 2.5, py: 1,
-                border: '1px solid rgba(255,235,165,0.55)',
-                boxShadow: '0 10px 24px -10px rgba(143,100,30,0.6)',
-                '&:hover': { background: goldButtonShine, transform: 'translateY(-1px)' },
-              }}
-            >
-              Upgrade to Premium
-            </Button>
-          </Box>
+          ) : <Collecting icon={Trophy} title="Add more listings to compare" note="Portfolio comparison appears once you have at least two properties." />}
+        </Panel>
 
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' }, gap: 1.5 }}>
-            {[
-              { icon: BellRing,  title: 'SMS Alerts',           note: 'Instant text alerts the moment a buyer engages.' },
-              { icon: Radio,     title: 'VIP Buyer Blast',      note: 'Reach your top-tier buyer network in one click.' },
-              { icon: Crown,     title: 'Homepage Feature',     note: 'Get top-of-page placement for 7 days.' },
-              { icon: Wand2,     title: 'AI Optimization Report', note: 'AI-generated tweaks to grow exposure 30-50%.' },
-            ].map((f) => {
-              const Ic = f.icon;
-              return (
-                <Box key={f.title} sx={{
-                  position: 'relative', p: 1.6, borderRadius: '14px',
-                  bgcolor: 'rgba(255,255,255,0.04)',
-                  border: '1px solid rgba(239,213,138,0.18)',
-                  transition: 'all 0.22s ease',
-                  '&:hover': { bgcolor: 'rgba(239,213,138,0.07)', borderColor: 'rgba(239,213,138,0.4)', transform: 'translateY(-2px)' },
-                }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.25 }}>
-                    <Box sx={{ width: 34, height: 34, borderRadius: '10px', display: 'grid', placeItems: 'center', background: 'linear-gradient(135deg, rgba(239,213,138,0.22) 0%, rgba(182,138,55,0.18) 100%)', color: GOLD_HIGHLIGHT, border: '1px solid rgba(239,213,138,0.3)' }}>
-                      <Ic size={16} strokeWidth={2.2} />
-                    </Box>
-                    <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.35, px: 0.7, py: 0.2, borderRadius: '999px', bgcolor: 'rgba(0,0,0,0.4)', color: GOLD_HIGHLIGHT, border: '1px solid rgba(239,213,138,0.25)', fontSize: '0.58rem', fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
-                      <Lock size={9} strokeWidth={2.6} /> Locked
-                    </Box>
-                  </Box>
-                  <Typography sx={{ fontSize: '0.92rem', fontWeight: 800, color: '#fff', mb: 0.35 }}>{f.title}</Typography>
-                  <Typography sx={{ fontSize: '0.74rem', color: '#A8A39A', lineHeight: 1.5 }}>{f.note}</Typography>
-                </Box>
-              );
-            })}
+        <Panel title="Recommended Actions" icon={Sparkles} sx={{ minHeight: 240 }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+            <ActionCard
+              icon={Camera}
+              title="Add more interior photos"
+              note="Listings with 15+ photos get 2.4x more views"
+              buttonLabel="Add Photos"
+              onClick={() => navigate(`/user/post-property?edit=${property._id}`)}
+            />
+            <ActionCard
+              icon={MessageSquare}
+              title="Send follow-up to interested buyers"
+              note={`${q.highIntentBuyers || 0} buyer${(q.highIntentBuyers || 0) === 1 ? '' : 's'} showed high interest but didn't respond`}
+              buttonLabel="Send Message"
+              onClick={() => navigate('/user/inbox')}
+            />
+            <ActionCard
+              icon={Rocket}
+              title="Boost this listing"
+              note="Get more visibility with featured placement"
+              buttonLabel="Boost Listing"
+              onClick={() => navigate('/user/subscription')}
+            />
           </Box>
-        </Box>
+        </Panel>
       </Box>
+
+      {/* ===== OUTPERFORMING BANNER ===== */}
+      {portfolioComparison && portfolioComparison.propertyCount > 1 && typeof portfolioComparison.outperformancePct === 'number' && (
+        <Box sx={{
+          mt: { xs: 1, md: 1.5 }, mb: { xs: 1, md: 2 },
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.5,
+          p: { xs: 1.75, md: 2 }, borderRadius: '14px',
+          background: 'linear-gradient(135deg, #1B1408 0%, #2A2010 100%)',
+          border: '1px solid rgba(239,213,138,0.35)',
+          color: '#fff',
+          boxShadow: '0 12px 28px -16px rgba(20,18,10,0.45)',
+        }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, flex: 1, minWidth: 0 }}>
+            <Box sx={{ width: 38, height: 38, borderRadius: '10px', display: 'grid', placeItems: 'center', background: 'linear-gradient(135deg, #EFD58A, #B68A37)', color: '#1B1408', flexShrink: 0 }}>
+              <Trophy size={18} strokeWidth={2.3} />
+            </Box>
+            <Typography sx={{ fontSize: { xs: '0.85rem', md: '0.95rem' }, fontWeight: 700, lineHeight: 1.4 }}>
+              This property is outperforming{' '}
+              <Box component="span" sx={{ color: GOLD_HIGHLIGHT, fontWeight: 800 }}>{portfolioComparison.outperformancePct}%</Box>
+              {' '}of similar listings on OffMarket Deals
+            </Typography>
+          </Box>
+          <Button
+            onClick={() => navigate('/user/inbox')}
+            endIcon={<Send size={14} />}
+            sx={{
+              textTransform: 'none', fontWeight: 800, fontSize: '0.85rem', color: '#1B1408',
+              background: goldButtonShine, borderRadius: '10px', px: 2.25, py: 0.9,
+              border: '1px solid rgba(255,235,165,0.55)',
+              boxShadow: '0 8px 18px -8px rgba(143,100,30,0.6)',
+              '&:hover': { background: goldButtonShine, transform: 'translateY(-1px)' },
+            }}
+          >
+            Share Report with Team
+          </Button>
+        </Box>
       )}
       </Box>{/* /blur wrapper */}
     </Box>

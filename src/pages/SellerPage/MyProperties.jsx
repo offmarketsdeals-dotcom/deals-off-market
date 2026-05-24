@@ -163,7 +163,7 @@ const MyProperties = () => {
       {/* Header */}
       <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2, mb: 2.5 }}>
         <Box>
-          <Typography sx={{ fontFamily: '"Playfair Display", Georgia, serif', fontStyle: 'italic', fontWeight: 700, fontSize: { xs: '1.7rem', md: '2.1rem' }, color: INK, lineHeight: 1.05 }}>
+          <Typography sx={{ fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif', fontWeight: 700, fontSize: { xs: '1.7rem', md: '2.1rem' }, color: INK, lineHeight: 1.05 }}>
             My Properties
           </Typography>
           <Typography sx={{ fontSize: '0.88rem', color: INK_MUTED, mt: 0.4 }}>
@@ -239,7 +239,7 @@ const MyProperties = () => {
               Upgrade to Premium to Unlock
             </Typography>
             <Typography sx={{
-              fontFamily: '"Playfair Display", Georgia, serif', fontStyle: 'italic',
+              fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
               fontWeight: 700, fontSize: { xs: '1.5rem', md: '1.9rem' }, lineHeight: 1.1, mb: 1.5,
               background: 'linear-gradient(135deg, #F6E4A8 0%, #D9B45F 45%, #B68A37 100%)',
               WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',

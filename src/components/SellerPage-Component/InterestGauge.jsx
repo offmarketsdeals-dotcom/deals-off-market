@@ -8,7 +8,18 @@ export const LEVEL_COLORS = {
   Low: { main: '#D8593E', soft: 'rgba(216,89,62,0.12)', label: 'Low Interest' },
 };
 
+// Seller-facing engagement labels (client direction 2026-05-24). Used by
+// the Portfolio Interest Score SemiGauge — replaces the old terse
+// "HIGH/MEDIUM/LOW" with phrasing that reads like investor intelligence.
+export const LEVEL_LABELS = {
+  High: 'Strong Demand',
+  Medium: 'Moderate Interest',
+  Low: 'Needs Attention',
+};
+
 // Semicircle ("half") gauge — used for the Portfolio Interest Score.
+// Renders "<score> / 100" inline (big score, smaller /100) and a colored
+// dot + engagement-tier label below.
 export const SemiGauge = ({ score = 0, level = 'Low', size = 132, stroke = 11 }) => {
   const r = (size - stroke) / 2;
   const cy = r + stroke / 2;
@@ -17,10 +28,11 @@ export const SemiGauge = ({ score = 0, level = 'Low', size = 132, stroke = 11 })
   const clamped = Math.max(0, Math.min(100, score));
   const offset = arcLen * (1 - clamped / 100);
   const color = (LEVEL_COLORS[level] || LEVEL_COLORS.Low).main;
+  const labelText = LEVEL_LABELS[level] || LEVEL_LABELS.Low;
   const d = `M ${stroke / 2} ${cy} A ${r} ${r} 0 0 1 ${size - stroke / 2} ${cy}`;
 
   return (
-    <Box sx={{ position: 'relative', width: size, height: height + 22 }}>
+    <Box sx={{ position: 'relative', width: size, height: height + 26 }}>
       <svg width={size} height={height} style={{ display: 'block' }}>
         <path d={d} fill="none" stroke="rgba(0,0,0,0.08)" strokeWidth={stroke} strokeLinecap="round" />
         <path
@@ -35,8 +47,14 @@ export const SemiGauge = ({ score = 0, level = 'Low', size = 132, stroke = 11 })
         />
       </svg>
       <Box sx={{ position: 'absolute', left: 0, right: 0, bottom: 0, textAlign: 'center' }}>
-        <Typography sx={{ fontWeight: 800, fontSize: size * 0.22, color: '#161616', lineHeight: 1 }}>{clamped}</Typography>
-        <Typography sx={{ fontSize: size * 0.1, fontWeight: 800, color, letterSpacing: '0.05em', textTransform: 'uppercase' }}>{level}</Typography>
+        <Box sx={{ display: 'inline-flex', alignItems: 'baseline', gap: 0.4 }}>
+          <Typography component="span" sx={{ fontWeight: 800, fontSize: size * 0.22, color: '#161616', lineHeight: 1 }}>{clamped}</Typography>
+          <Typography component="span" sx={{ fontWeight: 700, fontSize: size * 0.11, color: '#7C786E', lineHeight: 1, letterSpacing: '0.02em' }}>/ 100</Typography>
+        </Box>
+        <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, mt: 0.4 }}>
+          <Box sx={{ width: size * 0.062, height: size * 0.062, borderRadius: '50%', bgcolor: color, flexShrink: 0 }} />
+          <Typography sx={{ fontSize: size * 0.085, fontWeight: 800, color, letterSpacing: '0.04em' }}>{labelText}</Typography>
+        </Box>
       </Box>
     </Box>
   );
