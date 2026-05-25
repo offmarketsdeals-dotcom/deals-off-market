@@ -113,22 +113,29 @@ const Signup = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const trimmed = {
+      ...formData,
+      firstName: formData.firstName.trim(),
+      lastName: formData.lastName.trim(),
+      email: formData.email.trim().toLowerCase(),
+      phone: formData.phone.trim(),
+    };
     if (
-      !formData.firstName ||
-      !formData.lastName ||
-      !formData.email ||
-      !formData.phone
+      !trimmed.firstName ||
+      !trimmed.lastName ||
+      !trimmed.email ||
+      !trimmed.phone
     ) {
       toast.error('Please fill all the fields');
       return;
     }
-    if ((formData.phone || '').replace(/\D/g, '').length < 10) {
+    if ((trimmed.phone || '').replace(/\D/g, '').length < 10) {
       toast.error('Please enter a valid phone number.');
       return;
     }
     setLoading(true);
     try {
-      const response = await api_service.leadSignup(formData);
+      const response = await api_service.leadSignup(trimmed);
       if (response?.data?.token) {
         api_service.client.setAuthToken(response.data.token);
       }
