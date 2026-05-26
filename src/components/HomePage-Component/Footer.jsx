@@ -200,6 +200,7 @@ const Footer = () => {
           <Stack spacing={1.1}>
             <FooterLink onClick={() => goTo('/terms-of-use')}>Terms of Use</FooterLink>
             <FooterLink onClick={() => goTo('/privacy-policy')}>Privacy Policy</FooterLink>
+            <FooterLink onClick={() => goTo('/refund-policy')}>Refund Policy</FooterLink>
             <FooterLink onClick={() => goTo('/our-services')}>Our Services</FooterLink>
             <FooterLink onClick={() => goTo('/contact')}>Contact</FooterLink>
             <FooterLink onClick={() => goTo('/exclusive-deals')} bold>

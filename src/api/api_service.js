@@ -268,6 +268,16 @@ class ApiService {
         return response;
     }
 
+    async getBuyerDetail(chatId) {
+        const response = await this.client.get(`/chat/buyer-detail/${chatId}`);
+        return response;
+    }
+
+    async toggleChatHot(chatId) {
+        const response = await this.client.patch(`/chat/${chatId}/hot`);
+        return response;
+    }
+
     async getNotifications({ page = 1, limit = 10 } = {}) {
         const response = await this.client.get(`/chat/getNotifications?page=${page}&limit=${limit}`);
         return response;
@@ -411,6 +421,11 @@ async contactUsForm(payload) {
     }
 
     // ---------- Exposure Reports (M2) ----------
+    async getActivityFeed({ page = 1, limit = 30, range = '30d' } = {}) {
+        const response = await this.client.get(`/property/activity-feed?page=${page}&limit=${limit}&range=${range}`);
+        return response;
+    }
+
     // All-time per-property stat tiles for the "My Properties" list.
     async getExposureSummary() {
         const response = await this.client.get('/property/exposure/summary');

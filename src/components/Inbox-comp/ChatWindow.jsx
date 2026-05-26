@@ -9,6 +9,10 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ScheduleIcon from '@mui/icons-material/Schedule';
 import CheckIcon from '@mui/icons-material/Check';
 import DoneAllIcon from '@mui/icons-material/DoneAll';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
+import TrendingUpIcon from '@mui/icons-material/TrendingUp';
+import HomeWorkIcon from '@mui/icons-material/HomeWork';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import apiService from '../../api/api_service';
@@ -332,6 +336,17 @@ const ChatWindow = () => {
     );
   };
 
+  // ─── Dashboard stats (for empty state) ──────────────────────────────────
+
+  const { data: dashStats } = useQuery({
+    queryKey: ['property-stats'],
+    queryFn: () => apiService.getPropertyStats(),
+    staleTime: 60_000,
+    enabled: !chatId,
+    retry: false,
+  });
+  const dStats = dashStats?.data || {};
+
   // ─── Early returns ─────────────────────────────────────────────────────────
 
   if (isLoading) {
@@ -344,8 +359,89 @@ const ChatWindow = () => {
 
   if (!chatId || isError) {
     return (
-      <Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: '#fff', borderRadius: 2 }}>
-        <Typography variant="h6" color="text.secondary">Select a chat to start messaging</Typography>
+      <Box sx={{
+        flexGrow: 1, bgcolor: '#fff', borderRadius: 2,
+        display: 'flex', flexDirection: 'column', alignItems: 'center',
+        p: { xs: 2, sm: 4 }, overflowY: 'auto',
+      }}>
+        <Typography sx={{ fontWeight: 700, fontSize: { xs: 18, sm: 22 }, mb: 0.5, mt: { xs: 2, sm: 4 } }}>
+          Today's Activity
+        </Typography>
+        <Typography color="text.secondary" sx={{ fontSize: 13, mb: 3 }}>
+          Your deal performance at a glance
+        </Typography>
+
+        {/* Stat cards */}
+        <Box sx={{
+          display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: '1fr 1fr 1fr' },
+          gap: 2, width: '100%', maxWidth: 500, mb: 4,
+        }}>
+          {[
+            { label: "Today's Views", value: dStats.dailyViews?.totalViews ?? 0, icon: <VisibilityIcon />, color: '#C49A00' },
+            { label: 'Total Listings', value: dStats.totalProperties ?? 0, icon: <HomeWorkIcon />, color: '#2E7D32' },
+            { label: 'Total Views', value: dStats.totalViews ?? 0, icon: <TrendingUpIcon />, color: '#1565C0' },
+          ].map(s => (
+            <Paper key={s.label} elevation={0} sx={{
+              p: 2, borderRadius: 2, border: '1px solid #F0F0F0',
+              textAlign: 'center',
+            }}>
+              <Box sx={{ color: s.color, mb: 0.5 }}>{React.cloneElement(s.icon, { sx: { fontSize: 28 } })}</Box>
+              <Typography sx={{ fontWeight: 700, fontSize: 22, lineHeight: 1 }}>{s.value}</Typography>
+              <Typography sx={{ fontSize: 11, color: 'text.secondary', mt: 0.5 }}>{s.label}</Typography>
+            </Paper>
+          ))}
+        </Box>
+
+        {/* Top deals */}
+        {dStats.topViewedProperties?.length > 0 && (
+          <Box sx={{ width: '100%', maxWidth: 500 }}>
+            <Typography sx={{ fontWeight: 600, fontSize: 14, mb: 1.5 }}>
+              Top Deals
+            </Typography>
+            {dStats.topViewedProperties.slice(0, 3).map((p, i) => (
+              <Box key={p._id || i} sx={{
+                display: 'flex', alignItems: 'center', gap: 1.5,
+                p: 1.5, mb: 1, borderRadius: 1.5, border: '1px solid #F0F0F0',
+                cursor: 'pointer', '&:hover': { bgcolor: '#FAFAFA' },
+              }}
+                onClick={() => navigate(`/property/${p._id}`)}
+              >
+                <Box sx={{
+                  width: 10, height: 10, borderRadius: '50%',
+                  bgcolor: i === 0 ? '#C49A00' : i === 1 ? '#9E9E9E' : '#CD7F32',
+                  flexShrink: 0,
+                }} />
+                <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+                  <Typography sx={{
+                    fontSize: 13, fontWeight: 600,
+                    overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+                  }}>
+                    {p.title || 'Property'}
+                  </Typography>
+                  {p.price && (
+                    <Typography sx={{ fontSize: 11, color: '#C49A00', fontWeight: 600 }}>
+                      ${p.price.toLocaleString()}
+                    </Typography>
+                  )}
+                </Box>
+                <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
+                  <Typography sx={{ fontSize: 15, fontWeight: 700 }}>{p.totalViews ?? 0}</Typography>
+                  <Typography sx={{ fontSize: 9, color: 'text.secondary' }}>views</Typography>
+                </Box>
+              </Box>
+            ))}
+          </Box>
+        )}
+
+        {/* Empty state fallback */}
+        {!dStats.topViewedProperties?.length && !dStats.totalProperties && (
+          <Box sx={{ textAlign: 'center', mt: 2 }}>
+            <ChatBubbleOutlineIcon sx={{ fontSize: 40, color: '#E0E0E0', mb: 1 }} />
+            <Typography color="text.secondary" sx={{ fontSize: 13 }}>
+              Select a conversation to start messaging
+            </Typography>
+          </Box>
+        )}
       </Box>
     );
   }

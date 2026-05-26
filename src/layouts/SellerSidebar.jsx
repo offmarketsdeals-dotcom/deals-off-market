@@ -1,5 +1,8 @@
-import React, { useEffect, useState } from 'react';
-import { Box, CssBaseline, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Typography, Divider, Drawer, useTheme, useMediaQuery } from '@mui/material';
+import React, { useEffect } from 'react';
+import {
+  Box, List, ListItem, ListItemButton, ListItemIcon, ListItemText,
+  Typography, Divider, Drawer, useTheme, useMediaQuery, Badge,
+} from '@mui/material';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import InboxIcon from '@mui/icons-material/Inbox';
 import HomeIcon from '@mui/icons-material/Home';
@@ -7,57 +10,128 @@ import PersonIcon from '@mui/icons-material/Person';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import AddHomeWorkIcon from '@mui/icons-material/AddHomeWork';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
-import ChatIcon from "@mui/icons-material/Chat";
 import GroupsIcon from '@mui/icons-material/Groups';
 import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
-
-
-
-import HelpIcon from '@mui/icons-material/Help';
+import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
+import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import LogoutIcon from '@mui/icons-material/Logout';
 import { Link, useNavigate } from 'react-router-dom';
-import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import { useApp } from '../context/AppContext';
 import apiService from '../api/api_service';
-import Badge from '@mui/material/Badge';
-import CircularProgress from '@mui/material/CircularProgress';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
-const drawerWidth = 240; // Define sidebar width
+const drawerWidth = 240;
+const GOLD = '#C49A00';
+const GOLD_LIGHT = '#EFD58A';
 
 const SellerSidebar = ({ mobileOpen, onDrawerToggle }) => {
   const navigate = useNavigate();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const { user, logout } = useApp();
-  const [notifUnread, setNotifUnread] = useState(false);
-  const [notifLoading, setNotifLoading] = useState(true);
+  const queryClient = useQueryClient();
+
+  const { data: chatsData } = useQuery({
+    queryKey: ['nav-chats-unread'],
+    queryFn: () => apiService.getChats(),
+    staleTime: 30_000,
+    refetchInterval: 30_000,
+    retry: false,
+  });
+
+  const { data: statsData } = useQuery({
+    queryKey: ['property-stats'],
+    queryFn: () => apiService.getPropertyStats(),
+    staleTime: 60_000,
+    refetchInterval: 60_000,
+    retry: false,
+  });
+
+  const { data: notifData } = useQuery({
+    queryKey: ['sidebar-notifications'],
+    queryFn: () => apiService.getNotifications({ page: 1, limit: 20 }),
+    staleTime: 30_000,
+    refetchInterval: 30_000,
+    retry: false,
+  });
 
   useEffect(() => {
-    let mounted = true;
-    const fetchNotifications = () => {
-      setNotifLoading(true);
-      apiService.getNotifications({ page: 1, limit: 20 })
-        .then(res => {
-          const notifications = res.data || [];
-          setNotifUnread(notifications.some(n => !n.isRead));
-        })
-        .catch(() => setNotifUnread(false))
-        .finally(() => setNotifLoading(false));
+    const handler = () => {
+      queryClient.invalidateQueries({ queryKey: ['sidebar-notifications'] });
+      queryClient.invalidateQueries({ queryKey: ['nav-chats-unread'] });
     };
-    fetchNotifications();
-    // Listen for custom event to refresh notifications
-    const handler = () => fetchNotifications();
     window.addEventListener('refreshNotifications', handler);
-    // Optionally, poll every 30s for real-time badge update
-    const interval = setInterval(fetchNotifications, 30000);
-    return () => { mounted = false; clearInterval(interval); window.removeEventListener('refreshNotifications', handler); };
-  }, []);
+    return () => window.removeEventListener('refreshNotifications', handler);
+  }, [queryClient]);
+
+  const inboxUnread = (chatsData?.data || []).reduce(
+    (sum, c) => sum + (c?.unreadCount || 0), 0,
+  );
+  const stats = statsData?.data || {};
+  const activeDeals = stats.totalProperties || 0;
+  const recentActivity = stats.dailyViews?.totalViews || 0;
+  const notifUnread = (notifData?.data || []).some(n => !n.isRead);
 
   const handleLogout = () => {
-    // Use the logout function from context to properly clear auth state
     logout();
-    // Navigate to login page
     navigate('/login');
+  };
+
+  const menuItems = [
+    { key: 'dashboard',    text: 'Dashboard',              icon: <DashboardIcon />,        path: '/user' },
+    { key: 'inbox',        text: 'Inbox',                  icon: <InboxIcon />,            path: '/user/inbox' },
+    { key: 'properties',   text: 'My Properties',          icon: <HomeIcon />,             path: '/user/properties' },
+    { key: 'activity',     text: 'Buyer Activity',         icon: <TrendingUpIcon />,       path: '/user/buyer-activity' },
+    { key: 'watchlist',    text: 'My Watchlist',           icon: <FavoriteBorderIcon />,   path: '/user/watchlist' },
+    { key: 'profile',      text: 'My Profile',             icon: <PersonIcon />,           path: '/user/profile' },
+    { key: 'notifications',text: 'Notifications',          icon: <NotificationsIcon />,    path: '/user/notifications' },
+    { key: 'post',         text: 'Post a Property for Sale', icon: <AddHomeWorkIcon />,    path: '/user/post-property' },
+    { key: 'buybox',       text: 'My Buy Box',             icon: <ShoppingCartIcon />,     path: '/user/buy-box' },
+    { key: 'buyers',       text: 'My Buyers',              icon: <GroupsIcon />,           path: '/user/my-buyers' },
+    { key: 'subscription', text: 'Subscription',           icon: <WorkspacePremiumIcon />, path: '/user/subscription' },
+  ];
+
+  const renderIndicator = (item) => {
+    if (item.key === 'inbox' && inboxUnread > 0) {
+      return (
+        <Box sx={{
+          bgcolor: GOLD, color: '#fff', fontSize: '0.6rem', fontWeight: 700,
+          borderRadius: 3, px: 0.7, py: 0.15, lineHeight: 1.5, minWidth: 18,
+          textAlign: 'center',
+        }}>
+          {inboxUnread > 99 ? '99+' : inboxUnread}
+        </Box>
+      );
+    }
+    if (item.key === 'properties' && activeDeals > 0) {
+      return (
+        <Typography sx={{ fontSize: '0.6rem', color: GOLD_LIGHT, fontWeight: 600, opacity: 0.6, whiteSpace: 'nowrap' }}>
+          {activeDeals} active
+        </Typography>
+      );
+    }
+    if (item.key === 'activity' && recentActivity > 0) {
+      return (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+          <Box sx={{
+            width: 6, height: 6, borderRadius: '50%', bgcolor: '#4CAF50',
+            boxShadow: '0 0 6px rgba(76,175,80,0.6)',
+          }} />
+          <Typography sx={{ fontSize: '0.6rem', color: '#4CAF50', fontWeight: 600 }}>
+            {recentActivity}
+          </Typography>
+        </Box>
+      );
+    }
+    if (item.key === 'notifications' && notifUnread) {
+      return (
+        <Box sx={{
+          width: 8, height: 8, borderRadius: '50%', bgcolor: '#f44336',
+          boxShadow: '0 0 4px rgba(244,67,54,0.5)',
+        }} />
+      );
+    }
+    return null;
   };
 
   const drawerContent = (
@@ -66,9 +140,9 @@ const SellerSidebar = ({ mobileOpen, onDrawerToggle }) => {
       sx={{
         width: { sm: drawerWidth },
         flexShrink: { sm: 0 },
-        minHeight: '100vh', // Full height
-        bgcolor: 'primary.dark', // Dark background
-        color: 'white', // White text for readability
+        minHeight: '100vh',
+        bgcolor: 'primary.dark',
+        color: 'white',
         display: 'flex',
         flexDirection: 'column',
         height: '100vh',
@@ -76,14 +150,7 @@ const SellerSidebar = ({ mobileOpen, onDrawerToggle }) => {
       }}
     >
       <Box sx={{ textAlign: 'center', py: 1 }}>
-        
-        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', mb: 0.5,p:2 }}>
-           
-          {/* If the user has a real profile picture (Google sign-in
-              populates this via imgUrl) render the actual image. If
-              not, fall back to the user's initial inside a gold circle
-              — NOT a random stock photo (the prior hardcoded unsplash
-              URL made other users feel logged in as someone else). */}
+        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', mb: 0.5, p: 2 }}>
           {user?.imgUrl || user?.avatar ? (
             <Box
               component="img"
@@ -91,215 +158,51 @@ const SellerSidebar = ({ mobileOpen, onDrawerToggle }) => {
               alt={user?.name || 'User'}
               referrerPolicy="no-referrer"
               sx={{
-                width: 55,
-                height: 55,
-                objectFit: 'cover',
-                borderRadius: '50%',
-                mb: 1,
-                border: '2px solid rgba(239, 213, 138, 0.35)',
+                width: 55, height: 55, objectFit: 'cover', borderRadius: '50%',
+                mb: 1, border: '2px solid rgba(239, 213, 138, 0.35)',
               }}
             />
           ) : (
             <Box
               sx={{
-                width: 55,
-                height: 55,
-                borderRadius: '50%',
-                mb: 1,
-                bgcolor: '#7B5A1F',
-                color: '#EFD58A',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontWeight: 700,
-                fontSize: '1.4rem',
+                width: 55, height: 55, borderRadius: '50%', mb: 1,
+                bgcolor: '#7B5A1F', color: GOLD_LIGHT,
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontWeight: 700, fontSize: '1.4rem',
                 border: '2px solid rgba(239, 213, 138, 0.35)',
               }}
             >
               {((user?.name || user?.firstName || 'U').trim()[0] || 'U').toUpperCase()}
             </Box>
           )}
-          <Typography variant="subtitle1" color="inherit" fontSize={14}>{user?.name || 'User'}</Typography> 
+          <Typography variant="subtitle1" color="inherit" fontSize={14}>
+            {user?.name || 'User'}
+          </Typography>
         </Box>
         <Divider sx={{ my: 0.5, bgcolor: 'rgba(255,255,255,0.1)' }} />
       </Box>
+
       <Box sx={{ flex: 1, overflowY: 'auto', pb: 8 }}>
         <List>
-          {[ 'Dashboard', 'Inbox', 'My Properties', 'My Watchlist', 'My Profile', 'Notifications', 'Post a Property for Sale' ,'My Buy Box', 'My Buyers', 'Subscription'].map((text, index) => (
-            <ListItem key={text} disablePadding>
-              {text === 'Dashboard' ? (
-                <ListItemButton 
-                  component={Link} 
-                  to="/user" 
-                  onClick={onDrawerToggle}
-                  sx={{ '&:hover': { bgcolor: 'primary.light' } }}
-                >
-                   <ListItemIcon sx={{ color: 'white', minWidth: 30 }}> 
-                  {index === 0 && <DashboardIcon sx={{ fontSize: '1.1rem' }} />} 
-                  {index === 1 && <InboxIcon sx={{ fontSize: '1.1rem' }} />} 
-                  {index === 2 && <HomeIcon sx={{ fontSize: '1.1rem' }} />} 
-                  {index === 3 && <HomeIcon sx={{ fontSize: '1.1rem' }} />} 
-                  {index === 4 && <PersonIcon sx={{ fontSize: '1.1rem' }} />} 
-                  {index === 5 && <NotificationsIcon sx={{ fontSize: '1.1rem' }} />} 
-                  {index === 6 && <AddHomeWorkIcon sx={{ fontSize: '1.1rem' }} />} 
-                </ListItemIcon>
-                <ListItemText primary={text} primaryTypographyProps={{ fontSize: 13 }} /> 
-                </ListItemButton>
-              ) : text === 'Inbox' ? (
-                <ListItemButton 
-                  component={Link} 
-                  to="/user/inbox" 
-                  onClick={onDrawerToggle}
-                  sx={{ '&:hover': { bgcolor: 'primary.light' } }}
-                >
-                   <ListItemIcon sx={{ color: 'white', minWidth: 30 }}> 
-                  {index === 0 && <DashboardIcon sx={{ fontSize: '1.1rem' }} />} 
-                  {index === 1 && <InboxIcon sx={{ fontSize: '1.1rem' }} />} 
-                  {index === 2 && <HomeIcon sx={{ fontSize: '1.1rem' }} />} 
-                  {index === 3 && <HomeIcon sx={{ fontSize: '1.1rem' }} />} 
-                  {index === 4 && <PersonIcon sx={{ fontSize: '1.1rem' }} />} 
-                  {index === 5 && <NotificationsIcon sx={{ fontSize: '1.1rem' }} />} 
-                  {index === 6 && <AddHomeWorkIcon sx={{ fontSize: '1.1rem' }} />} 
-                </ListItemIcon>
-                <ListItemText primary={text} primaryTypographyProps={{ fontSize: 13 }} /> 
-                </ListItemButton>
-              ) : text === 'My Properties' ? (
-                <ListItemButton 
-                  component={Link} 
-                  to="/user/properties" 
-                  onClick={onDrawerToggle}
-                  sx={{ '&:hover': { bgcolor: 'primary.light' } }}
-                >
-                   <ListItemIcon sx={{ color: 'white', minWidth: 30 }}> 
-                  {index === 0 && <DashboardIcon sx={{ fontSize: '1.1rem' }} />} 
-                  {index === 1 && <InboxIcon sx={{ fontSize: '1.1rem' }} />} 
-                  {index === 2 && <HomeIcon sx={{ fontSize: '1.1rem' }} />} 
-                  {index === 3 && <HomeIcon sx={{ fontSize: '1.1rem' }} />} 
-                  {index === 4 && <PersonIcon sx={{ fontSize: '1.1rem' }} />} 
-                  {index === 5 && <NotificationsIcon sx={{ fontSize: '1.1rem' }} />} 
-                  {index === 6 && <AddHomeWorkIcon sx={{ fontSize: '1.1rem' }} />} 
-              
-                </ListItemIcon>
-                <ListItemText primary={text} primaryTypographyProps={{ fontSize: 13 }} /> 
-                </ListItemButton>
-              ) : text === 'My Watchlist' ? (
-                <ListItemButton 
-                  component={Link} 
-                  to="/user/watchlist" 
-                  onClick={onDrawerToggle}
-                  sx={{ '&:hover': { bgcolor: 'primary.light' } }}
-                >
-                   <ListItemIcon sx={{ color: 'white', minWidth: 30 }}> 
-                <FavoriteBorderIcon sx={{ fontSize: '1.1rem' }} />
-              </ListItemIcon>
-              <ListItemText primary={text} primaryTypographyProps={{ fontSize: 13 }} /> 
-              </ListItemButton>
-            ) : text === 'My Profile' ? (
-              <ListItemButton 
-                component={Link} 
-                to="/user/profile" 
+          {menuItems.map((item) => (
+            <ListItem key={item.key} disablePadding>
+              <ListItemButton
+                component={Link}
+                to={item.path}
                 onClick={onDrawerToggle}
                 sx={{ '&:hover': { bgcolor: 'primary.light' } }}
               >
-                 <ListItemIcon sx={{ color: 'white', minWidth: 30 }}> 
-                {index === 0 && <DashboardIcon sx={{ fontSize: '1.1rem' }} />} 
-                {index === 1 && <InboxIcon sx={{ fontSize: '1.1rem' }} />} 
-                {index === 2 && <HomeIcon sx={{ fontSize: '1.1rem' }} />} 
-                {index === 3 && <HomeIcon sx={{ fontSize: '1.1rem' }} />} 
-                {index === 4 && <PersonIcon sx={{ fontSize: '1.1rem' }} />} 
-                {index === 5 && <NotificationsIcon sx={{ fontSize: '1.1rem' }} />} 
-                {index === 6 && <AddHomeWorkIcon sx={{ fontSize: '1.1rem' }} />} 
-              
-              </ListItemIcon>
-              <ListItemText primary={text} primaryTypographyProps={{ fontSize: 13 }} /> 
+                <ListItemIcon sx={{ color: 'white', minWidth: 30 }}>
+                  {React.cloneElement(item.icon, { sx: { fontSize: '1.1rem' } })}
+                </ListItemIcon>
+                <ListItemText primary={item.text} primaryTypographyProps={{ fontSize: 13 }} />
+                {renderIndicator(item)}
               </ListItemButton>
-            ) : text === 'Notifications' ? (
-              <ListItemButton 
-                component={Link} 
-                to="/user/notifications" 
-                onClick={onDrawerToggle}
-                sx={{ '&:hover': { bgcolor: 'primary.light' } }}
-              >
-                <ListItemIcon sx={{ color: 'white', minWidth: 30, position: 'relative' }}>
-                  {notifLoading ? (
-                    <CircularProgress size={18} color="inherit" sx={{ ml: 1 }} />
-                  ) : (
-                    <Badge
-                      color="error"
-                      variant="dot"
-                      overlap="circular"
-                      invisible={!notifUnread}
-                      anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
-                    >
-                {index === 5 && <NotificationsIcon sx={{ fontSize: '1.1rem' }} />} 
-                    </Badge>
-                  )}
-              </ListItemIcon>
-              <ListItemText primary={text} primaryTypographyProps={{ fontSize: 13 }} /> 
-              </ListItemButton>
-            ) : text === 'Post a Property for Sale' ? (
-              <ListItemButton 
-                component={Link} 
-                to="/user/post-property" 
-                onClick={onDrawerToggle}
-                sx={{ '&:hover': { bgcolor: 'primary.light' } }}
-              >
-                 <ListItemIcon sx={{ color: 'white', minWidth: 30 }}> 
-                {index === 0 && <DashboardIcon sx={{ fontSize: '1.1rem' }} />} 
-                {index === 1 && <InboxIcon sx={{ fontSize: '1.1rem' }} />} 
-                {index === 2 && <HomeIcon sx={{ fontSize: '1.1rem' }} />} 
-                {index === 3 && <HomeIcon sx={{ fontSize: '1.1rem' }} />} 
-                {index === 4 && <PersonIcon sx={{ fontSize: '1.1rem' }} />} 
-                {index === 5 && <NotificationsIcon sx={{ fontSize: '1.1rem' }} />} 
-                {index === 6 && <AddHomeWorkIcon sx={{ fontSize: '1.1rem' }} />} 
-          
-              </ListItemIcon>
-              <ListItemText primary={text} primaryTypographyProps={{ fontSize: 13 }} /> 
-              </ListItemButton>
-            ) : text === 'My Buy Box' ? (
-  <ListItemButton
-    component={Link}
-    to="/user/buy-box"   // <-- route to your Buy Box page
-    onClick={onDrawerToggle}
-    sx={{ '&:hover': { bgcolor: 'primary.light' } }}
-  >
-    <ListItemIcon sx={{ color: 'white', minWidth: 30 }}>
-      <ShoppingCartIcon sx={{ fontSize: '1.1rem' }} />
-    </ListItemIcon>
-    <ListItemText primary={text} primaryTypographyProps={{ fontSize: 13 }} />
-  </ListItemButton>
-) : text === 'My Buyers' ? (
-  <ListItemButton
-    component={Link}
-    to="/user/my-buyers"
-    onClick={onDrawerToggle}
-    sx={{ '&:hover': { bgcolor: 'primary.light' } }}
-  >
-    <ListItemIcon sx={{ color: 'white', minWidth: 30 }}>
-      <GroupsIcon sx={{ fontSize: '1.1rem' }} />
-    </ListItemIcon>
-    <ListItemText primary={text} primaryTypographyProps={{ fontSize: 13 }} />
-  </ListItemButton>
-) : text === 'Subscription' ? (
-  <ListItemButton
-    component={Link}
-    to="/user/subscription"
-    onClick={onDrawerToggle}
-    sx={{ '&:hover': { bgcolor: 'primary.light' } }}
-  >
-    <ListItemIcon sx={{ color: 'white', minWidth: 30 }}>
-      <WorkspacePremiumIcon sx={{ fontSize: '1.1rem' }} />
-    </ListItemIcon>
-    <ListItemText primary={text} primaryTypographyProps={{ fontSize: 13 }} />
-  </ListItemButton>
-) : null}
-
-          </ListItem>
-        ))}
-      </List>
-      
+            </ListItem>
+          ))}
+        </List>
       </Box>
-      {/* Logout button at the bottom */}
+
       <Box sx={{ position: 'absolute', bottom: 0, left: 0, width: '100%', p: 2, bgcolor: 'primary.dark' }}>
         <ListItem disablePadding>
           <ListItemButton onClick={handleLogout} sx={{ '&:hover': { bgcolor: 'primary.light' } }}>
@@ -344,4 +247,4 @@ const SellerSidebar = ({ mobileOpen, onDrawerToggle }) => {
   );
 };
 
-export default SellerSidebar; 
+export default SellerSidebar;
