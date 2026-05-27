@@ -11,7 +11,7 @@ import {
   Checkbox,
 } from '@mui/material';
 import { Mail, Phone, ArrowRight } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link as RouterLink } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 
 import ExpertCard from './ExpertCard';
@@ -94,6 +94,7 @@ const SubscribeSection = () => {
   // alerts only). The consent state is forwarded to the backend so SMS stays
   // off for anyone who didn't opt in.
   const [smsConsent, setSmsConsent] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState(null);
   const [openSnackbar, setOpenSnackbar] = useState(false);
@@ -144,9 +145,11 @@ const SubscribeSection = () => {
       setOpenSnackbar(true);
       return;
     }
-    // SMS consent is OPTIONAL — do not block submission on it. Whatever the
-    // user chose is passed through to the backend (smsConsent), which only
-    // enables SMS for those who explicitly opted in.
+    if (!termsAccepted) {
+      setMessage({ type: 'error', text: 'Please agree to the Terms of Service and Privacy Policy.' });
+      setOpenSnackbar(true);
+      return;
+    }
     setLoading(true);
     setMessage(null);
     try {
@@ -364,58 +367,102 @@ const SubscribeSection = () => {
                 />
               </Box>
 
-              {/* SMS opt-in disclosure — Twilio Toll-Free Verification
-                  language. This checkbox is OPTIONAL and starts unchecked.
-                  The form submits regardless of its state; only users who
-                  explicitly tick it have smsConsent=true sent to the backend
-                  and thus receive SMS. */}
-              <Box
-                sx={{
-                  mb: 3,
-                  p: 2,
-                  borderRadius: '10px',
-                  bgcolor: smsConsent
-                    ? 'rgba(217, 180, 95, 0.08)'
-                    : 'rgba(239, 213, 138, 0.04)',
-                  border: smsConsent
-                    ? '1px solid rgba(217, 180, 95, 0.55)'
-                    : '1px dashed rgba(201, 161, 78, 0.4)',
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: 1.25,
-                  transition: 'all 0.2s ease',
-                }}
-              >
-                <Checkbox
-                  checked={smsConsent}
-                  onChange={(e) => setSmsConsent(e.target.checked)}
+              <Box sx={{ mb: 3, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                <Box
                   sx={{
-                    p: 0.25,
-                    color: 'rgba(239, 213, 138, 0.55)',
-                    '&.Mui-checked': { color: GOLD_BRIGHT },
-                    '& .MuiSvgIcon-root': { fontSize: 22 },
-                  }}
-                />
-                <Typography
-                  component="label"
-                  onClick={() => setSmsConsent((v) => !v)}
-                  sx={{
-                    fontSize: '0.78rem',
-                    color: 'rgba(240, 233, 214, 0.78)',
-                    lineHeight: 1.55,
-                    cursor: 'pointer',
-                    flex: 1,
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: 1,
                   }}
                 >
-                  I agree to receive SMS text messages from Deals Off Market
-                  related to my account activity and saved Buy Box property
-                  preferences. Message frequency may vary. Message and data
-                  rates may apply. Reply{' '}
-                  <Box component="strong" sx={{ color: GOLD_HIGHLIGHT }}>STOP</Box>{' '}
-                  to opt out at any time and{' '}
-                  <Box component="strong" sx={{ color: GOLD_HIGHLIGHT }}>HELP</Box>{' '}
-                  for assistance. Consent is not a condition of purchase.
-                </Typography>
+                  <Checkbox
+                    checked={smsConsent}
+                    onChange={(e) => setSmsConsent(e.target.checked)}
+                    sx={{
+                      p: 0,
+                      mt: 0.1,
+                      color: 'rgba(239, 213, 138, 0.55)',
+                      '&.Mui-checked': { color: GOLD_BRIGHT },
+                      '& .MuiSvgIcon-root': { fontSize: 20 },
+                    }}
+                  />
+                  <Box
+                    sx={{ flex: 1, cursor: 'pointer' }}
+                    onClick={() => setSmsConsent((v) => !v)}
+                  >
+                    <Typography
+                      sx={{
+                        fontSize: '0.82rem',
+                        color: '#F0E9D6',
+                        lineHeight: 1.45,
+                      }}
+                    >
+                      I agree to receive texts about new deals that fit my Buy Box
+                    </Typography>
+                    <Typography
+                      sx={{
+                        fontSize: '0.72rem',
+                        color: 'rgba(240, 233, 214, 0.5)',
+                        lineHeight: 1.5,
+                        mt: 0.3,
+                        fontStyle: 'italic',
+                      }}
+                    >
+                      Message and data rates may apply. Msg freq varies. Text{' '}
+                      <strong>HELP</strong> to 877-836-7008 for help. Text{' '}
+                      <strong>STOP</strong> to 877-836-7008 to cancel.
+                    </Typography>
+                  </Box>
+                </Box>
+
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1,
+                  }}
+                >
+                  <Checkbox
+                    checked={termsAccepted}
+                    onChange={(e) => setTermsAccepted(e.target.checked)}
+                    sx={{
+                      p: 0,
+                      color: 'rgba(239, 213, 138, 0.55)',
+                      '&.Mui-checked': { color: GOLD_BRIGHT },
+                      '& .MuiSvgIcon-root': { fontSize: 20 },
+                    }}
+                  />
+                  <Typography
+                    sx={{
+                      fontSize: '0.82rem',
+                      color: '#F0E9D6',
+                      lineHeight: 1.45,
+                      cursor: 'pointer',
+                    }}
+                    onClick={() => setTermsAccepted((v) => !v)}
+                  >
+                    I agree to the{' '}
+                    <Box
+                      component={RouterLink}
+                      to="/terms-of-use"
+                      target="_blank"
+                      onClick={(e) => e.stopPropagation()}
+                      sx={{ color: GOLD_BRIGHT, textDecoration: 'underline', '&:hover': { color: GOLD_HIGHLIGHT } }}
+                    >
+                      Terms of Service
+                    </Box>{' '}
+                    and{' '}
+                    <Box
+                      component={RouterLink}
+                      to="/privacy-policy"
+                      target="_blank"
+                      onClick={(e) => e.stopPropagation()}
+                      sx={{ color: GOLD_BRIGHT, textDecoration: 'underline', '&:hover': { color: GOLD_HIGHLIGHT } }}
+                    >
+                      Privacy Policy
+                    </Box>
+                  </Typography>
+                </Box>
               </Box>
 
               <Button
