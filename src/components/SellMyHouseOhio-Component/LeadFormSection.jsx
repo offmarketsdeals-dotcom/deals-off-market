@@ -6,39 +6,55 @@ import {
   Select,
   MenuItem,
   FormControl,
-  InputLabel,
   Button,
   Stepper,
   Step,
   StepLabel,
-  Paper,
   Container,
-  Grid,
   Checkbox,
   FormControlLabel,
-  FormGroup
+  FormGroup,
 } from '@mui/material';
 import { useJsApiLoader, Autocomplete } from '@react-google-maps/api';
 import ApiService from '../../api/api_service';
 import toast from 'react-hot-toast';
 
+const GOLD = '#B68A37';
+const GOLD_DEEP = '#7B5A1F';
+const GOLD_HIGHLIGHT = '#EFD58A';
+const INK = '#161616';
+const MUTED = '#7C786E';
+const goldText = 'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';
+const goldButtonShine =
+  'linear-gradient(90deg, #6B4F1B 0%, #EFD58A 25%, #8C6920 50%, #F2DC92 75%, #6B4F1B 100%)';
+
 const GOOGLE_API_KEY = 'AIzaSyCkIXrDkjM4CXGPTzOqG6NK_omT2htLMxM';
 const libraries = ['places'];
+
+const labelSx = { mb: 1, fontWeight: 600, color: INK, fontSize: '0.85rem' };
+const fieldSx = {
+  '& .MuiOutlinedInput-root': {
+    borderRadius: '10px',
+    backgroundColor: '#fff',
+    '& fieldset': { borderColor: 'rgba(182,138,55,0.35)' },
+    '&:hover fieldset': { borderColor: 'rgba(182,138,55,0.6)' },
+    '&.Mui-focused fieldset': {
+      borderColor: GOLD,
+      borderWidth: '1.5px',
+      boxShadow: '0 0 0 4px rgba(182,138,55,0.12)',
+    },
+  },
+};
 
 const LeadFormSection = () => {
   const [activeStep, setActiveStep] = useState(0);
   const [formData, setFormData] = useState({
-    // Step 1
     propertyType: 'Single Family Home',
     propertyAddress: '',
     propertySize: '',
-    
-    // Step 2
     fullName: '',
     email: '',
     phone: '',
-    
-    // Step 3
     propertyCondition: '',
     currentOccupancy: '',
     knownIssues: {
@@ -47,45 +63,32 @@ const LeadFormSection = () => {
       mold: false,
       roof: false,
       electrical: false,
-      structural: false
+      structural: false,
     },
     additionalDetails: '',
-    
-    // Step 4
     askingPrice: '',
-    desiredTimeframe: ''
+    desiredTimeframe: '',
   });
 
   const steps = ['1', '2', '3', '4'];
 
-  const handleNext = () => {
-    setActiveStep((prevActiveStep) => prevActiveStep + 1);
-  };
-
-  const handleBack = () => {
-    setActiveStep((prevActiveStep) => prevActiveStep - 1);
-  };
+  const handleNext = () => setActiveStep((p) => p + 1);
+  const handleBack = () => setActiveStep((p) => p - 1);
 
   const handleInputChange = (field, value) => {
-    setFormData(prev => ({
-      ...prev,
-      [field]: value
-    }));
+    setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
   const handleKnownIssuesChange = (issue, checked) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      knownIssues: {
-        ...prev.knownIssues,
-        [issue]: checked
-      }
+      knownIssues: { ...prev.knownIssues, [issue]: checked },
     }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-  
+
     const {
       fullName,
       email,
@@ -98,41 +101,38 @@ const LeadFormSection = () => {
       knownIssues,
       additionalDetails,
       askingPrice,
-      desiredTimeframe
+      desiredTimeframe,
     } = formData;
-  
-    const selectedIssues = Object.entries(knownIssues)
-      .filter(([_, value]) => value)
-      .map(([key]) => key)
-      .join(', ') || 'None';
-  
-    const message = `
-  Property Type: ${propertyType}
-  Property Address: ${propertyAddress}
-  Property Size: ${propertySize}
-  Property Condition: ${propertyCondition}
-  Current Occupancy: ${currentOccupancy}
-  Known Issues: ${selectedIssues}
-  Additional Details: ${additionalDetails}
-  Asking Price: ${askingPrice}
-  Desired Timeframe: ${desiredTimeframe}
-    `.trim();
-  
+
+    const selectedIssues =
+      Object.entries(knownIssues)
+        .filter(([_, value]) => value)
+        .map(([key]) => key)
+        .join(', ') || 'None';
+
     const [firstName, ...rest] = fullName.trim().split(' ');
     const lastName = rest.join(' ');
-  
+
     const payload = {
       firstName: firstName || '',
       lastName: lastName || '',
+      fullName: fullName.trim(),
       email,
       phone,
-      message
+      propertyType,
+      propertyAddress,
+      propertySize,
+      propertyCondition,
+      currentOccupancy,
+      knownIssues: selectedIssues,
+      additionalDetails,
+      askingPrice,
+      desiredTimeframe,
     };
-  
+
     try {
-      await ApiService.contactUsForm(payload);
+      await ApiService.sellerLead(payload);
       toast.success('✅ Lead submitted successfully!');
-      // Optionally reset the form
       setFormData({
         propertyType: 'Single Family Home',
         propertyAddress: '',
@@ -148,11 +148,11 @@ const LeadFormSection = () => {
           mold: false,
           roof: false,
           electrical: false,
-          structural: false
+          structural: false,
         },
         additionalDetails: '',
         askingPrice: '',
-        desiredTimeframe: ''
+        desiredTimeframe: '',
       });
       setActiveStep(0);
     } catch (error) {
@@ -160,45 +160,34 @@ const LeadFormSection = () => {
       toast.error('❌ Something went wrong. Please try again.');
     }
   };
-  
-  
 
   const [autocomplete, setAutocomplete] = useState(null);
 
-const { isLoaded } = useJsApiLoader({
-  googleMapsApiKey: GOOGLE_API_KEY,
-  libraries,
-});
+  const { isLoaded } = useJsApiLoader({
+    googleMapsApiKey: GOOGLE_API_KEY,
+    libraries,
+  });
 
-const onPlaceChanged = () => {
-  if (autocomplete) {
-    const place = autocomplete.getPlace();
-    const address = place.formatted_address || '';
-    handleInputChange('propertyAddress', address);
-  }
-};
-
+  const onPlaceChanged = () => {
+    if (autocomplete) {
+      const place = autocomplete.getPlace();
+      const address = place.formatted_address || '';
+      handleInputChange('propertyAddress', address);
+    }
+  };
 
   const renderStepContent = (step) => {
     switch (step) {
       case 0:
         return (
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
             <Box>
-              <Typography variant="body2" sx={{ mb: 1, fontWeight: 500, color: '#333' }}>
-                Property Type*
-              </Typography>
+              <Typography sx={labelSx}>Property Type*</Typography>
               <FormControl fullWidth size="small">
                 <Select
                   value={formData.propertyType}
                   onChange={(e) => handleInputChange('propertyType', e.target.value)}
-                  sx={{ 
-                    height: '40px',
-                    width: '100%',
-                    '& .MuiOutlinedInput-input': {
-                      padding: '10px 14px'
-                    }
-                  }}
+                  sx={fieldSx}
                 >
                   <MenuItem value="Single Family Home">Single Family Home</MenuItem>
                   <MenuItem value="Condo">Condo</MenuItem>
@@ -207,148 +196,69 @@ const onPlaceChanged = () => {
                 </Select>
               </FormControl>
             </Box>
-            
-            <Box>
-  <Typography variant="body2" sx={{ mb: 1, fontWeight: 500, color: '#333' }}>
-    Property Address*
-  </Typography>
-  {isLoaded ? (
-    <Autocomplete
-      onLoad={(ac) => setAutocomplete(ac)}
-      onPlaceChanged={onPlaceChanged}
-    >
-      <TextField
-        fullWidth
-        size="small"
-        value={formData.propertyAddress}
-        onChange={(e) => handleInputChange('propertyAddress', e.target.value)}
-        sx={{
-          width: '100%',
-          '& .MuiOutlinedInput-root': {
-            height: '40px',
-            width: '100%',
-          },
-          '& .MuiOutlinedInput-input': {
-            padding: '10px 14px',
-          },
-        }}
-      />
-    </Autocomplete>
-  ) : (
-    <TextField
-      fullWidth
-      size="small"
-      value={formData.propertyAddress}
-      onChange={(e) => handleInputChange('propertyAddress', e.target.value)}
-      sx={{
-        width: '100%',
-        '& .MuiOutlinedInput-root': {
-          height: '40px',
-          width: '100%',
-        },
-        '& .MuiOutlinedInput-input': {
-          padding: '10px 14px',
-        },
-      }}
-    />
-  )}
-</Box>
 
-            
-            {/* <Box>
-              <Typography variant="body2" sx={{ mb: 1, fontWeight: 500, color: '#333' }}>
-                Property Size (sq ft)*
-              </Typography>
-              <TextField
-                fullWidth
-                size="small"
-                value={formData.propertySize}
-                onChange={(e) => handleInputChange('propertySize', e.target.value)}
-                sx={{ 
-                  width: '100%',
-                  '& .MuiOutlinedInput-root': {
-                    height: '40px',
-                    width: '100%'
-                  },
-                  '& .MuiOutlinedInput-input': {
-                    padding: '10px 14px'
-                  }
-                }}
-              />
-            </Box> */}
+            <Box>
+              <Typography sx={labelSx}>Property Address*</Typography>
+              {isLoaded ? (
+                <Autocomplete onLoad={(ac) => setAutocomplete(ac)} onPlaceChanged={onPlaceChanged}>
+                  <TextField
+                    fullWidth
+                    size="small"
+                    placeholder="Start typing your address..."
+                    value={formData.propertyAddress}
+                    onChange={(e) => handleInputChange('propertyAddress', e.target.value)}
+                    sx={fieldSx}
+                  />
+                </Autocomplete>
+              ) : (
+                <TextField
+                  fullWidth
+                  size="small"
+                  placeholder="Start typing your address..."
+                  value={formData.propertyAddress}
+                  onChange={(e) => handleInputChange('propertyAddress', e.target.value)}
+                  sx={fieldSx}
+                />
+              )}
+            </Box>
           </Box>
         );
 
       case 1:
         return (
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
             <Box>
-              <Typography variant="body2" sx={{ mb: 1, fontWeight: 500, color: '#333' }}>
-                Full Name*
-              </Typography>
+              <Typography sx={labelSx}>Full Name*</Typography>
               <TextField
                 fullWidth
-                label="Full Name" // or use placeholder="Full Name"
-
                 size="small"
+                placeholder="Your full name"
                 value={formData.fullName}
                 onChange={(e) => handleInputChange('fullName', e.target.value)}
-                sx={{ 
-                  width: '100%',
-                  '& .MuiOutlinedInput-root': {
-                    height: '40px',
-
-                    width: '100%'
-                  },
-                  '& .MuiOutlinedInput-input': {
-                    padding: '10px 14px'
-                  }
-                }}
+                sx={fieldSx}
               />
             </Box>
-            
             <Box>
-              <Typography variant="body2" sx={{ mb: 1, fontWeight: 500, color: '#333' }}>
-                Email Address*
-              </Typography>
+              <Typography sx={labelSx}>Email Address*</Typography>
               <TextField
                 fullWidth
                 size="small"
                 type="email"
+                placeholder="you@example.com"
                 value={formData.email}
                 onChange={(e) => handleInputChange('email', e.target.value)}
-                sx={{ 
-                  width: '100%',
-                  '& .MuiOutlinedInput-root': {
-                    height: '40px',
-                    width: '100%'
-                  },
-                  '& .MuiOutlinedInput-input': {
-                    padding: '10px 14px'
-                  }
-                }}
+                sx={fieldSx}
               />
             </Box>
-            
             <Box>
-              <Typography variant="body2" sx={{ mb: 1, fontWeight: 500, color: '#333' }}>
-                Phone Number*
-              </Typography>
+              <Typography sx={labelSx}>Phone Number*</Typography>
               <TextField
                 fullWidth
                 size="small"
+                placeholder="(555) 555-5555"
                 value={formData.phone}
                 onChange={(e) => handleInputChange('phone', e.target.value)}
-                sx={{ 
-                  width: '100%',
-                  '& .MuiOutlinedInput-root': {
-                    height: '40px',
-                    width: '100%'
-                  },
-                  '& .MuiOutlinedInput-input': {
-                    padding: '10px 14px'
-                  }
-                }}
+                sx={fieldSx}
               />
             </Box>
           </Box>
@@ -356,23 +266,15 @@ const onPlaceChanged = () => {
 
       case 2:
         return (
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3,backgroundColor:"#fff" }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
             <Box>
-              <Typography variant="body2" sx={{ mb: 1, fontWeight: 500, color: '#333' }}>
-                Property Condition*
-              </Typography>
+              <Typography sx={labelSx}>Property Condition*</Typography>
               <FormControl fullWidth size="small">
                 <Select
                   value={formData.propertyCondition}
                   onChange={(e) => handleInputChange('propertyCondition', e.target.value)}
                   displayEmpty
-                  sx={{ 
-                    height: '40px',
-                    width: '100%',
-                    '& .MuiOutlinedInput-input': {
-                      padding: '10px 14px'
-                    }
-                  }}
+                  sx={fieldSx}
                 >
                   <MenuItem value="" disabled>Select condition</MenuItem>
                   <MenuItem value="Excellent">Excellent</MenuItem>
@@ -382,23 +284,15 @@ const onPlaceChanged = () => {
                 </Select>
               </FormControl>
             </Box>
-            
+
             <Box>
-              <Typography variant="body2" sx={{ mb: 1, fontWeight: 500, color: '#333' }}>
-                Current Occupancy
-              </Typography>
+              <Typography sx={labelSx}>Current Occupancy</Typography>
               <FormControl fullWidth size="small">
                 <Select
                   value={formData.currentOccupancy}
                   onChange={(e) => handleInputChange('currentOccupancy', e.target.value)}
                   displayEmpty
-                  sx={{ 
-                    height: '40px',
-                    width: '100%',
-                    '& .MuiOutlinedInput-input': {
-                      padding: '10px 14px'
-                    }
-                  }}
+                  sx={fieldSx}
                 >
                   <MenuItem value="" disabled>Select occupancy status</MenuItem>
                   <MenuItem value="Owner Occupied">Owner Occupied</MenuItem>
@@ -407,87 +301,32 @@ const onPlaceChanged = () => {
                 </Select>
               </FormControl>
             </Box>
-            
+
             <Box>
-              <Typography variant="body2" sx={{ mb: 2, fontWeight: 500, color: '#333' }}>
-                Known Issues
-              </Typography>
+              <Typography sx={{ ...labelSx, mb: 1.5 }}>Known Issues</Typography>
               <FormGroup>
-                <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={formData.knownIssues.foundation}
-                        onChange={(e) => handleKnownIssuesChange('foundation', e.target.checked)}
-                        size="small"
-                      />
-                    }
-                    label="Foundation"
-                    sx={{ '& .MuiFormControlLabel-label': { fontSize: '14px' } }}
-                  />
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={formData.knownIssues.roof}
-                        onChange={(e) => handleKnownIssuesChange('roof', e.target.checked)}
-                        size="small"
-                      />
-                    }
-                    label="Roof"
-                    sx={{ '& .MuiFormControlLabel-label': { fontSize: '14px' } }}
-                  />
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={formData.knownIssues.plumbing}
-                        onChange={(e) => handleKnownIssuesChange('plumbing', e.target.checked)}
-                        size="small"
-                      />
-                    }
-                    label="Plumbing"
-                    sx={{ '& .MuiFormControlLabel-label': { fontSize: '14px' } }}
-                  />
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={formData.knownIssues.electrical}
-                        onChange={(e) => handleKnownIssuesChange('electrical', e.target.checked)}
-                        size="small"
-                      />
-                    }
-                    label="Electrical"
-                    sx={{ '& .MuiFormControlLabel-label': { fontSize: '14px' } }}
-                  />
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={formData.knownIssues.mold}
-                        onChange={(e) => handleKnownIssuesChange('mold', e.target.checked)}
-                        size="small"
-                      />
-                    }
-                    label="Mold"
-                    sx={{ '& .MuiFormControlLabel-label': { fontSize: '14px' } }}
-                  />
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={formData.knownIssues.structural}
-                        onChange={(e) => handleKnownIssuesChange('structural', e.target.checked)}
-                        size="small"
-                      />
-                    }
-                    label="Structural"
-                    sx={{ '& .MuiFormControlLabel-label': { fontSize: '14px' } }}
-                  />
+                <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0.5 }}>
+                  {['foundation', 'roof', 'plumbing', 'electrical', 'mold', 'structural'].map((issue) => (
+                    <FormControlLabel
+                      key={issue}
+                      control={
+                        <Checkbox
+                          checked={formData.knownIssues[issue]}
+                          onChange={(e) => handleKnownIssuesChange(issue, e.target.checked)}
+                          size="small"
+                          sx={{ color: 'rgba(182,138,55,0.6)', '&.Mui-checked': { color: GOLD } }}
+                        />
+                      }
+                      label={issue.charAt(0).toUpperCase() + issue.slice(1)}
+                      sx={{ '& .MuiFormControlLabel-label': { fontSize: '14px', color: '#3A3A3A' } }}
+                    />
+                  ))}
                 </Box>
               </FormGroup>
             </Box>
-            
+
             <Box>
-              <Typography variant="body2" sx={{ mb: 1, fontWeight: 500, color: '#333' }}>
-                Additional Details
-              </Typography>
+              <Typography sx={labelSx}>Additional Details</Typography>
               <TextField
                 fullWidth
                 multiline
@@ -495,15 +334,7 @@ const onPlaceChanged = () => {
                 placeholder="Please share any other important details about your property..."
                 value={formData.additionalDetails}
                 onChange={(e) => handleInputChange('additionalDetails', e.target.value)}
-                sx={{
-                  width: '100%',
-                  '& .MuiOutlinedInput-input': {
-                    fontSize: '14px'
-                  },
-                  '& .MuiOutlinedInput-root': {
-                    width: '100%'
-                  }
-                }}
+                sx={fieldSx}
               />
             </Box>
           </Box>
@@ -511,46 +342,26 @@ const onPlaceChanged = () => {
 
       case 3:
         return (
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3,backgroundColor:"#fff" }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
             <Box>
-              <Typography variant="body2" sx={{ mb: 1, fontWeight: 500, color: '#333' }}>
-                Asking Price*
-              </Typography>
+              <Typography sx={labelSx}>Asking Price*</Typography>
               <TextField
                 fullWidth
                 size="small"
                 placeholder="Enter your asking price"
                 value={formData.askingPrice}
                 onChange={(e) => handleInputChange('askingPrice', e.target.value)}
-                sx={{ 
-                  width: '100%',
-                  '& .MuiOutlinedInput-root': {
-                    height: '40px',
-                    width: '100%'
-                  },
-                  '& .MuiOutlinedInput-input': {
-                    padding: '10px 14px'
-                  }
-                }}
+                sx={fieldSx}
               />
             </Box>
-            
             <Box>
-              <Typography variant="body2" sx={{ mb: 1, fontWeight: 500, color: '#333' }}>
-                Desired Timeframe*
-              </Typography>
+              <Typography sx={labelSx}>Desired Timeframe*</Typography>
               <FormControl fullWidth size="small">
                 <Select
                   value={formData.desiredTimeframe}
                   onChange={(e) => handleInputChange('desiredTimeframe', e.target.value)}
                   displayEmpty
-                  sx={{ 
-                    height: '40px',
-                    width: '100%',
-                    '& .MuiOutlinedInput-input': {
-                      padding: '10px 14px'
-                    }
-                  }}
+                  sx={fieldSx}
                 >
                   <MenuItem value="" disabled>Select timeframe</MenuItem>
                   <MenuItem value="ASAP">ASAP</MenuItem>
@@ -570,97 +381,99 @@ const onPlaceChanged = () => {
   };
 
   return (
-    <Container maxWidth="xl" sx={{ py: 4,backgroundColor:"#fff",display:"flex",justifyContent:"center",alignContent:"center" }}>
-      <Box
-      
-        sx={{ 
-          p: 4, 
-        
-          backgroundColor: '#fff',
-          maxWidth:"500px"
-        }}
-      >
-        <Box textAlign="center" mb={4}>
-          <Typography 
-            variant="h5" 
-            sx={{ 
-              fontWeight: 700, 
+    <Box
+      sx={{
+        background: 'linear-gradient(135deg, #1B1408 0%, #2A2010 55%, #1B1408 100%)',
+        py: { xs: 6, md: 9 },
+      }}
+    >
+      <Container maxWidth="sm">
+        <Box sx={{ textAlign: 'center', mb: 4 }}>
+          <Typography sx={{ fontSize: '0.74rem', fontWeight: 800, letterSpacing: '0.22em', textTransform: 'uppercase', color: GOLD_HIGHLIGHT, mb: 1.25 }}>
+            Free • No Obligation
+          </Typography>
+          <Typography
+            component="h2"
+            sx={{
+              fontFamily: '"Playfair Display", Georgia, serif',
+              fontStyle: 'italic',
+              fontWeight: 700,
+              fontSize: { xs: '1.9rem', md: '2.4rem' },
+              background: goldText,
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              backgroundClip: 'text',
               mb: 1,
-              color: '#333'
             }}
           >
             Get Your Cash Offer
           </Typography>
-          <Typography 
-            
-            sx={{ 
-              color: '#666',
-              fontSize: '13px'
-            }}
-          >
-            Complete the form below and we'll get back to you within 24 hours
+          <Typography sx={{ color: 'rgba(240,233,214,0.7)', fontSize: '0.95rem' }}>
+            Complete the form below and we'll get back to you within 24 hours.
           </Typography>
         </Box>
 
-        <Box mb={4}>
-          <Stepper activeStep={activeStep} alternativeLabel>
-            {steps.map((label, index) => (
-              <Step key={label}>
-                <StepLabel
-                  StepIconProps={{
-                    sx: {
-                      '&.Mui-active': {
-                        color: '#2563EB'
+        <Box
+          sx={{
+            backgroundColor: '#fff',
+            borderRadius: '20px',
+            p: { xs: 3, sm: 4 },
+            border: '1px solid rgba(217,180,95,0.35)',
+            boxShadow: '0 30px 60px -20px rgba(0,0,0,0.5)',
+          }}
+        >
+          <Box mb={3}>
+            <Stepper activeStep={activeStep} alternativeLabel>
+              {steps.map((label) => (
+                <Step key={label}>
+                  <StepLabel
+                    StepIconProps={{
+                      sx: {
+                        color: 'rgba(182,138,55,0.3)',
+                        '&.Mui-active': { color: GOLD },
+                        '&.Mui-completed': { color: GOLD_DEEP },
                       },
-                      '&.Mui-completed': {
-                        color: '#2563EB'
-                      }
-                    }
-                  }}
-                >
-                  {label}
-                </StepLabel>
-              </Step>
-            ))}
-          </Stepper>
-        </Box>
+                    }}
+                  >
+                    {label}
+                  </StepLabel>
+                </Step>
+              ))}
+            </Stepper>
+          </Box>
 
-        <Box mb={4}>
-          {renderStepContent(activeStep)}
-        </Box>
+          <Box mb={3}>{renderStepContent(activeStep)}</Box>
 
-        <Box display="flex" justifyContent="space-between" alignItems="center">
-          <Button
-            onClick={handleBack}
-            disabled={activeStep === 0}
-            sx={{ 
-              textTransform: 'none',
-              color: '#666',
-              visibility: activeStep === 0 ? 'hidden' : 'visible'
-            }}
-          >
-            Back
-          </Button>
-          
-          <Button
-            variant="contained"
-            onClick={activeStep === steps.length - 1 ? handleSubmit : handleNext}
-            sx={{
-              textTransform: 'none',
-              px: 4,
-              py: 1,
-              borderRadius: 1,
-              backgroundColor: '#2563EB',
-              '&:hover': {
-                backgroundColor: '#2563EB'
-              }
-            }}
-          >
-            {activeStep === steps.length - 1 ? 'Submit' : 'Next'}
-          </Button>
+          <Box display="flex" justifyContent="space-between" alignItems="center">
+            <Button
+              onClick={handleBack}
+              disabled={activeStep === 0}
+              sx={{ textTransform: 'none', color: MUTED, fontWeight: 600, visibility: activeStep === 0 ? 'hidden' : 'visible' }}
+            >
+              Back
+            </Button>
+
+            <Button
+              onClick={activeStep === steps.length - 1 ? handleSubmit : handleNext}
+              sx={{
+                textTransform: 'none',
+                px: 4,
+                py: 1.2,
+                borderRadius: '999px',
+                fontWeight: 700,
+                color: '#1B1408',
+                background: goldButtonShine,
+                border: '1px solid rgba(255,235,165,0.55)',
+                boxShadow: '0 12px 26px -10px rgba(143,100,30,0.55)',
+                '&:hover': { background: goldButtonShine, transform: 'translateY(-1px)' },
+              }}
+            >
+              {activeStep === steps.length - 1 ? 'Submit' : 'Next'}
+            </Button>
+          </Box>
         </Box>
-      </Box>
-    </Container>
+      </Container>
+    </Box>
   );
 };
 

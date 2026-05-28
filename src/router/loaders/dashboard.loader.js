@@ -2,6 +2,8 @@ import { redirect } from "react-router-dom";
 
 export default function dashboardLoader(isAuthenticated, user, pathname) {
     if (!isAuthenticated) {
+        // SELL buttons route here; new sellers should sign up, not log in.
+        if (pathname === '/user/post-property') return redirect('/signup');
         return redirect('/login');
     }
 

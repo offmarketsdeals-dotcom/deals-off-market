@@ -359,7 +359,7 @@ const DualAudienceSection = () => {
             </Stack>
 
             <Button
-              onClick={() => navigate('/sell-my-house-ohio')}
+              onClick={() => navigate('/user/post-property')}
               endIcon={<ArrowRight size={18} strokeWidth={2.2} />}
               sx={{
                 position: 'relative',

@@ -108,7 +108,7 @@ const SellerCTABand = () => {
           </Box>
 
           <Button
-            onClick={() => navigate('/sell-my-house-ohio')}
+            onClick={() => navigate('/user/post-property')}
             startIcon={<Send size={18} strokeWidth={2.2} />}
             endIcon={<ArrowRight size={18} strokeWidth={2.2} />}
             sx={{

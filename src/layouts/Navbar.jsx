@@ -275,11 +275,11 @@ const Navbar = () => {
   // page; two links to the same destination would just be redundant.
   const guestLinks = [
     { label: 'BUY', path: '/search' },
-    { label: 'SELL', path: '/sell-my-house-ohio' },
+    { label: 'SELL', path: '/user/post-property' },
   ];
   const loggedInLinks = [
     { label: 'BUY', path: '/search' },
-    { label: 'SELL', path: '/sell-my-house-ohio' },
+    { label: 'SELL', path: '/user/post-property' },
     { label: 'DASHBOARD', path: '/user' },
   ];
   const links = isAuthenticated ? loggedInLinks : guestLinks;

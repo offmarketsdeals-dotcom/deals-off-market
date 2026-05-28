@@ -1,42 +1,41 @@
 import React from 'react';
-import {
-  Box,
-  Container,
-  Typography,
-  Button,
-  Card,
-  CardContent
-} from '@mui/material';
-import {
-   
-  Speed,
-  CheckCircle,
-  ArrowForward
-} from '@mui/icons-material';
+import { Box, Container, Typography, Button, Card, CardContent } from '@mui/material';
+import { ArrowForward } from '@mui/icons-material';
 import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
-import heroBg from '../../assets/herosection.avif'; // Update path if needed
-import timeIcon from '../../assets/time.svg';
-import time1Icon from '../../assets/time2.svg';
+import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import VerifiedIcon from '@mui/icons-material/Verified';
+import heroBg from '../../assets/herosection.avif';
 
-
+const GOLD_HIGHLIGHT = '#EFD58A';
+const GOLD_BRIGHT = '#D9B45F';
+const goldText = 'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';
+const goldButtonShine =
+  'linear-gradient(90deg, #6B4F1B 0%, #EFD58A 25%, #8C6920 50%, #F2DC92 75%, #6B4F1B 100%)';
 
 const HeroSection = ({ stepRef, leadFormRef }) => {
   const glassEffect = {
-    background: 'rgba(255, 255, 255, 0.1)',
+    background: 'rgba(239, 213, 138, 0.06)',
     backdropFilter: 'blur(10px)',
     WebkitBackdropFilter: 'blur(10px)',
-    border: '1px solid rgba(255, 255, 255, 0.2)',
-    borderRadius: '10px',
-    px:"20%",
-
-    
+    border: '1px solid rgba(239, 213, 138, 0.25)',
+    borderRadius: '12px',
   };
 
   const scrollToSection = (ref) => {
-    if (ref && ref.current) {
-      ref.current.scrollIntoView({ behavior: 'smooth' });
-    }
+    if (ref && ref.current) ref.current.scrollIntoView({ behavior: 'smooth' });
   };
+
+  const badges = [
+    { icon: <ShieldOutlinedIcon sx={{ color: GOLD_BRIGHT, fontSize: 34 }} />, label: 'Licensed & Insured' },
+    { icon: <AccessTimeIcon sx={{ color: GOLD_BRIGHT, fontSize: 34 }} />, label: '72-Hour Guarantee' },
+    { icon: <VerifiedIcon sx={{ color: GOLD_BRIGHT, fontSize: 34 }} />, label: 'A+ BBB Rating' },
+  ];
+
+  const stats = [
+    { value: '250+', label: 'Properties Purchased' },
+    { value: '$50M+', label: 'Investment Capital' },
+    { value: '98%', label: 'Seller Satisfaction' },
+  ];
 
   return (
     <Box
@@ -49,249 +48,127 @@ const HeroSection = ({ stepRef, leadFormRef }) => {
         '&::before': {
           content: '""',
           position: 'absolute',
-          top: 0,
-          left: 0,
-          width: '100%',
-          height: '100%',
+          inset: 0,
           backgroundImage: `url(${heroBg})`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
-          filter: 'brightness(0.3)',
-          zIndex: 0
-        }
+          filter: 'brightness(0.28)',
+          zIndex: 0,
+        },
+        '&::after': {
+          content: '""',
+          position: 'absolute',
+          inset: 0,
+          background:
+            'linear-gradient(135deg, rgba(11,12,13,0.85) 0%, rgba(27,20,8,0.7) 55%, rgba(11,12,13,0.9) 100%)',
+          zIndex: 0,
+        },
       }}
     >
-      {/* Decorative elements */}
-      <Box sx={{
-        position: 'absolute',
-        top: '10%',
-        left: '10%',
-        width: 80,
-        height: 80,
-        borderRadius: '50%',
-        background: 'rgba(33, 150, 243, 0.2)',
-        filter: 'blur(40px)',
-        zIndex: 1
-      }} />
-      <Box sx={{
-        position: 'absolute',
-        bottom: '20%',
-        right: '20%',
-        width: 120,
-        height: 120,
-        borderRadius: '50%',
-        background: 'rgba(33, 150, 243, 0.1)',
-        filter: 'blur(60px)',
-        zIndex: 1
-      }} />
+      {/* Gold glow blobs */}
+      <Box sx={{ position: 'absolute', top: '12%', left: '8%', width: 120, height: 120, borderRadius: '50%', background: 'rgba(217,180,95,0.18)', filter: 'blur(60px)', zIndex: 1 }} />
+      <Box sx={{ position: 'absolute', bottom: '18%', right: '14%', width: 160, height: 160, borderRadius: '50%', background: 'rgba(217,180,95,0.12)', filter: 'blur(70px)', zIndex: 1 }} />
 
-      <Container maxWidth={false} disableGutters sx={{ px: 0, position: 'relative', zIndex: 1 }}>
-        <Box sx={{ textAlign: 'center', color: 'white', px: 2 }}>
+      <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 2, py: { xs: 9, md: 6 } }}>
+        <Box sx={{ textAlign: 'center', color: '#fff', px: { xs: 1, md: 2 } }}>
+          <Typography sx={{ fontSize: { xs: '0.72rem', md: '0.8rem' }, fontWeight: 800, letterSpacing: '0.24em', textTransform: 'uppercase', color: GOLD_HIGHLIGHT, mb: 2 }}>
+            Sell Off-Market — Direct to Buyers
+          </Typography>
+
           <Typography
-            variant="h1"
-            sx={{
-              fontSize: { xs: '1.5rem', sm: '2.5rem', md: '3.2rem', lg: '4.2rem' },
-              fontWeight: 700,
-              mb: 0.5,
-              lineHeight: 1.1
-            }}
+            component="h1"
+            sx={{ fontFamily: '"Sora","Inter",sans-serif', fontWeight: 800, fontSize: { xs: '2.2rem', sm: '3rem', md: '4rem' }, lineHeight: 1.05, mb: 1 }}
           >
             Sell Your Ohio Property
           </Typography>
 
           <Typography
-            variant="h2"
             sx={{
-              fontSize: { xs: '2rem', sm: '3rem', md: '4rem' },
+              fontFamily: '"Playfair Display", Georgia, serif',
+              fontStyle: 'italic',
               fontWeight: 700,
-              color: '#60A5FA',
-              mb: 2,
-              lineHeight: 1.1
+              fontSize: { xs: '2rem', sm: '2.8rem', md: '3.6rem' },
+              lineHeight: 1.05,
+              mb: 3,
+              background: goldText,
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              backgroundClip: 'text',
             }}
           >
             in 72 Hours
           </Typography>
 
-          <Typography
-            variant="h5"
-            sx={{
-              mb: 6,
-              maxWidth: '700px',
-              mx: 'auto',
-              fontWeight: 400,
-              fontSize: { xs: '1.2rem', md: '1.3rem' },
-              color: 'rgba(255, 255, 255, 0.9)'
-            }}
-          >
+          <Typography sx={{ mb: 5, maxWidth: 700, mx: 'auto', fontWeight: 400, fontSize: { xs: '1.05rem', md: '1.2rem' }, color: 'rgba(255,255,255,0.85)', lineHeight: 1.6 }}>
             No agents. No fees. No hassle. Get a fair cash offer directly from our investment fund.
           </Typography>
 
-          {/* Trust Badges - Flex Row with Spacing */}
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: { xs: 'column', sm: 'row' },
-              gap: 3,
-              justifyContent: 'center',
-              flexWrap: 'wrap',
-              mb: 6
-            }}
-          >
-            {[
-              {
-                icon: <ShieldOutlinedIcon sx={{ color: '#60A5FA', fontSize: 36 ,fontWeight:300
-                }} />,
-                label: 'Licensed & Insured'
-              },
-              {
-               icon: <img src={timeIcon} alt="Time Icon" style={{ width: 32, height: 32 ,    filter: 'invert(60%) sepia(63%) saturate(747%) hue-rotate(185deg) brightness(96%) contrast(89%)'
-               }} />,
-                
-                label: '72-Hour Guarantee'
-              },
-              {
-                     icon: <img src={time1Icon} alt="BBB Rating" style={{ width: 32, height: 32,    filter: 'invert(60%) sepia(63%) saturate(747%) hue-rotate(185deg) brightness(96%) contrast(89%)'
-                     }} />,
-                
-                label: 'A+ BBB Rating'
-              }
-              
-            ].map((item, index) => (
-              <Box
-                key={index}
-                sx={{
-                  flex: '1 1 0%',
-                  minWidth: { xs: '100%', sm: '30%' }
-                }}
-              >
-                <Card sx={{ ...glassEffect, height: '70px' }}>
-                  <CardContent
-                    sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 1.5,
-                      
-                    }}
-                  >
-                    {item.icon}
-                    <Typography variant="body2" fontWeight={500} color="white">
-                      {item.label}
-                    </Typography>
-                  </CardContent>
-                </Card>
-              </Box>
+          {/* Trust badges */}
+          <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 2, justifyContent: 'center', flexWrap: 'wrap', mb: 5 }}>
+            {badges.map((b, i) => (
+              <Card key={i} sx={{ ...glassEffect, flex: { sm: '1 1 0%' }, minWidth: { xs: '100%', sm: 220 }, maxWidth: 300 }}>
+                <CardContent sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1.5, py: '14px !important' }}>
+                  {b.icon}
+                  <Typography variant="body2" fontWeight={600} color="#F0E9D6">{b.label}</Typography>
+                </CardContent>
+              </Card>
             ))}
           </Box>
 
-          {/* Call-to-Action Buttons */}
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: { xs: 'column', sm: 'row' },
-              gap: 2,
-              justifyContent: 'center',
-              mb: 8
-            }}
-          >
+          {/* CTAs */}
+          <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 2, justifyContent: 'center', mb: 7 }}>
             <Button
-              variant="contained"
-              size="medium"
-              endIcon={<ArrowForward />}
               onClick={() => scrollToSection(leadFormRef)}
+              endIcon={<ArrowForward />}
               sx={{
-                bgcolor: '#2563EB',
-                color: 'white',
-                height:"50px",
-               px:4,
+                background: goldButtonShine,
+                color: '#1B1408',
+                height: 54,
+                px: 4.5,
                 fontSize: '1rem',
-                fontWeight: 600,
-                borderRadius: 8,
+                fontWeight: 700,
+                letterSpacing: '0.03em',
+                borderRadius: '999px',
                 textTransform: 'none',
-                boxShadow: '0 8px 32px rgba(33, 150, 243, 0.3)',
-                '&:hover': {
-                  bgcolor: 'primary.dark',
-                  transform: 'translateY(-2px)',
-                  boxShadow: '0 12px 40px rgba(33, 150, 243, 0.4)'
-                },
-                transition: 'all 0.3s ease'
+                border: '1px solid rgba(255,235,165,0.55)',
+                boxShadow: '0 14px 30px -10px rgba(143,100,30,0.6)',
+                transition: 'all 0.25s ease',
+                '&:hover': { background: goldButtonShine, transform: 'translateY(-2px)', boxShadow: '0 18px 38px -10px rgba(143,100,30,0.7)' },
               }}
             >
-              Get Your Offer Now
+              Get Your Cash Offer
             </Button>
             <Button
-              variant="outlined"
-              size="large"
               onClick={() => scrollToSection(stepRef)}
-
               sx={{
-                borderColor: 'white',
-                color: 'white',
-                height:"50px",
-                px:4,
+                color: GOLD_HIGHLIGHT,
+                height: 54,
+                px: 4.5,
                 fontSize: '1rem',
-                fontWeight: 600,
-                borderRadius: 8,
+                fontWeight: 700,
+                borderRadius: '999px',
                 textTransform: 'none',
-                borderWidth: 2,
-                '&:hover': {
-                  borderColor: 'white',
-                  bgcolor: 'rgba(255, 255, 255, 0.1)',
-                  borderWidth: 2
-                }
+                border: '1.5px solid rgba(239,213,138,0.55)',
+                bgcolor: 'rgba(11,12,13,0.4)',
+                backdropFilter: 'blur(8px)',
+                '&:hover': { borderColor: GOLD_HIGHLIGHT, bgcolor: 'rgba(239,213,138,0.08)' },
               }}
             >
               How It Works
             </Button>
           </Box>
 
-          {/* Statistics Cards - Flex layout with spacing */}
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: { xs: 'column', sm: 'row' },
-              gap: 3,
-              mt: 4,
-              flexWrap: 'wrap',
-              justifyContent: 'center'
-            }}
-          >
-            {[
-              { value: '250+', label: 'Properties Purchased' },
-              { value: '$50M+', label: 'Investment Capital' },
-              { value: '98%', label: 'Seller Satisfaction' }
-            ].map((item, index) => (
-              <Box
-                key={index}
-                sx={{
-                  flex: '1 1 0%',
-                  minWidth: { xs: '100%', sm: '30%' }
-                }}
-              >
-                <Card sx={{ ...glassEffect, height: '100%' }}>
-                  <CardContent sx={{ textAlign: 'center', py: 4 }}>
-                    <Typography
-                      variant="h3"
-                      sx={{
-                        color: '#60A5FA',
-                        fontWeight: 600,
-                        mb: 1,
-                        fontSize: { xs: '1.5rem', md: '2rem' }
-                      }}
-                    >
-                      {item.value}
-                    </Typography>
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        color: 'white',
-                        fontWeight: 500
-                      }}
-                    >
-                      {item.label}
-                    </Typography>
-                  </CardContent>
-                </Card>
-              </Box>
+          {/* Stats */}
+          <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 2, justifyContent: 'center', flexWrap: 'wrap' }}>
+            {stats.map((s, i) => (
+              <Card key={i} sx={{ ...glassEffect, flex: { sm: '1 1 0%' }, minWidth: { xs: '100%', sm: 200 }, maxWidth: 280 }}>
+                <CardContent sx={{ textAlign: 'center', py: 3 }}>
+                  <Typography sx={{ fontWeight: 800, fontSize: { xs: '1.6rem', md: '2.1rem' }, mb: 0.5, background: goldText, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
+                    {s.value}
+                  </Typography>
+                  <Typography variant="body2" sx={{ color: '#F0E9D6', fontWeight: 500 }}>{s.label}</Typography>
+                </CardContent>
+              </Card>
             ))}
           </Box>
         </Box>

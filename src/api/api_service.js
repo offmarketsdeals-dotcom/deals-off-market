@@ -359,6 +359,15 @@ async contactUsForm(payload) {
     return response;
   }
 
+  /**
+   * Seller lead from the personal seller landing page (/sellmyohiodeal).
+   * Emails the lead to the team inbox + (env-gated) creates a tagged GHL contact.
+   */
+  async sellerLead(payload) {
+    const response = await this.client.post('/auth/seller-lead', payload);
+    return response;
+  }
+
     /**
      * Fetch all properties listed by a specific user
      * @param {string} userId - The user ID to get properties for

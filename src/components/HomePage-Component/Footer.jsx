@@ -224,7 +224,7 @@ const Footer = () => {
         <Box>
           <ColumnHeader>For Sellers</ColumnHeader>
           <Stack spacing={1.1}>
-            <FooterLink onClick={() => goTo('/sell-my-house-ohio')}>Sell Your Deal</FooterLink>
+            <FooterLink onClick={() => goTo('/user/post-property')}>Sell Your Deal</FooterLink>
             <FooterLink onClick={() => goTo('/our-services')}>How it Works</FooterLink>
             <FooterLink onClick={() => goTo('/user/post-property')}>Submit a Property</FooterLink>
             <FooterLink onClick={() => goTo('/contact')}>Contact</FooterLink>

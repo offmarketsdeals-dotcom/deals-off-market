@@ -95,9 +95,9 @@ const generateRoutes = (isAuthenticated, user) => createBrowserRouter([
 
     ],
   },
-  //Hidden Landing Page (SEO-friendly, not in navigation)
+  // Dana's personal seller lead landing page — direct link only, NOT in any menu.
   {
-    path: '/sell-my-house-ohio',
+    path: '/sellmyohiodeal',
     element: <SellMyHouseOhio />,
   },
   // Dedicated ads landing page (no top menu)
