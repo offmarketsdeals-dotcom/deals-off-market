@@ -38,16 +38,20 @@ const Inbox = () => {
     }
   }, [chatId, chatSocket]);
 
+  // Full-bleed: cancel the dashboard content padding (p:3 = 24px) so the
+  // inbox covers the whole content area edge-to-edge (no grey gap).
+  const fullBleed = { m: -3, height: 'calc(100% + 48px)' };
+
   if (isMobile) {
     return (
-      <Box sx={{ height: '100vh', bgcolor: '#D9D9D9', borderRadius: 2 }}>
+      <Box sx={{ ...fullBleed, bgcolor: '#F5F6F8', overflow: 'hidden' }}>
         {!chatId ? <RecentChatsSidebar /> : <ChatWindow />}
       </Box>
     );
   }
 
   return (
-    <Box sx={{ display: 'flex', height: '100vh', bgcolor: '#D9D9D9', gap: 1, borderRadius: 2 }}>
+    <Box sx={{ ...fullBleed, display: 'flex', bgcolor: '#F5F6F8', gap: '1px', overflow: 'hidden' }}>
       <RecentChatsSidebar />
       <ChatWindow />
       {chatId && isWide && <BuyerDetailCard chatId={chatId} />}

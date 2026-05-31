@@ -1,25 +1,36 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import {
-  Box, Typography, Divider, Avatar, List, ListItem,
-  ListItemAvatar, ListItemText, useMediaQuery, Chip,
+  Box, Typography, Avatar, Chip, TextField, InputAdornment, CircularProgress,
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import apiService from '../../api/api_service';
 import { useSearchParams } from 'react-router-dom';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import timeAgo from '../../utils/time-ago';
 import { useSocket } from '../../context/SocketContext';
 import { useApp } from '../../context/AppContext';
-import LocalFireDepartmentIcon from '@mui/icons-material/LocalFireDepartment';
+import { Search, Flame, MessageSquare } from 'lucide-react';
 
 const LIMIT = 10;
+const GOLD = '#C49A00';
 
-const TAG_STYLES = {
-  'Hot Buyer':       { bg: '#FFF3E0', color: '#E65100', icon: true },
-  'Made Offer':      { bg: '#E8F5E9', color: '#2E7D32' },
-  'Showing Request': { bg: '#E3F2FD', color: '#1565C0' },
-  'Viewed Property': { bg: '#F3F4F6', color: '#6B7280' },
+const TAG_TONE = {
+  'Hot Buyer':       { bg: '#FEE4E2', color: '#B42318' },
+  'Made Offer':      { bg: '#D6F5E6', color: '#067647' },
+  'Showing Request': { bg: '#FFEAD6', color: '#B54708' },
+  'Viewed Property': { bg: '#E7EEFE', color: '#2563EB' },
 };
+const tagTone = (t) => TAG_TONE[t] || { bg: '#F2F4F7', color: '#475467' };
+
+const AVATAR_TONES = ['#6366F1', '#10B981', '#F59E0B', '#EC4899', '#06B6D4', '#8B5CF6', '#EF4444', '#14B8A6'];
+const toneFor = (str) => {
+  let h = 0;
+  for (let i = 0; i < (str || '').length; i++) h = (h * 31 + str.charCodeAt(i)) % AVATAR_TONES.length;
+  return AVATAR_TONES[h];
+};
+const initials = (name) =>
+  (name || 'A').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || 'A';
 
 const formatPreview = (lastMessage, property) => {
   if (!lastMessage) return 'No messages yet';
@@ -29,7 +40,7 @@ const formatPreview = (lastMessage, property) => {
   }
   const priceMatch = lastMessage.match(/\$[\d,]+/);
   if (priceMatch) return `Offer: ${priceMatch[0]}`;
-  if (lastMessage.length > 45) return lastMessage.slice(0, 45) + '…';
+  if (lastMessage.length > 42) return lastMessage.slice(0, 42) + '…';
   return lastMessage;
 };
 
@@ -41,6 +52,7 @@ const RecentChatsSidebar = () => {
   const authState = useApp();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const [search, setSearch] = useState('');
 
   useEffect(() => {
     if (chatSocket) {
@@ -62,7 +74,7 @@ const RecentChatsSidebar = () => {
       lastPage.data?.length === LIMIT ? allPages.length + 1 : undefined,
     retry: false,
   });
-  const chats = data?.pages?.flatMap(page => page.data) || [];
+  const chats = data?.pages?.flatMap((page) => page.data) || [];
 
   const onNewChat = (chat) => {
     queryClient.setQueryData(['chats'], (old) => {
@@ -81,8 +93,8 @@ const RecentChatsSidebar = () => {
     queryClient.setQueryData(['chats'], (old) => {
       if (!old) return { pageParams: [undefined], pages: [] };
       let chatToUpdate = null;
-      const updatedPages = old.pages.map(page => {
-        const idx = page.data.findIndex(c => c._id === message.chat);
+      const updatedPages = old.pages.map((page) => {
+        const idx = page.data.findIndex((c) => c._id === message.chat);
         if (idx !== -1 && !chatToUpdate) {
           chatToUpdate = { ...page.data[idx] };
           return { ...page, data: page.data.filter((_, i) => i !== idx) };
@@ -107,163 +119,138 @@ const RecentChatsSidebar = () => {
     });
   };
 
+  const filteredChats = useMemo(() => {
+    if (!search.trim()) return chats;
+    const q = search.toLowerCase();
+    return chats.filter((c) => c.user?.name?.toLowerCase().includes(q));
+  }, [chats, search]);
+
+  const totalUnread = chats.reduce((s, c) => s + (c.unreadCount || 0), 0);
+
   return (
     <Box sx={{
-      width: isMobile ? '100%' : 300, bgcolor: '#fff',
-      borderRight: isMobile ? 'none' : '1px solid #ddd',
-      display: 'flex', flexDirection: 'column', borderRadius: 2, height: '100%',
+      width: isMobile ? '100%' : 320, bgcolor: '#fff',
+      borderRight: isMobile ? 'none' : '1px solid #ECEEF2',
+      display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden',
     }}>
-      <Box sx={{ p: 2 }}>
-        <Typography fontSize={isMobile ? 16 : 18} fontWeight={600} sx={{ mb: 2 }}>
-          Recent Chats
-        </Typography>
-        <Divider />
+      {/* Header */}
+      <Box sx={{ px: 2.25, pt: 2.25, pb: 1.5 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
+          <Typography sx={{ fontWeight: 800, fontSize: 20, color: '#0F172A' }}>Messages</Typography>
+          {totalUnread > 0 && (
+            <Box sx={{ bgcolor: GOLD, color: '#fff', borderRadius: 999, px: 1.1, height: 22, display: 'flex', alignItems: 'center', fontSize: 11.5, fontWeight: 800 }}>
+              {totalUnread} new
+            </Box>
+          )}
+        </Box>
+        <TextField
+          fullWidth size="small" placeholder="Search buyers..."
+          value={search} onChange={(e) => setSearch(e.target.value)}
+          sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5, bgcolor: '#F7F8FA', '& fieldset': { borderColor: 'transparent' }, '&:hover fieldset': { borderColor: '#E4E7EC' } } }}
+          InputProps={{ startAdornment: (<InputAdornment position="start"><Search size={17} color="#98A2B3" /></InputAdornment>) }}
+        />
       </Box>
 
-      <Box sx={{ flexGrow: 1, overflowY: 'auto' }}>
-        <List>
-          {isLoading && (
-            <Typography variant="body1" sx={{ textAlign: 'center', p: 2 }}>Loading...</Typography>
-          )}
+      {/* List */}
+      <Box sx={{ flexGrow: 1, overflowY: 'auto', px: 1, pb: 1 }}>
+        {isLoading && (
+          <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}><CircularProgress size={24} sx={{ color: GOLD }} /></Box>
+        )}
 
-          {!isLoading && chats.length === 0 && (
-            <Box sx={{ textAlign: 'center', py: 6, px: 2 }}>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                No conversations yet
-              </Typography>
-              <Typography variant="caption" color="text.disabled">
-                When buyers message you about your properties, they'll appear here.
-              </Typography>
-            </Box>
-          )}
-
-          {!isLoading && chats.map((item) => {
-            const tags = item.tags || [];
-            const isSelected = chatId === item._id;
-            const preview = formatPreview(item.lastMessage, item.property);
-            const propertyLabel = item.property?.location?.address?.city
-              || item.property?.title
-              || null;
-
-            return (
-              <ListItem
-                button
-                key={item._id}
-                sx={{
-                  alignItems: 'flex-start', py: isMobile ? 0.8 : 1,
-                  px: isMobile ? 1.5 : 2,
-                  bgcolor: isSelected ? '#F5F0E0' : 'transparent',
-                  borderLeft: isSelected ? '3px solid #C49A00' : '3px solid transparent',
-                  '&:hover': { bgcolor: isSelected ? '#F5F0E0' : '#FAFAFA' },
-                }}
-                onClick={() => setSearchParams({ chatId: item._id })}
-              >
-                <ListItemAvatar sx={{ minWidth: isMobile ? 40 : 50, mt: 0.5 }}>
-                  <Avatar src={item.user?.imgUrl} sx={{ width: isMobile ? 32 : 40, height: isMobile ? 32 : 40 }} />
-                </ListItemAvatar>
-                <ListItemText
-                  disableTypography
-                  primary={
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', mb: 0.3 }}>
-                      <Typography sx={{
-                        fontWeight: item.unreadCount > 0 ? 700 : 600,
-                        fontSize: isMobile ? 11 : 13,
-                        overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-                        flexGrow: 1, pr: 1,
-                      }}>
-                        {item.user?.name}
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary" sx={{ fontSize: isMobile ? 9 : 10, flexShrink: 0 }}>
-                        {timeAgo(item.updatedAt)}
-                      </Typography>
-                    </Box>
-                  }
-                  secondary={
-                    <Box>
-                      {/* Property context */}
-                      {propertyLabel && (
-                        <Typography sx={{
-                          fontSize: isMobile ? 9 : 10, color: '#C49A00', fontWeight: 600,
-                          overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-                          mb: 0.3,
-                        }}>
-                          {item.property?.price ? `$${item.property.price.toLocaleString()} · ` : ''}
-                          {propertyLabel}
-                        </Typography>
-                      )}
-
-                      {/* Tags */}
-                      {tags.length > 0 && (
-                        <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', mb: 0.4 }}>
-                          {tags.map(tag => {
-                            const style = TAG_STYLES[tag] || TAG_STYLES['Viewed Property'];
-                            return (
-                              <Chip
-                                key={tag}
-                                label={tag}
-                                size="small"
-                                icon={style.icon ? <LocalFireDepartmentIcon sx={{ fontSize: '0.7rem !important', color: `${style.color} !important` }} /> : undefined}
-                                sx={{
-                                  height: 18, fontSize: '0.6rem', fontWeight: 600,
-                                  bgcolor: style.bg, color: style.color,
-                                  '& .MuiChip-label': { px: 0.6 },
-                                  '& .MuiChip-icon': { ml: 0.3 },
-                                }}
-                              />
-                            );
-                          })}
-                        </Box>
-                      )}
-
-                      {/* Message preview + unread badge */}
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-                        <Typography variant="body2" sx={{
-                          fontSize: isMobile ? 10 : 11,
-                          color: item.unreadCount > 0 ? 'text.primary' : 'text.secondary',
-                          fontWeight: item.unreadCount > 0 ? 600 : 400,
-                          overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-                          flexGrow: 1, pr: 1,
-                        }}>
-                          {preview}
-                        </Typography>
-                        {item.unreadCount > 0 && (
-                          <Typography
-                            variant="caption"
-                            sx={{
-                              bgcolor: '#C49A00', color: 'white', borderRadius: '50%',
-                              width: isMobile ? 15 : 18, height: isMobile ? 15 : 18,
-                              display: 'flex', justifyContent: 'center', alignItems: 'center',
-                              fontSize: isMobile ? 8 : 10, fontWeight: 'bold', flexShrink: 0,
-                            }}
-                          >
-                            {item.unreadCount}
-                          </Typography>
-                        )}
-                      </Box>
-                    </Box>
-                  }
-                />
-              </ListItem>
-            );
-          })}
-
-          {/* Load more trigger */}
-          {hasNextPage && !isFetchingNextPage && (
-            <Box
-              sx={{ textAlign: 'center', py: 1, cursor: 'pointer' }}
-              onClick={() => fetchNextPage()}
-            >
-              <Typography variant="caption" color="primary" sx={{ fontSize: 11 }}>
-                Load more...
-              </Typography>
-            </Box>
-          )}
-          {isFetchingNextPage && (
-            <Typography variant="caption" sx={{ textAlign: 'center', display: 'block', py: 1 }}>
-              Loading...
+        {!isLoading && filteredChats.length === 0 && (
+          <Box sx={{ textAlign: 'center', py: 6, px: 2 }}>
+            <MessageSquare size={38} color="#E0E0E0" style={{ marginBottom: 8 }} />
+            <Typography sx={{ fontSize: 13.5, color: '#667085', fontWeight: 600 }}>No conversations yet</Typography>
+            <Typography sx={{ fontSize: 11.5, color: '#98A2B3', mt: 0.5 }}>
+              When buyers message you, they'll appear here.
             </Typography>
-          )}
-        </List>
+          </Box>
+        )}
+
+        {!isLoading && filteredChats.map((item) => {
+          const tags = item.tags || [];
+          const isSelected = chatId === item._id;
+          const preview = formatPreview(item.lastMessage, item.property);
+          const propLabel = item.property?.location?.address?.city || item.property?.title || null;
+          const unread = item.unreadCount || 0;
+          const isChatHot = tags.includes('Hot Buyer');
+          return (
+            <Box
+              key={item._id}
+              onClick={() => setSearchParams({ chatId: item._id })}
+              sx={{
+                display: 'flex', gap: 1.25, p: 1.25, mb: 0.5, borderRadius: 2.5, cursor: 'pointer',
+                bgcolor: isSelected ? '#FFFBEC' : 'transparent',
+                border: isSelected ? `1px solid ${GOLD}55` : '1px solid transparent',
+                '&:hover': { bgcolor: isSelected ? '#FFFBEC' : '#F7F8FA' },
+                transition: 'all 0.12s',
+              }}
+            >
+              {/* Avatar with hot ring + unread dot */}
+              <Box sx={{ position: 'relative', flexShrink: 0 }}>
+                <Avatar src={item.user?.imgUrl} sx={{
+                  width: 46, height: 46, fontWeight: 700, fontSize: 16, bgcolor: toneFor(item.user?.name),
+                  border: isChatHot ? '2px solid #EF4444' : '2px solid transparent',
+                }}>
+                  {initials(item.user?.name)}
+                </Avatar>
+                {unread > 0 && (
+                  <Box sx={{ position: 'absolute', top: -2, right: -2, minWidth: 18, height: 18, px: 0.4, borderRadius: 999, bgcolor: GOLD, color: '#fff', fontSize: 10, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid #fff' }}>
+                    {unread}
+                  </Box>
+                )}
+              </Box>
+
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+                  <Typography sx={{ fontWeight: unread > 0 ? 800 : 700, fontSize: 13.5, color: '#101828', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {item.user?.name || 'Unknown'}
+                  </Typography>
+                  <Typography sx={{ fontSize: 10.5, color: '#98A2B3', flexShrink: 0 }}>{timeAgo(item.updatedAt)}</Typography>
+                </Box>
+
+                {propLabel && (
+                  <Typography sx={{ fontSize: 11, color: GOLD, fontWeight: 700, mt: 0.2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {item.property?.price ? `$${item.property.price.toLocaleString()} · ` : ''}{propLabel}
+                  </Typography>
+                )}
+
+                <Typography sx={{
+                  fontSize: 12.5, mt: 0.2,
+                  color: unread > 0 ? '#344054' : '#667085', fontWeight: unread > 0 ? 600 : 400,
+                  overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+                }}>
+                  {preview}
+                </Typography>
+
+                {tags.length > 0 && (
+                  <Box sx={{ display: 'flex', gap: 0.5, mt: 0.6, flexWrap: 'wrap' }}>
+                    {tags.slice(0, 2).map((tag) => {
+                      const tt = tagTone(tag);
+                      return (
+                        <Chip
+                          key={tag}
+                          icon={tag === 'Hot Buyer' ? <Flame size={11} color={tt.color} /> : undefined}
+                          label={tag} size="small"
+                          sx={{ height: 19, fontSize: '0.6rem', fontWeight: 700, bgcolor: tt.bg, color: tt.color, '& .MuiChip-label': { px: 0.6 }, '& .MuiChip-icon': { ml: 0.4 } }}
+                        />
+                      );
+                    })}
+                  </Box>
+                )}
+              </Box>
+            </Box>
+          );
+        })}
+
+        {hasNextPage && !isFetchingNextPage && (
+          <Box sx={{ textAlign: 'center', py: 1, cursor: 'pointer' }} onClick={() => fetchNextPage()}>
+            <Typography sx={{ fontSize: 12, color: GOLD, fontWeight: 700 }}>Load more…</Typography>
+          </Box>
+        )}
+        {isFetchingNextPage && (
+          <Box sx={{ display: 'flex', justifyContent: 'center', py: 1 }}><CircularProgress size={18} sx={{ color: GOLD }} /></Box>
+        )}
       </Box>
     </Box>
   );

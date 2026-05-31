@@ -14,24 +14,28 @@ const SellerLayout = () => {
   };
 
   return (
-    <Box sx={{ display: 'flex' }}>
+    <Box sx={{ display: 'flex', height: '100vh', overflow: 'hidden' }}>
       <CssBaseline />
       {/* Sidebar */}
       <SellerSidebar mobileOpen={mobileOpen} onDrawerToggle={handleDrawerToggle} />
 
-      {/* Content Area */}
+      {/* Content Area — fixed viewport height; the inner content scrolls,
+          not the whole page (each section manages its own scroll). */}
       <Box
         component="main"
         sx={{
           flexGrow: 1,
           width: { sm: `calc(100% - ${drawerWidth}px)` },
           ml: { sm: `${drawerWidth}px` },
-          overflowY: 'auto',
+          height: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+          overflow: 'hidden',
         }}
       >
-        <Navbar2 onMenuClick={handleDrawerToggle} /> 
-        <Box sx={{ p: 3,backgroundColor:"#D9D9D9" ,minHeight:"100vh"}}>
-          <Outlet /> 
+        <Navbar2 onMenuClick={handleDrawerToggle} />
+        <Box sx={{ flex: 1, minHeight: 0, p: 3, backgroundColor: "#D9D9D9", overflowY: 'auto' }}>
+          <Outlet />
         </Box>
       </Box>
     </Box>

@@ -1,355 +1,324 @@
-import React from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
-  Box, Typography, Avatar, Divider, Chip, Tooltip, Button,
-  CircularProgress,
+  Box, Typography, Avatar, Chip, Button, CircularProgress, TextField,
 } from '@mui/material';
-import LocalFireDepartmentIcon from '@mui/icons-material/LocalFireDepartment';
-import PhoneIcon from '@mui/icons-material/Phone';
-import EmailIcon from '@mui/icons-material/Email';
-import SendIcon from '@mui/icons-material/Send';
-import LocationOnIcon from '@mui/icons-material/LocationOn';
-import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
-import HomeIcon from '@mui/icons-material/Home';
-import BedIcon from '@mui/icons-material/Bed';
-import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  MapPin, Home, Eye, Heart, Clock, Flame, Send, StickyNote, MessageSquare, Calendar, Activity,
+} from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import apiService from '../../api/api_service';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-hot-toast';
 
 const GOLD = '#C49A00';
-const GOLD_LIGHT = '#EFD58A';
+const GOLD_DARK = '#a17d00';
+
+const TAG_TONE = {
+  'Hot Buyer':         { bg: '#FEE4E2', color: '#B42318', icon: <Flame size={12} /> },
+  'Made Offer':        { bg: '#D6F5E6', color: '#067647', icon: <Activity size={12} /> },
+  'Requested Showing': { bg: '#FFEAD6', color: '#B54708', icon: <Calendar size={12} /> },
+  'Viewed Property':   { bg: '#E7EEFE', color: '#2563EB', icon: <Eye size={12} /> },
+  'Asked Question':    { bg: '#E0EAFF', color: '#3538CD', icon: <MessageSquare size={12} /> },
+};
+const tagTone = (t) => TAG_TONE[t] || { bg: '#F2F4F7', color: '#475467', icon: null };
+
+const AVATAR_TONES = ['#6366F1', '#10B981', '#F59E0B', '#EC4899', '#06B6D4', '#8B5CF6', '#EF4444', '#14B8A6'];
+const toneFor = (str) => {
+  let h = 0;
+  for (let i = 0; i < (str || '').length; i++) h = (h * 31 + str.charCodeAt(i)) % AVATAR_TONES.length;
+  return AVATAR_TONES[h];
+};
+const initials = (name) =>
+  (name || 'A').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || 'A';
+
+const formatDate = (ts) =>
+  ts ? new Date(ts).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : '—';
+
+const timeAgo = (ts) => {
+  if (!ts) return '';
+  const diffMin = Math.floor((Date.now() - new Date(ts)) / 60000);
+  if (diffMin < 1) return 'just now';
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const h = Math.floor(diffMin / 60);
+  if (h < 24) return `${h}h ago`;
+  const d = Math.floor(h / 24);
+  if (d < 7) return `${d}d ago`;
+  return new Date(ts).toLocaleDateString();
+};
+
+const formatDuration = (sec) => {
+  if (!sec || sec < 1) return '—';
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return m > 0 ? `${m}m ${s}s` : `${s}s`;
+};
+
+const SectionLabel = ({ children }) => (
+  <Typography sx={{ fontSize: 10.5, fontWeight: 800, color: '#98A2B3', letterSpacing: '0.06em', mb: 1 }}>
+    {children}
+  </Typography>
+);
 
 const BuyerDetailCard = ({ chatId }) => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [marking, setMarking] = useState(false);
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [noteText, setNoteText] = useState('');
 
   const { data, isLoading } = useQuery({
     queryKey: ['buyer-detail', chatId],
     queryFn: () => apiService.getBuyerDetail(chatId),
     enabled: !!chatId,
-    staleTime: 60_000,
-    retry: false,
   });
+  const detail = data?.data;
 
-  const detail = data?.data || {};
-  const { user, buybox, activity, isHot, property } = detail;
+  useEffect(() => {
+    setNoteText(localStorage.getItem(`buyer-note-${chatId}`) || '');
+    setNoteOpen(false);
+  }, [chatId]);
 
-  const hotMutation = useMutation({
-    mutationFn: () => apiService.toggleChatHot(chatId),
-    onSuccess: (res) => {
-      queryClient.setQueryData(['buyer-detail', chatId], (old) => {
-        if (!old) return old;
-        return { ...old, data: { ...old.data, isHot: res.data?.data?.isHot ?? !detail.isHot } };
-      });
-    },
-  });
+  // Buyer (new shape) with graceful fallback to the old `user` shape.
+  const buyer = detail?.buyer || detail?.user || null;
+  const isHot = detail?.isHot;
+  const buybox = detail?.buybox;
+  const totalEvents = detail?.totalEvents ?? detail?.activity?.totalEvents ?? 0;
+  const viewedProperties = detail?.viewedProperties || detail?.activity?.viewedProperties || [];
+  const watchlist = detail?.watchlist || [];
+  const property = detail?.property;
+
+  const tags = useMemo(() => {
+    const t = new Set(detail?.tags || []);
+    if (isHot) t.add('Hot Buyer');
+    return Array.from(t);
+  }, [detail, isHot]);
+
+  // Buyer interest summary (real, derived).
+  const interestLines = useMemo(() => {
+    if (!detail) return [];
+    const lines = [];
+    if (buybox) {
+      const typ = buybox.propertyTypes?.length ? buybox.propertyTypes.join('/') : 'properties';
+      const price = buybox.maxPrice ? `under $${Number(buybox.maxPrice).toLocaleString()}` : '';
+      const city = buybox.cities?.length ? `in ${buybox.cities.join(', ')}` : '';
+      const parts = [`Interested in ${typ}`, price, city].filter(Boolean).join(' ');
+      if (parts.trim() !== 'Interested in properties') lines.push(parts);
+    }
+    if (viewedProperties.length) lines.push(`Viewed ${viewedProperties.length} ${viewedProperties.length === 1 ? 'property' : 'properties'} from you`);
+    if (watchlist.length) lines.push(`Saved ${watchlist.length} ${watchlist.length === 1 ? 'property' : 'properties'}`);
+    if (detail.eventSummary?.offer_button_click) lines.push('Submitted an offer');
+    if (detail.eventSummary?.showing_request) lines.push('Requested a showing');
+    return lines;
+  }, [detail, buybox, viewedProperties, watchlist]);
+
+  const handleMarkHot = async () => {
+    setMarking(true);
+    try {
+      await apiService.toggleChatHot(chatId);
+      queryClient.invalidateQueries(['buyer-detail', chatId]);
+      queryClient.invalidateQueries(['chats']);
+      toast.success(isHot ? 'Removed hot tag' : 'Marked as hot buyer! 🔥');
+    } catch {
+      toast.error('Failed to update');
+    } finally {
+      setMarking(false);
+    }
+  };
+
+  // Keep communication ON-PLATFORM: these dispatch to ChatWindow's input
+  // (no email/phone, no external contact).
+  const handleSendDeal = () =>
+    window.dispatchEvent(new CustomEvent('inbox:prefill', {
+      detail: { text: "Hi! I have a deal that might match what you're looking for — ", focus: true },
+    }));
+  const handleReply = () =>
+    window.dispatchEvent(new CustomEvent('inbox:prefill', { detail: { focus: true } }));
+
+  const handleSaveNote = () => {
+    localStorage.setItem(`buyer-note-${chatId}`, noteText);
+    toast.success('Note saved');
+    setNoteOpen(false);
+  };
 
   if (isLoading) {
     return (
-      <Box sx={{ width: 280, bgcolor: '#fff', borderRadius: 2, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <CircularProgress size={24} sx={{ color: GOLD }} />
+      <Box sx={{ width: 340, flexShrink: 0, display: 'flex', justifyContent: 'center', alignItems: 'center', bgcolor: '#fff' }}>
+        <CircularProgress size={28} sx={{ color: GOLD }} />
       </Box>
     );
   }
-
-  if (!user) return null;
-
-  const locations = buybox?.locations?.map(l => l.address?.city).filter(Boolean) || [];
-  const priceRange = buybox?.minPrice || buybox?.maxPrice
-    ? `$${(buybox.minPrice || 0).toLocaleString()} – $${(buybox.maxPrice || 0).toLocaleString()}`
-    : null;
-  const propTypes = buybox?.propertyType || [];
-  const viewedProps = activity?.viewedProperties || [];
-  const eventSummary = activity?.eventSummary || {};
-  const hasActivity = activity?.totalEvents > 0;
+  if (!detail || !buyer) return null;
 
   return (
-    <Box sx={{
-      width: 280, bgcolor: '#fff', borderRadius: 2, overflowY: 'auto',
-      display: 'flex', flexDirection: 'column', height: '100%',
-      boxShadow: '0 1px 8px rgba(0,0,0,0.06)',
-      border: '1px solid #F0F0F0',
-    }}>
-      {/* Gold header banner + avatar */}
-      <Box sx={{
-        background: 'linear-gradient(135deg, #1A1A1A 0%, #2D2318 100%)',
-        pt: 3, pb: 4, px: 2, textAlign: 'center', position: 'relative',
-        borderRadius: '8px 8px 0 0',
-      }}>
-        <Avatar
-          src={user.imgUrl}
-          sx={{
-            width: 64, height: 64, mx: 'auto',
-            border: isHot ? '3px solid #FF5722' : `3px solid ${GOLD_LIGHT}`,
-            boxShadow: isHot ? '0 0 12px rgba(255,87,34,0.3)' : '0 2px 8px rgba(0,0,0,0.2)',
-          }}
-        />
-        <Typography sx={{ fontWeight: 700, fontSize: 15, color: '#fff', mt: 1 }}>
-          {user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Buyer'}
-        </Typography>
-        {user.createdAt && (
-          <Typography sx={{ fontSize: 10, color: GOLD_LIGHT, mt: 0.2 }}>
-            Joined {new Date(user.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
-          </Typography>
-        )}
-        {isHot && (
-          <Chip
-            icon={<LocalFireDepartmentIcon sx={{ fontSize: '0.8rem !important', color: '#FF5722 !important' }} />}
-            label="Hot Buyer"
-            size="small"
-            sx={{
-              mt: 0.8, height: 22, fontSize: '0.65rem', fontWeight: 700,
-              bgcolor: 'rgba(255,87,34,0.15)', color: '#FF5722',
-              '& .MuiChip-icon': { ml: 0.3 },
-            }}
-          />
-        )}
-      </Box>
+    <Box sx={{ width: 340, flexShrink: 0, bgcolor: '#FBFBFC', overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
+      <Box sx={{ p: 2.25 }}>
+        {/* Profile */}
+        <Box sx={{ textAlign: 'center', mb: 2 }}>
+          <Avatar src={buyer.imgUrl} sx={{ width: 68, height: 68, mx: 'auto', mb: 1, bgcolor: toneFor(buyer.name), fontWeight: 700, fontSize: 24 }}>
+            {initials(buyer.name)}
+          </Avatar>
+          <Typography sx={{ fontWeight: 800, fontSize: 17, color: '#0F172A' }}>{buyer.name}</Typography>
+          <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'center', flexWrap: 'wrap', mt: 1 }}>
+            {tags.length === 0 ? (
+              <Chip label="New Buyer" size="small" sx={{ height: 22, fontSize: 11, fontWeight: 700, bgcolor: '#F2F4F7', color: '#475467' }} />
+            ) : tags.map((t) => {
+              const tt = tagTone(t);
+              return <Chip key={t} icon={tt.icon || undefined} label={t} size="small" sx={{ height: 22, fontSize: 10.5, fontWeight: 700, bgcolor: tt.bg, color: tt.color, '& .MuiChip-icon': { color: tt.color } }} />;
+            })}
+          </Box>
+        </Box>
 
-      {/* Action buttons row */}
-      <Box sx={{
-        display: 'flex', justifyContent: 'center', alignItems: 'center',
-        gap: 0.8, px: 2, py: 1.5,
-      }}>
-        {user.phone && (
-          <Tooltip title={user.phone}>
-            <Button
-              component="a"
-              href={`tel:${user.phone}`}
-              size="small"
-              variant="contained"
-              startIcon={<PhoneIcon sx={{ fontSize: '14px !important' }} />}
-              sx={{
-                bgcolor: '#2E7D32', color: '#fff', textTransform: 'none',
-                fontSize: 11, fontWeight: 600, px: 1.5, py: 0.5, minWidth: 0,
-                borderRadius: 5, boxShadow: '0 2px 6px rgba(46,125,50,0.3)',
-                height: 32,
-                '&:hover': { bgcolor: '#1B5E20' },
-              }}
-            >
-              Call
-            </Button>
-          </Tooltip>
+        {/* Quick stats */}
+        <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1, mb: 2 }}>
+          <Box sx={{ bgcolor: '#fff', border: '1px solid #ECEEF2', borderRadius: 2, p: 1.25, textAlign: 'center' }}>
+            <Typography sx={{ fontWeight: 800, fontSize: 18, color: '#0F172A' }}>{totalEvents}</Typography>
+            <Typography sx={{ fontSize: 10.5, color: '#667085' }}>Total Activity</Typography>
+          </Box>
+          <Box sx={{ bgcolor: '#fff', border: '1px solid #ECEEF2', borderRadius: 2, p: 1.25, textAlign: 'center' }}>
+            <Typography sx={{ fontWeight: 800, fontSize: 13, color: '#0F172A', mt: 0.4 }}>{formatDate(buyer.joinedAt || buyer.createdAt)}</Typography>
+            <Typography sx={{ fontSize: 10.5, color: '#667085' }}>Joined</Typography>
+          </Box>
+        </Box>
+
+        {/* Interest summary */}
+        {interestLines.length > 0 && (
+          <Box sx={{ bgcolor: '#FFFBEC', border: '1px solid #F5E6B8', borderRadius: 2, p: 1.5, mb: 2 }}>
+            <Typography sx={{ fontWeight: 800, fontSize: 10.5, letterSpacing: '0.06em', color: GOLD_DARK, mb: 0.75 }}>BUYER INTEREST</Typography>
+            {interestLines.map((l, i) => (
+              <Box key={i} sx={{ display: 'flex', gap: 0.75, mb: 0.4 }}>
+                <Box sx={{ width: 5, height: 5, borderRadius: '50%', bgcolor: GOLD, mt: 0.7, flexShrink: 0 }} />
+                <Typography sx={{ fontSize: 12, color: '#475467', lineHeight: 1.4 }}>{l}</Typography>
+              </Box>
+            ))}
+          </Box>
         )}
-        <Tooltip title="Send a deal to this buyer">
-          <Button
-            size="small"
-            variant="contained"
-            startIcon={<SendIcon sx={{ fontSize: '14px !important' }} />}
-            onClick={() => navigate('/user/post-property')}
-            sx={{
-              bgcolor: GOLD, color: '#fff', textTransform: 'none',
-              fontSize: 11, fontWeight: 600, px: 1.5, py: 0.5, minWidth: 0,
-              borderRadius: 5, boxShadow: '0 2px 6px rgba(196,154,0,0.3)',
-              height: 32,
-              '&:hover': { bgcolor: '#A68200' },
-            }}
-          >
+
+        {/* Action buttons */}
+        <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1, mb: 2 }}>
+          <Button onClick={handleSendDeal} startIcon={<Send size={15} />}
+            sx={{ textTransform: 'none', fontWeight: 700, fontSize: 12.5, color: '#fff', bgcolor: GOLD, borderRadius: 2, py: 0.9, '&:hover': { bgcolor: GOLD_DARK } }}>
             Send Deal
           </Button>
-        </Tooltip>
-        <Tooltip title={isHot ? 'Unmark Hot Buyer' : 'Mark as Hot Buyer'}>
-          <Button
-            size="small"
-            variant={isHot ? 'contained' : 'outlined'}
-            startIcon={<LocalFireDepartmentIcon sx={{ fontSize: '14px !important' }} />}
-            onClick={() => hotMutation.mutate()}
-            disabled={hotMutation.isPending}
-            sx={{
-              textTransform: 'none', fontSize: 11, fontWeight: 600,
-              px: 1.5, py: 0.5, minWidth: 0, borderRadius: 5, height: 32,
-              ...(isHot
-                ? { bgcolor: '#FF5722', color: '#fff', boxShadow: '0 2px 6px rgba(255,87,34,0.3)', '&:hover': { bgcolor: '#E64A19' } }
-                : { borderColor: '#E0E0E0', color: '#9E9E9E', '&:hover': { borderColor: '#FF5722', color: '#FF5722' } }
-              ),
-            }}
-          >
-            {isHot ? 'Hot' : 'Hot'}
+          <Button onClick={handleMarkHot} disabled={marking} startIcon={<Flame size={15} />}
+            sx={{ textTransform: 'none', fontWeight: 700, fontSize: 12.5, borderRadius: 2, py: 0.9,
+              color: isHot ? '#fff' : '#B42318', bgcolor: isHot ? '#EF4444' : '#FEE4E2',
+              '&:hover': { bgcolor: isHot ? '#DC2626' : '#FECDCA' } }}>
+            {isHot ? 'Hot ✓' : 'Mark Hot'}
           </Button>
-        </Tooltip>
-      </Box>
+          <Button onClick={() => setNoteOpen((v) => !v)} startIcon={<StickyNote size={15} />}
+            sx={{ textTransform: 'none', fontWeight: 700, fontSize: 12.5, color: '#344054', bgcolor: '#F2F4F7', borderRadius: 2, py: 0.9, '&:hover': { bgcolor: '#E4E7EC' } }}>
+            Add Note
+          </Button>
+          <Button onClick={handleReply} startIcon={<MessageSquare size={15} />}
+            sx={{ textTransform: 'none', fontWeight: 700, fontSize: 12.5, color: '#344054', bgcolor: '#F2F4F7', borderRadius: 2, py: 0.9, '&:hover': { bgcolor: '#E4E7EC' } }}>
+            Reply
+          </Button>
+        </Box>
 
-      <Divider />
-
-      {/* Contact info */}
-      <Box sx={{ px: 2, py: 1.5 }}>
-        <Typography sx={{ fontSize: 10, fontWeight: 700, color: 'text.disabled', textTransform: 'uppercase', letterSpacing: 0.5, mb: 0.8 }}>
-          Contact
-        </Typography>
-        {user.phone && (
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.6 }}>
-            <PhoneIcon sx={{ fontSize: 14, color: GOLD }} />
-            <Typography sx={{ fontSize: 12 }}>{user.phone}</Typography>
+        {/* Note editor / saved note */}
+        {noteOpen && (
+          <Box sx={{ mb: 2 }}>
+            <TextField fullWidth multiline minRows={2} size="small" placeholder="Private note about this buyer..."
+              value={noteText} onChange={(e) => setNoteText(e.target.value)}
+              sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2, bgcolor: '#fff', fontSize: 13 } }} />
+            <Button onClick={handleSaveNote} size="small" sx={{ mt: 1, textTransform: 'none', fontWeight: 700, color: '#fff', bgcolor: GOLD, borderRadius: 2, '&:hover': { bgcolor: GOLD_DARK } }}>
+              Save Note
+            </Button>
           </Box>
         )}
-        {user.email && (
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.6 }}>
-            <EmailIcon sx={{ fontSize: 14, color: GOLD }} />
-            <Tooltip title={user.email}>
-              <Typography sx={{ fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {user.email}
-              </Typography>
-            </Tooltip>
+        {!noteOpen && noteText && (
+          <Box sx={{ bgcolor: '#fff', border: '1px dashed #D0D5DD', borderRadius: 2, p: 1.25, mb: 2 }}>
+            <Typography sx={{ fontSize: 10, fontWeight: 700, color: '#98A2B3', mb: 0.4 }}>YOUR NOTE</Typography>
+            <Typography sx={{ fontSize: 12.5, color: '#475467', whiteSpace: 'pre-wrap' }}>{noteText}</Typography>
           </Box>
         )}
-        {!user.phone && !user.email && (
-          <Typography sx={{ fontSize: 11, color: 'text.disabled', fontStyle: 'italic' }}>No contact info available</Typography>
-        )}
-      </Box>
 
-      <Divider />
-
-      {/* Buy Box summary */}
-      <Box sx={{ px: 2, py: 1.5 }}>
-        <Typography sx={{ fontSize: 10, fontWeight: 700, color: 'text.disabled', textTransform: 'uppercase', letterSpacing: 0.5, mb: 0.8 }}>
-          Buy Box
-        </Typography>
-        {buybox ? (
-          <Box>
-            {locations.length > 0 && (
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 0.6 }}>
-                <LocationOnIcon sx={{ fontSize: 14, color: GOLD }} />
-                <Typography sx={{ fontSize: 12 }}>{locations.join(', ')}</Typography>
-              </Box>
-            )}
-            {priceRange && (
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 0.6 }}>
-                <AttachMoneyIcon sx={{ fontSize: 14, color: GOLD }} />
-                <Typography sx={{ fontSize: 12 }}>{priceRange}</Typography>
-              </Box>
-            )}
-            {propTypes.length > 0 && (
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 0.6 }}>
-                <HomeIcon sx={{ fontSize: 14, color: GOLD }} />
-                <Typography sx={{ fontSize: 12 }}>{propTypes.join(', ')}</Typography>
-              </Box>
-            )}
-            {(buybox.beds || buybox.bath) && (
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 0.6 }}>
-                <BedIcon sx={{ fontSize: 14, color: GOLD }} />
-                <Typography sx={{ fontSize: 12 }}>
-                  {buybox.beds ? `${buybox.beds}+ beds` : ''}{buybox.beds && buybox.bath ? ', ' : ''}{buybox.bath ? `${buybox.bath}+ baths` : ''}
-                </Typography>
-              </Box>
-            )}
-            {!locations.length && !priceRange && !propTypes.length && (
-              <Typography sx={{ fontSize: 11, color: 'text.disabled', fontStyle: 'italic' }}>Buy Box created but no criteria set</Typography>
-            )}
-          </Box>
-        ) : (
-          <Box sx={{
-            p: 1.5, borderRadius: 1.5, bgcolor: '#FAFAFA', textAlign: 'center',
-            border: '1px dashed #E0E0E0',
-          }}>
-            <ShoppingCartIcon sx={{ fontSize: 20, color: '#E0E0E0', mb: 0.3 }} />
-            <Typography sx={{ fontSize: 11, color: 'text.disabled' }}>
-              Buyer hasn't set up their Buy Box yet
-            </Typography>
-          </Box>
-        )}
-      </Box>
-
-      <Divider />
-
-      {/* Activity summary */}
-      <Box sx={{ px: 2, py: 1.5 }}>
-        <Typography sx={{ fontSize: 10, fontWeight: 700, color: 'text.disabled', textTransform: 'uppercase', letterSpacing: 0.5, mb: 0.8 }}>
-          Activity on Your Properties
-        </Typography>
-        {hasActivity ? (
-          <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
-            {eventSummary.property_view > 0 && (
-              <Chip icon={<VisibilityIcon sx={{ fontSize: '0.7rem !important' }} />}
-                label={`${eventSummary.property_view} views`} size="small"
-                sx={{ height: 22, fontSize: '0.6rem', bgcolor: '#F3F4F6', fontWeight: 600, '& .MuiChip-icon': { ml: 0.3, color: '#6B7280' } }} />
-            )}
-            {eventSummary.offer_button_click > 0 && (
-              <Chip label={`${eventSummary.offer_button_click} offer clicks`} size="small"
-                sx={{ height: 22, fontSize: '0.6rem', bgcolor: '#E8F5E9', color: '#2E7D32', fontWeight: 600 }} />
-            )}
-            {eventSummary.showing_request > 0 && (
-              <Chip label={`${eventSummary.showing_request} showing req`} size="small"
-                sx={{ height: 22, fontSize: '0.6rem', bgcolor: '#E3F2FD', color: '#1565C0', fontWeight: 600 }} />
-            )}
-            {eventSummary.message_sent > 0 && (
-              <Chip label={`${eventSummary.message_sent} messages`} size="small"
-                sx={{ height: 22, fontSize: '0.6rem', bgcolor: '#FFF8E1', color: GOLD, fontWeight: 600 }} />
-            )}
-          </Box>
-        ) : (
-          <Box sx={{
-            p: 1.5, borderRadius: 1.5, bgcolor: '#FAFAFA', textAlign: 'center',
-            border: '1px dashed #E0E0E0',
-          }}>
-            <TrendingUpPlaceholder />
-            <Typography sx={{ fontSize: 11, color: 'text.disabled' }}>
-              No tracked activity yet
-            </Typography>
-          </Box>
-        )}
-      </Box>
-
-      {/* Viewed properties */}
-      {viewedProps.length > 0 && (
-        <>
-          <Divider />
-          <Box sx={{ px: 2, py: 1.5, flex: 1, overflowY: 'auto' }}>
-            <Typography sx={{ fontSize: 10, fontWeight: 700, color: 'text.disabled', textTransform: 'uppercase', letterSpacing: 0.5, mb: 0.8 }}>
-              Viewed Properties
-            </Typography>
-            {viewedProps.map(p => (
-              <Box
-                key={p._id}
-                onClick={() => navigate(`/property/${p._id}`)}
-                sx={{
-                  display: 'flex', alignItems: 'center', gap: 1,
-                  p: 1, mb: 0.5, borderRadius: 1.5, cursor: 'pointer',
-                  border: '1px solid #F5F5F5',
-                  '&:hover': { bgcolor: '#FFF8E1', borderColor: GOLD_LIGHT },
-                  transition: 'all 0.15s',
-                }}
-              >
-                {p.images?.length > 0 ? (
-                  <Box
-                    component="img"
-                    src={p.images[p.mainPhotoIndex || 0]}
-                    alt=""
-                    sx={{ width: 44, height: 44, borderRadius: 1, objectFit: 'cover', flexShrink: 0 }}
-                  />
-                ) : (
-                  <Box sx={{ width: 44, height: 44, borderRadius: 1, bgcolor: '#F5F5F5', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <HomeIcon sx={{ fontSize: 18, color: '#E0E0E0' }} />
-                  </Box>
-                )}
-                <Box sx={{ minWidth: 0 }}>
-                  <Typography sx={{
-                    fontSize: 11, fontWeight: 600,
-                    overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-                  }}>
-                    {p.title || 'Property'}
+        {/* Buy Box */}
+        {buybox && (buybox.cities?.length || buybox.maxPrice || buybox.propertyTypes?.length) ? (
+          <Box sx={{ mb: 2 }}>
+            <SectionLabel>BUY BOX</SectionLabel>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.6 }}>
+              {buybox.cities?.length > 0 && (
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                  <MapPin size={13} color={GOLD} />
+                  <Typography sx={{ fontSize: 12, color: '#475467' }}>{buybox.cities.join(', ')}</Typography>
+                </Box>
+              )}
+              {(buybox.minPrice || buybox.maxPrice) && (
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                  <Box sx={{ color: GOLD, fontWeight: 800, fontSize: 13, width: 13, textAlign: 'center' }}>$</Box>
+                  <Typography sx={{ fontSize: 12, color: '#475467' }}>
+                    {buybox.minPrice ? `$${buybox.minPrice.toLocaleString()}` : '0'} – {buybox.maxPrice ? `$${buybox.maxPrice.toLocaleString()}` : 'Any'}
                   </Typography>
-                  {p.price && (
-                    <Typography sx={{ fontSize: 10, color: GOLD, fontWeight: 600 }}>
-                      ${p.price.toLocaleString()}
-                    </Typography>
-                  )}
+                </Box>
+              )}
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.6, mt: 0.3 }}>
+                {buybox.propertyTypes?.map((t) => <Chip key={t} label={t} size="small" sx={{ height: 21, fontSize: 10.5, bgcolor: '#FFFBEC', color: GOLD_DARK, fontWeight: 600 }} />)}
+                {buybox.beds && <Chip label={`${buybox.beds}+ beds`} size="small" sx={{ height: 21, fontSize: 10.5, bgcolor: '#FFFBEC', color: GOLD_DARK, fontWeight: 600 }} />}
+                {buybox.bath && <Chip label={`${buybox.bath}+ bath`} size="small" sx={{ height: 21, fontSize: 10.5, bgcolor: '#FFFBEC', color: GOLD_DARK, fontWeight: 600 }} />}
+              </Box>
+            </Box>
+          </Box>
+        ) : null}
+
+        {/* Properties viewed */}
+        <SectionLabel>PROPERTIES VIEWED ({viewedProperties.length})</SectionLabel>
+        {viewedProperties.length === 0 ? (
+          <Typography sx={{ fontSize: 12, color: '#98A2B3', mb: 2 }}>No properties viewed yet.</Typography>
+        ) : (
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mb: 2 }}>
+            {viewedProperties.map((p) => (
+              <Box key={p._id} onClick={() => navigate(`/property/${p._id}`)}
+                sx={{ display: 'flex', gap: 1, p: 1, bgcolor: '#fff', border: '1px solid #ECEEF2', borderRadius: 2, cursor: 'pointer', '&:hover': { borderColor: GOLD } }}>
+                {p.image ? (
+                  <Box component="img" src={p.image} alt="" sx={{ width: 52, height: 52, borderRadius: 1.5, objectFit: 'cover', flexShrink: 0 }} />
+                ) : (
+                  <Box sx={{ width: 52, height: 52, borderRadius: 1.5, bgcolor: '#F2F4F7', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Home size={20} color="#CCC" /></Box>
+                )}
+                <Box sx={{ minWidth: 0, flex: 1 }}>
+                  <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: '#101828', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {p.title || p.address?.streetAddress || 'Property'}
+                  </Typography>
+                  {p.price != null && <Typography sx={{ fontSize: 12, color: GOLD, fontWeight: 700 }}>${Number(p.price).toLocaleString()}</Typography>}
+                  <Box sx={{ display: 'flex', gap: 1.25, mt: 0.3, flexWrap: 'wrap', alignItems: 'center' }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3 }}><Eye size={12} color="#2563EB" /><Typography sx={{ fontSize: 10.5, color: '#667085' }}>{p.views}</Typography></Box>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3 }}><Clock size={12} color="#98A2B3" /><Typography sx={{ fontSize: 10.5, color: '#667085' }}>{formatDuration(p.totalDuration)}</Typography></Box>
+                    <Typography sx={{ fontSize: 10.5, color: '#98A2B3' }}>· {timeAgo(p.lastViewed)}</Typography>
+                  </Box>
                 </Box>
               </Box>
             ))}
           </Box>
-        </>
-      )}
+        )}
+
+        {/* Saved / watchlisted */}
+        {watchlist.length > 0 && (
+          <>
+            <SectionLabel>SAVED PROPERTIES ({watchlist.length})</SectionLabel>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+              {watchlist.map((p) => (
+                <Box key={p._id} onClick={() => p._id && navigate(`/property/${p._id}`)}
+                  sx={{ display: 'flex', alignItems: 'center', gap: 1, p: 1, bgcolor: '#fff', border: '1px solid #ECEEF2', borderRadius: 2, cursor: 'pointer', '&:hover': { borderColor: GOLD } }}>
+                  {p.image ? (
+                    <Box component="img" src={p.image} alt="" sx={{ width: 40, height: 40, borderRadius: 1.5, objectFit: 'cover', flexShrink: 0 }} />
+                  ) : (
+                    <Box sx={{ width: 40, height: 40, borderRadius: 1.5, bgcolor: '#F2F4F7', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Home size={18} color="#CCC" /></Box>
+                  )}
+                  <Box sx={{ minWidth: 0, flex: 1 }}>
+                    <Typography sx={{ fontSize: 12.5, fontWeight: 600, color: '#101828', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {p.title || p.address?.streetAddress || 'Property'}
+                    </Typography>
+                    {p.price != null && <Typography sx={{ fontSize: 11.5, color: GOLD, fontWeight: 700 }}>${Number(p.price).toLocaleString()}</Typography>}
+                  </Box>
+                  <Heart size={16} color="#EC4899" fill="#EC4899" style={{ flexShrink: 0 }} />
+                </Box>
+              ))}
+            </Box>
+          </>
+        )}
+      </Box>
     </Box>
   );
 };
-
-const TrendingUpPlaceholder = () => (
-  <Box sx={{ color: '#E0E0E0', mb: 0.3 }}>
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/>
-    </svg>
-  </Box>
-);
 
 export default BuyerDetailCard;

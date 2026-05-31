@@ -36,12 +36,12 @@ const fieldSx = {
   '& .MuiOutlinedInput-root': {
     borderRadius: '10px',
     backgroundColor: '#fff',
-    '& fieldset': { borderColor: 'rgba(182,138,55,0.35)' },
-    '&:hover fieldset': { borderColor: 'rgba(182,138,55,0.6)' },
+    '& fieldset': { borderColor: 'rgba(99,102,241,0.3)' },
+    '&:hover fieldset': { borderColor: 'rgba(99,102,241,0.55)' },
     '&.Mui-focused fieldset': {
-      borderColor: GOLD,
+      borderColor: '#10B981',
       borderWidth: '1.5px',
-      boxShadow: '0 0 0 4px rgba(182,138,55,0.12)',
+      boxShadow: '0 0 0 4px rgba(16,185,129,0.15)',
     },
   },
 };
@@ -314,7 +314,7 @@ const LeadFormSection = () => {
                           checked={formData.knownIssues[issue]}
                           onChange={(e) => handleKnownIssuesChange(issue, e.target.checked)}
                           size="small"
-                          sx={{ color: 'rgba(182,138,55,0.6)', '&.Mui-checked': { color: GOLD } }}
+                          sx={{ color: 'rgba(99,102,241,0.5)', '&.Mui-checked': { color: '#6366F1' } }}
                         />
                       }
                       label={issue.charAt(0).toUpperCase() + issue.slice(1)}
@@ -383,14 +383,34 @@ const LeadFormSection = () => {
   return (
     <Box
       sx={{
-        background: 'linear-gradient(135deg, #1B1408 0%, #2A2010 55%, #1B1408 100%)',
-        py: { xs: 6, md: 9 },
+        position: 'relative',
+        py: { xs: 7, md: 11 },
+        backgroundColor: '#070A14',
+        backgroundImage: `
+          radial-gradient(700px 460px at 8% 8%, rgba(99,102,241,0.22) 0%, transparent 60%),
+          radial-gradient(700px 460px at 92% 16%, rgba(16,185,129,0.20) 0%, transparent 60%),
+          radial-gradient(720px 520px at 82% 96%, rgba(244,63,94,0.18) 0%, transparent 60%),
+          radial-gradient(640px 460px at 18% 96%, rgba(245,158,11,0.16) 0%, transparent 60%)
+        `,
+        overflow: 'hidden',
       }}
     >
-      <Container maxWidth="sm">
+      <Container maxWidth="sm" sx={{ position: 'relative', zIndex: 1 }}>
         <Box sx={{ textAlign: 'center', mb: 4 }}>
-          <Typography sx={{ fontSize: '0.74rem', fontWeight: 800, letterSpacing: '0.22em', textTransform: 'uppercase', color: GOLD_HIGHLIGHT, mb: 1.25 }}>
-            Free • No Obligation
+          <Typography
+            sx={{
+              fontSize: '0.78rem',
+              fontWeight: 800,
+              letterSpacing: '0.18em',
+              textTransform: 'uppercase',
+              mb: 1.25,
+              background: 'linear-gradient(135deg, #34D399, #22D3EE, #818CF8, #FB7185)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              backgroundClip: 'text',
+            }}
+          >
+            Free • No Obligation • 24-Hour Response
           </Typography>
           <Typography
             component="h2"
@@ -398,8 +418,8 @@ const LeadFormSection = () => {
               fontFamily: '"Playfair Display", Georgia, serif',
               fontStyle: 'italic',
               fontWeight: 700,
-              fontSize: { xs: '1.9rem', md: '2.4rem' },
-              background: goldText,
+              fontSize: { xs: '2rem', md: '2.6rem' },
+              background: 'linear-gradient(135deg, #EFD58A 0%, #FBBF24 40%, #FB7185 75%, #818CF8 100%)',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
               backgroundClip: 'text',
@@ -408,18 +428,30 @@ const LeadFormSection = () => {
           >
             Get Your Cash Offer
           </Typography>
-          <Typography sx={{ color: 'rgba(240,233,214,0.7)', fontSize: '0.95rem' }}>
+          <Typography sx={{ color: 'rgba(255,255,255,0.75)', fontSize: '0.95rem' }}>
             Complete the form below and we'll get back to you within 24 hours.
           </Typography>
         </Box>
 
         <Box
           sx={{
+            position: 'relative',
             backgroundColor: '#fff',
             borderRadius: '20px',
             p: { xs: 3, sm: 4 },
-            border: '1px solid rgba(217,180,95,0.35)',
-            boxShadow: '0 30px 60px -20px rgba(0,0,0,0.5)',
+            border: '1px solid rgba(255,255,255,0.5)',
+            boxShadow: '0 30px 70px -20px rgba(0,0,0,0.6), 0 0 60px rgba(99,102,241,0.18)',
+            overflow: 'hidden',
+            // Colourful gradient accent strip across the top of the card.
+            '&::before': {
+              content: '""',
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 5,
+              background: 'linear-gradient(90deg, #10B981, #06B6D4, #6366F1, #F43F5E, #F59E0B)',
+            },
           }}
         >
           <Box mb={3}>
@@ -429,9 +461,9 @@ const LeadFormSection = () => {
                   <StepLabel
                     StepIconProps={{
                       sx: {
-                        color: 'rgba(182,138,55,0.3)',
-                        '&.Mui-active': { color: GOLD },
-                        '&.Mui-completed': { color: GOLD_DEEP },
+                        color: 'rgba(99,102,241,0.25)',
+                        '&.Mui-active': { color: '#6366F1' },
+                        '&.Mui-completed': { color: '#10B981' },
                       },
                     }}
                   >
@@ -461,11 +493,14 @@ const LeadFormSection = () => {
                 py: 1.2,
                 borderRadius: '999px',
                 fontWeight: 700,
-                color: '#1B1408',
-                background: goldButtonShine,
-                border: '1px solid rgba(255,235,165,0.55)',
-                boxShadow: '0 12px 26px -10px rgba(143,100,30,0.55)',
-                '&:hover': { background: goldButtonShine, transform: 'translateY(-1px)' },
+                color: '#fff',
+                background: activeStep === steps.length - 1
+                  ? 'linear-gradient(135deg, #10B981 0%, #059669 100%)'
+                  : 'linear-gradient(135deg, #6366F1 0%, #4338CA 100%)',
+                boxShadow: activeStep === steps.length - 1
+                  ? '0 12px 26px -8px rgba(16,185,129,0.55)'
+                  : '0 12px 26px -8px rgba(99,102,241,0.55)',
+                '&:hover': { transform: 'translateY(-1px)', filter: 'brightness(1.05)' },
               }}
             >
               {activeStep === steps.length - 1 ? 'Submit' : 'Next'}

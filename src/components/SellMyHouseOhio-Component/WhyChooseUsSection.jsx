@@ -1,86 +1,172 @@
 import React from 'react';
-import { Box, Typography, Card, CardContent, Container } from '@mui/material';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
-import VerifiedIcon from '@mui/icons-material/Verified';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import { Box, Container, Typography, Stack } from '@mui/material';
+import { DollarSign, Clock, Home, Shield, TrendingUp, Heart } from 'lucide-react';
 
-import img1 from '../../assets/img1.avif';
-import img2 from '../../assets/img2.avif';
-import img3 from '../../assets/img3.avif';
-import img4 from '../../assets/img4.avif';
+const GOLD_DEEP = '#8C6920';
+const DARK = '#0B0C0D';
 
-const GOLD = '#B68A37';
-const INK = '#161616';
-const MUTED = '#7C786E';
-const CREAM = '#F7F3E9';
-const goldText = 'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';
-
-const cardData = [
-  { img: img1, icon: <AccessTimeIcon sx={{ fontSize: 30, color: GOLD }} />, title: 'Fast & Simple Process', desc: 'Complete everything online and close in just 72 hours' },
-  { img: img2, icon: <AttachMoneyIcon sx={{ fontSize: 30, color: GOLD }} />, title: 'Direct Buyers', desc: 'We are the actual buyers - no middlemen, no agents' },
-  { img: img3, icon: <VerifiedIcon sx={{ fontSize: 30, color: GOLD }} />, title: 'Guaranteed Deposit', desc: 'Non-refundable deposit within 72 hours' },
-  { img: img4, icon: <AutoAwesomeIcon sx={{ fontSize: 30, color: GOLD }} />, title: 'Zero Fees', desc: 'No commissions or hidden costs' },
-];
-
-const stats = [
-  { value: '100+', label: 'Properties Purchased Since 2013' },
-  { value: '72hrs', label: 'Average Closing Time' },
-  { value: '$50M+', label: 'Investment Capital' },
+// Each reason gets its own vibrant gradient so the grid feels colourful and
+// alive (client direction) instead of one repeated gold tile.
+const reasons = [
+  {
+    icon: DollarSign,
+    title: 'Fair Cash Offers',
+    description:
+      'Get a competitive cash offer based on real market data — no lowball tactics.',
+    from: '#10B981',
+    to: '#059669',
+  },
+  {
+    icon: Clock,
+    title: 'Close in 72 Hours',
+    description:
+      'Need to sell fast? We can close on your timeline, sometimes in as little as 3 days.',
+    from: '#06B6D4',
+    to: '#0E7490',
+  },
+  {
+    icon: Home,
+    title: 'Any Condition',
+    description:
+      'Sell as-is. No repairs, no cleaning, no staging. We buy houses in any condition.',
+    from: '#6366F1',
+    to: '#4338CA',
+  },
+  {
+    icon: Shield,
+    title: 'No Hidden Fees',
+    description:
+      'No agent commissions, no closing costs. The offer we make is what you get.',
+    from: '#F59E0B',
+    to: '#B45309',
+  },
+  {
+    icon: TrendingUp,
+    title: 'Market Expertise',
+    description:
+      'Years of experience in the Ohio real estate market working in your favor.',
+    from: '#8B5CF6',
+    to: '#6D28D9',
+  },
+  {
+    icon: Heart,
+    title: 'Hassle-Free',
+    description:
+      'We handle all the paperwork and logistics. You just collect your check.',
+    from: '#F43F5E',
+    to: '#BE123C',
+  },
 ];
 
 const WhyChooseUsSection = () => {
   return (
-    <Box sx={{ backgroundColor: CREAM, py: { xs: 6, md: 9 } }}>
-      <Container maxWidth="xl">
-        <Typography align="center" sx={{ fontFamily: '"Sora",sans-serif', fontWeight: 800, fontSize: { xs: '1.6rem', md: '2.2rem' }, color: INK, mb: 1 }}>
-          Why Sellers Choose Us
-        </Typography>
-        <Typography align="center" sx={{ color: MUTED, mb: 5, maxWidth: 620, mx: 'auto' }}>
-          A direct, transparent way to sell your off-market property — fast.
-        </Typography>
+    <Box
+      sx={{
+        py: { xs: 8, md: 12 },
+        // Soft tinted backdrop so the white cards pop with colour.
+        background:
+          'linear-gradient(180deg, #FFFFFF 0%, #FBFAFF 100%)',
+        backgroundImage: `
+          radial-gradient(600px 400px at 0% 0%, rgba(99,102,241,0.06) 0%, transparent 60%),
+          radial-gradient(600px 400px at 100% 100%, rgba(16,185,129,0.06) 0%, transparent 60%)
+        `,
+      }}
+    >
+      <Container maxWidth="lg">
+        <Stack spacing={2} alignItems="center" textAlign="center" sx={{ mb: 8 }}>
+          <Typography
+            sx={{
+              fontSize: '0.85rem',
+              fontWeight: 800,
+              letterSpacing: '0.15em',
+              textTransform: 'uppercase',
+              background: 'linear-gradient(135deg, #8C6920, #10B981, #6366F1)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              backgroundClip: 'text',
+            }}
+          >
+            Why Choose Us
+          </Typography>
+          <Typography
+            variant="h2"
+            sx={{
+              color: DARK,
+              fontWeight: 800,
+              fontSize: { xs: '2rem', md: '3rem' },
+              fontFamily: '"Sora", sans-serif',
+              maxWidth: 700,
+            }}
+          >
+            The Smartest Way to Sell Your Home
+          </Typography>
+        </Stack>
 
-        {/* Feature cards */}
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 2.5 }}>
-          {cardData.map((card, index) => (
-            <Box key={index} sx={{ flex: '1 1 calc(25% - 20px)', minWidth: 250, maxWidth: 360 }}>
-              <Card
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' },
+            gap: 3,
+          }}
+        >
+          {reasons.map((reason, i) => (
+            <Box
+              key={i}
+              sx={{
+                position: 'relative',
+                p: 4,
+                borderRadius: '20px',
+                backgroundColor: '#fff',
+                border: '1px solid rgba(0,0,0,0.06)',
+                overflow: 'hidden',
+                transition: 'all 0.3s ease',
+                // Coloured top accent bar per card.
+                '&::before': {
+                  content: '""',
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: 4,
+                  background: `linear-gradient(90deg, ${reason.from}, ${reason.to})`,
+                },
+                '&:hover': {
+                  transform: 'translateY(-8px)',
+                  boxShadow: `0 24px 44px ${reason.from}33`,
+                  borderColor: `${reason.from}55`,
+                },
+              }}
+            >
+              <Box
                 sx={{
-                  height: '100%',
-                  display: 'flex',
-                  flexDirection: 'column',
+                  width: 60,
+                  height: 60,
                   borderRadius: '16px',
-                  border: '1px solid rgba(182,138,55,0.18)',
-                  boxShadow: '0 18px 40px -22px rgba(20,18,10,0.4)',
-                  textAlign: 'center',
-                  overflow: 'hidden',
-                  backgroundColor: '#fff',
-                  transition: 'transform 0.3s ease',
-                  '&:hover': { transform: 'translateY(-4px)' },
+                  background: `linear-gradient(135deg, ${reason.from} 0%, ${reason.to} 100%)`,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  mb: 3,
+                  boxShadow: `0 10px 24px ${reason.from}55`,
                 }}
               >
-                <Box sx={{ p: 2 }}>
-                  <Box component="img" src={card.img} alt={card.title} sx={{ width: '100%', height: 170, objectFit: 'cover', borderRadius: '12px' }} />
-                </Box>
-                <CardContent sx={{ pt: 0 }}>
-                  <Box sx={{ background: 'rgba(182,138,55,0.12)', border: '1px solid rgba(182,138,55,0.3)', width: 56, height: 56, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', mx: 'auto', mb: 2 }}>
-                    {card.icon}
-                  </Box>
-                  <Typography sx={{ fontWeight: 700, fontSize: '1.05rem', color: INK }}>{card.title}</Typography>
-                  <Typography sx={{ color: MUTED, mt: 1, fontSize: 14, minHeight: 44 }}>{card.desc}</Typography>
-                </CardContent>
-              </Card>
+                <reason.icon size={28} color="#fff" />
+              </Box>
+              <Typography
+                sx={{
+                  color: DARK,
+                  fontWeight: 700,
+                  fontSize: '1.25rem',
+                  mb: 1.5,
+                  fontFamily: '"Sora", sans-serif',
+                }}
+              >
+                {reason.title}
+              </Typography>
+              <Typography sx={{ color: '#5B5B5B', fontSize: '0.95rem', lineHeight: 1.6 }}>
+                {reason.description}
+              </Typography>
             </Box>
-          ))}
-        </Box>
-
-        {/* Stat cards */}
-        <Box sx={{ mt: 7, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 2.5 }}>
-          {stats.map((s, i) => (
-            <Card key={i} sx={{ flex: '1 1 300px', maxWidth: 380, p: 4, borderRadius: '16px', border: '1px solid rgba(182,138,55,0.18)', boxShadow: '0 18px 40px -22px rgba(20,18,10,0.4)', backgroundColor: '#fff', textAlign: 'center' }}>
-              <Typography sx={{ fontWeight: 800, fontSize: '2.2rem', background: goldText, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>{s.value}</Typography>
-              <Typography sx={{ mt: 1, color: MUTED }}>{s.label}</Typography>
-            </Card>
           ))}
         </Box>
       </Container>

@@ -227,7 +227,7 @@ const SearchPropertyCard = ({ property, isSellerPage, liked, onLike, onMarkAsSol
                   },
                 }}
               >
-                View All Properties by This User
+                View All Properties by {property.sellerName || 'This User'}
               </Button>
             </Box>
           )}

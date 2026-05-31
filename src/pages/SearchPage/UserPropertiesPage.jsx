@@ -33,6 +33,12 @@ const UserPropertiesPage = () => {
   const properties = data?.data || [];
   const meta = data?.meta || { count: 0, pages: 1 };
 
+  // Seller's display name — the listing's `user` is populated with { name }
+  // by the backend, so read it from the first property. Falls back to a
+  // neutral label only when there are no listings to read it from.
+  const sellerName =
+    properties.find((p) => p?.user?.name)?.user?.name || 'This Seller';
+
   // Fetch user's watchlist for like functionality
   const { data: watchlistData, refetch: refetchWatchlist } = useQuery({
     queryKey: ['my-watchlist'],
@@ -127,7 +133,7 @@ const UserPropertiesPage = () => {
                   Back
                 </Button>
                 <Typography variant="h4" component="h1" sx={{ fontWeight: 700, mb: 0, fontSize: { xs: 24, sm: 30 } }}>
-                  Properties by This User
+                  Properties by {sellerName}
                 </Typography>
               </Box>
 
@@ -226,6 +232,7 @@ const UserPropertiesPage = () => {
                           postDate: new Date(property.createdAt).toLocaleDateString(),
                           images: property.images,
                           title: property.title,
+                          sellerName,
                         }}
                         liked={likedPropertyIds.includes(property._id)}
                         onLike={() => handleLike(property._id)}

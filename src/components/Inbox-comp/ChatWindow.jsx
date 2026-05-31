@@ -13,15 +13,30 @@ import VisibilityIcon from '@mui/icons-material/Visibility';
 import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import HomeWorkIcon from '@mui/icons-material/HomeWork';
+import MailOutlineIcon from '@mui/icons-material/MailOutline';
+import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import AddBusinessIcon from '@mui/icons-material/AddBusiness';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import apiService from '../../api/api_service';
 import { useApp } from '../../context/AppContext';
 import { useSocket } from '../../context/SocketContext';
+import timeAgo from '../../utils/time-ago';
 
 const LIMIT = 30;
 // How many px from the top edge trigger a fetch
 const SCROLL_THRESHOLD = 80;
+const GOLD = '#C49A00';
+
+const AVATAR_TONES = ['#6366F1', '#10B981', '#F59E0B', '#EC4899', '#06B6D4', '#8B5CF6', '#EF4444', '#14B8A6'];
+const toneFor = (str) => {
+  let h = 0;
+  for (let i = 0; i < (str || '').length; i++) h = (h * 31 + str.charCodeAt(i)) % AVATAR_TONES.length;
+  return AVATAR_TONES[h];
+};
+const initials = (name) =>
+  (name || 'A').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || 'A';
 
 const ChatWindow = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -57,6 +72,19 @@ const ChatWindow = () => {
       };
     }
   }, [chatSocket, chatId]);
+
+  // Buyer-card actions (Send Deal / Reply) prefill + focus the chat input so
+  // all communication stays on-platform — no email/phone is ever exposed.
+  const inputRef = useRef(null);
+  useEffect(() => {
+    const onPrefill = (e) => {
+      const { text, focus } = e.detail || {};
+      if (text) setMessage((prev) => prev || text);
+      if (focus) setTimeout(() => inputRef.current?.focus(), 50);
+    };
+    window.addEventListener('inbox:prefill', onPrefill);
+    return () => window.removeEventListener('inbox:prefill', onPrefill);
+  }, []);
 
   // ─── Queries ───────────────────────────────────────────────────────────────
 
@@ -278,6 +306,8 @@ const ChatWindow = () => {
 
   // ─── Render helpers ────────────────────────────────────────────────────────
 
+  const avatarTone = toneFor(chatHead?.data?.name);
+
   const renderMessage = (msg) => {
     const timeString = new Date(msg.createdAt).toLocaleTimeString([], {
       hour: '2-digit', minute: '2-digit', hour12: true,
@@ -298,40 +328,50 @@ const ChatWindow = () => {
 
     if (msg.user === authState.user._id) {
       return (
-        <Box key={msg._id} sx={{ display: 'flex', justifyContent: 'flex-end', mb: 2 }}>
-          <Paper sx={{ p: 1.2, bgcolor: '#d1e7dd', maxWidth: '60%', minWidth: isMobile ? 80 : 120 }}>
-            <div style={{ whiteSpace: 'pre-line', fontSize: isMobile ? 12 : 14, wordBreak: 'break-word' }}>
+        <Box key={msg._id} sx={{ display: 'flex', justifyContent: 'flex-end', mb: 1.5 }}>
+          <Box sx={{
+            px: 1.75, py: 1.25, maxWidth: '72%', minWidth: isMobile ? 70 : 100,
+            background: 'linear-gradient(135deg, #C49A00 0%, #A68200 100%)', color: '#fff',
+            borderRadius: '16px 16px 4px 16px',
+            boxShadow: '0 4px 12px -4px rgba(196,154,0,0.45)',
+          }}>
+            <div style={{ whiteSpace: 'pre-line', fontSize: isMobile ? 13 : 14, lineHeight: 1.45, wordBreak: 'break-word' }}>
               {msg.content}
             </div>
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', mt: 0.5 }}>
-              <Typography sx={timeSx}>{timeString}</Typography>
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', mt: 0.4, gap: 0.4 }}>
+              <Typography sx={{ fontSize: isMobile ? 9 : 10, color: 'rgba(255,255,255,0.85)' }}>{timeString}</Typography>
               {msg.isDelivered === false ? (
-                <ScheduleIcon sx={{ fontSize: isMobile ? 12 : 14, color: 'text.secondary', opacity: 0.7, ml: 0.5 }} />
+                <ScheduleIcon sx={{ fontSize: 13, color: 'rgba(255,255,255,0.8)' }} />
               ) : msg.isRead ? (
-                <DoneAllIcon sx={{ fontSize: isMobile ? 12 : 14, color: '#1976d2', opacity: 0.9, ml: 0.5 }} />
+                <DoneAllIcon sx={{ fontSize: 13, color: '#fff' }} />
               ) : (
-                <CheckIcon sx={{ fontSize: isMobile ? 12 : 14, color: 'text.secondary', opacity: 0.7, ml: 0.5 }} />
+                <CheckIcon sx={{ fontSize: 13, color: 'rgba(255,255,255,0.8)' }} />
               )}
             </Box>
-          </Paper>
+          </Box>
         </Box>
       );
     }
 
     return (
-      <Box key={msg._id} sx={{ display: 'flex', mb: 2 }}>
+      <Box key={msg._id} sx={{ display: 'flex', alignItems: 'flex-end', gap: 1, mb: 1.5 }}>
         <Avatar
           src={chatHead?.data?.imgUrl}
-          sx={{ mr: 1, width: isMobile ? 22 : 30, height: isMobile ? 22 : 30 }}
-        />
-        <Paper sx={{ p: 1.2, bgcolor: '#e0e0e0', maxWidth: '60%', minWidth: isMobile ? 80 : 120 }}>
-          <div style={{ whiteSpace: 'pre-line', fontSize: isMobile ? 12 : 14, wordBreak: 'break-word' }}>
+          sx={{ width: isMobile ? 26 : 30, height: isMobile ? 26 : 30, bgcolor: avatarTone, fontSize: 12, fontWeight: 700 }}
+        >
+          {initials(chatHead?.data?.name)}
+        </Avatar>
+        <Box sx={{
+          px: 1.75, py: 1.25, maxWidth: '72%', minWidth: isMobile ? 70 : 100,
+          bgcolor: '#fff', color: '#1D2939', border: '1px solid #ECEEF2',
+          borderRadius: '16px 16px 16px 4px',
+          boxShadow: '0 1px 2px rgba(16,24,40,0.05)',
+        }}>
+          <div style={{ whiteSpace: 'pre-line', fontSize: isMobile ? 13 : 14, lineHeight: 1.45, wordBreak: 'break-word' }}>
             {msg.content}
           </div>
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', mt: 0.5 }}>
-            <Typography sx={{ ...timeSx, textAlign: 'left', ml: 0, mr: 1 }}>{timeString}</Typography>
-          </Box>
-        </Paper>
+          <Typography sx={{ fontSize: isMobile ? 9 : 10, color: '#98A2B3', mt: 0.4 }}>{timeString}</Typography>
+        </Box>
       </Box>
     );
   };
@@ -347,6 +387,16 @@ const ChatWindow = () => {
   });
   const dStats = dashStats?.data || {};
 
+  // Recent conversations for the empty-state dashboard's "Recent Messages" list.
+  // Separate key from RecentChatsSidebar's infinite ['chats'] query (diff shape).
+  const { data: recentChatsData } = useQuery({
+    queryKey: ['chats-recent'],
+    queryFn: () => apiService.getChats(1),
+    enabled: !chatId,
+    retry: false,
+  });
+  const recentChats = recentChatsData?.data || [];
+
   // ─── Early returns ─────────────────────────────────────────────────────────
 
   if (isLoading) {
@@ -358,90 +408,180 @@ const ChatWindow = () => {
   }
 
   if (!chatId || isError) {
+    const firstName = (authState.user?.name || '').split(' ')[0] || 'there';
+    const unreadTotal = recentChats.reduce((s, c) => s + (c.unreadCount || 0), 0);
+    const statCards = [
+      { label: "Today's Views", value: dStats.dailyViews?.totalViews ?? 0, icon: <VisibilityIcon />, color: '#2563EB', bg: '#E7EEFE' },
+      { label: 'Conversations', value: recentChats.length, icon: <MailOutlineIcon />, color: '#7C3AED', bg: '#F1E8FF' },
+      { label: 'Active Listings', value: dStats.totalProperties ?? 0, icon: <HomeWorkIcon />, color: '#059669', bg: '#D6F5E6' },
+      { label: 'Total Views', value: dStats.totalViews ?? 0, icon: <TrendingUpIcon />, color: '#D97706', bg: '#FEF1CF' },
+    ];
+    const topDeals = dStats.topViewedProperties || [];
+
+    const avatarTones = ['#6366F1', '#10B981', '#F59E0B', '#EC4899', '#06B6D4', '#8B5CF6', '#EF4444', '#14B8A6'];
+    const tone = (str) => { let h = 0; for (let i = 0; i < (str || '').length; i++) h = (h * 31 + str.charCodeAt(i)) % avatarTones.length; return avatarTones[h]; };
+    const inits = (n) => (n || 'A').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || 'A';
+
     return (
       <Box sx={{
-        flexGrow: 1, bgcolor: '#fff', borderRadius: 2,
-        display: 'flex', flexDirection: 'column', alignItems: 'center',
-        p: { xs: 2, sm: 4 }, overflowY: 'auto',
+        flexGrow: 1, minWidth: 0, bgcolor: '#F5F6F8', overflowY: 'auto',
+        p: { xs: 2, sm: 3 },
       }}>
-        <Typography sx={{ fontWeight: 700, fontSize: { xs: 18, sm: 22 }, mb: 0.5, mt: { xs: 2, sm: 4 } }}>
-          Today's Activity
-        </Typography>
-        <Typography color="text.secondary" sx={{ fontSize: 13, mb: 3 }}>
-          Your deal performance at a glance
-        </Typography>
-
-        {/* Stat cards */}
+        {/* Welcome banner */}
         <Box sx={{
-          display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: '1fr 1fr 1fr' },
-          gap: 2, width: '100%', maxWidth: 500, mb: 4,
+          position: 'relative', overflow: 'hidden', borderRadius: 3, mb: 2.5,
+          p: { xs: 2.5, sm: 3.5 },
+          background: 'linear-gradient(120deg, #161616 0%, #2A2010 55%, #1B1408 100%)',
         }}>
-          {[
-            { label: "Today's Views", value: dStats.dailyViews?.totalViews ?? 0, icon: <VisibilityIcon />, color: '#C49A00' },
-            { label: 'Total Listings', value: dStats.totalProperties ?? 0, icon: <HomeWorkIcon />, color: '#2E7D32' },
-            { label: 'Total Views', value: dStats.totalViews ?? 0, icon: <TrendingUpIcon />, color: '#1565C0' },
-          ].map(s => (
-            <Paper key={s.label} elevation={0} sx={{
-              p: 2, borderRadius: 2, border: '1px solid #F0F0F0',
-              textAlign: 'center',
+          <Box sx={{ position: 'absolute', top: -40, right: -30, width: 200, height: 200, borderRadius: '50%', background: 'radial-gradient(circle, rgba(196,154,0,0.35) 0%, transparent 70%)' }} />
+          <Box sx={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}>
+            <Box>
+              <Typography sx={{ fontWeight: 800, fontSize: { xs: 22, sm: 28 }, color: '#fff', letterSpacing: '-0.02em' }}>
+                Welcome back, {firstName} 👋
+              </Typography>
+              <Typography sx={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', mt: 0.5 }}>
+                {unreadTotal > 0
+                  ? `You have ${unreadTotal} unread message${unreadTotal === 1 ? '' : 's'} from buyers.`
+                  : 'Select a conversation on the left to reply to your buyers.'}
+              </Typography>
+            </Box>
+            <Box sx={{
+              width: 64, height: 64, borderRadius: '50%', flexShrink: 0,
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              background: 'linear-gradient(135deg, #EFD58A 0%, #B68A37 100%)',
+              boxShadow: '0 10px 24px -8px rgba(196,154,0,0.6)',
             }}>
-              <Box sx={{ color: s.color, mb: 0.5 }}>{React.cloneElement(s.icon, { sx: { fontSize: 28 } })}</Box>
-              <Typography sx={{ fontWeight: 700, fontSize: 22, lineHeight: 1 }}>{s.value}</Typography>
-              <Typography sx={{ fontSize: 11, color: 'text.secondary', mt: 0.5 }}>{s.label}</Typography>
-            </Paper>
+              <ChatBubbleOutlineIcon sx={{ fontSize: 30, color: '#1B1408' }} />
+            </Box>
+          </Box>
+        </Box>
+
+        {/* Today's Overview — 4 stat cards */}
+        <Typography sx={{ fontWeight: 800, fontSize: 11, letterSpacing: '0.06em', color: '#98A2B3', mb: 1.25 }}>
+          TODAY'S OVERVIEW
+        </Typography>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 1.75, mb: 3 }}>
+          {statCards.map((s) => (
+            <Box key={s.label} sx={{
+              p: 2, borderRadius: 3, border: '1px solid #ECEEF2', bgcolor: '#fff',
+              display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1,
+              boxShadow: '0 1px 2px rgba(16,24,40,0.04), 0 12px 28px -22px rgba(16,24,40,0.2)',
+            }}>
+              <Box>
+                <Typography sx={{ fontWeight: 800, fontSize: 26, lineHeight: 1, color: '#0F172A' }}>{s.value}</Typography>
+                <Typography sx={{ fontSize: 11.5, color: '#667085', mt: 0.6, fontWeight: 500 }}>{s.label}</Typography>
+              </Box>
+              <Box sx={{ width: 42, height: 42, borderRadius: 2, bgcolor: s.bg, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                {React.cloneElement(s.icon, { sx: { fontSize: 22, color: s.color } })}
+              </Box>
+            </Box>
           ))}
         </Box>
 
-        {/* Top deals */}
-        {dStats.topViewedProperties?.length > 0 && (
-          <Box sx={{ width: '100%', maxWidth: 500 }}>
-            <Typography sx={{ fontWeight: 600, fontSize: 14, mb: 1.5 }}>
-              Top Deals
-            </Typography>
-            {dStats.topViewedProperties.slice(0, 3).map((p, i) => (
-              <Box key={p._id || i} sx={{
-                display: 'flex', alignItems: 'center', gap: 1.5,
-                p: 1.5, mb: 1, borderRadius: 1.5, border: '1px solid #F0F0F0',
-                cursor: 'pointer', '&:hover': { bgcolor: '#FAFAFA' },
-              }}
-                onClick={() => navigate(`/property/${p._id}`)}
-              >
-                <Box sx={{
-                  width: 10, height: 10, borderRadius: '50%',
-                  bgcolor: i === 0 ? '#C49A00' : i === 1 ? '#9E9E9E' : '#CD7F32',
-                  flexShrink: 0,
-                }} />
-                <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-                  <Typography sx={{
-                    fontSize: 13, fontWeight: 600,
-                    overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-                  }}>
-                    {p.title || 'Property'}
-                  </Typography>
-                  {p.price && (
-                    <Typography sx={{ fontSize: 11, color: '#C49A00', fontWeight: 600 }}>
-                      ${p.price.toLocaleString()}
-                    </Typography>
-                  )}
-                </Box>
-                <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
-                  <Typography sx={{ fontSize: 15, fontWeight: 700 }}>{p.totalViews ?? 0}</Typography>
-                  <Typography sx={{ fontSize: 9, color: 'text.secondary' }}>views</Typography>
-                </Box>
+        {/* Two columns: Recent Messages + Top Properties */}
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.4fr 1fr' }, gap: 2, mb: 3 }}>
+          {/* Recent Messages */}
+          <Box sx={{ bgcolor: '#fff', borderRadius: 3, border: '1px solid #ECEEF2', overflow: 'hidden' }}>
+            <Box sx={{ px: 2.25, py: 1.75, borderBottom: '1px solid #F1F2F4', display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Box sx={{ width: 26, height: 26, borderRadius: 1.25, bgcolor: '#EEF0FF', color: '#6366F1', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><MailOutlineIcon sx={{ fontSize: 16 }} /></Box>
+              <Typography sx={{ fontWeight: 700, fontSize: 14.5, color: '#111827' }}>Recent Messages</Typography>
+            </Box>
+            {recentChats.length === 0 ? (
+              <Box sx={{ textAlign: 'center', py: 5, px: 2 }}>
+                <ChatBubbleOutlineIcon sx={{ fontSize: 36, color: '#E0E0E0', mb: 1 }} />
+                <Typography sx={{ fontSize: 13, color: '#667085' }}>No conversations yet.</Typography>
               </Box>
-            ))}
+            ) : (
+              recentChats.slice(0, 5).map((c, i) => {
+                const preview = c.lastMessage === 'Started a Conversation' ? 'New conversation' : (c.lastMessage || 'No messages yet');
+                return (
+                  <Box key={c._id || i}
+                    onClick={() => setSearchParams({ chatId: c._id })}
+                    sx={{
+                      display: 'flex', alignItems: 'center', gap: 1.25, px: 2.25, py: 1.4,
+                      borderBottom: i < Math.min(recentChats.length, 5) - 1 ? '1px solid #F4F5F7' : 'none',
+                      cursor: 'pointer', '&:hover': { bgcolor: '#FAFBFC' },
+                    }}
+                  >
+                    <Avatar src={c.user?.imgUrl} sx={{ width: 42, height: 42, bgcolor: tone(c.user?.name), fontWeight: 700, fontSize: 15 }}>
+                      {inits(c.user?.name)}
+                    </Avatar>
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
+                        <Typography sx={{ fontWeight: 700, fontSize: 13.5, color: '#101828', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.user?.name || 'Unknown'}</Typography>
+                        <Typography sx={{ fontSize: 10.5, color: '#98A2B3', flexShrink: 0 }}>{c.updatedAt ? timeAgo(c.updatedAt) : ''}</Typography>
+                      </Box>
+                      <Typography sx={{ fontSize: 12.5, color: '#667085', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{preview}</Typography>
+                    </Box>
+                    {c.unreadCount > 0 && (
+                      <Box sx={{ minWidth: 20, height: 20, px: 0.5, borderRadius: 999, bgcolor: GOLD, color: '#fff', fontSize: 11, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{c.unreadCount}</Box>
+                    )}
+                  </Box>
+                );
+              })
+            )}
           </Box>
-        )}
 
-        {/* Empty state fallback */}
-        {!dStats.topViewedProperties?.length && !dStats.totalProperties && (
-          <Box sx={{ textAlign: 'center', mt: 2 }}>
-            <ChatBubbleOutlineIcon sx={{ fontSize: 40, color: '#E0E0E0', mb: 1 }} />
-            <Typography color="text.secondary" sx={{ fontSize: 13 }}>
-              Select a conversation to start messaging
-            </Typography>
+          {/* Top Performing Properties */}
+          <Box sx={{ bgcolor: '#fff', borderRadius: 3, border: '1px solid #ECEEF2', overflow: 'hidden' }}>
+            <Box sx={{ px: 2.25, py: 1.75, borderBottom: '1px solid #F1F2F4', display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Box sx={{ width: 26, height: 26, borderRadius: 1.25, bgcolor: '#FEF3C7', color: '#B45309', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><EmojiEventsIcon sx={{ fontSize: 16 }} /></Box>
+              <Typography sx={{ fontWeight: 700, fontSize: 14.5, color: '#111827' }}>Top Performing Properties</Typography>
+            </Box>
+            {topDeals.length === 0 ? (
+              <Box sx={{ textAlign: 'center', py: 5, px: 2 }}>
+                <HomeWorkIcon sx={{ fontSize: 36, color: '#E0E0E0', mb: 1 }} />
+                <Typography sx={{ fontSize: 13, color: '#667085' }}>No property views yet.</Typography>
+              </Box>
+            ) : (
+              topDeals.slice(0, 5).map((p, i) => (
+                <Box key={p._id || i}
+                  onClick={() => navigate(`/property/${p._id}`)}
+                  sx={{
+                    display: 'flex', alignItems: 'center', gap: 1.25, px: 2.25, py: 1.4,
+                    borderBottom: i < Math.min(topDeals.length, 5) - 1 ? '1px solid #F4F5F7' : 'none',
+                    cursor: 'pointer', '&:hover': { bgcolor: '#FFFBEC' },
+                  }}
+                >
+                  <Box sx={{ width: 24, height: 24, borderRadius: '50%', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11.5, fontWeight: 800, bgcolor: i === 0 ? '#FEF3C7' : '#F2F4F7', color: i === 0 ? '#B45309' : '#667085' }}>{i + 1}</Box>
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#101828', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.title || 'Property'}</Typography>
+                    {p.price && <Typography sx={{ fontSize: 11.5, color: GOLD, fontWeight: 700 }}>${p.price.toLocaleString()}</Typography>}
+                  </Box>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.4, color: '#2563EB', flexShrink: 0 }}>
+                    <VisibilityIcon sx={{ fontSize: 15 }} />
+                    <Typography sx={{ fontSize: 13, fontWeight: 700 }}>{p.totalViews ?? 0}</Typography>
+                  </Box>
+                </Box>
+              ))
+            )}
           </Box>
-        )}
+        </Box>
+
+        {/* Gold CTA banner */}
+        <Box sx={{
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap',
+          borderRadius: 3, p: { xs: 2, sm: 2.5 },
+          background: 'linear-gradient(120deg, #C49A00 0%, #EFD58A 50%, #A68200 100%)',
+          boxShadow: '0 12px 28px -12px rgba(196,154,0,0.5)',
+        }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Box sx={{ width: 46, height: 46, borderRadius: 2, bgcolor: 'rgba(27,20,8,0.18)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <AddBusinessIcon sx={{ fontSize: 24, color: '#1B1408' }} />
+            </Box>
+            <Box>
+              <Typography sx={{ fontWeight: 800, fontSize: 16, color: '#1B1408' }}>Ready to connect with more active buyers?</Typography>
+              <Typography sx={{ fontSize: 12.5, color: 'rgba(27,20,8,0.7)' }}>Post a new deal and reach buyers whose Buy Box matches.</Typography>
+            </Box>
+          </Box>
+          <Button
+            onClick={() => navigate('/user/post-property')}
+            endIcon={<ArrowForwardIcon />}
+            sx={{ textTransform: 'none', fontWeight: 800, fontSize: 13.5, color: '#EFD58A', bgcolor: '#1B1408', borderRadius: 999, px: 2.5, py: 1, flexShrink: 0, '&:hover': { bgcolor: '#000' } }}
+          >
+            Post a Property
+          </Button>
+        </Box>
       </Box>
     );
   }
@@ -451,19 +591,25 @@ const ChatWindow = () => {
   // ─── Render ────────────────────────────────────────────────────────────────
 
   return (
-    <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', bgcolor: '#fff', borderRadius: 2, height: isMobile ? '100vh' : 'auto' }}>
+    <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', bgcolor: '#fff', height: isMobile ? '100%' : 'auto', overflow: 'hidden', minWidth: 0 }}>
       {/* Header */}
-      <Box sx={{ p: 2, borderBottom: '1px solid #ddd', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Box sx={{ display: 'flex', alignItems: 'center' }}>
-          {isMobile && (
-            <IconButton onClick={() => setSearchParams({})} sx={{ mr: 1 }}>
-              <ArrowBackIcon fontSize="small" />
-            </IconButton>
-          )}
-          <Avatar src={chatHead?.data?.imgUrl} sx={{ mr: 2, width: isMobile ? 32 : 40, height: isMobile ? 32 : 40 }} />
-          <Typography sx={{ fontWeight: 600, fontSize: isMobile ? 13 : 14 }}>
+      <Box sx={{ px: 2.25, py: 1.5, borderBottom: '1px solid #ECEEF2', display: 'flex', alignItems: 'center', gap: 1.25 }}>
+        {isMobile && (
+          <IconButton onClick={() => setSearchParams({})} sx={{ ml: -1 }}>
+            <ArrowBackIcon fontSize="small" />
+          </IconButton>
+        )}
+        <Avatar src={chatHead?.data?.imgUrl} sx={{ width: isMobile ? 36 : 42, height: isMobile ? 36 : 42, bgcolor: avatarTone, fontWeight: 700 }}>
+          {initials(chatHead?.data?.name)}
+        </Avatar>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Typography sx={{ fontWeight: 700, fontSize: isMobile ? 14 : 15.5, color: '#101828' }}>
             {chatHead?.data?.name}
           </Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6 }}>
+            <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: '#10B981' }} />
+            <Typography sx={{ fontSize: 11, color: '#98A2B3' }}>Active buyer · on-platform chat</Typography>
+          </Box>
         </Box>
       </Box>
 
@@ -516,7 +662,7 @@ const ChatWindow = () => {
           flexGrow: 1,
           p: isMobile ? 1.5 : 3,
           overflowY: 'auto',
-          bgcolor: '#fff',
+          bgcolor: '#F9FAFB',
           // Needed so the scroll container has a defined height and scrolls
           // independently from the outer flex container.
           minHeight: 0,
@@ -566,13 +712,13 @@ const ChatWindow = () => {
       </Box>
 
       {/* Input bar */}
-      <Box sx={{ p: isMobile ? 1 : 2, borderTop: '1px solid #ddd', display: 'flex', alignItems: 'center' }}>
+      <Box sx={{ p: isMobile ? 1.25 : 2, borderTop: '1px solid #ECEEF2', display: 'flex', alignItems: 'center', gap: 1.25, bgcolor: '#fff' }}>
         <TextField
           variant="outlined"
-          placeholder="Type your message here…"
+          placeholder="Type your message…"
           fullWidth
           size="small"
-          sx={{ mr: 2 }}
+          inputRef={inputRef}
           value={message}
           onChange={e => setMessage(e.target.value)}
           onKeyPress={e => {
@@ -581,16 +727,14 @@ const ChatWindow = () => {
               sendMessageClick();
             }
           }}
+          sx={{ '& .MuiOutlinedInput-root': { borderRadius: 3, bgcolor: '#F7F8FA', '& fieldset': { borderColor: 'transparent' }, '&.Mui-focused fieldset': { borderColor: GOLD } } }}
         />
-        <Button
+        <IconButton
           onClick={sendMessageClick}
-          variant="contained"
-          color="primary"
-          endIcon={<SendIcon fontSize={isMobile ? 'small' : 'medium'} />}
-          sx={{ minWidth: isMobile ? 32 : 40, px: isMobile ? 1 : 2 }}
+          sx={{ bgcolor: GOLD, color: '#fff', width: 44, height: 44, flexShrink: 0, boxShadow: '0 4px 12px -4px rgba(196,154,0,0.5)', '&:hover': { bgcolor: '#A68200' } }}
         >
-          Send
-        </Button>
+          <SendIcon sx={{ fontSize: 20 }} />
+        </IconButton>
       </Box>
     </Box>
   );
