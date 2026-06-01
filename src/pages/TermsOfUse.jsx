@@ -18,10 +18,10 @@ const TermsOfUse = () => {
 
         <Typography variant="h6" fontWeight={600} gutterBottom>License And Access</Typography>
         <Typography paragraph>
-          Subject to your compliance with these Terms, Luxe Life Updates grants you a limited, non-exclusive, non-transferable, non-sublicensable license to access and make personal and non-commercial use of the Site and any services provided thereon. This license does not include any resale or commercial use of any Site’s content, any downloading or copying of registration information for the benefit of another merchant, any derivative use of this Site or its content; or any use of robots, data mining, or similar data gathering and extraction tools.
+          Subject to your compliance with these Terms, DealsOffMarket grants you a limited, non-exclusive, non-transferable, non-sublicensable license to access and make personal and non-commercial use of the Site and any services provided thereon. This license does not include any resale or commercial use of any Site’s content, any downloading or copying of registration information for the benefit of another merchant, any derivative use of this Site or its content; or any use of robots, data mining, or similar data gathering and extraction tools.
         </Typography>
         <Typography paragraph>
-          The Site or any portion of it may not be reproduced, duplicated, copied, sold, resold, visited, or otherwise exploited for any commercial purpose without express written consent of Luxe Life Updates. You are not permitted to frame or utilize framing techniques to enclose any trademark, logo, or other proprietary information (including text, images of page layout, or form) of Luxe Life Updates and our affiliates without express written consent. All rights not expressly granted to you in these Terms of Use are reserved and retained by Luxe Life Updates, its affiliates, licensors, publishers, rights holders or other content providers. Any unauthorized use of the Site or services provided terminates the permission or license to access and use the site.
+          The Site or any portion of it may not be reproduced, duplicated, copied, sold, resold, visited, or otherwise exploited for any commercial purpose without express written consent of DealsOffMarket. You are not permitted to frame or utilize framing techniques to enclose any trademark, logo, or other proprietary information (including text, images of page layout, or form) of DealsOffMarket and our affiliates without express written consent. All rights not expressly granted to you in these Terms of Use are reserved and retained by DealsOffMarket, its affiliates, licensors, publishers, rights holders or other content providers. Any unauthorized use of the Site or services provided terminates the permission or license to access and use the site.
         </Typography>
 
         <Typography variant="h6" fontWeight={600} gutterBottom>Site Modification Or Suspension</Typography>
@@ -50,7 +50,7 @@ const TermsOfUse = () => {
           - A statement by you, made under penalty of perjury, that the above information in your notice is accurate and that you are the copyright owner or authorized to act on the copyright owner’s behalf.
         </Typography>
         <Typography paragraph>
-          Luxe Life Updates's Copyright Agent for notice of claims of copyright infringement on Luxe Life Updates can be reached at: sales@dealsoffmarket.com, Vine St, Willoughby OH 44094.
+          DealsOffMarket's Copyright Agent for notice of claims of copyright infringement on DealsOffMarket can be reached at: sales@dealsoffmarket.com, Vine St, Willoughby OH 44094.
         </Typography>
 
         <Typography variant="h6" fontWeight={600} gutterBottom>Use Restrictions And Registration</Typography>
@@ -85,7 +85,7 @@ const TermsOfUse = () => {
 
         <Typography variant="h6" fontWeight={600} gutterBottom>Disputes, Choice Of Law, And Jurisdiction</Typography>
         <Typography paragraph>
-          These Terms are governed by the laws of New York. Disputes will be resolved through confidential arbitration in New York, NY. Claims must be brought within 1 year. Arbitration will be conducted on an individual basis, and not as a class action. Luxe Life Updates reserves the right to modify these Terms, but modifications to arbitration requirements will not apply retroactively.
+          These Terms are governed by the laws of New York. Disputes will be resolved through confidential arbitration in New York, NY. Claims must be brought within 1 year. Arbitration will be conducted on an individual basis, and not as a class action. DealsOffMarket reserves the right to modify these Terms, but modifications to arbitration requirements will not apply retroactively.
         </Typography>
 
         <Typography variant="h6" fontWeight={600} gutterBottom>Arbitration</Typography>

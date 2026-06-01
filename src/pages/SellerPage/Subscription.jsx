@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { Box, Typography, Button, CircularProgress, LinearProgress } from '@mui/material';
+import React, { useEffect, useState } from 'react';
+import { Box, Typography, Button, CircularProgress, LinearProgress, Checkbox } from '@mui/material';
 import { Crown, Check, Zap, MessageSquare, Sparkles, CreditCard } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
@@ -19,7 +19,7 @@ const goldButtonShine =
 const formGradient =
   'linear-gradient(180deg, #2A2B2D 0%, #171819 60%, #0B0C0D 100%)';
 
-const TierCard = ({ tier, current, onSelect, isLoading }) => {
+const TierCard = ({ tier, current, onSelect, isLoading, agreed }) => {
   const isCurrent = tier.isCurrent;
   const isVip = tier.key === 'vip';
   const isFree = tier.priceMonthly === 0;
@@ -220,7 +220,7 @@ const TierCard = ({ tier, current, onSelect, isLoading }) => {
         <Button
           fullWidth
           onClick={() => onSelect(tier.key)}
-          disabled={isLoading}
+          disabled={isLoading || !agreed}
           sx={{
             py: 1.4,
             fontSize: '0.92rem',
@@ -237,7 +237,7 @@ const TierCard = ({ tier, current, onSelect, isLoading }) => {
               transform: 'translateY(-1px)',
               boxShadow: '0 12px 22px -6px rgba(143, 100, 30, 0.55)',
             },
-            '&.Mui-disabled': { opacity: 0.65, color: '#1B1408' },
+            '&.Mui-disabled': { opacity: 0.5, color: '#1B1408' },
           }}
         >
           {isLoading ? <CircularProgress size={18} /> : `Upgrade to ${tier.name}`}
@@ -250,6 +250,9 @@ const TierCard = ({ tier, current, onSelect, isLoading }) => {
 const Subscription = () => {
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
+  // Mandatory legal agreement before any paid upgrade / checkout (required by
+  // the credit-card processor). Upgrade buttons stay disabled until checked.
+  const [agreed, setAgreed] = useState(false);
 
   const { data, isLoading } = useQuery({
     queryKey: ['my-subscription'],
@@ -283,6 +286,14 @@ const Subscription = () => {
       setSearchParams(next, { replace: true });
     }
   }, [searchParams, setSearchParams, queryClient]);
+
+  const handleSelectTier = (key) => {
+    if (!agreed) {
+      toast.error('Please agree to the Terms of Use, Privacy Policy and Refund Policy to continue.');
+      return;
+    }
+    checkoutMutation.mutate(key);
+  };
 
   const checkoutMutation = useMutation({
     mutationFn: (tier) => ApiService.createCheckoutSession(tier),
@@ -527,12 +538,85 @@ const Subscription = () => {
                 key={t.key}
                 tier={t}
                 current={current}
-                onSelect={(key) => checkoutMutation.mutate(key)}
+                onSelect={handleSelectTier}
+                agreed={agreed}
                 isLoading={
                   checkoutMutation.isPending && checkoutMutation.variables === t.key
                 }
               />
             ))}
+          </Box>
+
+          {/* Mandatory legal agreement — required before any paid upgrade */}
+          <Box
+            sx={{
+              mt: 3.5,
+              p: 2,
+              borderRadius: '10px',
+              bgcolor: '#fff',
+              border: `1px solid ${agreed ? 'rgba(182, 138, 55, 0.45)' : 'rgba(182, 138, 55, 0.2)'}`,
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: 0.5,
+            }}
+          >
+            <Checkbox
+              id="legal-agree"
+              checked={agreed}
+              onChange={(e) => setAgreed(e.target.checked)}
+              sx={{
+                p: 0.5,
+                color: GOLD,
+                '&.Mui-checked': { color: GOLD_DEEP },
+              }}
+            />
+            <Typography
+              component="label"
+              htmlFor="legal-agree"
+              sx={{
+                fontSize: '0.88rem',
+                color: INK_BODY,
+                lineHeight: 1.6,
+                mt: 0.35,
+                cursor: 'pointer',
+                userSelect: 'none',
+              }}
+            >
+              I agree to the{' '}
+              <Box
+                component="a"
+                href="/terms-of-use"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                sx={{ color: GOLD_DEEP, fontWeight: 700, textDecoration: 'underline' }}
+              >
+                Terms of Use
+              </Box>
+              ,{' '}
+              <Box
+                component="a"
+                href="/privacy-policy"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                sx={{ color: GOLD_DEEP, fontWeight: 700, textDecoration: 'underline' }}
+              >
+                Privacy Policy
+              </Box>{' '}
+              and{' '}
+              <Box
+                component="a"
+                href="/refund-policy"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                sx={{ color: GOLD_DEEP, fontWeight: 700, textDecoration: 'underline' }}
+              >
+                Refund Policy
+              </Box>
+              .
+            </Typography>
           </Box>
 
           <Box

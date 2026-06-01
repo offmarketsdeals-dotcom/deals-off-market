@@ -14,7 +14,7 @@ const PrivacyPolicy = () => {
         </Typography>
         
         <Typography paragraph sx={{ mb: 3 }}>
-          This Privacy Policy provides information regarding the data Luxe Life Updates (the "Site", "we", us", "our"), may collect and how it may be used and processed. In submitting your information to us via the Site, you authorize that we may use your personal information in accordance with this Privacy Policy.
+          This Privacy Policy provides information regarding the data DealsOffMarket (the "Site", "we", us", "our"), may collect and how it may be used and processed. In submitting your information to us via the Site, you authorize that we may use your personal information in accordance with this Privacy Policy.
         </Typography>
 
         <Typography variant="h5" fontWeight={600} gutterBottom sx={{ mt: 4, mb: 2 }}>
