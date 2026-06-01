@@ -1,10 +1,12 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import {
-  Box, Typography, Paper, Avatar, IconButton,
+  Box, Typography, Avatar, IconButton, Menu, MenuItem,
   TextField, Button, useMediaQuery, CircularProgress,
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import SendIcon from '@mui/icons-material/Send';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ScheduleIcon from '@mui/icons-material/Schedule';
 import CheckIcon from '@mui/icons-material/Check';
@@ -28,6 +30,8 @@ const LIMIT = 30;
 // How many px from the top edge trigger a fetch
 const SCROLL_THRESHOLD = 80;
 const GOLD = '#C49A00';
+// Outgoing (seller) bubble — dark charcoal per the approved reference design.
+const CHARCOAL = '#23262E';
 
 const AVATAR_TONES = ['#6366F1', '#10B981', '#F59E0B', '#EC4899', '#06B6D4', '#8B5CF6', '#EF4444', '#14B8A6'];
 const toneFor = (str) => {
@@ -38,11 +42,23 @@ const toneFor = (str) => {
 const initials = (name) =>
   (name || 'A').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || 'A';
 
+// Human day label for the centered date separators (Today / Yesterday / Mon DD).
+const dayKey = (ts) => new Date(ts).toDateString();
+const dayLabel = (ts) => {
+  const d = new Date(ts);
+  const today = new Date();
+  const yest = new Date(); yest.setDate(today.getDate() - 1);
+  if (d.toDateString() === today.toDateString()) return 'Today';
+  if (d.toDateString() === yest.toDateString()) return 'Yesterday';
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: d.getFullYear() === today.getFullYear() ? undefined : 'numeric' });
+};
+
 const ChatWindow = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const chatId = searchParams.get('chatId');
   const queryClient = useQueryClient();
   const [message, setMessage] = useState('');
+  const [menuAnchor, setMenuAnchor] = useState(null);
 
   // Scroll container ref – used for position math
   const scrollContainerRef = useRef(null);
@@ -313,39 +329,29 @@ const ChatWindow = () => {
       hour: '2-digit', minute: '2-digit', hour12: true,
     });
 
-    const timeSx = {
-      fontSize: isMobile ? 9 : 11,
-      color: 'text.secondary',
-      minWidth: isMobile ? 48 : 60,
-      maxWidth: isMobile ? 70 : 90,
-      textAlign: 'right',
-      ml: 1,
-      mt: 0.5,
-      display: 'inline-block',
-      fontWeight: 400,
-      opacity: 0.8,
-    };
-
     if (msg.user === authState.user._id) {
+      // Outgoing (seller) — dark charcoal bubble; time + tick INSIDE the bubble
+      // at the bottom-right (reference design), gold double-tick when read.
       return (
-        <Box key={msg._id} sx={{ display: 'flex', justifyContent: 'flex-end', mb: 1.5 }}>
+        <Box key={msg._id} sx={{ display: 'flex', justifyContent: 'flex-end', mb: 1.25 }}>
           <Box sx={{
-            px: 1.75, py: 1.25, maxWidth: '72%', minWidth: isMobile ? 70 : 100,
-            background: 'linear-gradient(135deg, #C49A00 0%, #A68200 100%)', color: '#fff',
-            borderRadius: '16px 16px 4px 16px',
-            boxShadow: '0 4px 12px -4px rgba(196,154,0,0.45)',
+            maxWidth: '74%', minWidth: isMobile ? 70 : 96,
+            px: 1.6, py: 1.05,
+            bgcolor: CHARCOAL, color: '#fff',
+            borderRadius: '12px 12px 4px 12px',
+            boxShadow: '0 6px 16px -10px rgba(15,23,42,0.55)',
           }}>
-            <div style={{ whiteSpace: 'pre-line', fontSize: isMobile ? 13 : 14, lineHeight: 1.45, wordBreak: 'break-word' }}>
+            <div style={{ whiteSpace: 'pre-line', fontSize: isMobile ? 13 : 14, lineHeight: 1.5, wordBreak: 'break-word' }}>
               {msg.content}
             </div>
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', mt: 0.4, gap: 0.4 }}>
-              <Typography sx={{ fontSize: isMobile ? 9 : 10, color: 'rgba(255,255,255,0.85)' }}>{timeString}</Typography>
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 0.4, mt: 0.35 }}>
+              <Typography sx={{ fontSize: isMobile ? 9.5 : 10, color: 'rgba(255,255,255,0.55)' }}>{timeString}</Typography>
               {msg.isDelivered === false ? (
-                <ScheduleIcon sx={{ fontSize: 13, color: 'rgba(255,255,255,0.8)' }} />
+                <ScheduleIcon sx={{ fontSize: 12.5, color: 'rgba(255,255,255,0.5)' }} />
               ) : msg.isRead ? (
-                <DoneAllIcon sx={{ fontSize: 13, color: '#fff' }} />
+                <DoneAllIcon sx={{ fontSize: 13, color: '#E6C15A' }} />
               ) : (
-                <CheckIcon sx={{ fontSize: 13, color: 'rgba(255,255,255,0.8)' }} />
+                <CheckIcon sx={{ fontSize: 13, color: 'rgba(255,255,255,0.55)' }} />
               )}
             </Box>
           </Box>
@@ -353,28 +359,40 @@ const ChatWindow = () => {
       );
     }
 
+    // Incoming (buyer) — light bubble with avatar; time muted below-left.
     return (
-      <Box key={msg._id} sx={{ display: 'flex', alignItems: 'flex-end', gap: 1, mb: 1.5 }}>
+      <Box key={msg._id} sx={{ display: 'flex', alignItems: 'flex-end', gap: 1, mb: 1.25 }}>
         <Avatar
           src={chatHead?.data?.imgUrl}
-          sx={{ width: isMobile ? 26 : 30, height: isMobile ? 26 : 30, bgcolor: avatarTone, fontSize: 12, fontWeight: 700 }}
+          sx={{ width: isMobile ? 26 : 30, height: isMobile ? 26 : 30, bgcolor: avatarTone, fontSize: 12, fontWeight: 700, flexShrink: 0 }}
         >
           {initials(chatHead?.data?.name)}
         </Avatar>
-        <Box sx={{
-          px: 1.75, py: 1.25, maxWidth: '72%', minWidth: isMobile ? 70 : 100,
-          bgcolor: '#fff', color: '#1D2939', border: '1px solid #ECEEF2',
-          borderRadius: '16px 16px 16px 4px',
-          boxShadow: '0 1px 2px rgba(16,24,40,0.05)',
-        }}>
-          <div style={{ whiteSpace: 'pre-line', fontSize: isMobile ? 13 : 14, lineHeight: 1.45, wordBreak: 'break-word' }}>
-            {msg.content}
-          </div>
-          <Typography sx={{ fontSize: isMobile ? 9 : 10, color: '#98A2B3', mt: 0.4 }}>{timeString}</Typography>
+        <Box sx={{ maxWidth: '74%', minWidth: isMobile ? 70 : 96 }}>
+          <Box sx={{
+            px: 1.6, py: 1.05,
+            bgcolor: '#fff', color: '#1D2939', border: '1px solid #ECEEF2',
+            borderRadius: '12px 12px 12px 4px',
+            boxShadow: '0 1px 2px rgba(16,24,40,0.04)',
+          }}>
+            <div style={{ whiteSpace: 'pre-line', fontSize: isMobile ? 13 : 14, lineHeight: 1.5, wordBreak: 'break-word' }}>
+              {msg.content}
+            </div>
+          </Box>
+          <Typography sx={{ fontSize: isMobile ? 9.5 : 10.5, color: '#98A2B3', mt: 0.35, pl: 0.5 }}>{timeString}</Typography>
         </Box>
       </Box>
     );
   };
+
+  // Centered date separator chip (Today / Yesterday / date).
+  const renderDateChip = (ts, key) => (
+    <Box key={key} sx={{ display: 'flex', justifyContent: 'center', my: 1.5 }}>
+      <Typography sx={{ px: 1.5, py: 0.4, bgcolor: '#EEF0F3', borderRadius: 999, color: '#667085', fontSize: 11, fontWeight: 700 }}>
+        {dayLabel(ts)}
+      </Typography>
+    </Box>
+  );
 
   // ─── Dashboard stats (for empty state) ──────────────────────────────────
 
@@ -599,59 +617,88 @@ const ChatWindow = () => {
             <ArrowBackIcon fontSize="small" />
           </IconButton>
         )}
-        <Avatar src={chatHead?.data?.imgUrl} sx={{ width: isMobile ? 36 : 42, height: isMobile ? 36 : 42, bgcolor: avatarTone, fontWeight: 700 }}>
+        <Avatar src={chatHead?.data?.imgUrl} sx={{ width: isMobile ? 38 : 44, height: isMobile ? 38 : 44, bgcolor: avatarTone, fontWeight: 700 }}>
           {initials(chatHead?.data?.name)}
         </Avatar>
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography sx={{ fontWeight: 700, fontSize: isMobile ? 14 : 15.5, color: '#101828' }}>
+          <Typography sx={{ fontWeight: 800, fontSize: isMobile ? 14.5 : 16, color: '#101828', letterSpacing: '-0.01em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {chatHead?.data?.name}
           </Typography>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6 }}>
             <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: '#10B981' }} />
-            <Typography sx={{ fontSize: 11, color: '#98A2B3' }}>Active buyer · on-platform chat</Typography>
+            <Typography sx={{ fontSize: 11.5, color: '#667085', fontWeight: 500 }}>Active buyer · on-platform chat</Typography>
           </Box>
         </Box>
+        <IconButton onClick={(e) => setMenuAnchor(e.currentTarget)} sx={{ color: '#98A2B3' }}>
+          <MoreVertIcon fontSize="small" />
+        </IconButton>
+        <Menu
+          anchorEl={menuAnchor}
+          open={Boolean(menuAnchor)}
+          onClose={() => setMenuAnchor(null)}
+          anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+          transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+          slotProps={{ paper: { sx: { borderRadius: 2, minWidth: 180, boxShadow: '0 8px 24px -8px rgba(16,24,40,0.18)', border: '1px solid #ECEEF2' } } }}
+        >
+          <MenuItem
+            disabled={!chatHead?.data?.property?._id}
+            onClick={() => { setMenuAnchor(null); const pid = chatHead?.data?.property?._id; if (pid) navigate(`/property/${pid}`); }}
+            sx={{ fontSize: 13, fontWeight: 600, gap: 1.25, py: 1 }}
+          >
+            <OpenInNewIcon sx={{ fontSize: 17, color: GOLD }} /> View Property
+          </MenuItem>
+        </Menu>
       </Box>
 
-      {/* Pinned property card */}
+      {/* Pinned property card — clean white card with View Property action */}
       {property && typeof property === 'object' && (
-        <Paper
-          onClick={() => property._id && navigate(`/property/${property._id}`)}
-          sx={{
-            mx: isMobile ? 1.5 : 3,
-            mt: 2, mb: 2, p: 2,
-            bgcolor: '#fffbe6',
-            borderRadius: 2,
-            border: '1px solid #f0e6c3',
-            display: 'flex',
-            gap: 2,
-            ...(property._id && { cursor: 'pointer', '&:hover': { bgcolor: '#fef7d3', borderColor: '#c39a01' } }),
-          }}
-        >
-          {property.images?.length > 0 && (
+        <Box sx={{
+          mx: isMobile ? 1.5 : 3, mt: 2, mb: 0.5, p: 1.5,
+          bgcolor: '#fff', borderRadius: 2.5, border: '1px solid #ECEEF2',
+          boxShadow: '0 1px 2px rgba(16,24,40,0.04), 0 14px 30px -24px rgba(16,24,40,0.25)',
+          display: 'flex', alignItems: 'center', gap: 1.75,
+        }}>
+          {property.images?.length > 0 ? (
             <Box
               component="img"
               src={property.images[property.mainPhotoIndex || 0]}
               alt={property.title || 'Property'}
-              sx={{ width: isMobile ? 80 : 120, height: isMobile ? 80 : 120, objectFit: 'cover', borderRadius: 1, flexShrink: 0 }}
+              sx={{ width: isMobile ? 64 : 104, height: isMobile ? 64 : 76, objectFit: 'cover', borderRadius: 2, flexShrink: 0 }}
             />
+          ) : (
+            <Box sx={{ width: isMobile ? 64 : 104, height: isMobile ? 64 : 76, borderRadius: 2, bgcolor: '#F2F4F7', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <HomeWorkIcon sx={{ color: '#CBD2DC', fontSize: 28 }} />
+            </Box>
           )}
           <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-            <Typography sx={{ fontWeight: 600, fontSize: isMobile ? 13 : 15, mb: 0.5, color: '#c39a01' }}>
+            <Typography sx={{ fontWeight: 800, fontSize: isMobile ? 13 : 14.5, color: GOLD, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {property.title || 'Property Conversation'}
             </Typography>
             {property.location?.address && (
-              <Typography sx={{ fontSize: isMobile ? 11 : 13, color: 'text.secondary', mb: 1 }}>
+              <Typography sx={{ fontSize: isMobile ? 11 : 12.5, color: '#667085', mt: 0.25, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {property.location.address.streetAddress}, {property.location.address.city}
               </Typography>
             )}
             {property.price && (
-              <Typography sx={{ fontWeight: 600, fontSize: isMobile ? 14 : 16, color: '#c39a01' }}>
+              <Typography sx={{ fontWeight: 800, fontSize: isMobile ? 14 : 16, color: '#0F172A', mt: 0.25 }}>
                 ${property.price.toLocaleString()}
               </Typography>
             )}
           </Box>
-        </Paper>
+          {property._id && (
+            <Button
+              onClick={() => navigate(`/property/${property._id}`)}
+              endIcon={!isMobile ? <OpenInNewIcon sx={{ fontSize: 15 }} /> : undefined}
+              sx={{
+                flexShrink: 0, textTransform: 'none', fontWeight: 700, fontSize: 12.5,
+                color: GOLD, border: `1px solid ${GOLD}`, borderRadius: 2, px: isMobile ? 1.25 : 1.75, py: 0.7,
+                '&:hover': { bgcolor: '#FFFBEC', borderColor: '#A68200' },
+              }}
+            >
+              {isMobile ? 'View' : 'View Property'}
+            </Button>
+          )}
+        </Box>
       )}
 
       {/* ── Message list ───────────────────────────────────────────────────── */}
@@ -660,9 +707,11 @@ const ChatWindow = () => {
         onScroll={handleScroll}
         sx={{
           flexGrow: 1,
-          p: isMobile ? 1.5 : 3,
+          px: isMobile ? 1.5 : 3,
+          pt: 1.5,
+          pb: isMobile ? 1.5 : 2.5,
           overflowY: 'auto',
-          bgcolor: '#F9FAFB',
+          bgcolor: '#F7F8FA',
           // Needed so the scroll container has a defined height and scrolls
           // independently from the outer flex container.
           minHeight: 0,
@@ -704,8 +753,22 @@ const ChatWindow = () => {
           </Box>
         )}
 
-        {/* Messages – stored newest-first, so we reverse before rendering */}
-        {!messagesLoading && [...messages].reverse().map(msg => renderMessage(msg))}
+        {/* Messages – stored newest-first; reverse to oldest→newest and
+            interleave centered date separators when the day changes. */}
+        {!messagesLoading && (() => {
+          const ordered = [...messages].reverse();
+          let lastDay = null;
+          const out = [];
+          ordered.forEach((msg) => {
+            const k = dayKey(msg.createdAt);
+            if (k !== lastDay) {
+              lastDay = k;
+              out.push(renderDateChip(msg.createdAt, `day-${k}-${msg._id}`));
+            }
+            out.push(renderMessage(msg));
+          });
+          return out;
+        })()}
 
         {/* Invisible anchor at the bottom */}
         <div ref={messagesEndRef} />
@@ -727,13 +790,19 @@ const ChatWindow = () => {
               sendMessageClick();
             }
           }}
-          sx={{ '& .MuiOutlinedInput-root': { borderRadius: 3, bgcolor: '#F7F8FA', '& fieldset': { borderColor: 'transparent' }, '&.Mui-focused fieldset': { borderColor: GOLD } } }}
+          sx={{ '& .MuiOutlinedInput-root': { borderRadius: 999, bgcolor: '#F4F5F7', px: 0.5, '& fieldset': { borderColor: 'transparent' }, '&:hover fieldset': { borderColor: '#E4E7EC' }, '&.Mui-focused fieldset': { borderColor: GOLD } } }}
         />
         <IconButton
           onClick={sendMessageClick}
-          sx={{ bgcolor: GOLD, color: '#fff', width: 44, height: 44, flexShrink: 0, boxShadow: '0 4px 12px -4px rgba(196,154,0,0.5)', '&:hover': { bgcolor: '#A68200' } }}
+          disabled={message.trim() === ''}
+          sx={{
+            bgcolor: GOLD, color: '#fff', width: 44, height: 44, flexShrink: 0,
+            boxShadow: '0 6px 14px -6px rgba(196,154,0,0.6)',
+            '&:hover': { bgcolor: '#A68200' },
+            '&.Mui-disabled': { bgcolor: '#E4E7EC', color: '#fff', boxShadow: 'none' },
+          }}
         >
-          <SendIcon sx={{ fontSize: 20 }} />
+          <SendIcon sx={{ fontSize: 19 }} />
         </IconButton>
       </Box>
     </Box>

@@ -14,6 +14,7 @@ import GroupsIcon from '@mui/icons-material/Groups';
 import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
+import SearchIcon from '@mui/icons-material/Search';
 import LogoutIcon from '@mui/icons-material/Logout';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
@@ -69,6 +70,10 @@ const SellerSidebar = ({ mobileOpen, onDrawerToggle }) => {
   );
   const stats = statsData?.data || {};
   const activeDeals = stats.totalProperties || 0;
+  // A user becomes a SELLER the moment they post their first property. Until
+  // then the seller-only tools stay locked (they "open" after posting), and
+  // the dashboard shows the buyer view. No explicit role field exists.
+  const isSeller = activeDeals > 0;
   const recentActivity = stats.dailyViews?.totalViews || 0;
   const notifUnread = (notifData?.data || []).some(n => !n.isRead);
 
@@ -77,18 +82,20 @@ const SellerSidebar = ({ mobileOpen, onDrawerToggle }) => {
     navigate('/login');
   };
 
+  // `sellerOnly` items stay locked until the user posts their first property.
   const menuItems = [
     { key: 'dashboard',    text: 'Dashboard',              icon: <DashboardIcon />,        path: '/user' },
+    { key: 'browse',       text: 'Browse Deals',           icon: <SearchIcon />,           path: '/search' },
     { key: 'inbox',        text: 'Inbox',                  icon: <InboxIcon />,            path: '/user/inbox' },
-    { key: 'properties',   text: 'My Properties',          icon: <HomeIcon />,             path: '/user/properties' },
-    { key: 'activity',     text: 'Buyer Activity',         icon: <TrendingUpIcon />,       path: '/user/buyer-activity' },
-    { key: 'watchlist',    text: 'My Watchlist',           icon: <FavoriteBorderIcon />,   path: '/user/watchlist' },
-    { key: 'profile',      text: 'My Profile',             icon: <PersonIcon />,           path: '/user/profile' },
-    { key: 'notifications',text: 'Notifications',          icon: <NotificationsIcon />,    path: '/user/notifications' },
-    { key: 'post',         text: 'Post a Property for Sale', icon: <AddHomeWorkIcon />,    path: '/user/post-property' },
     { key: 'buybox',       text: 'My Buy Box',             icon: <ShoppingCartIcon />,     path: '/user/buy-box' },
-    { key: 'buyers',       text: 'My Buyers',              icon: <GroupsIcon />,           path: '/user/my-buyers' },
-    { key: 'subscription', text: 'Subscription',           icon: <WorkspacePremiumIcon />, path: '/user/subscription' },
+    { key: 'watchlist',    text: 'My Watchlist',           icon: <FavoriteBorderIcon />,   path: '/user/watchlist' },
+    { key: 'post',         text: 'Post a Property for Sale', icon: <AddHomeWorkIcon />,    path: '/user/post-property' },
+    { key: 'properties',   text: 'My Properties',          icon: <HomeIcon />,             path: '/user/properties',     sellerOnly: true },
+    { key: 'activity',     text: 'Buyer Activity',         icon: <TrendingUpIcon />,       path: '/user/buyer-activity', sellerOnly: true },
+    { key: 'buyers',       text: 'My Buyers',              icon: <GroupsIcon />,           path: '/user/my-buyers',      sellerOnly: true },
+    { key: 'subscription', text: 'Subscription',           icon: <WorkspacePremiumIcon />, path: '/user/subscription',   sellerOnly: true },
+    { key: 'notifications',text: 'Notifications',          icon: <NotificationsIcon />,    path: '/user/notifications' },
+    { key: 'profile',      text: 'My Profile',             icon: <PersonIcon />,           path: '/user/profile' },
   ];
 
   const renderIndicator = (item) => {
@@ -184,22 +191,26 @@ const SellerSidebar = ({ mobileOpen, onDrawerToggle }) => {
 
       <Box sx={{ flex: 1, overflowY: 'auto', pb: 8 }}>
         <List>
-          {menuItems.map((item) => (
-            <ListItem key={item.key} disablePadding>
-              <ListItemButton
-                component={Link}
-                to={item.path}
-                onClick={onDrawerToggle}
-                sx={{ '&:hover': { bgcolor: 'primary.light' } }}
-              >
-                <ListItemIcon sx={{ color: 'white', minWidth: 30 }}>
-                  {React.cloneElement(item.icon, { sx: { fontSize: '1.1rem' } })}
-                </ListItemIcon>
-                <ListItemText primary={item.text} primaryTypographyProps={{ fontSize: 13 }} />
-                {renderIndicator(item)}
-              </ListItemButton>
-            </ListItem>
-          ))}
+          {/* Seller-only tools are completely hidden for buyers — they appear
+              only after the user posts their first property (per client). */}
+          {menuItems
+            .filter((item) => !(item.sellerOnly && !isSeller))
+            .map((item) => (
+              <ListItem key={item.key} disablePadding>
+                <ListItemButton
+                  component={Link}
+                  to={item.path}
+                  onClick={onDrawerToggle}
+                  sx={{ '&:hover': { bgcolor: 'primary.light' } }}
+                >
+                  <ListItemIcon sx={{ color: 'white', minWidth: 30 }}>
+                    {React.cloneElement(item.icon, { sx: { fontSize: '1.1rem' } })}
+                  </ListItemIcon>
+                  <ListItemText primary={item.text} primaryTypographyProps={{ fontSize: 13 }} />
+                  {renderIndicator(item)}
+                </ListItemButton>
+              </ListItem>
+            ))}
         </List>
       </Box>
 

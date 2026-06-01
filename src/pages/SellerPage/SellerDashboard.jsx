@@ -9,6 +9,7 @@ import ApiService from '../../api/api_service';
 import Loader from '../../components/HomePage-Component/Loader';
 import Home2Svg from '../../assets/SVG/home2.svg';
 import { useApp } from '../../context/AppContext';
+import BuyerDashboard from './BuyerDashboard';
 
 const SellerDashboard = () => {
   document.title = "Seller Dashboard";
@@ -18,6 +19,15 @@ const SellerDashboard = () => {
     queryFn: () => ApiService.getPropertyStats(),
   });
   const stats = data?.data || {};
+
+  // No explicit role field exists — a user is a SELLER once they post their
+  // first property. Until then they get the buyer-focused dashboard, and the
+  // seller tools stay locked in the sidebar. (Seller features "open" on first
+  // post, per client spec.) We wait for stats to load before deciding so the
+  // seller dashboard never flashes for a returning seller.
+  if (!isLoading && !isError && (stats.totalProperties || 0) === 0) {
+    return <BuyerDashboard />;
+  }
   // Helper for percentage (dummy for now)
   const percent = (val) => {
     const formattedVal = Math.abs(val).toFixed(2);
