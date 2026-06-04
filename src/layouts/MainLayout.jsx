@@ -2,7 +2,10 @@ import { Box } from '@mui/material';
 import { Outlet } from 'react-router-dom';
 import Footer from '../components/HomePage-Component/Footer';
 import ScrollToTop from '../components/ScrollToTop';
-import VipPopup from '../components/VipPopup';
+// VIP popup temporarily DISABLED at client's request (2026-06-04) until SMS /
+// GHL Toll-Free Verification is approved. Re-enable by uncommenting the import
+// and the <VipPopup /> usage below.
+// import VipPopup from '../components/VipPopup';
 
 const MainLayout = () => {
   return (
@@ -21,7 +24,7 @@ const MainLayout = () => {
         <Outlet />
       </Box>
       <Footer />
-      <VipPopup />
+      {/* <VipPopup /> — disabled until GHL/SMS approval (see import note above) */}
     </Box>
   );
 };

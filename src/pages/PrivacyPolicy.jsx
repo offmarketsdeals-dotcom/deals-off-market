@@ -75,7 +75,7 @@ SMS / Text Messaging
 If you provide your mobile phone number and expressly opt in, Deals Off Market may send you SMS text messages — transactional messages (such as account alerts, reminders, and notifications) and/or marketing and promotional messages (such as new off-market deals that match your Buy Box), according to the consent you provide. SMS consent is optional and is never a condition of any purchase. You may opt out at any time by replying STOP, or reply HELP for assistance. Message frequency may vary, and message and data rates may apply.
         </Typography>
         <Typography paragraph sx={{ mb: 3 }}>
-We do not sell, rent, or share your mobile phone number or your SMS opt-in consent with any third parties or affiliates for their own marketing purposes. We share your mobile number only with the SMS service providers that help us deliver these messages (for example, our messaging platform and telecommunications carriers), and only for the purpose of sending the messages you requested. This applies notwithstanding any other sharing described elsewhere in this Privacy Policy.
+SMS consent and phone numbers will not be shared with third parties under any circumstances. We do not sell, rent, or share your mobile phone number or your SMS opt-in consent with any third parties or affiliates for their own marketing purposes. This applies notwithstanding any other sharing described elsewhere in this Privacy Policy.
         </Typography>
 
         <Typography variant="h5" fontWeight={600} gutterBottom sx={{ mt: 4, mb: 2 }}>

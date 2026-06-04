@@ -466,19 +466,24 @@ const ChatWindow = () => {
                 ? `You have ${recentChats.length} active conversation${recentChats.length === 1 ? '' : 's'}${unreadTotal > 0 ? ` and ${unreadTotal} buyer${unreadTotal === 1 ? '' : 's'} waiting for a response.` : '.'}`
                 : 'Select a conversation on the left to reply to your buyers.'}
             </Typography>
-            <Button
-              onClick={() => document.getElementById('dash-recent')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-              endIcon={<ArrowForwardIcon />}
-              sx={{
-                mt: 2, textTransform: 'none', fontWeight: 800, fontSize: 13.5,
-                color: '#1B1408', borderRadius: 999, px: 2.5, py: 1,
-                background: 'linear-gradient(135deg, #EFD58A 0%, #B68A37 100%)',
-                boxShadow: '0 10px 24px -10px rgba(182,138,55,0.6)',
-                '&:hover': { background: 'linear-gradient(135deg, #F2DC92 0%, #A87E2E 100%)' },
-              }}
-            >
-              View Conversations
-            </Button>
+            {recentChats.length > 0 && (
+              <Button
+                // Opens the most recent conversation so the click has a clear
+                // effect (the desktop list is already visible on the left, so
+                // the old scroll-to-section did nothing visible).
+                onClick={() => setSearchParams({ chatId: recentChats[0]._id })}
+                endIcon={<ArrowForwardIcon />}
+                sx={{
+                  mt: 2, textTransform: 'none', fontWeight: 800, fontSize: 13.5,
+                  color: '#1B1408', borderRadius: 999, px: 2.5, py: 1,
+                  background: 'linear-gradient(135deg, #EFD58A 0%, #B68A37 100%)',
+                  boxShadow: '0 10px 24px -10px rgba(182,138,55,0.6)',
+                  '&:hover': { background: 'linear-gradient(135deg, #F2DC92 0%, #A87E2E 100%)' },
+                }}
+              >
+                View Conversations
+              </Button>
+            )}
           </Box>
         </Box>
 
@@ -520,7 +525,7 @@ const ChatWindow = () => {
                 <Typography sx={{ fontWeight: 700, fontSize: 14.5, color: '#111827' }}>Recent Activity</Typography>
               </Box>
               {recentChats.length > 0 && (
-                <Typography onClick={() => setSearchParams({})} sx={{ fontSize: 12, fontWeight: 700, color: GOLD, cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }}>View all</Typography>
+                <Typography onClick={() => setSearchParams({ chatId: recentChats[0]._id })} sx={{ fontSize: 12, fontWeight: 700, color: GOLD, cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }}>View all</Typography>
               )}
             </Box>
             {recentChats.length === 0 ? (

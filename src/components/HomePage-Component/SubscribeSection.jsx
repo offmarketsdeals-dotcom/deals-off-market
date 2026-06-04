@@ -83,7 +83,6 @@ const FieldLabel = ({ children, required }) => (
 // disclosure to EXACTLY match this. Do NOT change without re-checking the
 // GHL registration — a mismatch fails carrier review.
 const SMS_BRAND = 'Deals Off Market';
-const SMS_NUMBER = '877-836-7008';
 
 // A single SMS-consent checkbox row. GHL requires TWO independent, optional
 // checkboxes — one for transactional, one for marketing — each disclosing
@@ -115,9 +114,8 @@ const SmsConsentRow = ({ checked, onToggle, label }) => (
           fontStyle: 'italic',
         }}
       >
-        Message frequency may vary. Message &amp; data rates may apply. Text{' '}
-        <strong>HELP</strong> to {SMS_NUMBER} for help. Text <strong>STOP</strong>{' '}
-        to {SMS_NUMBER} to cancel.
+        Message frequency may vary. Message &amp; Data rates may apply. Reply{' '}
+        <strong>HELP</strong> for help or <strong>STOP</strong> to opt-out.
       </Typography>
     </Box>
   </Box>
@@ -141,7 +139,6 @@ const SubscribeSection = () => {
   // stays off for anyone who didn't explicitly opt in.
   const [smsTransactional, setSmsTransactional] = useState(false);
   const [smsMarketing, setSmsMarketing] = useState(false);
-  const [termsAccepted, setTermsAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState(null);
   const [openSnackbar, setOpenSnackbar] = useState(false);
@@ -189,11 +186,6 @@ const SubscribeSection = () => {
     }
     if ((form.phone || '').replace(/\D/g, '').length < 10) {
       setMessage({ type: 'error', text: 'Please enter a valid phone number.' });
-      setOpenSnackbar(true);
-      return;
-    }
-    if (!termsAccepted) {
-      setMessage({ type: 'error', text: 'Please agree to the Terms of Service and Privacy Policy.' });
       setOpenSnackbar(true);
       return;
     }
@@ -425,13 +417,13 @@ const SubscribeSection = () => {
                 <SmsConsentRow
                   checked={smsTransactional}
                   onToggle={setSmsTransactional}
-                  label={`I consent to receive transactional texts (account alerts, reminders, and notifications) from ${SMS_BRAND} at the phone number provided.`}
+                  label={`I consent to receive transactional messages, saved Buy Box confirmations, and property match alerts from ${SMS_BRAND} at the phone number provided.`}
                 />
 
                 <SmsConsentRow
                   checked={smsMarketing}
                   onToggle={setSmsMarketing}
-                  label={`I consent to receive marketing & promotional texts (new off-market deals matching my Buy Box) from ${SMS_BRAND} at the phone number provided.`}
+                  label={`I consent to receive marketing and promotional messages from ${SMS_BRAND} at the phone number provided.`}
                 />
 
                 <Typography
@@ -443,58 +435,8 @@ const SubscribeSection = () => {
                   }}
                 >
                   Both SMS options are optional — your account is created and works
-                  with email alerts whether or not you opt in. SMS consent is not a
-                  condition of purchase and is never shared with third parties.
+                  with email alerts whether or not you opt in.
                 </Typography>
-
-                <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 1,
-                  }}
-                >
-                  <Checkbox
-                    checked={termsAccepted}
-                    onChange={(e) => setTermsAccepted(e.target.checked)}
-                    sx={{
-                      p: 0,
-                      color: 'rgba(239, 213, 138, 0.55)',
-                      '&.Mui-checked': { color: GOLD_BRIGHT },
-                      '& .MuiSvgIcon-root': { fontSize: 20 },
-                    }}
-                  />
-                  <Typography
-                    sx={{
-                      fontSize: '0.82rem',
-                      color: '#F0E9D6',
-                      lineHeight: 1.45,
-                      cursor: 'pointer',
-                    }}
-                    onClick={() => setTermsAccepted((v) => !v)}
-                  >
-                    I agree to the{' '}
-                    <Box
-                      component={RouterLink}
-                      to="/terms-of-use"
-                      target="_blank"
-                      onClick={(e) => e.stopPropagation()}
-                      sx={{ color: GOLD_BRIGHT, textDecoration: 'underline', '&:hover': { color: GOLD_HIGHLIGHT } }}
-                    >
-                      Terms of Service
-                    </Box>{' '}
-                    and{' '}
-                    <Box
-                      component={RouterLink}
-                      to="/privacy-policy"
-                      target="_blank"
-                      onClick={(e) => e.stopPropagation()}
-                      sx={{ color: GOLD_BRIGHT, textDecoration: 'underline', '&:hover': { color: GOLD_HIGHLIGHT } }}
-                    >
-                      Privacy Policy
-                    </Box>
-                  </Typography>
-                </Box>
               </Box>
 
               <Button
@@ -539,6 +481,36 @@ const SubscribeSection = () => {
               >
                 {loading ? 'Submitting...' : 'Get VIP Access'}
               </Button>
+
+              {/* Footer legal links directly below the submit button — required
+                  by the carrier SMS-compliance review. Both must be clearly
+                  visible and clickable. */}
+              <Typography
+                sx={{
+                  mt: 2,
+                  textAlign: 'center',
+                  fontSize: '0.8rem',
+                  color: 'rgba(240, 233, 214, 0.7)',
+                }}
+              >
+                <Box
+                  component={RouterLink}
+                  to="/privacy-policy"
+                  target="_blank"
+                  sx={{ color: GOLD_BRIGHT, textDecoration: 'underline', '&:hover': { color: GOLD_HIGHLIGHT } }}
+                >
+                  Privacy Policy
+                </Box>
+                <Box component="span" sx={{ mx: 1, color: 'rgba(240, 233, 214, 0.4)' }}>|</Box>
+                <Box
+                  component={RouterLink}
+                  to="/terms-of-use"
+                  target="_blank"
+                  sx={{ color: GOLD_BRIGHT, textDecoration: 'underline', '&:hover': { color: GOLD_HIGHLIGHT } }}
+                >
+                  Terms of Service
+                </Box>
+              </Typography>
             </Box>
           )}
         </Box>
