@@ -68,6 +68,11 @@ const TermsOfUse = () => {
           We do not warrant or assume responsibility for the actions, offers, or content of third parties who may advertise or link to our site. Review their privacy policies separately.
         </Typography>
 
+        <Typography variant="h6" fontWeight={600} gutterBottom>SMS / Text Messaging</Typography>
+        <Typography paragraph>
+          By providing your mobile phone number and checking the applicable consent box, you agree that Deals Off Market may send you SMS text messages — transactional messages (such as account alerts, reminders, and notifications) and/or marketing and promotional messages (such as new off-market deals that match your Buy Box), based on the consent you provide. SMS consent is optional and is not a condition of any purchase or of using the Site. Message frequency may vary, and message and data rates may apply. You may opt out at any time by replying STOP, or reply HELP for assistance. We do not sell, rent, or share your mobile number or SMS opt-in consent with third parties or affiliates for their own marketing purposes; we share it only with the SMS service providers that deliver these messages on our behalf.
+        </Typography>
+
         <Typography variant="h6" fontWeight={600} gutterBottom>Indemnity</Typography>
         <Typography paragraph>
           You agree to indemnify and hold us, our affiliates, officers, and employees harmless for any claims arising out of your access or use of the Site, your violation of these Terms, or infringement by you of any intellectual property rights.
