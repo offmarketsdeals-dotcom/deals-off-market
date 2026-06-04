@@ -33,12 +33,9 @@ const GOLD = '#C49A00';
 // Outgoing (seller) bubble — dark charcoal per the approved reference design.
 const CHARCOAL = '#23262E';
 
-const AVATAR_TONES = ['#6366F1', '#10B981', '#F59E0B', '#EC4899', '#06B6D4', '#8B5CF6', '#EF4444', '#14B8A6'];
-const toneFor = (str) => {
-  let h = 0;
-  for (let i = 0; i < (str || '').length; i++) h = (h * 31 + str.charCodeAt(i)) % AVATAR_TONES.length;
-  return AVATAR_TONES[h];
-};
+// Uniform dark avatars with gold initials — brand-consistent, no rainbow tones.
+const AVATAR_BG = '#23262E';
+const AVATAR_GOLD = '#EFD58A';
 const initials = (name) =>
   (name || 'A').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || 'A';
 
@@ -322,7 +319,7 @@ const ChatWindow = () => {
 
   // ─── Render helpers ────────────────────────────────────────────────────────
 
-  const avatarTone = toneFor(chatHead?.data?.name);
+  const avatarTone = AVATAR_BG;
 
   const renderMessage = (msg) => {
     const timeString = new Date(msg.createdAt).toLocaleTimeString([], {
@@ -364,7 +361,7 @@ const ChatWindow = () => {
       <Box key={msg._id} sx={{ display: 'flex', alignItems: 'flex-end', gap: 1, mb: 1.25 }}>
         <Avatar
           src={chatHead?.data?.imgUrl}
-          sx={{ width: isMobile ? 26 : 30, height: isMobile ? 26 : 30, bgcolor: avatarTone, fontSize: 12, fontWeight: 700, flexShrink: 0 }}
+          sx={{ width: isMobile ? 26 : 30, height: isMobile ? 26 : 30, bgcolor: avatarTone, color: AVATAR_GOLD, fontSize: 12, fontWeight: 700, flexShrink: 0 }}
         >
           {initials(chatHead?.data?.name)}
         </Avatar>
@@ -428,55 +425,66 @@ const ChatWindow = () => {
   if (!chatId || isError) {
     const firstName = (authState.user?.name || '').split(' ')[0] || 'there';
     const unreadTotal = recentChats.reduce((s, c) => s + (c.unreadCount || 0), 0);
+    const todayViews = dStats.dailyViews?.totalViews ?? 0;
+    // Subtitles only ever show REAL figures — no fabricated trend percentages.
     const statCards = [
-      { label: "Today's Views", value: dStats.dailyViews?.totalViews ?? 0, icon: <VisibilityIcon />, color: '#2563EB', bg: '#E7EEFE' },
-      { label: 'Conversations', value: recentChats.length, icon: <MailOutlineIcon />, color: '#7C3AED', bg: '#F1E8FF' },
+      { label: 'Total Views', value: dStats.totalViews ?? 0, icon: <VisibilityIcon />, color: '#2563EB', bg: '#E7EEFE', sub: todayViews > 0 ? `+${todayViews} today` : null },
       { label: 'Active Listings', value: dStats.totalProperties ?? 0, icon: <HomeWorkIcon />, color: '#059669', bg: '#D6F5E6' },
-      { label: 'Total Views', value: dStats.totalViews ?? 0, icon: <TrendingUpIcon />, color: '#D97706', bg: '#FEF1CF' },
+      { label: 'Conversations', value: recentChats.length, icon: <ChatBubbleOutlineIcon />, color: '#7C3AED', bg: '#F1E8FF', sub: unreadTotal > 0 ? `${unreadTotal} unread` : null },
+      { label: "Today's Views", value: todayViews, icon: <TrendingUpIcon />, color: '#D97706', bg: '#FEF1CF' },
     ];
     const topDeals = dStats.topViewedProperties || [];
-
-    const avatarTones = ['#6366F1', '#10B981', '#F59E0B', '#EC4899', '#06B6D4', '#8B5CF6', '#EF4444', '#14B8A6'];
-    const tone = (str) => { let h = 0; for (let i = 0; i < (str || '').length; i++) h = (h * 31 + str.charCodeAt(i)) % avatarTones.length; return avatarTones[h]; };
-    const inits = (n) => (n || 'A').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || 'A';
 
     return (
       <Box sx={{
         flexGrow: 1, minWidth: 0, bgcolor: '#F5F6F8', overflowY: 'auto',
         p: { xs: 2, sm: 3 },
       }}>
-        {/* Welcome banner */}
+        {/* Welcome banner — light premium card with a luxury property photo */}
         <Box sx={{
           position: 'relative', overflow: 'hidden', borderRadius: 3, mb: 2.5,
-          p: { xs: 2.5, sm: 3.5 },
-          background: 'linear-gradient(120deg, #161616 0%, #2A2010 55%, #1B1408 100%)',
+          minHeight: { xs: 150, sm: 180 },
+          display: 'flex', alignItems: 'center',
+          backgroundColor: '#fff',
+          border: '1px solid #ECEEF2',
+          // Property photo on the right; white gradient keeps left text crisp.
+          backgroundImage: `
+            linear-gradient(100deg, #FFFFFF 0%, rgba(255,255,255,0.96) 40%, rgba(255,255,255,0.55) 64%, rgba(255,255,255,0.05) 100%),
+            url('https://images.unsplash.com/photo-1613490493576-7fde63acd811?q=80&w=1600&auto=format&fit=crop')
+          `,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center right',
         }}>
-          <Box sx={{ position: 'absolute', top: -40, right: -30, width: 200, height: 200, borderRadius: '50%', background: 'radial-gradient(circle, rgba(196,154,0,0.35) 0%, transparent 70%)' }} />
-          <Box sx={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}>
-            <Box>
-              <Typography sx={{ fontWeight: 800, fontSize: { xs: 22, sm: 28 }, color: '#fff', letterSpacing: '-0.02em' }}>
-                Welcome back, {firstName} 👋
-              </Typography>
-              <Typography sx={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', mt: 0.5 }}>
-                {unreadTotal > 0
-                  ? `You have ${unreadTotal} unread message${unreadTotal === 1 ? '' : 's'} from buyers.`
-                  : 'Select a conversation on the left to reply to your buyers.'}
-              </Typography>
-            </Box>
-            <Box sx={{
-              width: 64, height: 64, borderRadius: '50%', flexShrink: 0,
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              background: 'linear-gradient(135deg, #EFD58A 0%, #B68A37 100%)',
-              boxShadow: '0 10px 24px -8px rgba(196,154,0,0.6)',
-            }}>
-              <ChatBubbleOutlineIcon sx={{ fontSize: 30, color: '#1B1408' }} />
-            </Box>
+          {/* gold accent tab, top-left */}
+          <Box sx={{ position: 'absolute', top: 0, left: 0, width: 54, height: 4, borderRadius: '0 0 4px 0', background: 'linear-gradient(90deg, #EFD58A, #B68A37)' }} />
+          <Box sx={{ position: 'relative', p: { xs: 2.5, sm: 3.5 }, maxWidth: 560 }}>
+            <Typography sx={{ fontWeight: 800, fontSize: { xs: 22, sm: 28 }, color: '#161616', letterSpacing: '-0.02em' }}>
+              Welcome back, {firstName} 👋
+            </Typography>
+            <Typography sx={{ fontSize: 14, color: '#475467', mt: 0.75, maxWidth: 420 }}>
+              {recentChats.length > 0
+                ? `You have ${recentChats.length} active conversation${recentChats.length === 1 ? '' : 's'}${unreadTotal > 0 ? ` and ${unreadTotal} buyer${unreadTotal === 1 ? '' : 's'} waiting for a response.` : '.'}`
+                : 'Select a conversation on the left to reply to your buyers.'}
+            </Typography>
+            <Button
+              onClick={() => document.getElementById('dash-recent')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+              endIcon={<ArrowForwardIcon />}
+              sx={{
+                mt: 2, textTransform: 'none', fontWeight: 800, fontSize: 13.5,
+                color: '#1B1408', borderRadius: 999, px: 2.5, py: 1,
+                background: 'linear-gradient(135deg, #EFD58A 0%, #B68A37 100%)',
+                boxShadow: '0 10px 24px -10px rgba(182,138,55,0.6)',
+                '&:hover': { background: 'linear-gradient(135deg, #F2DC92 0%, #A87E2E 100%)' },
+              }}
+            >
+              View Conversations
+            </Button>
           </Box>
         </Box>
 
-        {/* Today's Overview — 4 stat cards */}
+        {/* Quick Overview — 4 stat cards */}
         <Typography sx={{ fontWeight: 800, fontSize: 11, letterSpacing: '0.06em', color: '#98A2B3', mb: 1.25 }}>
-          TODAY'S OVERVIEW
+          QUICK OVERVIEW
         </Typography>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 1.75, mb: 3 }}>
           {statCards.map((s) => (
@@ -488,6 +496,12 @@ const ChatWindow = () => {
               <Box>
                 <Typography sx={{ fontWeight: 800, fontSize: 26, lineHeight: 1, color: '#0F172A' }}>{s.value}</Typography>
                 <Typography sx={{ fontSize: 11.5, color: '#667085', mt: 0.6, fontWeight: 500 }}>{s.label}</Typography>
+                {s.sub && (
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3, mt: 0.5 }}>
+                    <TrendingUpIcon sx={{ fontSize: 13, color: '#059669' }} />
+                    <Typography sx={{ fontSize: 11, color: '#059669', fontWeight: 700 }}>{s.sub}</Typography>
+                  </Box>
+                )}
               </Box>
               <Box sx={{ width: 42, height: 42, borderRadius: 2, bgcolor: s.bg, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 {React.cloneElement(s.icon, { sx: { fontSize: 22, color: s.color } })}
@@ -496,13 +510,18 @@ const ChatWindow = () => {
           ))}
         </Box>
 
-        {/* Two columns: Recent Messages + Top Properties */}
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.4fr 1fr' }, gap: 2, mb: 3 }}>
-          {/* Recent Messages */}
+        {/* Two columns: Recent Activity + Top Properties */}
+        <Box id="dash-recent" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.4fr 1fr' }, gap: 2, mb: 3, scrollMarginTop: 16 }}>
+          {/* Recent Activity */}
           <Box sx={{ bgcolor: '#fff', borderRadius: 3, border: '1px solid #ECEEF2', overflow: 'hidden' }}>
-            <Box sx={{ px: 2.25, py: 1.75, borderBottom: '1px solid #F1F2F4', display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Box sx={{ width: 26, height: 26, borderRadius: 1.25, bgcolor: '#EEF0FF', color: '#6366F1', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><MailOutlineIcon sx={{ fontSize: 16 }} /></Box>
-              <Typography sx={{ fontWeight: 700, fontSize: 14.5, color: '#111827' }}>Recent Messages</Typography>
+            <Box sx={{ px: 2.25, py: 1.75, borderBottom: '1px solid #F1F2F4', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Box sx={{ width: 26, height: 26, borderRadius: 1.25, bgcolor: '#EEF0FF', color: '#6366F1', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><MailOutlineIcon sx={{ fontSize: 16 }} /></Box>
+                <Typography sx={{ fontWeight: 700, fontSize: 14.5, color: '#111827' }}>Recent Activity</Typography>
+              </Box>
+              {recentChats.length > 0 && (
+                <Typography onClick={() => setSearchParams({})} sx={{ fontSize: 12, fontWeight: 700, color: GOLD, cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }}>View all</Typography>
+              )}
             </Box>
             {recentChats.length === 0 ? (
               <Box sx={{ textAlign: 'center', py: 5, px: 2 }}>
@@ -521,9 +540,14 @@ const ChatWindow = () => {
                       cursor: 'pointer', '&:hover': { bgcolor: '#FAFBFC' },
                     }}
                   >
-                    <Avatar src={c.user?.imgUrl} sx={{ width: 42, height: 42, bgcolor: tone(c.user?.name), fontWeight: 700, fontSize: 15 }}>
-                      {inits(c.user?.name)}
-                    </Avatar>
+                    {/* Activity-type icon (these are conversations → message icon) */}
+                    <Box sx={{
+                      width: 40, height: 40, borderRadius: '50%', flexShrink: 0,
+                      bgcolor: '#FBF3DC', color: '#B68A37',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    }}>
+                      <ChatBubbleOutlineIcon sx={{ fontSize: 19 }} />
+                    </Box>
                     <Box sx={{ flex: 1, minWidth: 0 }}>
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
                         <Typography sx={{ fontWeight: 700, fontSize: 13.5, color: '#101828', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.user?.name || 'Unknown'}</Typography>
@@ -542,9 +566,14 @@ const ChatWindow = () => {
 
           {/* Top Performing Properties */}
           <Box sx={{ bgcolor: '#fff', borderRadius: 3, border: '1px solid #ECEEF2', overflow: 'hidden' }}>
-            <Box sx={{ px: 2.25, py: 1.75, borderBottom: '1px solid #F1F2F4', display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Box sx={{ width: 26, height: 26, borderRadius: 1.25, bgcolor: '#FEF3C7', color: '#B45309', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><EmojiEventsIcon sx={{ fontSize: 16 }} /></Box>
-              <Typography sx={{ fontWeight: 700, fontSize: 14.5, color: '#111827' }}>Top Performing Properties</Typography>
+            <Box sx={{ px: 2.25, py: 1.75, borderBottom: '1px solid #F1F2F4', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Box sx={{ width: 26, height: 26, borderRadius: 1.25, bgcolor: '#FEF3C7', color: '#B45309', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><EmojiEventsIcon sx={{ fontSize: 16 }} /></Box>
+                <Typography sx={{ fontWeight: 700, fontSize: 14.5, color: '#111827' }}>Top Performing Properties</Typography>
+              </Box>
+              {topDeals.length > 0 && (
+                <Typography onClick={() => navigate('/user/properties')} sx={{ fontSize: 12, fontWeight: 700, color: GOLD, cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }}>View all</Typography>
+              )}
             </Box>
             {topDeals.length === 0 ? (
               <Box sx={{ textAlign: 'center', py: 5, px: 2 }}>
@@ -552,7 +581,9 @@ const ChatWindow = () => {
                 <Typography sx={{ fontSize: 13, color: '#667085' }}>No property views yet.</Typography>
               </Box>
             ) : (
-              topDeals.slice(0, 5).map((p, i) => (
+              topDeals.slice(0, 5).map((p, i) => {
+                const thumb = p.images?.[p.mainPhotoIndex || 0] || p.images?.[0];
+                return (
                 <Box key={p._id || i}
                   onClick={() => navigate(`/property/${p._id}`)}
                   sx={{
@@ -561,7 +592,15 @@ const ChatWindow = () => {
                     cursor: 'pointer', '&:hover': { bgcolor: '#FFFBEC' },
                   }}
                 >
-                  <Box sx={{ width: 24, height: 24, borderRadius: '50%', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11.5, fontWeight: 800, bgcolor: i === 0 ? '#FEF3C7' : '#F2F4F7', color: i === 0 ? '#B45309' : '#667085' }}>{i + 1}</Box>
+                  <Box sx={{ width: 22, height: 22, borderRadius: '50%', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 800, bgcolor: i === 0 ? '#FEF3C7' : '#F2F4F7', color: i === 0 ? '#B45309' : '#667085' }}>{i + 1}</Box>
+                  {/* Property thumbnail — wider landscape crop, per reference */}
+                  <Box sx={{
+                    width: 68, height: 52, borderRadius: 2, flexShrink: 0, overflow: 'hidden',
+                    bgcolor: '#F2F4F7', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    backgroundImage: thumb ? `url(${thumb})` : 'none', backgroundSize: 'cover', backgroundPosition: 'center',
+                  }}>
+                    {!thumb && <HomeWorkIcon sx={{ fontSize: 22, color: '#C0C6CF' }} />}
+                  </Box>
                   <Box sx={{ flex: 1, minWidth: 0 }}>
                     <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#101828', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.title || 'Property'}</Typography>
                     {p.price && <Typography sx={{ fontSize: 11.5, color: GOLD, fontWeight: 700 }}>${p.price.toLocaleString()}</Typography>}
@@ -571,31 +610,38 @@ const ChatWindow = () => {
                     <Typography sx={{ fontSize: 13, fontWeight: 700 }}>{p.totalViews ?? 0}</Typography>
                   </Box>
                 </Box>
-              ))
+                );
+              })
             )}
           </Box>
         </Box>
 
-        {/* Gold CTA banner */}
+        {/* CTA banner — light cream so the gold button stays consistent */}
         <Box sx={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap',
           borderRadius: 3, p: { xs: 2, sm: 2.5 },
-          background: 'linear-gradient(120deg, #C49A00 0%, #EFD58A 50%, #A68200 100%)',
-          boxShadow: '0 12px 28px -12px rgba(196,154,0,0.5)',
+          background: 'linear-gradient(120deg, #FBF6E9 0%, #F5ECD3 100%)',
+          border: '1px solid #EAD9A8',
         }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Box sx={{ width: 46, height: 46, borderRadius: 2, bgcolor: 'rgba(27,20,8,0.18)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <AddBusinessIcon sx={{ fontSize: 24, color: '#1B1408' }} />
+            <Box sx={{ width: 46, height: 46, borderRadius: 2, bgcolor: '#F3E4BD', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <AddBusinessIcon sx={{ fontSize: 24, color: '#B68A37' }} />
             </Box>
             <Box>
               <Typography sx={{ fontWeight: 800, fontSize: 16, color: '#1B1408' }}>Ready to connect with more active buyers?</Typography>
-              <Typography sx={{ fontSize: 12.5, color: 'rgba(27,20,8,0.7)' }}>Post a new deal and reach buyers whose Buy Box matches.</Typography>
+              <Typography sx={{ fontSize: 12.5, color: '#7C6A3E' }}>Post a new deal and reach buyers whose Buy Box matches.</Typography>
             </Box>
           </Box>
           <Button
             onClick={() => navigate('/user/post-property')}
             endIcon={<ArrowForwardIcon />}
-            sx={{ textTransform: 'none', fontWeight: 800, fontSize: 13.5, color: '#EFD58A', bgcolor: '#1B1408', borderRadius: 999, px: 2.5, py: 1, flexShrink: 0, '&:hover': { bgcolor: '#000' } }}
+            sx={{
+              textTransform: 'none', fontWeight: 800, fontSize: 13.5,
+              color: '#1B1408', borderRadius: 999, px: 2.5, py: 1, flexShrink: 0,
+              background: 'linear-gradient(135deg, #EFD58A 0%, #B68A37 100%)',
+              boxShadow: '0 10px 24px -10px rgba(182,138,55,0.6)',
+              '&:hover': { background: 'linear-gradient(135deg, #F2DC92 0%, #A87E2E 100%)' },
+            }}
           >
             Post a Property
           </Button>
@@ -605,11 +651,43 @@ const ChatWindow = () => {
   }
 
   const property = chatHead?.data?.property;
+  const firstName = (authState.user?.name || '').split(' ')[0] || 'there';
 
   // ─── Render ────────────────────────────────────────────────────────────────
 
   return (
     <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', bgcolor: '#fff', height: isMobile ? '100%' : 'auto', overflow: 'hidden', minWidth: 0 }}>
+      {/* Welcome banner — black, persistent above the active conversation (desktop) */}
+      {!isMobile && (
+        <Box sx={{
+          m: 3, mb: 0, borderRadius: 3, px: 3, py: 2,
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap',
+          background: 'linear-gradient(120deg, #161616 0%, #23262E 100%)',
+        }}>
+          <Box>
+            <Typography sx={{ fontWeight: 800, fontSize: 20, color: '#fff', letterSpacing: '-0.02em' }}>
+              Welcome back, {firstName} 👋
+            </Typography>
+            <Typography sx={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', mt: 0.4 }}>
+              Stay on top of your conversations and close more deals.
+            </Typography>
+          </Box>
+          <Button
+            onClick={() => navigate('/user/buyer-activity')}
+            endIcon={<ArrowForwardIcon />}
+            sx={{
+              textTransform: 'none', fontWeight: 800, fontSize: 13,
+              color: '#1B1408', borderRadius: 999, px: 2.25, py: 0.9, flexShrink: 0,
+              background: 'linear-gradient(135deg, #EFD58A 0%, #B68A37 100%)',
+              boxShadow: '0 10px 24px -10px rgba(182,138,55,0.6)',
+              '&:hover': { background: 'linear-gradient(135deg, #F2DC92 0%, #A87E2E 100%)' },
+            }}
+          >
+            View Buyer Activity
+          </Button>
+        </Box>
+      )}
+
       {/* Header */}
       <Box sx={{ px: 2.25, py: 1.5, borderBottom: '1px solid #ECEEF2', display: 'flex', alignItems: 'center', gap: 1.25 }}>
         {isMobile && (
@@ -617,7 +695,7 @@ const ChatWindow = () => {
             <ArrowBackIcon fontSize="small" />
           </IconButton>
         )}
-        <Avatar src={chatHead?.data?.imgUrl} sx={{ width: isMobile ? 38 : 44, height: isMobile ? 38 : 44, bgcolor: avatarTone, fontWeight: 700 }}>
+        <Avatar src={chatHead?.data?.imgUrl} sx={{ width: isMobile ? 38 : 44, height: isMobile ? 38 : 44, bgcolor: avatarTone, color: AVATAR_GOLD, fontWeight: 700 }}>
           {initials(chatHead?.data?.name)}
         </Avatar>
         <Box sx={{ flex: 1, minWidth: 0 }}>

@@ -25,8 +25,6 @@ const GOLD_HIGHLIGHT = '#EFD58A';
 const INK = '#161616';
 const MUTED = '#7C786E';
 const goldText = 'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';
-const goldButtonShine =
-  'linear-gradient(90deg, #6B4F1B 0%, #EFD58A 25%, #8C6920 50%, #F2DC92 75%, #6B4F1B 100%)';
 
 const GOOGLE_API_KEY = 'AIzaSyCkIXrDkjM4CXGPTzOqG6NK_omT2htLMxM';
 const libraries = ['places'];
@@ -36,12 +34,12 @@ const fieldSx = {
   '& .MuiOutlinedInput-root': {
     borderRadius: '10px',
     backgroundColor: '#fff',
-    '& fieldset': { borderColor: 'rgba(99,102,241,0.3)' },
-    '&:hover fieldset': { borderColor: 'rgba(99,102,241,0.55)' },
+    '& fieldset': { borderColor: 'rgba(201,161,78,0.32)' },
+    '&:hover fieldset': { borderColor: 'rgba(201,161,78,0.55)' },
     '&.Mui-focused fieldset': {
-      borderColor: '#10B981',
+      borderColor: '#C9A14E',
       borderWidth: '1.5px',
-      boxShadow: '0 0 0 4px rgba(16,185,129,0.15)',
+      boxShadow: '0 0 0 4px rgba(201,161,78,0.15)',
     },
   },
 };
@@ -314,7 +312,7 @@ const LeadFormSection = () => {
                           checked={formData.knownIssues[issue]}
                           onChange={(e) => handleKnownIssuesChange(issue, e.target.checked)}
                           size="small"
-                          sx={{ color: 'rgba(99,102,241,0.5)', '&.Mui-checked': { color: '#6366F1' } }}
+                          sx={{ color: 'rgba(201,161,78,0.5)', '&.Mui-checked': { color: '#C9A14E' } }}
                         />
                       }
                       label={issue.charAt(0).toUpperCase() + issue.slice(1)}
@@ -385,12 +383,10 @@ const LeadFormSection = () => {
       sx={{
         position: 'relative',
         py: { xs: 7, md: 11 },
-        backgroundColor: '#070A14',
+        backgroundColor: '#070707',
         backgroundImage: `
-          radial-gradient(700px 460px at 8% 8%, rgba(99,102,241,0.22) 0%, transparent 60%),
-          radial-gradient(700px 460px at 92% 16%, rgba(16,185,129,0.20) 0%, transparent 60%),
-          radial-gradient(720px 520px at 82% 96%, rgba(244,63,94,0.18) 0%, transparent 60%),
-          radial-gradient(640px 460px at 18% 96%, rgba(245,158,11,0.16) 0%, transparent 60%)
+          radial-gradient(760px 500px at 82% 14%, rgba(201,161,78,0.18) 0%, transparent 62%),
+          radial-gradient(700px 480px at 16% 92%, rgba(201,161,78,0.12) 0%, transparent 62%)
         `,
         overflow: 'hidden',
       }}
@@ -404,7 +400,7 @@ const LeadFormSection = () => {
               letterSpacing: '0.18em',
               textTransform: 'uppercase',
               mb: 1.25,
-              background: 'linear-gradient(135deg, #34D399, #22D3EE, #818CF8, #FB7185)',
+              background: goldText,
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
               backgroundClip: 'text',
@@ -419,7 +415,7 @@ const LeadFormSection = () => {
               fontStyle: 'italic',
               fontWeight: 700,
               fontSize: { xs: '2rem', md: '2.6rem' },
-              background: 'linear-gradient(135deg, #EFD58A 0%, #FBBF24 40%, #FB7185 75%, #818CF8 100%)',
+              background: goldText,
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
               backgroundClip: 'text',
@@ -440,17 +436,17 @@ const LeadFormSection = () => {
             borderRadius: '20px',
             p: { xs: 3, sm: 4 },
             border: '1px solid rgba(255,255,255,0.5)',
-            boxShadow: '0 30px 70px -20px rgba(0,0,0,0.6), 0 0 60px rgba(99,102,241,0.18)',
+            boxShadow: '0 30px 70px -20px rgba(0,0,0,0.6), 0 0 60px rgba(201,161,78,0.18)',
             overflow: 'hidden',
-            // Colourful gradient accent strip across the top of the card.
+            // Single gold accent strip across the top of the card.
             '&::before': {
               content: '""',
               position: 'absolute',
               top: 0,
               left: 0,
               right: 0,
-              height: 5,
-              background: 'linear-gradient(90deg, #10B981, #06B6D4, #6366F1, #F43F5E, #F59E0B)',
+              height: 4,
+              background: `linear-gradient(90deg, ${GOLD_HIGHLIGHT}, #C9A14E, ${GOLD_DEEP})`,
             },
           }}
         >
@@ -461,9 +457,9 @@ const LeadFormSection = () => {
                   <StepLabel
                     StepIconProps={{
                       sx: {
-                        color: 'rgba(99,102,241,0.25)',
-                        '&.Mui-active': { color: '#6366F1' },
-                        '&.Mui-completed': { color: '#10B981' },
+                        color: 'rgba(201,161,78,0.25)',
+                        '&.Mui-active': { color: '#C9A14E' },
+                        '&.Mui-completed': { color: '#8C6920' },
                       },
                     }}
                   >
@@ -492,14 +488,10 @@ const LeadFormSection = () => {
                 px: 4,
                 py: 1.2,
                 borderRadius: '999px',
-                fontWeight: 700,
-                color: '#fff',
-                background: activeStep === steps.length - 1
-                  ? 'linear-gradient(135deg, #10B981 0%, #059669 100%)'
-                  : 'linear-gradient(135deg, #6366F1 0%, #4338CA 100%)',
-                boxShadow: activeStep === steps.length - 1
-                  ? '0 12px 26px -8px rgba(16,185,129,0.55)'
-                  : '0 12px 26px -8px rgba(99,102,241,0.55)',
+                fontWeight: 800,
+                color: '#1B1408',
+                background: 'linear-gradient(135deg, #EFD58A 0%, #C9A14E 55%, #8C6920 100%)',
+                boxShadow: '0 12px 26px -8px rgba(201,161,78,0.55)',
                 '&:hover': { transform: 'translateY(-1px)', filter: 'brightness(1.05)' },
               }}
             >

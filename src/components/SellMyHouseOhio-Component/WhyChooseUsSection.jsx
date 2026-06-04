@@ -2,59 +2,50 @@ import React from 'react';
 import { Box, Container, Typography, Stack } from '@mui/material';
 import { DollarSign, Clock, Home, Shield, TrendingUp, Heart } from 'lucide-react';
 
+// Premium black + gold + cream (matches /contact). One consistent gold accent
+// across every card — clean and professional, not colourful.
+const GOLD = '#C9A14E';
+const GOLD_LIGHT = '#EFD58A';
 const GOLD_DEEP = '#8C6920';
-const DARK = '#0B0C0D';
+const INK = '#161616';
+const goldText = 'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';
 
-// Each reason gets its own vibrant gradient so the grid feels colourful and
-// alive (client direction) instead of one repeated gold tile.
 const reasons = [
   {
     icon: DollarSign,
     title: 'Fair Cash Offers',
     description:
       'Get a competitive cash offer based on real market data — no lowball tactics.',
-    from: '#10B981',
-    to: '#059669',
   },
   {
     icon: Clock,
     title: 'Close in 72 Hours',
     description:
       'Need to sell fast? We can close on your timeline, sometimes in as little as 3 days.',
-    from: '#06B6D4',
-    to: '#0E7490',
   },
   {
     icon: Home,
     title: 'Any Condition',
     description:
       'Sell as-is. No repairs, no cleaning, no staging. We buy houses in any condition.',
-    from: '#6366F1',
-    to: '#4338CA',
   },
   {
     icon: Shield,
     title: 'No Hidden Fees',
     description:
       'No agent commissions, no closing costs. The offer we make is what you get.',
-    from: '#F59E0B',
-    to: '#B45309',
   },
   {
     icon: TrendingUp,
     title: 'Market Expertise',
     description:
       'Years of experience in the Ohio real estate market working in your favor.',
-    from: '#8B5CF6',
-    to: '#6D28D9',
   },
   {
     icon: Heart,
     title: 'Hassle-Free',
     description:
       'We handle all the paperwork and logistics. You just collect your check.',
-    from: '#F43F5E',
-    to: '#BE123C',
   },
 ];
 
@@ -63,13 +54,8 @@ const WhyChooseUsSection = () => {
     <Box
       sx={{
         py: { xs: 8, md: 12 },
-        // Soft tinted backdrop so the white cards pop with colour.
-        background:
-          'linear-gradient(180deg, #FFFFFF 0%, #FBFAFF 100%)',
-        backgroundImage: `
-          radial-gradient(600px 400px at 0% 0%, rgba(99,102,241,0.06) 0%, transparent 60%),
-          radial-gradient(600px 400px at 100% 100%, rgba(16,185,129,0.06) 0%, transparent 60%)
-        `,
+        // Warm cream backdrop — the approved page base.
+        background: 'linear-gradient(180deg, #FFFFFF 0%, #F7F3E9 100%)',
       }}
     >
       <Container maxWidth="lg">
@@ -80,7 +66,7 @@ const WhyChooseUsSection = () => {
               fontWeight: 800,
               letterSpacing: '0.15em',
               textTransform: 'uppercase',
-              background: 'linear-gradient(135deg, #8C6920, #10B981, #6366F1)',
+              background: goldText,
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
               backgroundClip: 'text',
@@ -91,7 +77,7 @@ const WhyChooseUsSection = () => {
           <Typography
             variant="h2"
             sx={{
-              color: DARK,
+              color: INK,
               fontWeight: 800,
               fontSize: { xs: '2rem', md: '3rem' },
               fontFamily: '"Sora", sans-serif',
@@ -117,23 +103,23 @@ const WhyChooseUsSection = () => {
                 p: 4,
                 borderRadius: '20px',
                 backgroundColor: '#fff',
-                border: '1px solid rgba(0,0,0,0.06)',
+                border: '1px solid rgba(201,161,78,0.18)',
                 overflow: 'hidden',
                 transition: 'all 0.3s ease',
-                // Coloured top accent bar per card.
+                // Single gold top accent bar.
                 '&::before': {
                   content: '""',
                   position: 'absolute',
                   top: 0,
                   left: 0,
                   right: 0,
-                  height: 4,
-                  background: `linear-gradient(90deg, ${reason.from}, ${reason.to})`,
+                  height: 3,
+                  background: `linear-gradient(90deg, ${GOLD_LIGHT}, ${GOLD}, ${GOLD_DEEP})`,
                 },
                 '&:hover': {
                   transform: 'translateY(-8px)',
-                  boxShadow: `0 24px 44px ${reason.from}33`,
-                  borderColor: `${reason.from}55`,
+                  boxShadow: '0 24px 44px rgba(201,161,78,0.20)',
+                  borderColor: `${GOLD}66`,
                 },
               }}
             >
@@ -142,19 +128,19 @@ const WhyChooseUsSection = () => {
                   width: 60,
                   height: 60,
                   borderRadius: '16px',
-                  background: `linear-gradient(135deg, ${reason.from} 0%, ${reason.to} 100%)`,
+                  background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_DEEP} 100%)`,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   mb: 3,
-                  boxShadow: `0 10px 24px ${reason.from}55`,
+                  boxShadow: '0 10px 24px rgba(201,161,78,0.35)',
                 }}
               >
                 <reason.icon size={28} color="#fff" />
               </Box>
               <Typography
                 sx={{
-                  color: DARK,
+                  color: INK,
                   fontWeight: 700,
                   fontSize: '1.25rem',
                   mb: 1.5,

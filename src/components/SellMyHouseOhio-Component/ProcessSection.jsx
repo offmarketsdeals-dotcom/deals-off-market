@@ -4,8 +4,13 @@ import HomeIcon from '@mui/icons-material/Home';
 import BusinessIcon from '@mui/icons-material/Business';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 
+// Premium black + gold + cream (matches /contact). Consistent gold accent.
+const GOLD = '#C9A14E';
+const GOLD_LIGHT = '#EFD58A';
+const GOLD_DEEP = '#8C6920';
 const INK = '#161616';
 const MUTED = '#7C786E';
+const goldText = 'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';
 
 const ProcessSection = () => {
   const propertyTypes = ['Single-family homes', 'Condominiums and townhouses', 'Multi-family homes'];
@@ -15,15 +20,13 @@ const ProcessSection = () => {
     document.getElementById('seller-lead-form')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  // Each panel gets its own vibrant gradient identity so the section reads
-  // colourful & alive (client direction) instead of flat gold.
-  const Panel = ({ icon, title, items, from, to, check }) => (
+  const Panel = ({ icon, title, items }) => (
     <Box
       sx={{
         flex: 1,
         position: 'relative',
         backgroundColor: '#fff',
-        border: '1px solid rgba(0,0,0,0.06)',
+        border: '1px solid rgba(201,161,78,0.18)',
         p: 4,
         borderRadius: '20px',
         minWidth: { xs: '100%', md: 420 },
@@ -35,10 +38,10 @@ const ProcessSection = () => {
           top: 0,
           left: 0,
           right: 0,
-          height: 4,
-          background: `linear-gradient(90deg, ${from}, ${to})`,
+          height: 3,
+          background: `linear-gradient(90deg, ${GOLD_LIGHT}, ${GOLD}, ${GOLD_DEEP})`,
         },
-        '&:hover': { transform: 'translateY(-6px)', boxShadow: `0 24px 44px ${from}33`, borderColor: `${from}55` },
+        '&:hover': { transform: 'translateY(-6px)', boxShadow: '0 24px 44px rgba(201,161,78,0.20)', borderColor: `${GOLD}66` },
       }}
     >
       <Box
@@ -46,12 +49,12 @@ const ProcessSection = () => {
           width: 64,
           height: 64,
           borderRadius: '16px',
-          background: `linear-gradient(135deg, ${from} 0%, ${to} 100%)`,
+          background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_DEEP} 100%)`,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           mb: 2.5,
-          boxShadow: `0 10px 24px ${from}55`,
+          boxShadow: '0 10px 24px rgba(201,161,78,0.35)',
         }}
       >
         {icon}
@@ -62,7 +65,7 @@ const ProcessSection = () => {
       <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0 }}>
         {items.map((t, i) => (
           <Box component="li" key={i} sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-            <CheckCircleIcon sx={{ color: check, mr: 2, fontSize: 22 }} />
+            <CheckCircleIcon sx={{ color: GOLD, mr: 2, fontSize: 22 }} />
             <Typography sx={{ color: '#3A3A3A' }}>{t}</Typography>
           </Box>
         ))}
@@ -74,11 +77,7 @@ const ProcessSection = () => {
     <Box
       sx={{
         py: { xs: 8, md: 11 },
-        background: 'linear-gradient(180deg, #FFFFFF 0%, #FAFBFF 100%)',
-        backgroundImage: `
-          radial-gradient(600px 400px at 0% 0%, rgba(16,185,129,0.06) 0%, transparent 60%),
-          radial-gradient(600px 400px at 100% 100%, rgba(99,102,241,0.06) 0%, transparent 60%)
-        `,
+        background: 'linear-gradient(180deg, #F7F3E9 0%, #FFFFFF 100%)',
       }}
     >
       <Container maxWidth="lg">
@@ -90,7 +89,7 @@ const ProcessSection = () => {
             letterSpacing: '0.15em',
             textTransform: 'uppercase',
             mb: 1.5,
-            background: 'linear-gradient(135deg, #10B981, #06B6D4, #6366F1)',
+            background: goldText,
             WebkitBackgroundClip: 'text',
             WebkitTextFillColor: 'transparent',
             backgroundClip: 'text',
@@ -110,17 +109,11 @@ const ProcessSection = () => {
             icon={<HomeIcon sx={{ fontSize: 32, color: '#fff' }} />}
             title="Property Types"
             items={propertyTypes}
-            from="#10B981"
-            to="#059669"
-            check="#10B981"
           />
           <Panel
             icon={<BusinessIcon sx={{ fontSize: 32, color: '#fff' }} />}
             title="Requirements"
             items={requirements}
-            from="#6366F1"
-            to="#4338CA"
-            check="#6366F1"
           />
         </Box>
 
@@ -128,16 +121,16 @@ const ProcessSection = () => {
           <Button
             onClick={scrollToForm}
             sx={{
-              background: 'linear-gradient(135deg, #F59E0B 0%, #F43F5E 100%)',
-              color: '#fff',
-              fontWeight: 700,
+              background: `linear-gradient(135deg, ${GOLD_LIGHT} 0%, ${GOLD} 55%, ${GOLD_DEEP} 100%)`,
+              color: '#1B1408',
+              fontWeight: 800,
               fontSize: 15,
               py: 1.5,
               px: 4.5,
               borderRadius: '999px',
               textTransform: 'none',
-              boxShadow: '0 14px 30px rgba(244,63,94,0.4)',
-              '&:hover': { background: 'linear-gradient(135deg, #F59E0B 0%, #F43F5E 100%)', transform: 'translateY(-2px)', boxShadow: '0 18px 38px rgba(244,63,94,0.5)' },
+              boxShadow: '0 14px 30px rgba(201,161,78,0.32)',
+              '&:hover': { transform: 'translateY(-2px)', boxShadow: '0 18px 38px rgba(201,161,78,0.45)' },
             }}
           >
             Check if your property qualifies

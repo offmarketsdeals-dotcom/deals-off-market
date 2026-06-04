@@ -30,12 +30,9 @@ const TAG_TONE = {
 };
 const tagTone = (t) => TAG_TONE[t] || { bg: '#F2F4F7', color: '#475467', icon: null };
 
-const AVATAR_TONES = ['#6366F1', '#10B981', '#F59E0B', '#EC4899', '#06B6D4', '#8B5CF6', '#EF4444', '#14B8A6'];
-const toneFor = (str) => {
-  let h = 0;
-  for (let i = 0; i < (str || '').length; i++) h = (h * 31 + str.charCodeAt(i)) % AVATAR_TONES.length;
-  return AVATAR_TONES[h];
-};
+// Uniform dark avatars (brand charcoal) with gold initials — per client direction.
+const AVATAR_BG = '#23262E';
+const AVATAR_GOLD = '#EFD58A';
 const initials = (name) =>
   (name || 'A').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || 'A';
 
@@ -245,7 +242,7 @@ const RecentChatsSidebar = () => {
             >
               <Avatar src={item.user?.imgUrl} sx={{
                 width: 44, height: 44, fontWeight: 700, fontSize: 15, flexShrink: 0,
-                bgcolor: toneFor(item.user?.name),
+                bgcolor: AVATAR_BG, color: AVATAR_GOLD,
               }}>
                 {initials(item.user?.name)}
               </Avatar>

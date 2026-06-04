@@ -4,36 +4,33 @@ import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
 import AttachMoneyOutlinedIcon from "@mui/icons-material/AttachMoneyOutlined";
 
+// Premium black + gold + cream (matches /contact). Consistent gold accent.
+const GOLD = '#C9A14E';
+const GOLD_LIGHT = '#EFD58A';
+const GOLD_DEEP = '#8C6920';
 const INK = '#161616';
 const MUTED = '#7C786E';
+const goldText = 'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';
 
 const ThreeStepProcess = () => {
-  // Each step gets its own vibrant gradient so the "How It Works" flow feels
-  // colourful & alive (client direction).
   const steps = [
     {
       number: '01',
       icon: <DescriptionOutlinedIcon sx={{ fontSize: 34, color: '#fff' }} />,
       title: 'Submit Your Property',
       description: 'Fill out our simple form with your property details and photos',
-      from: '#10B981',
-      to: '#059669',
     },
     {
       number: '02',
       icon: <LocalOfferOutlinedIcon sx={{ fontSize: 34, color: '#fff' }} />,
       title: 'Get Your Offer',
       description: 'Receive a fair cash offer within 24 hours, no obligations',
-      from: '#F59E0B',
-      to: '#B45309',
     },
     {
       number: '03',
       icon: <AttachMoneyOutlinedIcon sx={{ fontSize: 34, color: '#fff' }} />,
       title: 'Close & Get Paid',
       description: 'Choose your closing date and get paid quickly',
-      from: '#6366F1',
-      to: '#4338CA',
     },
   ];
 
@@ -41,11 +38,7 @@ const ThreeStepProcess = () => {
     <Box
       sx={{
         py: { xs: 8, md: 11 },
-        background: 'linear-gradient(180deg, #FFFFFF 0%, #FBFAFF 100%)',
-        backgroundImage: `
-          radial-gradient(600px 400px at 100% 0%, rgba(245,158,11,0.07) 0%, transparent 60%),
-          radial-gradient(600px 400px at 0% 100%, rgba(99,102,241,0.07) 0%, transparent 60%)
-        `,
+        background: 'linear-gradient(180deg, #FFFFFF 0%, #F7F3E9 100%)',
       }}
     >
       <Container maxWidth="lg">
@@ -57,7 +50,7 @@ const ThreeStepProcess = () => {
             letterSpacing: '0.15em',
             textTransform: 'uppercase',
             mb: 1.5,
-            background: 'linear-gradient(135deg, #10B981, #F59E0B, #6366F1)',
+            background: goldText,
             WebkitBackgroundClip: 'text',
             WebkitTextFillColor: 'transparent',
             backgroundClip: 'text',
@@ -80,7 +73,7 @@ const ThreeStepProcess = () => {
                   position: 'relative',
                   height: '100%',
                   borderRadius: '20px',
-                  border: '1px solid rgba(0,0,0,0.06)',
+                  border: '1px solid rgba(201,161,78,0.18)',
                   boxShadow: '0 18px 40px -22px rgba(20,18,10,0.3)',
                   backgroundColor: '#fff',
                   textAlign: 'center',
@@ -93,10 +86,10 @@ const ThreeStepProcess = () => {
                     top: 0,
                     left: 0,
                     right: 0,
-                    height: 4,
-                    background: `linear-gradient(90deg, ${step.from}, ${step.to})`,
+                    height: 3,
+                    background: `linear-gradient(90deg, ${GOLD_LIGHT}, ${GOLD}, ${GOLD_DEEP})`,
                   },
-                  '&:hover': { transform: 'translateY(-6px)', boxShadow: `0 24px 48px ${step.from}33`, borderColor: `${step.from}55` },
+                  '&:hover': { transform: 'translateY(-6px)', boxShadow: '0 24px 48px rgba(201,161,78,0.20)', borderColor: `${GOLD}66` },
                 }}
               >
                 <CardContent>
@@ -108,18 +101,18 @@ const ThreeStepProcess = () => {
                       fontSize: '3.4rem',
                       fontWeight: 800,
                       fontFamily: '"Sora",sans-serif',
-                      background: `linear-gradient(135deg, ${step.from}, ${step.to})`,
+                      background: goldText,
                       WebkitBackgroundClip: 'text',
                       WebkitTextFillColor: 'transparent',
                       backgroundClip: 'text',
-                      opacity: 0.25,
+                      opacity: 0.22,
                     }}
                   >
                     {step.number}
                   </Typography>
                   <Box
                     sx={{
-                      background: `linear-gradient(135deg, ${step.from} 0%, ${step.to} 100%)`,
+                      background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_DEEP} 100%)`,
                       width: 80,
                       height: 80,
                       borderRadius: '50%',
@@ -128,7 +121,7 @@ const ThreeStepProcess = () => {
                       justifyContent: 'center',
                       mx: 'auto',
                       mb: 3,
-                      boxShadow: `0 12px 28px ${step.from}55`,
+                      boxShadow: '0 12px 28px rgba(201,161,78,0.35)',
                     }}
                   >
                     {step.icon}

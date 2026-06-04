@@ -23,12 +23,9 @@ const TAG_TONE = {
 };
 const tagTone = (t) => TAG_TONE[t] || { bg: '#F2F4F7', color: '#475467', icon: null };
 
-const AVATAR_TONES = ['#6366F1', '#10B981', '#F59E0B', '#EC4899', '#06B6D4', '#8B5CF6', '#EF4444', '#14B8A6'];
-const toneFor = (str) => {
-  let h = 0;
-  for (let i = 0; i < (str || '').length; i++) h = (h * 31 + str.charCodeAt(i)) % AVATAR_TONES.length;
-  return AVATAR_TONES[h];
-};
+// Uniform dark avatar with gold initials — brand-consistent, no rainbow.
+const AVATAR_BG = '#23262E';
+const AVATAR_GOLD = '#EFD58A';
 const initials = (name) =>
   (name || 'A').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || 'A';
 
@@ -52,6 +49,23 @@ const formatDuration = (sec) => {
   const m = Math.floor(sec / 60);
   const s = sec % 60;
   return m > 0 ? `${m}m ${s}s` : `${s}s`;
+};
+
+// Buy-box locations / property addresses can be strings OR objects
+// ({ address: { city, state } } etc.) — normalise to a clean label so we never
+// render "[object Object]".
+const cityLabel = (c) => {
+  if (!c) return '';
+  if (typeof c === 'string') return c;
+  const a = c.address || c;
+  if (a.city && a.state) return `${a.city}, ${a.state}`;
+  return a.city || a.state || a.country || a.formatted_address || a.description || a.name || '';
+};
+const addressLabel = (addr) => {
+  if (!addr) return '';
+  if (typeof addr === 'string') return addr;
+  const parts = [addr.streetAddress, addr.city, addr.state].filter(Boolean);
+  return parts.join(', ');
 };
 
 const SectionHead = ({ children, action }) => (
@@ -98,6 +112,8 @@ const BuyerDetailCard = ({ chatId }) => {
   const buyer = detail?.buyer || detail?.user || null;
   const isHot = detail?.isHot;
   const buybox = detail?.buybox;
+  // Normalised city labels (handles string OR location-object shapes).
+  const cityNames = (buybox?.cities || buybox?.locations || []).map(cityLabel).filter(Boolean);
   const totalEvents = detail?.totalEvents ?? detail?.activity?.totalEvents ?? 0;
   const viewedProperties = detail?.viewedProperties || detail?.activity?.viewedProperties || [];
   const watchlist = detail?.watchlist || [];
@@ -136,7 +152,7 @@ const BuyerDetailCard = ({ chatId }) => {
     if (buybox) {
       const typ = buybox.propertyTypes?.length ? buybox.propertyTypes.join('/') : 'properties';
       const price = buybox.maxPrice ? `under $${Number(buybox.maxPrice).toLocaleString()}` : '';
-      const city = buybox.cities?.length ? `in ${buybox.cities.join(', ')}` : '';
+      const city = cityNames.length ? `in ${cityNames.join(', ')}` : '';
       const parts = [`Interested in ${typ}`, price, city].filter(Boolean).join(' ');
       if (parts.trim() !== 'Interested in properties') lines.push(parts);
     }
@@ -212,7 +228,7 @@ const BuyerDetailCard = ({ chatId }) => {
       <Box sx={{ p: 2.25 }}>
         {/* Profile — left aligned */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2.25 }}>
-          <Avatar src={buyer.imgUrl} sx={{ width: 54, height: 54, bgcolor: toneFor(buyer.name), fontWeight: 700, fontSize: 21, flexShrink: 0 }}>
+          <Avatar src={buyer.imgUrl} sx={{ width: 54, height: 54, bgcolor: AVATAR_BG, color: AVATAR_GOLD, fontWeight: 700, fontSize: 21, flexShrink: 0 }}>
             {initials(buyer.name)}
           </Avatar>
           <Box sx={{ minWidth: 0 }}>
@@ -260,19 +276,6 @@ const BuyerDetailCard = ({ chatId }) => {
           </Box>
         </Box>
 
-        {/* Interest summary (cream box) */}
-        {interestLines.length > 0 && (
-          <Box sx={{ bgcolor: '#FFFBEC', border: '1px solid #F5E6B8', borderRadius: 2.5, p: 1.65, mb: 2.25 }}>
-            <Typography sx={{ fontWeight: 800, fontSize: 10.5, letterSpacing: '0.06em', color: GOLD_DARK, mb: 0.85 }}>BUYER INTEREST SUMMARY</Typography>
-            {interestLines.map((l, i) => (
-              <Box key={i} sx={{ display: 'flex', gap: 0.85, mb: i < interestLines.length - 1 ? 0.55 : 0 }}>
-                <Box sx={{ width: 5, height: 5, borderRadius: '50%', bgcolor: GOLD, mt: 0.7, flexShrink: 0 }} />
-                <Typography sx={{ fontSize: 12, color: '#475467', lineHeight: 1.45 }}>{l}</Typography>
-              </Box>
-            ))}
-          </Box>
-        )}
-
         {/* Properties viewed */}
         <Box sx={{ mb: 2.25 }}>
           <SectionHead action={viewedProperties.length > 3 ? <SeeAll onClick={() => setShowAllViewed((v) => !v)} /> : null}>
@@ -292,8 +295,13 @@ const BuyerDetailCard = ({ chatId }) => {
                   )}
                   <Box sx={{ minWidth: 0, flex: 1 }}>
                     <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: '#101828', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {p.title || p.address?.streetAddress || 'Property'}
+                      {p.title || addressLabel(p.address) || 'Property'}
                     </Typography>
+                    {p.title && addressLabel(p.address) && (
+                      <Typography sx={{ fontSize: 11, color: '#98A2B3', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {addressLabel(p.address)}
+                      </Typography>
+                    )}
                     {p.price != null && <Typography sx={{ fontSize: 12, color: GOLD, fontWeight: 700 }}>${Number(p.price).toLocaleString()}</Typography>}
                     <Box sx={{ display: 'flex', gap: 1.25, mt: 0.3, flexWrap: 'wrap', alignItems: 'center' }}>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3 }}><Eye size={12} color="#2563EB" /><Typography sx={{ fontSize: 10.5, color: '#667085' }}>{p.views}</Typography></Box>
@@ -324,11 +332,16 @@ const BuyerDetailCard = ({ chatId }) => {
                   )}
                   <Box sx={{ minWidth: 0, flex: 1 }}>
                     <Typography sx={{ fontSize: 12.5, fontWeight: 600, color: '#101828', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {p.title || p.address?.streetAddress || 'Property'}
+                      {p.title || addressLabel(p.address) || 'Property'}
                     </Typography>
+                    {p.title && addressLabel(p.address) && (
+                      <Typography sx={{ fontSize: 11, color: '#98A2B3', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {addressLabel(p.address)}
+                      </Typography>
+                    )}
                     {p.price != null && <Typography sx={{ fontSize: 11.5, color: GOLD, fontWeight: 700 }}>${Number(p.price).toLocaleString()}</Typography>}
                   </Box>
-                  <Heart size={16} color="#EC4899" fill="#EC4899" style={{ flexShrink: 0 }} />
+                  <Heart size={16} color={GOLD} fill={GOLD} style={{ flexShrink: 0 }} />
                 </Box>
               ))}
             </Box>
@@ -366,14 +379,14 @@ const BuyerDetailCard = ({ chatId }) => {
         )}
 
         {/* Buy Box */}
-        {buybox && (buybox.cities?.length || buybox.maxPrice || buybox.propertyTypes?.length) ? (
+        {buybox && (cityNames.length || buybox.maxPrice || buybox.propertyTypes?.length) ? (
           <Box sx={{ mb: 2.25 }}>
             <SectionHead>BUY BOX</SectionHead>
             <Box sx={{ bgcolor: '#fff', border: '1px solid #ECEEF2', borderRadius: 2.5, p: 1.5, display: 'flex', flexDirection: 'column', gap: 0.7 }}>
-              {buybox.cities?.length > 0 && (
+              {cityNames.length > 0 && (
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                   <MapPin size={13} color={GOLD} />
-                  <Typography sx={{ fontSize: 12, color: '#475467' }}>{buybox.cities.join(', ')}</Typography>
+                  <Typography sx={{ fontSize: 12, color: '#475467' }}>{cityNames.join(', ')}</Typography>
                 </Box>
               )}
               {(buybox.minPrice || buybox.maxPrice) && (
@@ -392,6 +405,19 @@ const BuyerDetailCard = ({ chatId }) => {
             </Box>
           </Box>
         ) : null}
+
+        {/* Buyer interest summary (cream box) — behavioural recap, near the end */}
+        {interestLines.length > 0 && (
+          <Box sx={{ bgcolor: '#FFFBEC', border: '1px solid #F5E6B8', borderRadius: 2.5, p: 1.65, mb: 2.25 }}>
+            <Typography sx={{ fontWeight: 800, fontSize: 10.5, letterSpacing: '0.06em', color: GOLD_DARK, mb: 0.85 }}>BUYER INTEREST SUMMARY</Typography>
+            {interestLines.map((l, i) => (
+              <Box key={i} sx={{ display: 'flex', gap: 0.85, mb: i < interestLines.length - 1 ? 0.55 : 0 }}>
+                <Box sx={{ width: 5, height: 5, borderRadius: '50%', bgcolor: GOLD, mt: 0.7, flexShrink: 0 }} />
+                <Typography sx={{ fontSize: 12, color: '#475467', lineHeight: 1.45 }}>{l}</Typography>
+              </Box>
+            ))}
+          </Box>
+        )}
 
         {/* Note editor / saved note */}
         {noteOpen && (
