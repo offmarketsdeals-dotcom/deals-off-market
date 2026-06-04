@@ -1134,7 +1134,7 @@ const BuyBox = ({ publicMode = false }) => {
               }}
             >
               By enabling SMS alerts above, I agree to receive SMS text messages
-              from Off Market Deals about off-market property deals that match my
+              from Deals Off Market about off-market property deals that match my
               Buy Box. Message frequency may vary. Message and data rates may apply.
               Reply <strong>STOP</strong> to opt out at any time and{' '}
               <strong>HELP</strong> for assistance. Consent is not a condition of

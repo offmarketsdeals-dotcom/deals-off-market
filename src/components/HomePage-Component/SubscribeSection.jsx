@@ -78,6 +78,51 @@ const FieldLabel = ({ children, required }) => (
   </Typography>
 );
 
+// Registered Brand/DBA for the Toll-Free Verification + A2P sample messages.
+// GHL's compliant opt-in form requires the business name shown in the SMS
+// disclosure to EXACTLY match this. Do NOT change without re-checking the
+// GHL registration — a mismatch fails carrier review.
+const SMS_BRAND = 'Deals Off Market';
+const SMS_NUMBER = '877-836-7008';
+
+// A single SMS-consent checkbox row. GHL requires TWO independent, optional
+// checkboxes — one for transactional, one for marketing — each disclosing
+// who is sending, the message type, frequency, rates, HELP and STOP. Neither
+// may be required to submit the form.
+const SmsConsentRow = ({ checked, onToggle, label }) => (
+  <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
+    <Checkbox
+      checked={checked}
+      onChange={(e) => onToggle(e.target.checked)}
+      sx={{
+        p: 0,
+        mt: 0.1,
+        color: 'rgba(239, 213, 138, 0.55)',
+        '&.Mui-checked': { color: GOLD_BRIGHT },
+        '& .MuiSvgIcon-root': { fontSize: 20 },
+      }}
+    />
+    <Box sx={{ flex: 1, cursor: 'pointer' }} onClick={() => onToggle(!checked)}>
+      <Typography sx={{ fontSize: '0.82rem', color: '#F0E9D6', lineHeight: 1.45 }}>
+        {label}
+      </Typography>
+      <Typography
+        sx={{
+          fontSize: '0.72rem',
+          color: 'rgba(240, 233, 214, 0.5)',
+          lineHeight: 1.5,
+          mt: 0.3,
+          fontStyle: 'italic',
+        }}
+      >
+        Message frequency may vary. Message &amp; data rates may apply. Text{' '}
+        <strong>HELP</strong> to {SMS_NUMBER} for help. Text <strong>STOP</strong>{' '}
+        to {SMS_NUMBER} to cancel.
+      </Typography>
+    </Box>
+  </Box>
+);
+
 const SubscribeSection = () => {
   const navigate = useNavigate();
   const { dispatch, isAuthenticated } = useApp();
@@ -88,12 +133,14 @@ const SubscribeSection = () => {
     email: '',
     phone: '',
   });
-  // Twilio Toll-Free Verification requires SMS consent to be OPTIONAL and
-  // never pre-checked — only users who explicitly tick this box may receive
-  // SMS. Default off; submitting without it still creates the account (email
-  // alerts only). The consent state is forwarded to the backend so SMS stays
-  // off for anyone who didn't opt in.
-  const [smsConsent, setSmsConsent] = useState(false);
+  // GHL's compliant opt-in form requires SMS consent to be split into TWO
+  // independent, OPTIONAL, never-pre-checked checkboxes — transactional
+  // (alerts/reminders/notifications) kept separate from marketing/promotional.
+  // Neither may be required to submit; the account is still created without
+  // them (email alerts only). Both states are forwarded to the backend so SMS
+  // stays off for anyone who didn't explicitly opt in.
+  const [smsTransactional, setSmsTransactional] = useState(false);
+  const [smsMarketing, setSmsMarketing] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState(null);
@@ -154,9 +201,16 @@ const SubscribeSection = () => {
     setMessage(null);
     try {
       // Pass SMS consent state to backend so it can flip the user's
-      // SMS notification preference at signup time. Backend stays
-      // backwards-compatible — extra field is ignored if unsupported.
-      const response = await ApiService.leadSignup({ ...form, smsConsent });
+      // SMS notification preference at signup time. `smsConsent` (either box
+      // ticked) keeps backwards compatibility; the granular transactional /
+      // marketing flags are forwarded too and ignored if unsupported.
+      const smsConsent = smsTransactional || smsMarketing;
+      const response = await ApiService.leadSignup({
+        ...form,
+        smsConsent,
+        smsTransactionalConsent: smsTransactional,
+        smsMarketingConsent: smsMarketing,
+      });
       if (response?.data?.token) {
         ApiService.client.setAuthToken(response.data.token);
       }
@@ -368,52 +422,30 @@ const SubscribeSection = () => {
               </Box>
 
               <Box sx={{ mb: 3, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                <Box
+                <SmsConsentRow
+                  checked={smsTransactional}
+                  onToggle={setSmsTransactional}
+                  label={`I consent to receive transactional texts (account alerts, reminders, and notifications) from ${SMS_BRAND} at the phone number provided.`}
+                />
+
+                <SmsConsentRow
+                  checked={smsMarketing}
+                  onToggle={setSmsMarketing}
+                  label={`I consent to receive marketing & promotional texts (new off-market deals matching my Buy Box) from ${SMS_BRAND} at the phone number provided.`}
+                />
+
+                <Typography
                   sx={{
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: 1,
+                    fontSize: '0.72rem',
+                    color: 'rgba(240, 233, 214, 0.55)',
+                    lineHeight: 1.5,
+                    pl: 3.5,
                   }}
                 >
-                  <Checkbox
-                    checked={smsConsent}
-                    onChange={(e) => setSmsConsent(e.target.checked)}
-                    sx={{
-                      p: 0,
-                      mt: 0.1,
-                      color: 'rgba(239, 213, 138, 0.55)',
-                      '&.Mui-checked': { color: GOLD_BRIGHT },
-                      '& .MuiSvgIcon-root': { fontSize: 20 },
-                    }}
-                  />
-                  <Box
-                    sx={{ flex: 1, cursor: 'pointer' }}
-                    onClick={() => setSmsConsent((v) => !v)}
-                  >
-                    <Typography
-                      sx={{
-                        fontSize: '0.82rem',
-                        color: '#F0E9D6',
-                        lineHeight: 1.45,
-                      }}
-                    >
-                      I agree to receive texts about new deals that fit my Buy Box
-                    </Typography>
-                    <Typography
-                      sx={{
-                        fontSize: '0.72rem',
-                        color: 'rgba(240, 233, 214, 0.5)',
-                        lineHeight: 1.5,
-                        mt: 0.3,
-                        fontStyle: 'italic',
-                      }}
-                    >
-                      Message and data rates may apply. Msg freq varies. Text{' '}
-                      <strong>HELP</strong> to 877-836-7008 for help. Text{' '}
-                      <strong>STOP</strong> to 877-836-7008 to cancel.
-                    </Typography>
-                  </Box>
-                </Box>
+                  Both SMS options are optional — your account is created and works
+                  with email alerts whether or not you opt in. SMS consent is not a
+                  condition of purchase and is never shared with third parties.
+                </Typography>
 
                 <Box
                   sx={{
