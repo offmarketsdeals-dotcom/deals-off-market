@@ -136,23 +136,17 @@ function renderHTML(template, { title, description, canonical, image, jsonLd, bo
     html = html.replace(/<\/head>/i, `    ${block}\n  </head>`);
   }
 
-  // Crawlable SEO content inside #root, with a branded loading splash layered
-  // ON TOP of it. Non-JS crawlers read the SEO text straight from the HTML
-  // source; human visitors only ever see the splash during the brief moment
-  // before the JS bundle loads. React clears #root on mount (createRoot), so
-  // BOTH the splash and the SEO block are removed once the SPA takes over —
-  // no flash of raw, unstyled prerender content.
+  // Crawlable SEO content inside #root, VISUALLY HIDDEN from human visitors
+  // (kept in the HTML source so non-JS crawlers can still read it). There is
+  // deliberately NO loading splash/spinner: human visitors see the real SPA
+  // paint as soon as the JS bundle mounts — the page "opens directly" with no
+  // loading screen. React clears #root on mount (createRoot), so this hidden
+  // block is removed once the SPA takes over and never flashes on screen.
   if (body) {
-    const seo = `<div id="prerender-seo" style="max-width:880px;margin:0 auto;padding:32px 20px;font-family:Sora,Inter,system-ui,sans-serif;color:#161616;background:#F7F3E9;">${body}</div>`;
-    const splash =
-      `<div id="prerender-splash" style="position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#0B0C0D;">` +
-        `<div style="width:46px;height:46px;border-radius:50%;border:3px solid rgba(239,213,138,0.22);border-top-color:#EFD58A;animation:pps .8s linear infinite;"></div>` +
-        `<div style="color:#EFD58A;font-family:Sora,Inter,system-ui,sans-serif;font-size:13px;letter-spacing:.22em;text-transform:uppercase;font-weight:700;">Deals Off Market</div>` +
-        `<style>@keyframes pps{to{transform:rotate(360deg)}}</style>` +
-      `</div>`;
+    const seo = `<div id="prerender-seo" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">${body}</div>`;
     html = html.replace(
       /<div id="root">\s*<\/div>/i,
-      `<div id="root">${seo}${splash}</div>`
+      `<div id="root">${seo}</div>`
     );
   }
 

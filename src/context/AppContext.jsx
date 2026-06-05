@@ -2,8 +2,12 @@ import { createContext, useContext, useEffect, useReducer } from "react";
 import ApiService from "../api/api_service";
 
 //Initial State
+// Only block the app behind a loader when there's actually a session to
+// restore (a token to verify with getUser). Guests have nothing to wait for,
+// so the site opens directly with no loading screen / spinner.
+const hasToken = typeof window !== 'undefined' && !!window.localStorage.getItem('token');
 const initialState = {
-    loading: true,
+    loading: hasToken,
     isAuthenticated: false,
     user: null,
     dispatch: () => {},
