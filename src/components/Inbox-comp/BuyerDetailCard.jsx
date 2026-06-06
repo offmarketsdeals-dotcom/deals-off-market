@@ -194,7 +194,7 @@ const BuyerDetailCard = ({ chatId }) => {
 
   if (isLoading) {
     return (
-      <Box sx={{ width: 344, flexShrink: 0, display: 'flex', justifyContent: 'center', alignItems: 'center', bgcolor: '#fff', borderLeft: '1px solid #ECEEF2' }}>
+      <Box sx={{ width: { xs: 344, xl: 392 }, flexShrink: 0, display: 'flex', justifyContent: 'center', alignItems: 'center', bgcolor: '#fff', borderLeft: '1px solid #ECEEF2' }}>
         <CircularProgress size={28} sx={{ color: GOLD }} />
       </Box>
     );
@@ -209,8 +209,8 @@ const BuyerDetailCard = ({ chatId }) => {
     { label: 'Total Activities',           value: totalEvents,             icon: <Activity size={15} color={GOLD_DARK} />, bg: '#FEF0C7' },
   ];
 
-  const viewedShown = showAllViewed ? viewedProperties : viewedProperties.slice(0, 3);
-  const savedShown = showAllSaved ? watchlist : watchlist.slice(0, 3);
+  const viewedShown = showAllViewed ? viewedProperties : viewedProperties.slice(0, 4);
+  const savedShown = showAllSaved ? watchlist : watchlist.slice(0, 4);
 
   const SeeAll = ({ onClick }) => (
     <Typography onClick={onClick} sx={{ fontSize: 11, fontWeight: 700, color: GOLD, cursor: 'pointer', '&:hover': { color: GOLD_DARK } }}>
@@ -219,7 +219,7 @@ const BuyerDetailCard = ({ chatId }) => {
   );
 
   return (
-    <Box sx={{ width: 344, flexShrink: 0, bgcolor: '#FBFBFC', borderLeft: '1px solid #ECEEF2', overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
+    <Box sx={{ width: { xs: 344, xl: 392 }, flexShrink: 0, bgcolor: '#FBFBFC', borderLeft: '1px solid #ECEEF2', overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
       {/* Panel heading */}
       <Box sx={{ px: 2.25, py: 1.85, borderBottom: '1px solid #ECEEF2', position: 'sticky', top: 0, bgcolor: '#FBFBFC', zIndex: 2 }}>
         <Typography sx={{ fontWeight: 800, fontSize: 15.5, color: '#0F172A', letterSpacing: '-0.01em' }}>Buyer Profile</Typography>
@@ -278,35 +278,35 @@ const BuyerDetailCard = ({ chatId }) => {
 
         {/* Properties viewed */}
         <Box sx={{ mb: 2.25 }}>
-          <SectionHead action={viewedProperties.length > 3 ? <SeeAll onClick={() => setShowAllViewed((v) => !v)} /> : null}>
+          <SectionHead action={viewedProperties.length > 4 ? <SeeAll onClick={() => setShowAllViewed((v) => !v)} /> : null}>
             PROPERTIES VIEWED ({viewedProperties.length})
           </SectionHead>
           {viewedProperties.length === 0 ? (
             <Typography sx={{ fontSize: 12, color: '#98A2B3' }}>No properties viewed yet.</Typography>
           ) : (
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
               {viewedShown.map((p) => (
                 <Box key={p._id} onClick={() => navigate(`/property/${p._id}`)}
-                  sx={{ display: 'flex', gap: 1, p: 1, bgcolor: '#fff', border: '1px solid #ECEEF2', borderRadius: 2, cursor: 'pointer', '&:hover': { borderColor: GOLD, bgcolor: '#FFFDF6' } }}>
+                  sx={{ display: 'flex', gap: 1.25, p: 1.25, bgcolor: '#fff', border: '1px solid #ECEEF2', borderRadius: 2, cursor: 'pointer', '&:hover': { borderColor: GOLD, bgcolor: '#FFFDF6' } }}>
                   {p.image ? (
-                    <Box component="img" src={p.image} alt="" sx={{ width: 52, height: 52, borderRadius: 1.5, objectFit: 'cover', flexShrink: 0 }} />
+                    <Box component="img" src={p.image} alt="" sx={{ width: 72, height: 72, borderRadius: 1.5, objectFit: 'cover', flexShrink: 0 }} />
                   ) : (
-                    <Box sx={{ width: 52, height: 52, borderRadius: 1.5, bgcolor: '#F2F4F7', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Home size={20} color="#CCC" /></Box>
+                    <Box sx={{ width: 72, height: 72, borderRadius: 1.5, bgcolor: '#F2F4F7', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Home size={26} color="#CCC" /></Box>
                   )}
-                  <Box sx={{ minWidth: 0, flex: 1 }}>
-                    <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: '#101828', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <Box sx={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                    <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#101828', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {p.title || addressLabel(p.address) || 'Property'}
                     </Typography>
                     {p.title && addressLabel(p.address) && (
-                      <Typography sx={{ fontSize: 11, color: '#98A2B3', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <Typography sx={{ fontSize: 11.5, color: '#98A2B3', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {addressLabel(p.address)}
                       </Typography>
                     )}
-                    {p.price != null && <Typography sx={{ fontSize: 12, color: GOLD, fontWeight: 700 }}>${Number(p.price).toLocaleString()}</Typography>}
-                    <Box sx={{ display: 'flex', gap: 1.25, mt: 0.3, flexWrap: 'wrap', alignItems: 'center' }}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3 }}><Eye size={12} color="#2563EB" /><Typography sx={{ fontSize: 10.5, color: '#667085' }}>{p.views}</Typography></Box>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3 }}><Clock size={12} color="#98A2B3" /><Typography sx={{ fontSize: 10.5, color: '#667085' }}>{formatDuration(p.totalDuration)}</Typography></Box>
-                      <Typography sx={{ fontSize: 10.5, color: '#98A2B3' }}>· {timeAgo(p.lastViewed)}</Typography>
+                    {p.price != null && <Typography sx={{ fontSize: 12.5, color: GOLD, fontWeight: 700, mt: 0.2 }}>${Number(p.price).toLocaleString()}</Typography>}
+                    <Box sx={{ display: 'flex', gap: 1.25, mt: 0.4, flexWrap: 'wrap', alignItems: 'center' }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3 }}><Eye size={12} color="#2563EB" /><Typography sx={{ fontSize: 11, color: '#667085' }}>{p.views}</Typography></Box>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3 }}><Clock size={12} color="#98A2B3" /><Typography sx={{ fontSize: 11, color: '#667085' }}>{formatDuration(p.totalDuration)}</Typography></Box>
+                      <Typography sx={{ fontSize: 11, color: '#98A2B3' }}>· {timeAgo(p.lastViewed)}</Typography>
                     </Box>
                   </Box>
                 </Box>
@@ -318,30 +318,32 @@ const BuyerDetailCard = ({ chatId }) => {
         {/* Saved / watchlisted */}
         {watchlist.length > 0 && (
           <Box sx={{ mb: 2.25 }}>
-            <SectionHead action={watchlist.length > 3 ? <SeeAll onClick={() => setShowAllSaved((v) => !v)} /> : null}>
+            <SectionHead action={watchlist.length > 4 ? <SeeAll onClick={() => setShowAllSaved((v) => !v)} /> : null}>
               SAVED / WATCHLISTED ({watchlist.length})
             </SectionHead>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
               {savedShown.map((p) => (
                 <Box key={p._id} onClick={() => p._id && navigate(`/property/${p._id}`)}
-                  sx={{ display: 'flex', alignItems: 'center', gap: 1, p: 1, bgcolor: '#fff', border: '1px solid #ECEEF2', borderRadius: 2, cursor: 'pointer', '&:hover': { borderColor: GOLD, bgcolor: '#FFFDF6' } }}>
+                  sx={{ display: 'flex', gap: 1.25, p: 1.25, bgcolor: '#fff', border: '1px solid #ECEEF2', borderRadius: 2, cursor: 'pointer', '&:hover': { borderColor: GOLD, bgcolor: '#FFFDF6' } }}>
                   {p.image ? (
-                    <Box component="img" src={p.image} alt="" sx={{ width: 44, height: 44, borderRadius: 1.5, objectFit: 'cover', flexShrink: 0 }} />
+                    <Box component="img" src={p.image} alt="" sx={{ width: 72, height: 72, borderRadius: 1.5, objectFit: 'cover', flexShrink: 0 }} />
                   ) : (
-                    <Box sx={{ width: 44, height: 44, borderRadius: 1.5, bgcolor: '#F2F4F7', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Home size={18} color="#CCC" /></Box>
+                    <Box sx={{ width: 72, height: 72, borderRadius: 1.5, bgcolor: '#F2F4F7', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Home size={26} color="#CCC" /></Box>
                   )}
-                  <Box sx={{ minWidth: 0, flex: 1 }}>
-                    <Typography sx={{ fontSize: 12.5, fontWeight: 600, color: '#101828', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {p.title || addressLabel(p.address) || 'Property'}
-                    </Typography>
+                  <Box sx={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                      <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#101828', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>
+                        {p.title || addressLabel(p.address) || 'Property'}
+                      </Typography>
+                      <Heart size={15} color={GOLD} fill={GOLD} style={{ flexShrink: 0 }} />
+                    </Box>
                     {p.title && addressLabel(p.address) && (
-                      <Typography sx={{ fontSize: 11, color: '#98A2B3', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <Typography sx={{ fontSize: 11.5, color: '#98A2B3', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {addressLabel(p.address)}
                       </Typography>
                     )}
-                    {p.price != null && <Typography sx={{ fontSize: 11.5, color: GOLD, fontWeight: 700 }}>${Number(p.price).toLocaleString()}</Typography>}
+                    {p.price != null && <Typography sx={{ fontSize: 12.5, color: GOLD, fontWeight: 700, mt: 0.2 }}>${Number(p.price).toLocaleString()}</Typography>}
                   </Box>
-                  <Heart size={16} color={GOLD} fill={GOLD} style={{ flexShrink: 0 }} />
                 </Box>
               ))}
             </Box>
