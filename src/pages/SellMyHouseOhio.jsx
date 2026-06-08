@@ -3,6 +3,8 @@ import Footer from '../components/HomePage-Component/Footer';
 import HeroSection from '../components/SellMyHouseOhio-Component/HeroSection';
 import WhyChooseUsSection from '../components/SellMyHouseOhio-Component/WhyChooseUsSection';
 import ProcessSection from '../components/SellMyHouseOhio-Component/ProcessSection';
+import SoldPropertiesSection from '../components/SellMyHouseOhio-Component/SoldPropertiesSection';
+import SoldPropertiesTableSection from '../components/SellMyHouseOhio-Component/SoldPropertiesTableSection';
 import LeadFormSection from '../components/SellMyHouseOhio-Component/LeadFormSection';
 import ThreeStepProcess from '../components/SellMyHouseOhio-Component/StepProcess';
 
@@ -40,6 +42,8 @@ const SellMyHouseOhio = () => {
 
       <WhyChooseUsSection />
       <ProcessSection />
+      <SoldPropertiesSection />
+      <SoldPropertiesTableSection />
 
       {/* ✅ Attach refs to sections */}
       <div ref={stepRef} style={{ scrollMarginTop: '100px' }}>
