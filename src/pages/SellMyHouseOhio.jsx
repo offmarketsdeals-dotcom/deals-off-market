@@ -2,7 +2,6 @@ import React, { useEffect, useRef } from 'react';
 import Footer from '../components/HomePage-Component/Footer';
 import HeroSection from '../components/SellMyHouseOhio-Component/HeroSection';
 import WhyChooseUsSection from '../components/SellMyHouseOhio-Component/WhyChooseUsSection';
-import ProcessSection from '../components/SellMyHouseOhio-Component/ProcessSection';
 import SoldPropertiesSection from '../components/SellMyHouseOhio-Component/SoldPropertiesSection';
 import SoldPropertiesTableSection from '../components/SellMyHouseOhio-Component/SoldPropertiesTableSection';
 import LeadFormSection from '../components/SellMyHouseOhio-Component/LeadFormSection';
@@ -41,7 +40,6 @@ const SellMyHouseOhio = () => {
       <HeroSection stepRef={stepRef} leadFormRef={leadFormRef} />
 
       <WhyChooseUsSection />
-      <ProcessSection />
       <SoldPropertiesSection />
       <SoldPropertiesTableSection />
 

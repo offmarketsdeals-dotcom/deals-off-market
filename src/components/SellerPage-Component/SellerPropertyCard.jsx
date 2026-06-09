@@ -193,16 +193,52 @@ const SellerPropertyCard = ({
         {listed && <Typography sx={{ fontSize: '0.68rem', color: INK_MUTED }}>Listed {listed}</Typography>}
       </Box>
 
-      {/* stat columns */}
-      <Box sx={{ display: 'flex', alignItems: 'center', flex: { xs: '1 1 100%', md: '1 1 auto' }, order: { xs: 3, md: 0 }, borderLeft: { md: '1px solid rgba(0,0,0,0.06)' }, borderRight: { md: '1px solid rgba(0,0,0,0.06)' }, px: { md: 1.25 } }}>
-        <StatCol icon={Eye} value={s.views} label="Views" color="#2F6FB3" soft="rgba(47,111,179,0.1)" />
-        <StatCol icon={Send} value={s.emailsSent} label="Email Sent" color={GOLD_DEEP} soft="rgba(217,180,95,0.16)" />
-        <StatCol icon={MailOpen} value={s.opens} label="Email Opens" color="#2E9E5B" soft="rgba(46,158,91,0.12)" sub={s.emailsSent ? `${s.openRate}% rate` : null} />
-        <StatCol icon={Users} value={s.buyersMatched} label="Buyers Matched" color="#7E57C2" soft="rgba(126,87,194,0.12)" />
+      {/* stat columns — numbers are Premium-gated: Basic sellers see them
+          blurred behind a "Premium" lock pill (client: "if he is not
+          subscribed he can't see the number — make it blur"). Matches the
+          approved ghost-behind + lock-badge upsell pattern. */}
+      <Box sx={{ position: 'relative', display: 'flex', alignItems: 'center', flex: { xs: '1 1 100%', md: '1 1 auto' }, order: { xs: 3, md: 0 }, borderLeft: { md: '1px solid rgba(0,0,0,0.06)' }, borderRight: { md: '1px solid rgba(0,0,0,0.06)' }, px: { md: 1.25 } }}>
+        <Box
+          aria-hidden={!canSend}
+          sx={{
+            display: 'flex', alignItems: 'center', width: '100%',
+            filter: canSend ? 'none' : 'blur(6px)',
+            userSelect: canSend ? 'auto' : 'none',
+            pointerEvents: canSend ? 'auto' : 'none',
+            transition: 'filter 0.2s ease',
+          }}
+        >
+          <StatCol icon={Eye} value={s.views} label="Views" color="#2F6FB3" soft="rgba(47,111,179,0.1)" />
+          <StatCol icon={Send} value={s.emailsSent} label="Email Sent" color={GOLD_DEEP} soft="rgba(217,180,95,0.16)" />
+          <StatCol icon={MailOpen} value={s.opens} label="Email Opens" color="#2E9E5B" soft="rgba(46,158,91,0.12)" sub={s.emailsSent ? `${s.openRate}% rate` : null} />
+          <StatCol icon={Users} value={s.buyersMatched} label="Buyers Matched" color="#7E57C2" soft="rgba(126,87,194,0.12)" />
+        </Box>
+        {!canSend && (
+          <Box
+            onClick={() => navigate('/user/subscription')}
+            title="Upgrade to Premium to see buyer activity"
+            sx={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', cursor: 'pointer' }}
+          >
+            <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, px: 1.1, py: 0.5, borderRadius: '999px', bgcolor: 'rgba(27,20,8,0.92)', color: GOLD_HIGHLIGHT, fontSize: '0.66rem', fontWeight: 800, letterSpacing: '0.04em', border: '1px solid rgba(217,180,95,0.5)', boxShadow: '0 6px 16px -8px rgba(20,18,10,0.6)', whiteSpace: 'nowrap' }}>
+              <Lock size={11} strokeWidth={2.6} /> Premium
+            </Box>
+          </Box>
+        )}
       </Box>
 
-      {/* interest gauge */}
-      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flexShrink: 0, gap: 0.4, order: { xs: 4, md: 0 } }}>
+      {/* interest gauge — also Premium-gated (buyer-interest signal). Blurred
+          for Basic sellers; the "Premium" pill on the stat columns covers the
+          upgrade nudge, so this just blurs without a second badge. */}
+      <Box
+        aria-hidden={!canSend}
+        sx={{
+          display: 'flex', flexDirection: 'column', alignItems: 'center', flexShrink: 0, gap: 0.4, order: { xs: 4, md: 0 },
+          filter: canSend ? 'none' : 'blur(6px)',
+          userSelect: canSend ? 'auto' : 'none',
+          pointerEvents: canSend ? 'auto' : 'none',
+          transition: 'filter 0.2s ease',
+        }}
+      >
         <InterestGauge score={s.interestScore || 0} level={level} size={56} stroke={5} />
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3 }}>
           {level === 'High' && <Flame size={11} color="#D8593E" fill="#D8593E" />}
@@ -307,12 +343,13 @@ const SellerPropertyCard = ({
             disabled={sendingMyBuyers}
             sx={{ alignItems: 'flex-start', gap: 1.25, py: 1.25, px: 1.5, '&:hover': { bgcolor: 'rgba(217,180,95,0.08)' } }}
           >
-            <Box sx={{ width: 32, height: 32, flexShrink: 0, borderRadius: '8px', display: 'grid', placeItems: 'center', bgcolor: 'rgba(217,180,95,0.16)', color: GOLD_DEEP, mt: 0.25 }}>
-              <Users size={16} strokeWidth={2.3} />
+            <Box sx={{ width: 32, height: 32, flexShrink: 0, borderRadius: '8px', display: 'grid', placeItems: 'center', bgcolor: canSend ? 'rgba(217,180,95,0.16)' : 'rgba(0,0,0,0.06)', color: canSend ? GOLD_DEEP : INK_MUTED, mt: 0.25 }}>
+              {canSend ? <Users size={16} strokeWidth={2.3} /> : <Lock size={14} strokeWidth={2.4} />}
             </Box>
             <Box sx={{ minWidth: 0, flex: 1 }}>
               <Typography sx={{ fontWeight: 800, fontSize: '0.88rem', color: INK, lineHeight: 1.25 }}>
                 Send to My Buyers
+                {!canSend && <Box component="span" sx={{ ml: 0.75, fontSize: '0.6rem', fontWeight: 800, color: GOLD_DEEP, bgcolor: 'rgba(217,180,95,0.16)', px: 0.6, py: 0.15, borderRadius: '999px', letterSpacing: '0.06em' }}>PREMIUM</Box>}
               </Typography>
               <Typography sx={{ fontSize: '0.74rem', color: INK_MUTED, mt: 0.3, whiteSpace: 'normal', lineHeight: 1.4 }}>
                 Send this property only to your private buyer list.

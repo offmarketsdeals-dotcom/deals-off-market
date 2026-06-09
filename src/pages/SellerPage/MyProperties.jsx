@@ -93,7 +93,13 @@ const MyProperties = () => {
     },
     onError: (e) => toast.error(e?.message || 'Could not send to your buyers.'),
   });
-  const handleSendMy = (property) => sendMyMutation.mutate(property._id);
+  const handleSendMy = (property) => {
+    // Sending is Premium-gated too — Basic sellers can see the option but
+    // can't send (client: "he can see, but he can't send because he is not
+    // subscribed"). Route them to upgrade instead.
+    if (!canSend) { navigate('/user/subscription'); return; }
+    sendMyMutation.mutate(property._id);
+  };
 
   const currentData = tab === 'active' ? activeData : soldData;
   const isLoading = tab === 'active' ? activeLoading : soldLoading;
