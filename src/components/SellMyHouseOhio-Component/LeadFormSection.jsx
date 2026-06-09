@@ -411,9 +411,9 @@ const LeadFormSection = () => {
           <Typography
             component="h2"
             sx={{
-              fontFamily: '"Playfair Display", Georgia, serif',
-              fontStyle: 'italic',
-              fontWeight: 700,
+              // Match the normal site heading font (Sora) — no Playfair.
+              fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
+              fontWeight: 800,
               fontSize: { xs: '2rem', md: '2.6rem' },
               background: goldText,
               WebkitBackgroundClip: 'text',

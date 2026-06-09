@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Box, Container, Typography, Skeleton } from '@mui/material';
+import { Home } from 'lucide-react';
 import ApiService from '../../api/api_service';
 
 // Premium black + gold + cream (matches /contact, the approved reference).
@@ -8,16 +9,6 @@ const INK = '#161616';
 const MUTED = '#7C786E';
 const GREEN = '#1E8E54';
 const goldText = 'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';
-
-// Fallback rows + headline count — used only before any property is marked
-// sold, so the section never renders empty. Real data replaces these.
-const FALLBACK_ROWS = [
-  { address: '8509 Jeffries Ave', location: 'Cleveland, OH 44105', city: 'Cleveland', saleDate: 'May 2026', type: 'Single Family', price: '$78,500', image: 'https://images.unsplash.com/photo-1568605114967-8130f3a36994?q=80&w=400&auto=format&fit=crop' },
-  { address: '3410 E 134th St', location: 'Cleveland, OH 44120', city: 'Cleveland', saleDate: 'April 2026', type: 'Single Family', price: '$82,000', image: 'https://images.unsplash.com/photo-1570129477492-45c003edd2be?q=80&w=400&auto=format&fit=crop' },
-  { address: '2902 Denison Ave', location: 'Cleveland, OH 44109', city: 'Cleveland', saleDate: 'March 2026', type: 'Single Family', price: '$91,000', image: 'https://images.unsplash.com/photo-1576941089067-2de3c901e126?q=80&w=400&auto=format&fit=crop' },
-  { address: '1509 W 65th St', location: 'Cleveland, OH 44102', city: 'Cleveland', saleDate: 'February 2026', type: 'Multi Family (2 Unit)', price: '$94,000', image: 'https://images.unsplash.com/photo-1572120360610-d971b9d7767c?q=80&w=400&auto=format&fit=crop' },
-];
-const FALLBACK_COUNT = 147;
 
 const formatSaleDate = (d) => {
   const dt = new Date(d);
@@ -87,8 +78,8 @@ const SoldPropertiesTableSection = () => {
     };
   }, []);
 
-  const displayRows = rows.length ? rows : FALLBACK_ROWS;
-  const displayCount = count > 0 ? count : FALLBACK_COUNT;
+  // Real data only — no dummy rows. Empty state renders when nothing is sold yet.
+  const hasRows = rows.length > 0;
 
   return (
     <Box
@@ -143,28 +134,78 @@ const SoldPropertiesTableSection = () => {
             </Typography>
           </Box>
 
-          <Box sx={{ textAlign: { xs: 'left', md: 'right' }, flexShrink: 0 }}>
+          {count > 0 && (
+            <Box sx={{ textAlign: { xs: 'left', md: 'right' }, flexShrink: 0 }}>
+              <Typography
+                sx={{
+                  fontFamily: '"Sora", sans-serif',
+                  fontWeight: 800,
+                  fontSize: { xs: '2rem', md: '2.6rem' },
+                  lineHeight: 1,
+                  background: goldText,
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                  backgroundClip: 'text',
+                }}
+              >
+                {count}+ Properties Sold
+              </Typography>
+              <Typography sx={{ color: MUTED, fontSize: '0.95rem', mt: 0.5 }}>
+                in the last 12 months
+              </Typography>
+            </Box>
+          )}
+        </Box>
+
+        {/* Empty state — no real sold property yet. No dummy rows. */}
+        {!loading && !hasRows ? (
+          <Box
+            sx={{
+              borderRadius: '20px',
+              backgroundColor: '#fff',
+              border: `1px dashed ${GOLD}55`,
+              boxShadow: '0 18px 44px -26px rgba(20,18,10,0.35)',
+              px: { xs: 3, md: 5 },
+              py: { xs: 7, md: 9 },
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              textAlign: 'center',
+            }}
+          >
+            <Box
+              sx={{
+                width: 68,
+                height: 68,
+                borderRadius: '50%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                mb: 2.5,
+                background: 'rgba(201,161,78,0.10)',
+                border: `1px solid ${GOLD}44`,
+              }}
+            >
+              <Home size={30} color="#8C6920" />
+            </Box>
             <Typography
               sx={{
                 fontFamily: '"Sora", sans-serif',
                 fontWeight: 800,
-                fontSize: { xs: '2rem', md: '2.6rem' },
-                lineHeight: 1,
-                background: goldText,
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                backgroundClip: 'text',
+                color: INK,
+                fontSize: { xs: '1.3rem', md: '1.6rem' },
+                mb: 1,
               }}
             >
-              {displayCount}+ Properties Sold
+              No sold properties yet
             </Typography>
-            <Typography sx={{ color: MUTED, fontSize: '0.95rem', mt: 0.5 }}>
-              in the last 12 months
+            <Typography sx={{ color: MUTED, fontSize: '0.98rem', lineHeight: 1.6, maxWidth: 480 }}>
+              As we close off-market deals through our network of cash investors, they’ll be
+              listed right here. Check back soon.
             </Typography>
           </Box>
-        </Box>
-
-        {/* Table card */}
+        ) : (
         <Box
           sx={{
             borderRadius: '20px',
@@ -196,7 +237,7 @@ const SoldPropertiesTableSection = () => {
                       ))}
                     </Box>
                   ))
-                : displayRows.map((r, i) => (
+                : rows.map((r, i) => (
                     <Box
                       component="tr"
                       key={i}
@@ -255,6 +296,7 @@ const SoldPropertiesTableSection = () => {
             </Box>
           </Box>
         </Box>
+        )}
       </Container>
     </Box>
   );

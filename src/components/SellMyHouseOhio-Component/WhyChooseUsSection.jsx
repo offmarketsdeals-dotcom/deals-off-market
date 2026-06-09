@@ -74,7 +74,7 @@ const WhyChooseUsSection = () => {
               color: INK,
               fontWeight: 800,
               fontSize: { xs: '2rem', md: '3rem' },
-              fontFamily: '"Sora", sans-serif',
+              fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
               maxWidth: 700,
             }}
           >

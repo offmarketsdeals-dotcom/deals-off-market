@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Box, Container, Typography, Button, Stack, Divider, Skeleton } from '@mui/material';
 import { Calendar, Banknote, Home, ArrowRight, ShieldCheck } from 'lucide-react';
 import ApiService from '../../api/api_service';
@@ -12,32 +13,6 @@ const INK = '#161616';
 const MUTED = '#7C786E';
 const goldText = 'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';
 
-// Fallback examples — only used before any property is marked sold, so the
-// marketing section never renders empty. Real sold data replaces these.
-const FALLBACK = [
-  {
-    address: '8509 Jeffries Ave',
-    city: 'Cleveland, OH 44105',
-    soldDate: 'Sold May 2026',
-    image:
-      'https://images.unsplash.com/photo-1568605114967-8130f3a36994?q=80&w=800&auto=format&fit=crop',
-  },
-  {
-    address: '3410 E 134th St',
-    city: 'Cleveland, OH 44120',
-    soldDate: 'Sold April 2026',
-    image:
-      'https://images.unsplash.com/photo-1570129477492-45c003edd2be?q=80&w=800&auto=format&fit=crop',
-  },
-  {
-    address: '2902 Denison Ave',
-    city: 'Cleveland, OH 44109',
-    soldDate: 'Sold March 2026',
-    image:
-      'https://images.unsplash.com/photo-1576941089067-2de3c901e126?q=80&w=800&auto=format&fit=crop',
-  },
-];
-
 const formatSoldDate = (d) => {
   const dt = new Date(d);
   if (isNaN(dt.getTime())) return 'Recently Sold';
@@ -48,6 +23,7 @@ const formatLocation = (it) =>
   [it.city, it.state].filter(Boolean).join(', ') + (it.zipCode ? ` ${it.zipCode}` : '');
 
 const SoldPropertiesSection = () => {
+  const navigate = useNavigate();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -79,8 +55,8 @@ const SoldPropertiesSection = () => {
     document.getElementById('seller-lead-form')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  // Real data when available; curated fallback only when there is none.
-  const displayItems = items.length ? items : FALLBACK;
+  // Real data only — never dummy. Empty state renders when none is sold yet.
+  const hasItems = items.length > 0;
 
   return (
     <Box
@@ -136,7 +112,7 @@ const SoldPropertiesSection = () => {
           </Box>
 
           <Button
-            onClick={scrollToForm}
+            onClick={() => navigate('/sold-properties')}
             sx={{
               flexShrink: 0,
               border: `1px solid ${GOLD}66`,
@@ -184,7 +160,57 @@ const SoldPropertiesSection = () => {
                   </Box>
                 </Box>
               ))
-            : displayItems.map((p, i) => (
+            : !hasItems
+            ? (
+                /* Empty state — no real sold property yet. No dummy data. */
+                <Box
+                  sx={{
+                    gridColumn: { xs: '1', sm: '1 / -1', lg: '1 / 4' },
+                    borderRadius: '20px',
+                    border: `1px dashed ${GOLD}55`,
+                    background: 'linear-gradient(160deg, #FFFFFF 0%, #FBF7EF 100%)',
+                    px: { xs: 3, md: 5 },
+                    py: { xs: 5, md: 6 },
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    textAlign: 'center',
+                  }}
+                >
+                  <Box
+                    sx={{
+                      width: 64,
+                      height: 64,
+                      borderRadius: '50%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      mb: 2.5,
+                      background: 'rgba(201,161,78,0.10)',
+                      border: `1px solid ${GOLD}44`,
+                    }}
+                  >
+                    <Home size={28} color={GOLD_DEEP} />
+                  </Box>
+                  <Typography
+                    sx={{
+                      fontFamily: '"Sora", sans-serif',
+                      fontWeight: 800,
+                      color: INK,
+                      fontSize: { xs: '1.25rem', md: '1.5rem' },
+                      mb: 1,
+                    }}
+                  >
+                    No sold properties to show yet
+                  </Typography>
+                  <Typography sx={{ color: MUTED, fontSize: '0.95rem', lineHeight: 1.6, maxWidth: 460 }}>
+                    Recently sold deals will appear here as we close them through our investor
+                    network. Be one of the first — submit your property today.
+                  </Typography>
+                </Box>
+              )
+            : items.map((p, i) => (
                 <Box
                   key={i}
                   sx={{

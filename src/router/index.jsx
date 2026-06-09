@@ -28,6 +28,7 @@ import authLoader from "./loaders/auth.loader.js";
 import dashboardLoader from "./loaders/dashboard.loader.js";
 import Contact from '../pages/Contact';
 import SellMyHouseOhio from '../pages/SellMyHouseOhio';
+import SoldProperties from '../pages/SoldProperties';
 import BuyBox from '../pages/SellerPage/MyBuyBox.jsx';
 import PublicBuyBox from '../pages/SellerPage/PublicBuyBox.jsx';
 import MyBuyers from '../pages/SellerPage/MyBuyers.jsx';
@@ -99,6 +100,11 @@ const generateRoutes = (isAuthenticated, user) => createBrowserRouter([
   {
     path: '/sellmyohiodeal',
     element: <SellMyHouseOhio />,
+  },
+  // Public "View All Sold Properties" listing (reached from /sellmyohiodeal).
+  {
+    path: '/sold-properties',
+    element: <SoldProperties />,
   },
   // Dedicated ads landing page (no top menu)
   {

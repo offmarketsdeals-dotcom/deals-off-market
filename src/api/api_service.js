@@ -87,10 +87,11 @@ class ApiService {
     /**
      * Public "Recently Sold" feed for marketing landing pages (/sellmyohiodeal).
      * No auth. Returns { count, items: [{ id, address, city, state, zipCode,
-     * propertyType, price, soldAt, image }] }.
+     * propertyType, price, soldAt, image }], page, hasMore }. `page` powers
+     * the public "View All Sold Properties" listing (paginated).
      */
-    async getRecentlySold(limit = 8) {
-        const response = await this.client.get(`/property/recently-sold?limit=${limit}`);
+    async getRecentlySold(limit = 8, page = 1) {
+        const response = await this.client.get(`/property/recently-sold?limit=${limit}&page=${page}`);
         return response;
     }
 

@@ -233,7 +233,7 @@ const HeroSection = () => {
                 fontSize: { xs: '2.4rem', sm: '3rem', md: '3.4rem', lg: '3.9rem' },
                 lineHeight: 1.06,
                 letterSpacing: '-0.02em',
-                fontFamily: '"Sora", sans-serif',
+                fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
               }}
             >
               Sell Your Ohio Property
@@ -241,9 +241,9 @@ const HeroSection = () => {
                 component="span"
                 sx={{
                   display: 'block',
-                  fontFamily: '"Playfair Display", serif',
-                  fontStyle: 'italic',
-                  fontWeight: 700,
+                  // Match the normal site heading font (Sora) — no Playfair.
+                  fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
+                  fontWeight: 800,
                   background: `linear-gradient(135deg, ${GOLD_LIGHT} 0%, ${GOLD} 45%, ${GOLD_DEEP} 100%)`,
                   WebkitBackgroundClip: 'text',
                   WebkitTextFillColor: 'transparent',

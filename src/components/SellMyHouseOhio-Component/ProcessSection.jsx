@@ -13,14 +13,34 @@ const MUTED = '#7C786E';
 const goldText = 'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';
 
 const ProcessSection = () => {
-  const propertyTypes = ['Single-family homes', 'Condominiums and townhouses', 'Multi-family homes'];
-  const requirements = ['Located in Cleveland, Ohio and surrounding areas'];
+  const propertyTypes = [
+    'Single-family homes',
+    'Multi-family homes',
+    'Condominiums and townhouses',
+    'Apartment buildings',
+    'Buildings',
+  ];
+  // We buy across Ohio — major markets the client actively purchases in.
+  const ohioCities = [
+    'Cleveland',
+    'Columbus',
+    'Cincinnati',
+    'Toledo',
+    'Akron',
+    'Dayton',
+    'Canton',
+    'Youngstown',
+    'Lorain',
+    'Parma',
+    'Newark',
+    'Elyria',
+  ];
 
   const scrollToForm = () => {
     document.getElementById('seller-lead-form')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const Panel = ({ icon, title, items }) => (
+  const Panel = ({ icon, title, items, chips }) => (
     <Box
       sx={{
         flex: 1,
@@ -62,14 +82,53 @@ const ProcessSection = () => {
       <Typography component="h3" sx={{ fontWeight: 700, color: INK, fontSize: '1.4rem', mb: 3, fontFamily: '"Sora",sans-serif' }}>
         {title}
       </Typography>
-      <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0 }}>
-        {items.map((t, i) => (
-          <Box component="li" key={i} sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-            <CheckCircleIcon sx={{ color: GOLD, mr: 2, fontSize: 22 }} />
-            <Typography sx={{ color: '#3A3A3A' }}>{t}</Typography>
+
+      {chips ? (
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.25 }}>
+          {chips.map((c, i) => (
+            <Box
+              key={i}
+              sx={{
+                px: 1.6,
+                py: 0.7,
+                borderRadius: '999px',
+                backgroundColor: 'rgba(201,161,78,0.10)',
+                border: '1px solid rgba(201,161,78,0.30)',
+                color: GOLD_DEEP,
+                fontWeight: 600,
+                fontSize: '0.86rem',
+                lineHeight: 1.2,
+              }}
+            >
+              {c}
+            </Box>
+          ))}
+          {/* Closing pill — emphasised gold fill */}
+          <Box
+            sx={{
+              px: 1.6,
+              py: 0.7,
+              borderRadius: '999px',
+              background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_DEEP} 100%)`,
+              color: '#1B1408',
+              fontWeight: 700,
+              fontSize: '0.86rem',
+              lineHeight: 1.2,
+            }}
+          >
+            And Surrounding Areas
           </Box>
-        ))}
-      </Box>
+        </Box>
+      ) : (
+        <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0 }}>
+          {items.map((t, i) => (
+            <Box component="li" key={i} sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+              <CheckCircleIcon sx={{ color: GOLD, mr: 2, fontSize: 22 }} />
+              <Typography sx={{ color: '#3A3A3A' }}>{t}</Typography>
+            </Box>
+          ))}
+        </Box>
+      )}
     </Box>
   );
 
@@ -101,7 +160,7 @@ const ProcessSection = () => {
           Properties We're Actively Purchasing in Ohio
         </Typography>
         <Typography align="center" sx={{ color: MUTED, mb: 6, maxWidth: 800, mx: 'auto', lineHeight: 1.6 }}>
-          We specialize in purchasing residential properties directly from owners in the Cleveland area
+          We specialize in purchasing residential properties directly from owners across Ohio
         </Typography>
 
         <Box sx={{ display: 'flex', justifyContent: 'space-between', flexDirection: { xs: 'column', md: 'row' }, gap: 3 }}>
@@ -112,8 +171,8 @@ const ProcessSection = () => {
           />
           <Panel
             icon={<BusinessIcon sx={{ fontSize: 32, color: '#fff' }} />}
-            title="Requirements"
-            items={requirements}
+            title="Buying Properties Anywhere in Ohio"
+            chips={ohioCities}
           />
         </Box>
 
