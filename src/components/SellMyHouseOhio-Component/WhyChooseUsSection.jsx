@@ -1,17 +1,25 @@
 import React from 'react';
 import { Box, Container, Typography, Stack, Button } from '@mui/material';
-import { Home, Timer, BadgeDollarSign, Handshake, FileText } from 'lucide-react';
+import { Home, Timer, BadgeDollarSign, Handshake, FileText, ArrowRight } from 'lucide-react';
 
-// Premium black + gold + cream (matches /contact). One consistent gold accent
-// across every item — clean and professional, not colourful.
-const GOLD = '#C9A14E';
-const GOLD_LIGHT = '#EFD58A';
-const GOLD_DEEP = '#8C6920';
+// Clean white + muted forest-green scheme (client reference:
+// colour-design-scheme.jpeg). Black headings, solid forest-green accents
+// and buttons, pale-green icon circles — no gradients.
+const FOREST = '#3A7D44';
+const FOREST_DARK = '#2C5E34';
+const TINT = '#EAF1E7';
 const INK = '#161616';
-const MUTED = '#7C786E';
-const goldText = 'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';
+const MUTED = '#5F5F5C';
 
-// Major Ohio markets the client actively purchases in.
+// Same icons as the client's reference design.
+const features = [
+  { icon: Home, title: 'Sell As-Is', description: 'No repairs, cleaning or updates needed.' },
+  { icon: Timer, title: 'Fast Closings', description: 'Close in as little as 7–14 days.' },
+  { icon: BadgeDollarSign, title: 'No Fees', description: 'We pay our closing costs. You pay $0.' },
+  { icon: Handshake, title: 'Cash Offers', description: 'Fair, all-cash offers with no obligations.' },
+  { icon: FileText, title: 'Simple Process', description: 'No showings. No hassle.' },
+];
+
 const ohioCities = [
   'Cleveland',
   'Columbus',
@@ -23,106 +31,74 @@ const ohioCities = [
   'Youngstown',
 ];
 
-// Same icons as the client's reference design.
-const features = [
-  { icon: Home, title: 'Sell As-Is', description: 'No repairs, cleaning or updates needed.' },
-  { icon: Timer, title: 'Fast Closings', description: 'Close in as little as 7-14 days.' },
-  { icon: BadgeDollarSign, title: 'No Fees', description: 'We pay your closing costs. Your fee: $0.' },
-  { icon: Handshake, title: 'Cash Offers', description: 'Fair, all-cash offers with no obligations.' },
-  { icon: FileText, title: 'Simple Process', description: 'No showings. No hassle.' },
-];
-
 const WhyChooseUsSection = () => {
   const scrollToForm = () => {
     document.getElementById('seller-lead-form')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
-    <Box
-      sx={{
-        py: { xs: 8, md: 12 },
-        // Warm cream backdrop — the approved page base.
-        background: 'linear-gradient(180deg, #FFFFFF 0%, #F7F3E9 100%)',
-      }}
-    >
+    <Box sx={{ py: { xs: 8, md: 11 }, backgroundColor: '#fff' }}>
       <Container maxWidth="lg">
-        <Stack spacing={2} alignItems="center" textAlign="center" sx={{ mb: { xs: 4, md: 5 } }}>
+        {/* Eyebrow + heading + subtitle */}
+        <Stack spacing={1.5} alignItems="center" textAlign="center" sx={{ mb: { xs: 3.5, md: 4 } }}>
           <Typography
             sx={{
-              fontSize: '0.85rem',
+              fontSize: '0.82rem',
               fontWeight: 800,
-              letterSpacing: '0.15em',
+              letterSpacing: '0.16em',
               textTransform: 'uppercase',
-              background: goldText,
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text',
+              color: FOREST,
             }}
           >
-            What We Buy
+            Where We Buy
           </Typography>
           <Typography
             component="h2"
             sx={{
+              // 100% same as the homepage hero heading (Sora 800,
+              // letter-spacing -0.035em, line-height 1.04) — solid black.
               color: INK,
               fontWeight: 800,
-              fontSize: { xs: '2rem', md: '3rem' },
+              fontSize: { xs: '2.1rem', md: '3.1rem' },
+              lineHeight: 1.04,
+              letterSpacing: '-0.035em',
               fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
-              maxWidth: 800,
+              maxWidth: 860,
             }}
           >
             We Buy Houses Anywhere in Ohio
           </Typography>
-          <Typography sx={{ color: MUTED, fontSize: '1.05rem', lineHeight: 1.6, maxWidth: 620 }}>
-            We purchase homes in any condition, in any situation.
+          <Typography sx={{ color: MUTED, fontSize: { xs: '1rem', md: '1.1rem' }, lineHeight: 1.55, maxWidth: 720 }}>
+            We purchase homes in any condition, in any situation. Fast, simple, and hassle-free.
           </Typography>
         </Stack>
 
-        {/* City chips + surrounding areas */}
+        {/* Cities — black text with green dot separators */}
         <Box
           sx={{
             display: 'flex',
             flexWrap: 'wrap',
             justifyContent: 'center',
-            gap: 1.25,
-            mb: 2,
+            alignItems: 'center',
+            columnGap: { xs: 1.5, md: 2.25 },
+            rowGap: 0.75,
+            mb: 1.25,
           }}
         >
-          {ohioCities.map((city) => (
-            <Box
-              key={city}
-              sx={{
-                px: 1.8,
-                py: 0.7,
-                borderRadius: '999px',
-                backgroundColor: 'rgba(201,161,78,0.08)',
-                border: '1px solid rgba(201,161,78,0.30)',
-                color: GOLD_DEEP,
-                fontWeight: 600,
-                fontSize: '0.88rem',
-                lineHeight: 1.2,
-              }}
-            >
-              {city}
-            </Box>
+          {ohioCities.map((city, i) => (
+            <React.Fragment key={city}>
+              {i > 0 && <Box sx={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: FOREST, flexShrink: 0 }} />}
+              <Typography sx={{ color: INK, fontWeight: 700, fontSize: { xs: '0.95rem', md: '1.05rem' } }}>
+                {city}
+              </Typography>
+            </React.Fragment>
           ))}
         </Box>
-        <Typography
-          align="center"
-          sx={{
-            fontWeight: 800,
-            fontSize: '1rem',
-            mb: { xs: 5, md: 7 },
-            background: goldText,
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            backgroundClip: 'text',
-          }}
-        >
+        <Typography align="center" sx={{ color: FOREST, fontWeight: 800, fontSize: '1.05rem', mb: { xs: 5, md: 6 } }}>
           And All Surrounding Areas
         </Typography>
 
-        {/* Feature cards */}
+        {/* Feature cards — white, subtle border, pale-green icon circle */}
         <Box
           sx={{
             display: 'grid',
@@ -136,55 +112,59 @@ const WhyChooseUsSection = () => {
               sx={{
                 textAlign: 'center',
                 backgroundColor: '#fff',
-                border: '1px solid rgba(201,161,78,0.18)',
-                borderRadius: '18px',
-                px: { xs: 2, md: 2.5 },
-                py: { xs: 3, md: 4 },
-                transition: 'all 0.3s ease',
+                border: '1px solid #E7E7E2',
+                borderRadius: '16px',
+                px: { xs: 2, md: 2 },
+                py: { xs: 3, md: 3.5 },
+                transition: 'all 0.25s ease',
                 '&:hover': {
-                  transform: 'translateY(-6px)',
-                  boxShadow: '0 20px 38px rgba(201,161,78,0.20)',
-                  borderColor: `${GOLD}66`,
+                  borderColor: `${FOREST}55`,
+                  boxShadow: '0 14px 30px -16px rgba(44,94,52,0.35)',
+                  transform: 'translateY(-4px)',
                 },
               }}
             >
-              <Box sx={{ display: 'flex', justifyContent: 'center', mb: 1.75 }}>
-                <feature.icon size={38} color={GOLD_DEEP} strokeWidth={1.75} />
-              </Box>
-              <Typography
+              <Box
                 sx={{
-                  color: INK,
-                  fontWeight: 700,
-                  fontSize: '1.1rem',
-                  mb: 1,
-                  fontFamily: '"Sora", sans-serif',
+                  width: 64,
+                  height: 64,
+                  borderRadius: '50%',
+                  backgroundColor: TINT,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  mx: 'auto',
+                  mb: 2,
                 }}
               >
+                <feature.icon size={28} color={FOREST} strokeWidth={1.9} />
+              </Box>
+              <Typography sx={{ color: INK, fontWeight: 800, fontSize: '1.05rem', mb: 0.75, fontFamily: '"Sora", sans-serif' }}>
                 {feature.title}
               </Typography>
-              <Typography sx={{ color: MUTED, fontSize: '0.9rem', lineHeight: 1.55 }}>
+              <Typography sx={{ color: MUTED, fontSize: '0.86rem', lineHeight: 1.5 }}>
                 {feature.description}
               </Typography>
             </Box>
           ))}
         </Box>
 
-        {/* CTA */}
-        <Box sx={{ mt: { xs: 5, md: 7 }, display: 'flex', justifyContent: 'center' }}>
+        {/* CTA — solid forest green, white text */}
+        <Box sx={{ mt: { xs: 5, md: 6 }, display: 'flex', justifyContent: 'center' }}>
           <Button
             onClick={scrollToForm}
-            endIcon={<span style={{ fontSize: 18, lineHeight: 1 }}>→</span>}
+            endIcon={<ArrowRight size={20} strokeWidth={2.4} />}
             sx={{
-              background: `linear-gradient(135deg, ${GOLD_LIGHT} 0%, ${GOLD} 55%, ${GOLD_DEEP} 100%)`,
-              color: '#1B1408',
-              fontWeight: 800,
-              fontSize: 15,
-              py: 1.5,
-              px: 4.5,
-              borderRadius: '999px',
+              backgroundColor: FOREST,
+              color: '#fff',
+              fontWeight: 700,
+              fontSize: '1.02rem',
+              py: 1.6,
+              px: 5,
+              borderRadius: '10px',
               textTransform: 'none',
-              boxShadow: '0 14px 30px rgba(201,161,78,0.32)',
-              '&:hover': { transform: 'translateY(-2px)', boxShadow: '0 18px 38px rgba(201,161,78,0.45)' },
+              boxShadow: '0 14px 30px -14px rgba(44,94,52,0.6)',
+              '&:hover': { backgroundColor: FOREST_DARK, transform: 'translateY(-2px)' },
             }}
           >
             Get Your Cash Offer

@@ -19,12 +19,14 @@ import { useJsApiLoader, Autocomplete } from '@react-google-maps/api';
 import ApiService from '../../api/api_service';
 import toast from 'react-hot-toast';
 
-const GOLD = '#B68A37';
-const GOLD_DEEP = '#7B5A1F';
-const GOLD_HIGHLIGHT = '#EFD58A';
+const GOLD = '#3A7D44';
+const GOLD_DEEP = '#2C5E34';
+const GOLD_HIGHLIGHT = '#A9CBAE';
 const INK = '#161616';
 const MUTED = '#7C786E';
-const goldText = 'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';
+// Lighter forest tint — this section sits on a near-black background,
+// so the eyebrow/heading need a brighter green to stay readable.
+const goldText = 'linear-gradient(135deg, #BFE2C7 0%, #7FBE8C 100%)';
 
 const GOOGLE_API_KEY = 'AIzaSyCkIXrDkjM4CXGPTzOqG6NK_omT2htLMxM';
 const libraries = ['places'];
@@ -34,12 +36,12 @@ const fieldSx = {
   '& .MuiOutlinedInput-root': {
     borderRadius: '10px',
     backgroundColor: '#fff',
-    '& fieldset': { borderColor: 'rgba(201,161,78,0.32)' },
-    '&:hover fieldset': { borderColor: 'rgba(201,161,78,0.55)' },
+    '& fieldset': { borderColor: 'rgba(58,125,68,0.32)' },
+    '&:hover fieldset': { borderColor: 'rgba(58,125,68,0.55)' },
     '&.Mui-focused fieldset': {
-      borderColor: '#C9A14E',
+      borderColor: '#3A7D44',
       borderWidth: '1.5px',
-      boxShadow: '0 0 0 4px rgba(201,161,78,0.15)',
+      boxShadow: '0 0 0 4px rgba(58,125,68,0.15)',
     },
   },
 };
@@ -312,7 +314,7 @@ const LeadFormSection = () => {
                           checked={formData.knownIssues[issue]}
                           onChange={(e) => handleKnownIssuesChange(issue, e.target.checked)}
                           size="small"
-                          sx={{ color: 'rgba(201,161,78,0.5)', '&.Mui-checked': { color: '#C9A14E' } }}
+                          sx={{ color: 'rgba(58,125,68,0.5)', '&.Mui-checked': { color: '#3A7D44' } }}
                         />
                       }
                       label={issue.charAt(0).toUpperCase() + issue.slice(1)}
@@ -385,8 +387,8 @@ const LeadFormSection = () => {
         py: { xs: 7, md: 11 },
         backgroundColor: '#070707',
         backgroundImage: `
-          radial-gradient(760px 500px at 82% 14%, rgba(201,161,78,0.18) 0%, transparent 62%),
-          radial-gradient(700px 480px at 16% 92%, rgba(201,161,78,0.12) 0%, transparent 62%)
+          radial-gradient(760px 500px at 82% 14%, rgba(58,125,68,0.18) 0%, transparent 62%),
+          radial-gradient(700px 480px at 16% 92%, rgba(58,125,68,0.12) 0%, transparent 62%)
         `,
         overflow: 'hidden',
       }}
@@ -436,7 +438,7 @@ const LeadFormSection = () => {
             borderRadius: '20px',
             p: { xs: 3, sm: 4 },
             border: '1px solid rgba(255,255,255,0.5)',
-            boxShadow: '0 30px 70px -20px rgba(0,0,0,0.6), 0 0 60px rgba(201,161,78,0.18)',
+            boxShadow: '0 30px 70px -20px rgba(0,0,0,0.6), 0 0 60px rgba(58,125,68,0.18)',
             overflow: 'hidden',
             // Single gold accent strip across the top of the card.
             '&::before': {
@@ -446,7 +448,7 @@ const LeadFormSection = () => {
               left: 0,
               right: 0,
               height: 4,
-              background: `linear-gradient(90deg, ${GOLD_HIGHLIGHT}, #C9A14E, ${GOLD_DEEP})`,
+              background: `linear-gradient(90deg, ${GOLD_HIGHLIGHT}, #3A7D44, ${GOLD_DEEP})`,
             },
           }}
         >
@@ -457,9 +459,9 @@ const LeadFormSection = () => {
                   <StepLabel
                     StepIconProps={{
                       sx: {
-                        color: 'rgba(201,161,78,0.25)',
-                        '&.Mui-active': { color: '#C9A14E' },
-                        '&.Mui-completed': { color: '#8C6920' },
+                        color: 'rgba(58,125,68,0.25)',
+                        '&.Mui-active': { color: '#3A7D44' },
+                        '&.Mui-completed': { color: '#2C5E34' },
                       },
                     }}
                   >
@@ -487,12 +489,12 @@ const LeadFormSection = () => {
                 textTransform: 'none',
                 px: 4,
                 py: 1.2,
-                borderRadius: '999px',
+                borderRadius: '10px',
                 fontWeight: 800,
-                color: '#1B1408',
-                background: 'linear-gradient(135deg, #EFD58A 0%, #C9A14E 55%, #8C6920 100%)',
-                boxShadow: '0 12px 26px -8px rgba(201,161,78,0.55)',
-                '&:hover': { transform: 'translateY(-1px)', filter: 'brightness(1.05)' },
+                color: '#fff',
+                backgroundColor: GOLD,
+                boxShadow: '0 12px 26px -8px rgba(44,94,52,0.6)',
+                '&:hover': { backgroundColor: GOLD_DEEP, transform: 'translateY(-1px)' },
               }}
             >
               {activeStep === steps.length - 1 ? 'Submit' : 'Next'}

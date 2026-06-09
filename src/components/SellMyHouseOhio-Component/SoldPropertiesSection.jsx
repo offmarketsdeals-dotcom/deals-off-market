@@ -6,12 +6,13 @@ import ApiService from '../../api/api_service';
 
 // Premium black + gold + cream (matches /contact, the approved reference).
 // One restrained gold accent — clean and professional, never colourful.
-const GOLD = '#C9A14E';
-const GOLD_LIGHT = '#EFD58A';
-const GOLD_DEEP = '#8C6920';
+const GOLD = '#3A7D44';
+const GOLD_LIGHT = '#A9CBAE';
+const GOLD_DEEP = '#2C5E34';
 const INK = '#161616';
 const MUTED = '#7C786E';
-const goldText = 'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';
+// Near-solid forest green for eyebrow labels (clip technique).
+const goldText = 'linear-gradient(135deg, #3A7D44 0%, #2C5E34 100%)';
 
 const formatSoldDate = (d) => {
   const dt = new Date(d);
@@ -104,10 +105,10 @@ const SoldPropertiesSection = () => {
                 mb: 1.5,
               }}
             >
-              Recently Sold Off-Market Properties
+              Recently Purchased Properties
             </Typography>
             <Typography sx={{ color: MUTED, fontSize: '1rem', lineHeight: 1.6 }}>
-              Submitted by sellers. Sold through our investor network.
+              Real Ohio properties purchased through our buyer network.
             </Typography>
           </Box>
 
@@ -115,16 +116,16 @@ const SoldPropertiesSection = () => {
             onClick={() => navigate('/sold-properties')}
             sx={{
               flexShrink: 0,
-              border: `1px solid ${GOLD}66`,
-              backgroundColor: 'rgba(201,161,78,0.06)',
-              color: INK,
+              border: `1px solid ${GOLD}99`,
+              backgroundColor: '#fff',
+              color: GOLD,
               fontWeight: 700,
               fontSize: '0.95rem',
               px: 3,
               py: 1.4,
               borderRadius: '999px',
               textTransform: 'none',
-              '&:hover': { backgroundColor: 'rgba(201,161,78,0.14)', borderColor: `${GOLD}99` },
+              '&:hover': { backgroundColor: 'rgba(58,125,68,0.14)', borderColor: `${GOLD}99` },
             }}
           >
             View All Sold Properties
@@ -148,14 +149,14 @@ const SoldPropertiesSection = () => {
                     borderRadius: '20px',
                     overflow: 'hidden',
                     backgroundColor: '#fff',
-                    border: '1px solid rgba(201,161,78,0.18)',
+                    border: '1px solid rgba(58,125,68,0.18)',
                   }}
                 >
                   <Skeleton variant="rectangular" height={170} />
                   <Box sx={{ p: 2.5 }}>
                     <Skeleton width="70%" height={26} />
                     <Skeleton width="45%" height={18} />
-                    <Divider sx={{ my: 1.75, borderColor: 'rgba(201,161,78,0.18)' }} />
+                    <Divider sx={{ my: 1.75, borderColor: 'rgba(58,125,68,0.18)' }} />
                     <Skeleton width="90%" height={18} />
                   </Box>
                 </Box>
@@ -187,7 +188,7 @@ const SoldPropertiesSection = () => {
                       alignItems: 'center',
                       justifyContent: 'center',
                       mb: 2.5,
-                      background: 'rgba(201,161,78,0.10)',
+                      background: 'rgba(58,125,68,0.10)',
                       border: `1px solid ${GOLD}44`,
                     }}
                   >
@@ -217,12 +218,12 @@ const SoldPropertiesSection = () => {
                     borderRadius: '20px',
                     overflow: 'hidden',
                     backgroundColor: '#fff',
-                    border: '1px solid rgba(201,161,78,0.18)',
+                    border: '1px solid rgba(58,125,68,0.18)',
                     boxShadow: '0 18px 40px -24px rgba(20,18,10,0.35)',
                     transition: 'all 0.3s ease',
                     '&:hover': {
                       transform: 'translateY(-6px)',
-                      boxShadow: '0 24px 48px rgba(201,161,78,0.20)',
+                      boxShadow: '0 24px 48px rgba(58,125,68,0.20)',
                       borderColor: `${GOLD}66`,
                     },
                   }}
@@ -244,12 +245,12 @@ const SoldPropertiesSection = () => {
                         px: 1.6,
                         py: 0.5,
                         borderRadius: '8px',
-                        background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_DEEP} 100%)`,
-                        color: '#1B1408',
+                        backgroundColor: GOLD,
+                        color: '#fff',
                         fontSize: '0.72rem',
                         fontWeight: 800,
                         letterSpacing: '0.08em',
-                        boxShadow: '0 6px 16px rgba(201,161,78,0.4)',
+                        boxShadow: '0 6px 16px rgba(58,125,68,0.4)',
                       }}
                     >
                       SOLD
@@ -265,7 +266,7 @@ const SoldPropertiesSection = () => {
                     </Typography>
                     <Typography sx={{ color: MUTED, fontSize: '0.85rem', mt: 0.25 }}>{p.city}</Typography>
 
-                    <Divider sx={{ my: 1.75, borderColor: 'rgba(201,161,78,0.18)' }} />
+                    <Divider sx={{ my: 1.75, borderColor: 'rgba(58,125,68,0.18)' }} />
 
                     <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
                       <Stack direction="row" alignItems="center" spacing={0.75}>
@@ -297,7 +298,7 @@ const SoldPropertiesSection = () => {
               justifyContent: 'center',
               background: 'linear-gradient(160deg, #FFFFFF 0%, #FBF4E6 100%)',
               border: `1px solid ${GOLD}55`,
-              boxShadow: '0 18px 40px -24px rgba(201,161,78,0.5)',
+              boxShadow: '0 18px 40px -24px rgba(58,125,68,0.5)',
             }}
           >
             <Box
@@ -309,7 +310,7 @@ const SoldPropertiesSection = () => {
                 alignItems: 'center',
                 justifyContent: 'center',
                 mb: 2,
-                background: 'rgba(201,161,78,0.12)',
+                background: 'rgba(58,125,68,0.12)',
                 border: `1px solid ${GOLD}44`,
               }}
             >
@@ -334,15 +335,15 @@ const SoldPropertiesSection = () => {
               onClick={scrollToForm}
               fullWidth
               sx={{
-                background: `linear-gradient(135deg, ${GOLD_LIGHT} 0%, ${GOLD} 55%, ${GOLD_DEEP} 100%)`,
-                color: '#1B1408',
+                backgroundColor: GOLD,
+                color: '#fff',
                 fontWeight: 800,
                 fontSize: '0.92rem',
                 py: 1.4,
-                borderRadius: '999px',
+                borderRadius: '10px',
                 textTransform: 'none',
-                boxShadow: '0 12px 28px rgba(201,161,78,0.32)',
-                '&:hover': { transform: 'translateY(-2px)', boxShadow: '0 16px 34px rgba(201,161,78,0.45)' },
+                boxShadow: '0 12px 28px -10px rgba(44,94,52,0.55)',
+                '&:hover': { backgroundColor: GOLD_DEEP, transform: 'translateY(-2px)' },
               }}
             >
               Submit Your Property

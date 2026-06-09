@@ -4,11 +4,11 @@ import { Home } from 'lucide-react';
 import ApiService from '../../api/api_service';
 
 // Premium black + gold + cream (matches /contact, the approved reference).
-const GOLD = '#C9A14E';
+const GOLD = '#3A7D44';
 const INK = '#161616';
 const MUTED = '#7C786E';
-const GREEN = '#1E8E54';
-const goldText = 'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';
+const GREEN = '#3A7D44';
+const goldText = 'linear-gradient(135deg, #3A7D44 0%, #2C5E34 100%)';
 
 const formatSaleDate = (d) => {
   const dt = new Date(d);
@@ -37,7 +37,7 @@ const bodyCellSx = {
   fontSize: '0.9rem',
   color: '#3A3A3A',
   whiteSpace: 'nowrap',
-  borderTop: '1px solid rgba(201,161,78,0.14)',
+  borderTop: '1px solid rgba(58,125,68,0.14)',
 };
 
 const SoldPropertiesTableSection = () => {
@@ -183,11 +183,11 @@ const SoldPropertiesTableSection = () => {
                 alignItems: 'center',
                 justifyContent: 'center',
                 mb: 2.5,
-                background: 'rgba(201,161,78,0.10)',
+                background: 'rgba(58,125,68,0.10)',
                 border: `1px solid ${GOLD}44`,
               }}
             >
-              <Home size={30} color="#8C6920" />
+              <Home size={30} color="#2C5E34" />
             </Box>
             <Typography
               sx={{
@@ -210,13 +210,13 @@ const SoldPropertiesTableSection = () => {
           sx={{
             borderRadius: '20px',
             backgroundColor: '#fff',
-            border: '1px solid rgba(201,161,78,0.18)',
+            border: '1px solid rgba(58,125,68,0.18)',
             boxShadow: '0 18px 44px -26px rgba(20,18,10,0.35)',
             overflowX: 'auto',
           }}
         >
           <Box component="table" sx={{ width: '100%', minWidth: 720, borderCollapse: 'collapse' }}>
-            <Box component="thead" sx={{ backgroundColor: 'rgba(201,161,78,0.06)' }}>
+            <Box component="thead" sx={{ backgroundColor: 'rgba(58,125,68,0.06)' }}>
               <Box component="tr">
                 <Box component="th" sx={{ ...headCellSx, textAlign: 'left', pl: 3 }}>Property</Box>
                 <Box component="th" sx={{ ...headCellSx, textAlign: 'left' }}>City</Box>
@@ -241,7 +241,7 @@ const SoldPropertiesTableSection = () => {
                     <Box
                       component="tr"
                       key={i}
-                      sx={{ transition: 'background 0.2s ease', '&:hover': { backgroundColor: 'rgba(201,161,78,0.05)' } }}
+                      sx={{ transition: 'background 0.2s ease', '&:hover': { backgroundColor: 'rgba(58,125,68,0.05)' } }}
                     >
                       {/* Property — thumbnail + address */}
                       <Box component="td" sx={{ ...bodyCellSx, pl: 3 }}>
@@ -257,7 +257,7 @@ const SoldPropertiesTableSection = () => {
                               borderRadius: '10px',
                               objectFit: 'cover',
                               flexShrink: 0,
-                              border: '1px solid rgba(201,161,78,0.2)',
+                              border: '1px solid rgba(58,125,68,0.2)',
                             }}
                           />
                           <Box>
@@ -284,8 +284,8 @@ const SoldPropertiesTableSection = () => {
                             fontWeight: 800,
                             letterSpacing: '0.04em',
                             color: GREEN,
-                            backgroundColor: 'rgba(30,142,84,0.12)',
-                            border: '1px solid rgba(30,142,84,0.3)',
+                            backgroundColor: 'rgba(58,125,68,0.12)',
+                            border: '1px solid rgba(58,125,68,0.3)',
                           }}
                         >
                           SOLD

@@ -5,12 +5,12 @@ import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
 import AttachMoneyOutlinedIcon from "@mui/icons-material/AttachMoneyOutlined";
 
 // Premium black + gold + cream (matches /contact). Consistent gold accent.
-const GOLD = '#C9A14E';
-const GOLD_LIGHT = '#EFD58A';
-const GOLD_DEEP = '#8C6920';
+const GOLD = '#3A7D44';
+const GOLD_LIGHT = '#A9CBAE';
+const GOLD_DEEP = '#2C5E34';
 const INK = '#161616';
 const MUTED = '#7C786E';
-const goldText = 'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';
+const goldText = 'linear-gradient(135deg, #3A7D44 0%, #2C5E34 100%)';
 
 const ThreeStepProcess = () => {
   const steps = [
@@ -73,7 +73,7 @@ const ThreeStepProcess = () => {
                   position: 'relative',
                   height: '100%',
                   borderRadius: '20px',
-                  border: '1px solid rgba(201,161,78,0.18)',
+                  border: '1px solid rgba(58,125,68,0.18)',
                   boxShadow: '0 18px 40px -22px rgba(20,18,10,0.3)',
                   backgroundColor: '#fff',
                   textAlign: 'center',
@@ -89,7 +89,7 @@ const ThreeStepProcess = () => {
                     height: 3,
                     background: `linear-gradient(90deg, ${GOLD_LIGHT}, ${GOLD}, ${GOLD_DEEP})`,
                   },
-                  '&:hover': { transform: 'translateY(-6px)', boxShadow: '0 24px 48px rgba(201,161,78,0.20)', borderColor: `${GOLD}66` },
+                  '&:hover': { transform: 'translateY(-6px)', boxShadow: '0 24px 48px rgba(58,125,68,0.20)', borderColor: `${GOLD}66` },
                 }}
               >
                 <CardContent>
@@ -121,7 +121,7 @@ const ThreeStepProcess = () => {
                       justifyContent: 'center',
                       mx: 'auto',
                       mb: 3,
-                      boxShadow: '0 12px 28px rgba(201,161,78,0.35)',
+                      boxShadow: '0 12px 28px rgba(58,125,68,0.35)',
                     }}
                   >
                     {step.icon}

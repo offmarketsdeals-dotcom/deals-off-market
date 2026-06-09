@@ -19,9 +19,9 @@ import ApiService from '../../api/api_service';
 
 // Premium black + gold palette (matches /contact, the approved reference).
 // Single restrained accent — no rainbow — for a clean, professional look.
-const GOLD = '#C9A14E';
-const GOLD_LIGHT = '#EFD58A';
-const GOLD_DEEP = '#8C6920';
+const GOLD = '#3A7D44';
+const GOLD_LIGHT = '#A9CBAE';
+const GOLD_DEEP = '#2C5E34';
 const INK = '#161616';
 
 // Same Google Places setup as the main lead form, so the hero address field
@@ -34,12 +34,12 @@ const fieldSx = {
   '& .MuiOutlinedInput-root': {
     borderRadius: '10px',
     backgroundColor: '#fff',
-    '& fieldset': { borderColor: 'rgba(201,161,78,0.35)' },
-    '&:hover fieldset': { borderColor: 'rgba(201,161,78,0.6)' },
+    '& fieldset': { borderColor: 'rgba(58,125,68,0.35)' },
+    '&:hover fieldset': { borderColor: 'rgba(58,125,68,0.6)' },
     '&.Mui-focused fieldset': {
-      borderColor: '#C9A14E',
+      borderColor: '#3A7D44',
       borderWidth: '1.5px',
-      boxShadow: '0 0 0 4px rgba(201,161,78,0.15)',
+      boxShadow: '0 0 0 4px rgba(58,125,68,0.15)',
     },
   },
 };
@@ -166,8 +166,8 @@ const HeroSection = () => {
           zIndex: 1,
           pointerEvents: 'none',
           background: `
-            radial-gradient(900px 560px at 78% 16%, rgba(201,161,78,0.20) 0%, transparent 62%),
-            radial-gradient(820px 560px at 16% 88%, rgba(201,161,78,0.14) 0%, transparent 62%),
+            radial-gradient(900px 560px at 78% 16%, rgba(58,125,68,0.20) 0%, transparent 62%),
+            radial-gradient(820px 560px at 16% 88%, rgba(58,125,68,0.14) 0%, transparent 62%),
             linear-gradient(180deg, rgba(7,7,7,0.55) 0%, rgba(7,7,7,0.40) 42%, rgba(7,7,7,0.72) 100%)
           `,
         }}
@@ -181,7 +181,7 @@ const HeroSection = () => {
           zIndex: 1,
           pointerEvents: 'none',
           background:
-            'radial-gradient(1100px 600px at 50% 0%, rgba(201,161,78,0.10) 0%, transparent 60%)',
+            'radial-gradient(1100px 600px at 50% 0%, rgba(58,125,68,0.10) 0%, transparent 60%)',
         }}
       />
 
@@ -206,7 +206,7 @@ const HeroSection = () => {
                 py: 1,
                 borderRadius: '999px',
                 border: `1px solid ${GOLD}55`,
-                backgroundColor: 'rgba(201,161,78,0.08)',
+                backgroundColor: 'rgba(58,125,68,0.08)',
                 backdropFilter: 'blur(10px)',
               }}
             >
@@ -228,11 +228,13 @@ const HeroSection = () => {
             <Typography
               variant="h1"
               sx={{
+                // 100% same as the homepage hero heading (Sora 800,
+                // letter-spacing -0.035em, line-height 1.04). Client request.
                 color: '#fff',
                 fontWeight: 800,
                 fontSize: { xs: '2.4rem', sm: '3rem', md: '3.4rem', lg: '3.9rem' },
-                lineHeight: 1.06,
-                letterSpacing: '-0.02em',
+                lineHeight: 1.04,
+                letterSpacing: '-0.035em',
                 fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
               }}
             >
@@ -241,9 +243,10 @@ const HeroSection = () => {
                 component="span"
                 sx={{
                   display: 'block',
-                  // Match the normal site heading font (Sora) — no Playfair.
+                  // Match the homepage hero heading font (Sora) — no Playfair.
                   fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
                   fontWeight: 800,
+                  letterSpacing: '-0.035em',
                   background: `linear-gradient(135deg, ${GOLD_LIGHT} 0%, ${GOLD} 45%, ${GOLD_DEEP} 100%)`,
                   WebkitBackgroundClip: 'text',
                   WebkitTextFillColor: 'transparent',
@@ -284,7 +287,7 @@ const HeroSection = () => {
                     py: 1,
                     borderRadius: '12px',
                     backgroundColor: 'rgba(255,255,255,0.04)',
-                    border: '1px solid rgba(201,161,78,0.28)',
+                    border: '1px solid rgba(58,125,68,0.28)',
                   }}
                 >
                   <badge.icon size={18} color={GOLD_LIGHT} />
@@ -318,10 +321,10 @@ const HeroSection = () => {
                     p: { xs: 1.5, md: 2 },
                     borderRadius: '16px',
                     backgroundColor: 'rgba(255,255,255,0.03)',
-                    border: '1px solid rgba(201,161,78,0.22)',
+                    border: '1px solid rgba(58,125,68,0.22)',
                     backdropFilter: 'blur(8px)',
                     transition: 'all 0.3s ease',
-                    '&:hover': { transform: 'translateY(-4px)', borderColor: `${GOLD}66`, boxShadow: `0 14px 30px rgba(201,161,78,0.18)` },
+                    '&:hover': { transform: 'translateY(-4px)', borderColor: `${GOLD}66`, boxShadow: `0 14px 30px rgba(58,125,68,0.18)` },
                   }}
                 >
                   <Typography
@@ -441,19 +444,19 @@ const HeroSection = () => {
                 fullWidth
                 sx={{
                   mt: 0.5,
-                  background: `linear-gradient(135deg, ${GOLD_LIGHT} 0%, ${GOLD} 55%, ${GOLD_DEEP} 100%)`,
-                  color: '#1B1408',
+                  backgroundColor: GOLD,
+                  color: '#fff',
                   fontWeight: 800,
                   fontSize: '1rem',
                   py: 1.5,
-                  borderRadius: '12px',
+                  borderRadius: '10px',
                   textTransform: 'none',
-                  boxShadow: '0 12px 30px rgba(201,161,78,0.32)',
-                  '&:hover': { transform: 'translateY(-2px)', boxShadow: '0 16px 38px rgba(201,161,78,0.45)' },
-                  '&.Mui-disabled': { opacity: 0.7, color: '#1B1408' },
+                  boxShadow: '0 12px 30px -10px rgba(44,94,52,0.55)',
+                  '&:hover': { backgroundColor: GOLD_DEEP, transform: 'translateY(-2px)' },
+                  '&.Mui-disabled': { opacity: 0.7, color: '#fff' },
                 }}
               >
-                {submitting ? <CircularProgress size={22} sx={{ color: '#1B1408' }} /> : 'Get My Cash Offer'}
+                {submitting ? <CircularProgress size={22} sx={{ color: '#fff' }} /> : 'Get My Cash Offer'}
               </Button>
 
               <Stack direction="row" alignItems="center" justifyContent="center" spacing={0.75}>
