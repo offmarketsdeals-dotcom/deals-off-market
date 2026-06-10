@@ -40,10 +40,16 @@ const SectionHead = ({ icon, title, right }) => (
   </Box>
 );
 
+// Buy-box locations can be plain strings, flat objects ({ city, state,
+// country }) OR Google-Places-shaped ({ address: { city, state, country } }).
+// Always resolve to a clean string label — never return the object itself,
+// or React throws "Objects are not valid as a React child".
 const locationLabel = (loc) => {
   if (!loc) return '';
   if (typeof loc === 'string') return loc;
-  return loc.city || loc.name || loc.address || loc.label || '';
+  const a = (loc.address && typeof loc.address === 'object') ? loc.address : loc;
+  if (a.city && a.state) return `${a.city}, ${a.state}`;
+  return a.city || a.state || a.country || loc.name || loc.label || loc.formatted_address || loc.description || '';
 };
 
 const BuyerDashboard = () => {

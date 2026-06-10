@@ -4,7 +4,7 @@ import { Search, Plus, Sparkles, ArrowRight, Crown, Lock, Users, Send, MailOpen,
 import { useMutation, useQuery } from '@tanstack/react-query';
 import ApiService from '../../api/api_service';
 import Home2Svg from '../../assets/SVG/home2.svg';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Navigate } from 'react-router-dom';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import toast from 'react-hot-toast';
@@ -63,6 +63,17 @@ const MyProperties = () => {
     staleTime: 300_000,
   });
   const canSend = !!subData?.data?.current?.autoEmailEnabled;
+
+  // Seller-only page — My Properties is visible only after the user posts their
+  // first property (client spec). Shares the cached ['property-stats'] query the
+  // sidebar uses, so it resolves instantly for existing sellers.
+  const { data: statsData, isLoading: statsLoading } = useQuery({
+    queryKey: ['property-stats'],
+    queryFn: () => ApiService.getPropertyStats(),
+    staleTime: 60_000,
+    retry: false,
+  });
+  const totalProperties = statsData?.data?.totalProperties || 0;
 
   // Send-to-matched-buyers (premium, owner-scoped, 7-day cooldown server-side).
   const sendMutation = useMutation({
@@ -163,6 +174,19 @@ const MyProperties = () => {
       toast.error(e?.message || 'Failed to mark as active');
     }
   };
+
+  // Wait for stats before deciding so a real seller never gets bounced on a
+  // flash; then redirect non-sellers (no posted property) to the dashboard.
+  if (statsLoading) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh', bgcolor: PAGE_BG }}>
+        <CircularProgress sx={{ color: '#B68A37' }} />
+      </Box>
+    );
+  }
+  if (totalProperties === 0) {
+    return <Navigate to="/user" replace />;
+  }
 
   return (
     <Box sx={{ p: { xs: 2, md: 3 }, bgcolor: PAGE_BG, minHeight: '100%', borderRadius: 2 }}>

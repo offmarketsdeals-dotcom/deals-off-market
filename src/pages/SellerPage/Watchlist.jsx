@@ -70,6 +70,7 @@ const Watchlist = () => {
                   id: item.property._id,
                   price: item.property.price,
                   userId: item.property.user,
+                  sellerName: item.property.sellerName,
                   year: item.property.year,
                   isTurnKey: item.property.condition === 'Turnkey',
                   isRehab: item.property.condition === 'Needs Rehabilitation',

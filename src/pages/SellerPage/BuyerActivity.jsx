@@ -20,7 +20,7 @@ import {
 import { Line } from 'react-chartjs-2';
 import { useQuery } from '@tanstack/react-query';
 import apiService from '../../api/api_service';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Navigate } from 'react-router-dom';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Title, Tooltip, Legend);
 
@@ -114,6 +114,17 @@ const BuyerActivity = () => {
     keepPreviousData: true,
   });
 
+  // Seller-only page — Buyer Activity is visible only after the user posts
+  // their first property (client spec). Shares the cached ['property-stats']
+  // query the sidebar uses, so this resolves instantly for existing sellers.
+  const { data: statsData, isLoading: statsLoading } = useQuery({
+    queryKey: ['property-stats'],
+    queryFn: () => apiService.getPropertyStats(),
+    staleTime: 60_000,
+    retry: false,
+  });
+  const totalProperties = statsData?.data?.totalProperties || 0;
+
   const result = data?.data || {};
   const feed = result.feed || [];
   const stats = result.stats || {};
@@ -197,6 +208,19 @@ const BuyerActivity = () => {
       y: { beginAtZero: true, ticks: { precision: 0, font: { size: 10 }, color: MUTED, maxTicksLimit: 5 }, grid: { color: '#F1F2F4' }, border: { display: false } },
     },
   };
+
+  // Wait for stats before deciding so a real seller never gets bounced on a
+  // flash; then redirect non-sellers (no posted property) to the dashboard.
+  if (statsLoading) {
+    return (
+      <Box sx={{ bgcolor: PAGE_BG, minHeight: '60vh', display: 'grid', placeItems: 'center' }}>
+        <CircularProgress sx={{ color: GOLD }} />
+      </Box>
+    );
+  }
+  if (totalProperties === 0) {
+    return <Navigate to="/user" replace />;
+  }
 
   return (
     <Box sx={{ bgcolor: PAGE_BG, minHeight: '100%', width: '100%', maxWidth: '100%', overflowX: 'hidden', px: { xs: 1.5, sm: 3, md: 4 }, py: { xs: 2.5, sm: 3.5 } }}>

@@ -7,6 +7,8 @@ import BuyerDetailCard from '../../components/Inbox-comp/BuyerDetailCard';
 import { useSocket } from '../../context/SocketContext';
 import { useApp } from '../../context/AppContext';
 import { useSearchParams } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import apiService from '../../api/api_service';
 
 const Inbox = () => {
   document.title = "Inbox";
@@ -19,6 +21,17 @@ const Inbox = () => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const isWide = useMediaQuery(theme.breakpoints.up('lg'));
+
+  // The right-side Buyer Profile panel is a seller tool — it shows the other
+  // party's buyer activity. Buyers shouldn't see it; it appears only after the
+  // user posts their first property (client spec). property-stats is app-cached.
+  const { data: statsData } = useQuery({
+    queryKey: ['property-stats'],
+    queryFn: () => apiService.getPropertyStats(),
+    staleTime: 60_000,
+    retry: false,
+  });
+  const isSeller = (statsData?.data?.totalProperties || 0) > 0;
 
   useEffect(() => {
     if (chatSocket) {
@@ -54,7 +67,7 @@ const Inbox = () => {
     <Box sx={{ ...fullBleed, display: 'flex', bgcolor: '#F5F6F8', gap: '1px', overflow: 'hidden' }}>
       <RecentChatsSidebar />
       <ChatWindow />
-      {chatId && isWide && <BuyerDetailCard chatId={chatId} />}
+      {chatId && isWide && isSeller && <BuyerDetailCard chatId={chatId} />}
     </Box>
   );
 };

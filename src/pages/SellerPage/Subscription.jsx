@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Box, Typography, Button, CircularProgress, LinearProgress, Checkbox } from '@mui/material';
-import { Crown, Check, Zap, MessageSquare, Sparkles, CreditCard } from 'lucide-react';
+import { Crown, Check, Zap, MessageSquare, Sparkles, CreditCard, Plus } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate, Navigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import ApiService from '../../api/api_service';
 
@@ -249,6 +249,7 @@ const TierCard = ({ tier, current, onSelect, isLoading, agreed }) => {
 
 const Subscription = () => {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   // Mandatory legal agreement before any paid upgrade / checkout (required by
   // the credit-card processor). Upgrade buttons stay disabled until checked.
@@ -258,6 +259,17 @@ const Subscription = () => {
     queryKey: ['my-subscription'],
     queryFn: () => ApiService.getMySubscription(),
   });
+
+  // Seller-only page — Subscription & Plans is visible only after the user
+  // posts their first property (client: "visible after pressing Post a
+  // Property"). Shares the app-cached ['property-stats'] query, so it's instant.
+  const { data: statsData, isLoading: statsLoading } = useQuery({
+    queryKey: ['property-stats'],
+    queryFn: () => ApiService.getPropertyStats(),
+    staleTime: 60_000,
+    retry: false,
+  });
+  const totalProperties = statsData?.data?.totalProperties || 0;
 
   // After returning from Stripe Checkout, show feedback + refresh the
   // subscription data so the new tier reflects immediately. The webhook
@@ -324,12 +336,18 @@ const Subscription = () => {
     onError: (err) => toast.error(err?.message || 'Failed to open billing portal'),
   });
 
-  if (isLoading) {
+  if (isLoading || statsLoading) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
         <CircularProgress sx={{ color: GOLD }} />
       </Box>
     );
+  }
+
+  // Non-sellers (no posted property) can't see the plans — send them to the
+  // dashboard, consistent with the other seller-only pages.
+  if (totalProperties === 0) {
+    return <Navigate to="/user" replace />;
   }
 
   const current = data?.data?.current;
@@ -353,7 +371,8 @@ const Subscription = () => {
         }}
       >
         {/* Header */}
-        <Box sx={{ px: { xs: 2.5, md: 4 }, pt: { xs: 3, md: 3.5 }, pb: 2 }}>
+        <Box sx={{ px: { xs: 2.5, md: 4 }, pt: { xs: 3, md: 3.5 }, pb: 2, display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'stretch', sm: 'flex-start' }, gap: 2 }}>
+          <Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 1.25 }}>
             <Box
               sx={{
@@ -408,6 +427,36 @@ const Subscription = () => {
             All plans are monthly subscriptions. Upgrade or downgrade anytime — your
             access adjusts at the next billing cycle.
           </Typography>
+          </Box>
+
+          {/* Quick action — post another deal straight from the plans page */}
+          <Button
+            onClick={() => navigate('/user/post-property')}
+            startIcon={<Plus size={18} strokeWidth={2.6} />}
+            sx={{
+              flexShrink: 0,
+              alignSelf: { xs: 'stretch', sm: 'flex-start' },
+              px: 2.5,
+              py: 1.1,
+              fontSize: '0.9rem',
+              fontWeight: 800,
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+              color: '#1B1408',
+              background: goldButtonShine,
+              border: '1px solid rgba(255, 235, 165, 0.55)',
+              borderRadius: '10px',
+              boxShadow: '0 8px 18px -6px rgba(143, 100, 30, 0.45)',
+              whiteSpace: 'nowrap',
+              '&:hover': {
+                background: goldButtonShine,
+                transform: 'translateY(-1px)',
+                boxShadow: '0 12px 22px -6px rgba(143, 100, 30, 0.55)',
+              },
+            }}
+          >
+            Post a Deal
+          </Button>
         </Box>
 
         {/* Current usage strip */}

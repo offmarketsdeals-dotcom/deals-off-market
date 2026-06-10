@@ -19,6 +19,7 @@ import MailOutlineIcon from '@mui/icons-material/MailOutline';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import AddBusinessIcon from '@mui/icons-material/AddBusiness';
+import LockIcon from '@mui/icons-material/Lock';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import apiService from '../../api/api_service';
@@ -393,14 +394,18 @@ const ChatWindow = () => {
 
   // ─── Dashboard stats (for empty state) ──────────────────────────────────
 
-  const { data: dashStats } = useQuery({
+  // Always enabled (not just on the empty state) so we know whether the user is
+  // a seller in the active-conversation view too — the seller-only "View Buyer
+  // Activity" banner is hidden for buyers. property-stats is app-cached.
+  const { data: dashStats, isLoading: dashStatsLoading } = useQuery({
     queryKey: ['property-stats'],
     queryFn: () => apiService.getPropertyStats(),
     staleTime: 60_000,
-    enabled: !chatId,
     retry: false,
   });
   const dStats = dashStats?.data || {};
+  // A user becomes a seller once they post their first property (client spec).
+  const isSellerUser = (dStats.totalProperties || 0) > 0;
 
   // Recent conversations for the empty-state dashboard's "Recent Messages" list.
   // Separate key from RecentChatsSidebar's infinite ['chats'] query (diff shape).
@@ -411,6 +416,18 @@ const ChatWindow = () => {
     retry: false,
   });
   const recentChats = recentChatsData?.data || [];
+
+  // Subscription gate — Basic (non-subscribed) sellers must NOT see the actual
+  // QUICK OVERVIEW numbers (client direction: "if he is not subscribed, he can't
+  // see the number"). Same check used across the app (MyProperties / SellerCard).
+  const { data: subData } = useQuery({
+    queryKey: ['my-subscription'],
+    queryFn: () => apiService.getMySubscription(),
+    staleTime: 300_000,
+    enabled: !chatId,
+    retry: false,
+  });
+  const isSubscribed = !!subData?.data?.current?.autoEmailEnabled;
 
   // ─── Early returns ─────────────────────────────────────────────────────────
 
@@ -424,6 +441,39 @@ const ChatWindow = () => {
 
   if (!chatId || isError) {
     const firstName = (authState.user?.name || '').split(' ')[0] || 'there';
+    // The seller performance dashboard below is seller-only — it appears only
+    // after the user posts their first property (client spec). Buyers get a
+    // simple "select a conversation" placeholder instead. The conversations
+    // list on the left stays for everyone (separate component).
+
+    // Wait for stats before deciding so a seller never flashes the buyer
+    // placeholder (property-stats is app-cached, so this is usually instant).
+    if (dashStatsLoading) {
+      return (
+        <Box sx={{ flexGrow: 1, minWidth: 0, bgcolor: '#F5F6F8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <CircularProgress size={26} sx={{ color: GOLD }} />
+        </Box>
+      );
+    }
+
+    if (!isSellerUser) {
+      return (
+        <Box sx={{ flexGrow: 1, minWidth: 0, bgcolor: '#F5F6F8', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', p: 3 }}>
+          <Box sx={{ width: 66, height: 66, borderRadius: '50%', bgcolor: '#fff', border: '1px solid #ECEEF2', display: 'grid', placeItems: 'center', mb: 2, boxShadow: '0 1px 2px rgba(16,24,40,0.04)' }}>
+            <ChatBubbleOutlineIcon sx={{ fontSize: 30, color: GOLD }} />
+          </Box>
+          <Typography sx={{ fontWeight: 800, fontSize: 18, color: '#101828', mb: 0.6 }}>
+            {recentChats.length > 0 ? 'Select a conversation' : 'No conversations yet'}
+          </Typography>
+          <Typography sx={{ fontSize: 13.5, color: '#667085', maxWidth: 360, lineHeight: 1.55 }}>
+            {recentChats.length > 0
+              ? 'Choose a conversation from the list to continue chatting with sellers.'
+              : 'When you message a seller about a property, your conversations will appear here.'}
+          </Typography>
+        </Box>
+      );
+    }
+
     const unreadTotal = recentChats.reduce((s, c) => s + (c.unreadCount || 0), 0);
     const todayViews = dStats.dailyViews?.totalViews ?? 0;
     // Subtitles only ever show REAL figures — no fabricated trend percentages.
@@ -434,6 +484,34 @@ const ChatWindow = () => {
       { label: "Today's Views", value: todayViews, icon: <TrendingUpIcon />, color: '#D97706', bg: '#FEF1CF' },
     ];
     const topDeals = dStats.topViewedProperties || [];
+
+    // The 4 stat cards as a single element so it can be rendered both as the
+    // real (subscribed) grid and as the blurred ghost behind the Premium lock.
+    const statGridEl = (
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 1.75 }}>
+        {statCards.map((s) => (
+          <Box key={s.label} sx={{
+            p: 2, borderRadius: 3, border: '1px solid #ECEEF2', bgcolor: '#fff',
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1,
+            boxShadow: '0 1px 2px rgba(16,24,40,0.04), 0 12px 28px -22px rgba(16,24,40,0.2)',
+          }}>
+            <Box>
+              <Typography sx={{ fontWeight: 800, fontSize: 26, lineHeight: 1, color: '#0F172A' }}>{s.value}</Typography>
+              <Typography sx={{ fontSize: 11.5, color: '#667085', mt: 0.6, fontWeight: 500 }}>{s.label}</Typography>
+              {s.sub && (
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3, mt: 0.5 }}>
+                  <TrendingUpIcon sx={{ fontSize: 13, color: '#059669' }} />
+                  <Typography sx={{ fontSize: 11, color: '#059669', fontWeight: 700 }}>{s.sub}</Typography>
+                </Box>
+              )}
+            </Box>
+            <Box sx={{ width: 42, height: 42, borderRadius: 2, bgcolor: s.bg, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              {React.cloneElement(s.icon, { sx: { fontSize: 22, color: s.color } })}
+            </Box>
+          </Box>
+        ))}
+      </Box>
+    );
 
     return (
       <Box sx={{
@@ -487,33 +565,58 @@ const ChatWindow = () => {
           </Box>
         </Box>
 
-        {/* Quick Overview — 4 stat cards */}
+        {/* Quick Overview — 4 stat cards. Premium-gated: Basic (non-subscribed)
+            sellers see the real grid blurred behind a dark gold lock overlay so
+            they "feel it but it's locked" (client: "if he is not subscribed he
+            can't see the number"). Same upsell language/aesthetic as elsewhere. */}
         <Typography sx={{ fontWeight: 800, fontSize: 11, letterSpacing: '0.06em', color: '#98A2B3', mb: 1.25 }}>
           QUICK OVERVIEW
         </Typography>
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 1.75, mb: 3 }}>
-          {statCards.map((s) => (
-            <Box key={s.label} sx={{
-              p: 2, borderRadius: 3, border: '1px solid #ECEEF2', bgcolor: '#fff',
-              display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1,
-              boxShadow: '0 1px 2px rgba(16,24,40,0.04), 0 12px 28px -22px rgba(16,24,40,0.2)',
-            }}>
-              <Box>
-                <Typography sx={{ fontWeight: 800, fontSize: 26, lineHeight: 1, color: '#0F172A' }}>{s.value}</Typography>
-                <Typography sx={{ fontSize: 11.5, color: '#667085', mt: 0.6, fontWeight: 500 }}>{s.label}</Typography>
-                {s.sub && (
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3, mt: 0.5 }}>
-                    <TrendingUpIcon sx={{ fontSize: 13, color: '#059669' }} />
-                    <Typography sx={{ fontSize: 11, color: '#059669', fontWeight: 700 }}>{s.sub}</Typography>
-                  </Box>
-                )}
-              </Box>
-              <Box sx={{ width: 42, height: 42, borderRadius: 2, bgcolor: s.bg, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                {React.cloneElement(s.icon, { sx: { fontSize: 22, color: s.color } })}
-              </Box>
+        {isSubscribed ? (
+          <Box sx={{ mb: 3 }}>{statGridEl}</Box>
+        ) : (
+          // Basic (non-subscribed) sellers: the REAL stat grid is rendered but
+          // blurred behind a frosted lock overlay — same "blur the real content"
+          // treatment used on the property Exposure Report page (client: blur it
+          // here just like we did on the report page).
+          <Box sx={{ position: 'relative', borderRadius: 3, overflow: 'hidden', mb: 3, minHeight: { xs: 215, sm: 185 } }}>
+            {/* Real numbers, lightly blurred so they read as frosted-out but
+                you can still feel there are numbers underneath */}
+            <Box aria-hidden sx={{ filter: 'blur(4.5px)', opacity: 0.7, pointerEvents: 'none', userSelect: 'none' }}>
+              {statGridEl}
             </Box>
-          ))}
-        </Box>
+            {/* Lock overlay on top of the blurred numbers. Veil fades toward the
+                bottom so the blurred numbers peek through there ("feel it"). */}
+            <Box sx={{
+              position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column',
+              alignItems: 'center', justifyContent: 'center', textAlign: 'center',
+              p: { xs: 2, sm: 2.5 },
+              background: 'linear-gradient(180deg, rgba(247,243,233,0.78) 0%, rgba(247,243,233,0.60) 55%, rgba(247,243,233,0.22) 100%)',
+            }}>
+              <Box sx={{ display: 'grid', placeItems: 'center', mb: 1, color: '#7B5A1F' }}>
+                <LockIcon sx={{ fontSize: 26 }} />
+              </Box>
+              <Typography sx={{ fontWeight: 800, fontSize: { xs: 15.5, sm: 17 }, color: '#161616', mb: 0.4 }}>
+                Unlock your performance stats
+              </Typography>
+              <Typography sx={{ fontSize: 12.5, color: '#7C786E', maxWidth: 460, mb: 1.75, lineHeight: 1.5 }}>
+                Upgrade to Premium to see your total views, active listings, conversations and daily activity.
+              </Typography>
+              <Button
+                onClick={() => navigate('/user/subscription')}
+                sx={{
+                  textTransform: 'none', fontWeight: 800, fontSize: 13.5, color: '#1B1408',
+                  background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
+                  borderRadius: '10px', px: 3, py: 1, border: '1px solid rgba(184,139,56,0.7)',
+                  boxShadow: '0 10px 22px -10px rgba(143,100,30,0.55)',
+                  '&:hover': { background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)', transform: 'translateY(-1px)' },
+                }}
+              >
+                Upgrade to Premium
+              </Button>
+            </Box>
+          </Box>
+        )}
 
         {/* Two columns: Recent Activity + Top Properties */}
         <Box id="dash-recent" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.4fr 1fr' }, gap: 2, mb: 3, scrollMarginTop: 16 }}>
@@ -662,8 +765,10 @@ const ChatWindow = () => {
 
   return (
     <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', bgcolor: '#fff', height: isMobile ? '100%' : 'auto', overflow: 'hidden', minWidth: 0 }}>
-      {/* Welcome banner — black, persistent above the active conversation (desktop) */}
-      {!isMobile && (
+      {/* Welcome banner — black, persistent above the active conversation
+          (desktop). Seller-only: it nudges to Buyer Activity (a seller page),
+          so buyers don't see it — only after they post a property. */}
+      {!isMobile && isSellerUser && (
         <Box sx={{
           m: 3, mb: 0, borderRadius: 3, px: 3, py: 2,
           display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap',
