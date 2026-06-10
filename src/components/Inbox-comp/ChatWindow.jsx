@@ -51,6 +51,42 @@ const dayLabel = (ts) => {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: d.getFullYear() === today.getFullYear() ? undefined : 'numeric' });
 };
 
+// Turn raw URLs and email addresses inside a chat message into clickable links
+// so the recipient can tap them (client request). Everything else stays plain
+// text. URLs open in a new tab; emails open the mail client (mailto:).
+const LINK_RE = /((?:https?:\/\/|www\.)[^\s]+)|([^\s@]+@[^\s@]+\.[^\s@]+)/gi;
+const TRAILING = /[.,!?;:)\]}'"]+$/;
+const renderWithLinks = (text, color = '#B68A37') => {
+  if (!text || typeof text !== 'string') return text;
+  const nodes = [];
+  let last = 0;
+  let m;
+  LINK_RE.lastIndex = 0;
+  const linkStyle = { color, textDecoration: 'underline', wordBreak: 'break-all', fontWeight: 600 };
+  while ((m = LINK_RE.exec(text)) !== null) {
+    const [full, url, email] = m;
+    if (m.index > last) nodes.push(text.slice(last, m.index));
+    // Don't swallow trailing sentence punctuation into the link.
+    const raw = url || email;
+    const clean = raw.replace(TRAILING, '');
+    const trailing = raw.slice(clean.length);
+    if (url) {
+      const href = clean.startsWith('http') ? clean : `https://${clean}`;
+      nodes.push(
+        <a key={`k-${m.index}`} href={href} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} style={linkStyle}>{clean}</a>
+      );
+    } else {
+      nodes.push(
+        <a key={`k-${m.index}`} href={`mailto:${clean}`} onClick={(e) => e.stopPropagation()} style={linkStyle}>{clean}</a>
+      );
+    }
+    if (trailing) nodes.push(trailing);
+    last = m.index + full.length;
+  }
+  if (last < text.length) nodes.push(text.slice(last));
+  return nodes;
+};
+
 const ChatWindow = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const chatId = searchParams.get('chatId');
@@ -340,7 +376,7 @@ const ChatWindow = () => {
             boxShadow: '0 6px 16px -10px rgba(15,23,42,0.55)',
           }}>
             <div style={{ whiteSpace: 'pre-line', fontSize: isMobile ? 13 : 14, lineHeight: 1.5, wordBreak: 'break-word' }}>
-              {msg.content}
+              {renderWithLinks(msg.content, '#EFD58A')}
             </div>
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 0.4, mt: 0.35 }}>
               <Typography sx={{ fontSize: isMobile ? 9.5 : 10, color: 'rgba(255,255,255,0.55)' }}>{timeString}</Typography>
@@ -374,7 +410,7 @@ const ChatWindow = () => {
             boxShadow: '0 1px 2px rgba(16,24,40,0.04)',
           }}>
             <div style={{ whiteSpace: 'pre-line', fontSize: isMobile ? 13 : 14, lineHeight: 1.5, wordBreak: 'break-word' }}>
-              {msg.content}
+              {renderWithLinks(msg.content, '#B68A37')}
             </div>
           </Box>
           <Typography sx={{ fontSize: isMobile ? 9.5 : 10.5, color: '#98A2B3', mt: 0.35, pl: 0.5 }}>{timeString}</Typography>
