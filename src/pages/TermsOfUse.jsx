@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, Typography, Container } from '@mui/material';
 import Navbar from '../layouts/Navbar';
-
+//g
 const TermsOfUse = () => {
   document.title = "Terms of Use & Privacy Policy";
   return (
