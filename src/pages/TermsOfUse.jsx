@@ -29,6 +29,11 @@ const TermsOfUse = () => {
           We reserve the right, at any time in our sole discretion, to modify, suspend, or discontinue the Site or any service, content, feature or product offered through the Site, with or without notice. We shall not be liable to any third party for any modification, suspension, or discontinuance of the Site, or any service, content, feature or product offered through the Site.
         </Typography>
 
+        <Typography variant="h6" fontWeight={600} gutterBottom>TnC: Carrier Liability Clause</Typography>
+        <Typography paragraph>
+          Carriers are not liable for delayed or undelivered messages.
+        </Typography>
+
         <Typography variant="h6" fontWeight={600} gutterBottom>Intellectual Property</Typography>
         <Typography paragraph>
           This Site and the Content available on the Site are our property or the property of our affiliates and licensors, and are protected by copyright, trademark and other intellectual property rights. Subject to the Terms, we grant you a non-exclusive non-transferable license to use the Site solely for your personal non-commercial use.

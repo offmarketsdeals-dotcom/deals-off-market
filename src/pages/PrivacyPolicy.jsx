@@ -65,7 +65,7 @@ How We May Use The Information That We Collect:
 The information we collect may be used by us or by third parties we engage in any manner and for any purpose permitted by law. This includes, but is not limited to, combining personally identifiable information, such as email address, and information that does not identify you personally, such as your IP address, device ID, a unique cookie recognized on your browser, or information associated with such non-personally identifiable information, such as information about your browsing history, whether collected on this site or a third-party site. We, or third parties we engage, may use this combined information to send you information about our products or services, including sending information by email.
         </Typography>
         <Typography paragraph sx={{ mb: 3 }}>
-Further, we may share this information with third parties for their marketing purposes, including but not limited to, sending you more relevant advertising emails or offers for goods and services that may interest you. You may opt-out here if you prefer, we not share your personally identifying information with third parties for their own marketing purposes.
+No mobile information will be shared with third parties or affiliates for marketing or promotional purposes. Information may be shared with subcontractors providing support services, such as customer service. All other use case categories exclude text messaging originator opt-in data and consent; this information will not be shared with any third parties.
         </Typography>
 
         <Typography variant="h5" fontWeight={600} gutterBottom sx={{ mt: 4, mb: 2 }}>
