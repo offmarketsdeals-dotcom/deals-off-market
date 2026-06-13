@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, Typography, Container, List, ListItem, ListItemText } from '@mui/material';
 import Navbar from '../layouts/Navbar';
-
+//g
 const PrivacyPolicy = () => {
   document.title = "Privacy Policy";
   return (
