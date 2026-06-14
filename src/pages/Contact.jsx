@@ -658,6 +658,7 @@ const Contact = () => {
                   component="a"
                   href="mailto:sales@dealsoffmarket.com"
                   sx={{
+                    display: 'block',
                     color: '#fff',
                     fontSize: '0.92rem',
                     fontWeight: 500,
@@ -673,6 +674,28 @@ const Contact = () => {
                   }}
                 >
                   sales@dealsoffmarket.com
+                </Box>
+                <Box
+                  component="a"
+                  href="tel:+18778367008"
+                  sx={{
+                    display: 'block',
+                    mt: 0.75,
+                    color: '#fff',
+                    fontSize: '0.92rem',
+                    fontWeight: 500,
+                    textDecoration: 'underline',
+                    textDecorationColor: 'rgba(255, 255, 255, 0.5)',
+                    textUnderlineOffset: 3,
+                    transition: 'all 0.2s ease',
+                    position: 'relative',
+                    zIndex: 1,
+                    '&:hover': {
+                      textDecorationColor: '#fff',
+                    },
+                  }}
+                >
+                  +1 877-836-7008
                 </Box>
               </Box>
             </Stack>

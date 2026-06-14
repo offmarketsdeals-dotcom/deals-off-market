@@ -21,6 +21,7 @@ import PostPropertyForSale from '../pages/SellerPage/PostPropertyForSale';
 import Watchlist from '../pages/SellerPage/Watchlist';
 import PrivacyPolicy from '../pages/PrivacyPolicy';
 import TermsOfUse from '../pages/TermsOfUse';
+import BusinessResponsibility from '../pages/BusinessResponsibility';
 import RefundPolicy from '../pages/RefundPolicy';
 import OurServices from '../pages/OurServices';
 import { useApp } from '../context/AppContext.jsx';
@@ -51,6 +52,7 @@ const generateRoutes = (isAuthenticated, user) => createBrowserRouter([
       {path: 'user-properties/:userId', element: <UserPropertiesPage />},
       {path: 'privacy-policy', element: <PrivacyPolicy />},
       {path: 'terms-of-use', element: <TermsOfUse />},
+      {path: 'business-responsibility', element: <BusinessResponsibility />},
       {path: 'refund-policy', element: <RefundPolicy />},
       {path: 'contact', element: <Contact />},
       {path: 'our-services', element: <OurServices />},

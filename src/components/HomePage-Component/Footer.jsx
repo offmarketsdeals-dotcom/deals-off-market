@@ -199,6 +199,7 @@ const Footer = () => {
           <ColumnHeader>Quick Links</ColumnHeader>
           <Stack spacing={1.1}>
             <FooterLink onClick={() => goTo('/terms-of-use')}>Terms of Use</FooterLink>
+            <FooterLink onClick={() => goTo('/business-responsibility')}>Business Responsibility</FooterLink>
             <FooterLink onClick={() => goTo('/privacy-policy')}>Privacy Policy</FooterLink>
             <FooterLink onClick={() => goTo('/refund-policy')}>Refund Policy</FooterLink>
             <FooterLink onClick={() => goTo('/our-services')}>Our Services</FooterLink>
