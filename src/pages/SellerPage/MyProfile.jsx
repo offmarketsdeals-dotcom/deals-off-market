@@ -23,6 +23,30 @@ import {
   FileText as FileTextIcon, Shield as ShieldIcon, BarChart2 as BarChart2Icon,
   User as UserIcon, Facebook as FacebookIcon, Instagram as InstagramIcon
 } from 'lucide-react';
+import {
+  GOLD, GOLD_DEEP, GOLD_HIGHLIGHT, GOLD_INK, PAGE_BG, CREAM_SOFT,
+  goldText, goldBar, goldRing, goldChip, goldCard, goldButtonSx, goldButtonShine,
+  goldOutlineButtonSx, sectionEyebrowSx, sectionTitleSx,
+  INK_HEADING, INK_BODY, INK_MUTED,
+} from '../../theme/gold';
+
+const StatPill = ({ icon: Icon, label, value }) => (
+  <Box sx={{
+    flex: 1, minWidth: 120, p: 2, borderRadius: 2.5,
+    bgcolor: 'rgba(255,255,255,0.08)', border: '1px solid rgba(239,213,138,0.2)',
+    backdropFilter: 'blur(8px)',
+  }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 0.5 }}>
+      <Icon size={14} color={GOLD_HIGHLIGHT} />
+      <Typography sx={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'rgba(247,243,233,0.65)' }}>
+        {label}
+      </Typography>
+    </Box>
+    <Typography sx={{ fontWeight: 800, fontSize: '1.35rem', color: '#fff', letterSpacing: '-0.02em' }}>
+      {value}
+    </Typography>
+  </Box>
+);
 
 const MyProfile = () => {
   document.title = "My Profile";
@@ -319,122 +343,229 @@ const MyProfile = () => {
   // TAB RENDERING FUNCTIONS
   // -------------------------------------------------------------
 
-  // Global Tab 1: Profile Settings (Redesigned side-by-side Layout with Icons & Right-aligned actions)
-  const renderProfileSettings = () => (
-    <Box sx={{ mt: 3 }}>
-      <Grid container spacing={4}>
-        {/* Personal Details */}
-        <Grid item xs={12}>
-          <Paper sx={{ p: 4, backgroundColor: '#fff', borderRadius: 3, border: '1px solid rgba(182, 138, 55, 0.15)', boxShadow: '0 4px 12px rgba(0,0,0,0.02)' }}>
-            <Box sx={{ mb: 3 }}>
-              <Typography variant="h6" sx={{ fontWeight: 800, color: '#161616' }}>Personal Details</Typography>
-              <Typography variant="body2" sx={{ color: '#7C786E', mt: 0.5 }}>Update your credentials and contact information</Typography>
-            </Box>
+  // Shared input styling for profile settings
+  const profileFieldSx = {
+    '& .MuiOutlinedInput-root': {
+      borderRadius: 2,
+      bgcolor: '#fff',
+      transition: 'box-shadow 0.2s ease',
+      '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(182,138,55,0.45)' },
+      '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: GOLD, borderWidth: 1.5 },
+    },
+    '& .MuiInputLabel-root.Mui-focused': { color: GOLD_DEEP },
+  };
 
-            <Grid container spacing={3}>
-              <Grid item xs={12} sm={6}>
+  const SettingsSection = ({ eyebrow, title, subtitle, children, action }) => (
+    <Box>
+      <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2, mb: 2.5 }}>
+        <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start' }}>
+          <Box sx={{ width: 3, borderRadius: 99, alignSelf: 'stretch', minHeight: 44, bgcolor: GOLD, flexShrink: 0 }} />
+          <Box>
+            <Typography sx={{ ...sectionEyebrowSx, mb: 0.35 }}>{eyebrow}</Typography>
+            <Typography sx={{ ...sectionTitleSx, fontSize: '1.05rem' }}>{title}</Typography>
+            {subtitle && (
+              <Typography variant="body2" sx={{ color: INK_MUTED, mt: 0.35, fontSize: '0.82rem', lineHeight: 1.5 }}>
+                {subtitle}
+              </Typography>
+            )}
+          </Box>
+        </Box>
+        {action}
+      </Box>
+      {children}
+    </Box>
+  );
+
+  // Global Tab 1: Profile Settings
+  const renderProfileSettings = () => (
+    <Box sx={{ mt: 1 }}>
+      <Grid container spacing={2.5}>
+        {/* Left column — Account + Security */}
+        <Grid item xs={12} lg={5}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+            {/* Personal Details */}
+            <Paper sx={{ p: { xs: 2.5, md: 3 }, ...goldCard }}>
+              <SettingsSection
+                eyebrow="Account"
+                title="Personal Details"
+                subtitle="Your name, phone, and login email"
+              />
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <TextField
                   label="Full Name"
                   value={name}
                   onChange={e => setName(e.target.value)}
                   fullWidth
+                  size="small"
+                  sx={profileFieldSx}
                   InputProps={{
                     startAdornment: (
                       <InputAdornment position="start">
-                        <UserIcon size={18} color="#B68A37" style={{ opacity: 0.7 }} />
+                        <UserIcon size={16} color={GOLD} style={{ opacity: 0.75 }} />
                       </InputAdornment>
                     ),
                   }}
                 />
-              </Grid>
-              <Grid item xs={12} sm={6}>
                 <TextField
                   label="Phone Number"
                   value={phone}
                   onChange={e => setPhone(e.target.value)}
                   fullWidth
+                  size="small"
+                  sx={profileFieldSx}
                   InputProps={{
                     startAdornment: (
                       <InputAdornment position="start">
-                        <PhoneIcon size={18} color="#B68A37" style={{ opacity: 0.7 }} />
+                        <PhoneIcon size={16} color={GOLD} style={{ opacity: 0.75 }} />
                       </InputAdornment>
                     ),
                   }}
                 />
-              </Grid>
-              <Grid item xs={12}>
                 <TextField
                   label="Email Address"
                   value={user?.email || ''}
                   fullWidth
+                  size="small"
+                  sx={{
+                    ...profileFieldSx,
+                    '& .MuiOutlinedInput-root': {
+                      ...profileFieldSx['& .MuiOutlinedInput-root'],
+                      bgcolor: CREAM_SOFT,
+                    },
+                  }}
                   InputProps={{
                     readOnly: true,
                     startAdornment: (
                       <InputAdornment position="start">
-                        <MailIcon size={18} color="#7C786E" style={{ opacity: 0.7 }} />
+                        <MailIcon size={16} color={INK_MUTED} style={{ opacity: 0.75 }} />
                       </InputAdornment>
                     ),
                   }}
-                  sx={{
-                    '& .MuiOutlinedInput-root': {
-                      backgroundColor: '#FBFAF7',
-                      color: '#7C786E'
-                    }
-                  }}
                 />
-              </Grid>
-            </Grid>
-            
-            <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 3.5 }}>
-              <Button
-                variant="contained"
-                onClick={handleSaveProfile}
-                disabled={saving}
-                sx={{
-                  bgcolor: '#B68A37',
-                  color: 'white',
-                  '&:hover': { bgcolor: '#7B5A1F' },
-                  px: 4,
-                  py: 1.2,
-                  fontWeight: 700,
-                  textTransform: 'none',
-                  borderRadius: 2,
-                  width: { xs: '100%', sm: 'auto' }
-                }}
-              >
-                {saving ? <CircularProgress size={22} color="inherit" /> : 'Save Profile Changes'}
-              </Button>
-            </Box>
-          </Paper>
-        </Grid>
+              </Box>
+            </Paper>
 
-        {/* Security Settings */}
-        <Grid item xs={12}>
-          <Paper sx={{ p: 4, backgroundColor: '#fff', borderRadius: 3, border: '1px solid rgba(182, 138, 55, 0.15)', boxShadow: '0 4px 12px rgba(0,0,0,0.02)' }}>
-            <Box sx={{ mb: 3 }}>
-              <Typography variant="h6" sx={{ fontWeight: 800, color: '#161616' }}>Security Settings</Typography>
-              <Typography variant="body2" sx={{ color: '#7C786E', mt: 0.5 }}>Change your account password security credentials</Typography>
-            </Box>
-
-            <Grid container spacing={3}>
-              <Grid item xs={12} sm={6}>
+            {/* Security */}
+            <Paper sx={{ p: { xs: 2.5, md: 3 }, ...goldCard }}>
+              <SettingsSection
+                eyebrow="Security"
+                title="Password & Access"
+                subtitle="Update your login password"
+              />
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <TextField
                   label="Current Password"
                   type={showOldPassword ? 'text' : 'password'}
                   value={oldPassword}
                   onChange={e => setOldPassword(e.target.value)}
                   fullWidth
+                  size="small"
+                  sx={profileFieldSx}
                   InputProps={{
                     startAdornment: (
                       <InputAdornment position="start">
-                        <LockIcon size={18} color="#B68A37" style={{ opacity: 0.7 }} />
+                        <LockIcon size={16} color={GOLD} style={{ opacity: 0.75 }} />
                       </InputAdornment>
                     ),
                     endAdornment: (
                       <InputAdornment position="end">
-                        <IconButton onClick={() => setShowOldPassword(!showOldPassword)} edge="end">
-                          {showOldPassword ? <VisibilityOff /> : <Visibility />}
+                        <IconButton onClick={() => setShowOldPassword(!showOldPassword)} edge="end" size="small">
+                          {showOldPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
                         </IconButton>
+                      </InputAdornment>
+                    ),
+                  }}
+                />
+                <TextField
+                  label="New Password"
+                  type={showNewPassword ? 'text' : 'password'}
+                  value={newPassword}
+                  onChange={e => setNewPassword(e.target.value)}
+                  fullWidth
+                  size="small"
+                  sx={profileFieldSx}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <LockIcon size={16} color={GOLD} style={{ opacity: 0.75 }} />
+                      </InputAdornment>
+                    ),
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <IconButton onClick={() => setShowNewPassword(!showNewPassword)} edge="end" size="small">
+                          {showNewPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
+                        </IconButton>
+                      </InputAdornment>
+                    ),
+                  }}
+                />
+              </Box>
+              <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2.5 }}>
+                <Button
+                  variant="outlined"
+                  onClick={handleSavePassword}
+                  disabled={pwSaving}
+                  sx={{ ...goldOutlineButtonSx, px: 2.5, py: 0.85, fontSize: '0.85rem', width: { xs: '100%', sm: 'auto' } }}
+                >
+                  {pwSaving ? <CircularProgress size={18} color="inherit" /> : 'Update Password'}
+                </Button>
+              </Box>
+            </Paper>
+          </Box>
+        </Grid>
+
+        {/* Right column — Bio & Social */}
+        <Grid item xs={12} lg={7}>
+          <Paper sx={{
+            p: { xs: 2.5, md: 3 },
+            ...goldCard,
+            height: { lg: '100%' },
+            display: 'flex',
+            flexDirection: 'column',
+          }}>
+            <SettingsSection
+              eyebrow="Public Profile"
+              title="Bio & Social Links"
+              subtitle="How other investors see you on the platform"
+            />
+
+            <TextField
+              label="About Me / Bio"
+              value={aboutMe}
+              onChange={e => setAboutMe(e.target.value)}
+              fullWidth
+              multiline
+              minRows={7}
+              placeholder="Tell other investors and sellers about your experience, criteria, or platform activity..."
+              sx={{
+                ...profileFieldSx,
+                flex: 1,
+                '& .MuiOutlinedInput-root': {
+                  ...profileFieldSx['& .MuiOutlinedInput-root'],
+                  alignItems: 'flex-start',
+                },
+              }}
+            />
+
+            <Divider sx={{ my: 2.5, borderColor: 'rgba(182,138,55,0.12)' }} />
+
+            <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: GOLD, mb: 1.5 }}>
+              Social Links
+            </Typography>
+            <Grid container spacing={2}>
+              <Grid item xs={12} sm={6}>
+                <TextField
+                  label="Facebook"
+                  value={facebookLink}
+                  onChange={e => setFacebookLink(e.target.value)}
+                  fullWidth
+                  size="small"
+                  placeholder="facebook.com/yourusername"
+                  sx={profileFieldSx}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <FacebookIcon size={16} color={GOLD} style={{ opacity: 0.75 }} />
                       </InputAdornment>
                     ),
                   }}
@@ -442,22 +573,17 @@ const MyProfile = () => {
               </Grid>
               <Grid item xs={12} sm={6}>
                 <TextField
-                  label="New Password"
-                  type={showNewPassword ? 'text' : 'password'}
-                  value={newPassword}
-                  onChange={e => setNewPassword(e.target.value)}
+                  label="Instagram"
+                  value={instagramLink}
+                  onChange={e => setInstagramLink(e.target.value)}
                   fullWidth
+                  size="small"
+                  placeholder="instagram.com/yourusername"
+                  sx={profileFieldSx}
                   InputProps={{
                     startAdornment: (
                       <InputAdornment position="start">
-                        <LockIcon size={18} color="#B68A37" style={{ opacity: 0.7 }} />
-                      </InputAdornment>
-                    ),
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <IconButton onClick={() => setShowNewPassword(!showNewPassword)} edge="end">
-                          {showNewPassword ? <VisibilityOff /> : <Visibility />}
-                        </IconButton>
+                        <InstagramIcon size={16} color={GOLD} style={{ opacity: 0.75 }} />
                       </InputAdornment>
                     ),
                   }}
@@ -465,101 +591,20 @@ const MyProfile = () => {
               </Grid>
             </Grid>
 
-            <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 3.5 }}>
-              <Button
-                variant="contained"
-                onClick={handleSavePassword}
-                disabled={pwSaving}
-                sx={{
-                  bgcolor: '#B68A37',
-                  color: 'white',
-                  '&:hover': { bgcolor: '#7B5A1F' },
-                  px: 4,
-                  py: 1.2,
-                  fontWeight: 700,
-                  textTransform: 'none',
-                  borderRadius: 2,
-                  width: { xs: '100%', sm: 'auto' }
-                }}
-              >
-                {pwSaving ? <CircularProgress size={22} color="inherit" /> : 'Update Password'}
-              </Button>
-            </Box>
-          </Paper>
-        </Grid>
-
-        {/* Bio & Social Links */}
-        <Grid item xs={12}>
-          <Paper sx={{ p: 4, backgroundColor: '#fff', borderRadius: 3, border: '1px solid rgba(182, 138, 55, 0.15)', boxShadow: '0 4px 12px rgba(0,0,0,0.02)' }}>
-            <Box sx={{ mb: 3 }}>
-              <Typography variant="h6" sx={{ fontWeight: 800, color: '#161616' }}>Bio & Social Links</Typography>
-              <Typography variant="body2" sx={{ color: '#7C786E', mt: 0.5 }}>Manage your public investor bio and social media integration</Typography>
-            </Box>
-
-            <Grid container spacing={4}>
-              <Grid item xs={12} md={7}>
-                <TextField
-                  label="About Me / Bio"
-                  value={aboutMe}
-                  onChange={e => setAboutMe(e.target.value)}
-                  fullWidth
-                  multiline
-                  minRows={5}
-                  placeholder="Tell other investors and sellers about your experience, criteria, or platform activity..."
-                />
-              </Grid>
-              <Grid item xs={12} md={5}>
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-                  <TextField
-                    label="Facebook"
-                    value={facebookLink}
-                    onChange={e => setFacebookLink(e.target.value)}
-                    fullWidth
-                    placeholder="https://facebook.com/yourusername"
-                    InputProps={{
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <FacebookIcon size={18} color="#B68A37" style={{ opacity: 0.7 }} />
-                        </InputAdornment>
-                      ),
-                    }}
-                  />
-                  <TextField
-                    label="Instagram"
-                    value={instagramLink}
-                    onChange={e => setInstagramLink(e.target.value)}
-                    fullWidth
-                    placeholder="https://instagram.com/yourusername"
-                    InputProps={{
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <InstagramIcon size={18} color="#B68A37" style={{ opacity: 0.7 }} />
-                        </InputAdornment>
-                      ),
-                    }}
-                  />
-                </Box>
-              </Grid>
-            </Grid>
-
-            <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 4 }}>
+            <Box sx={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              mt: 'auto',
+              pt: 3,
+              borderTop: '1px solid rgba(182,138,55,0.1)',
+            }}>
               <Button
                 variant="contained"
                 onClick={handleSaveProfile}
                 disabled={saving}
-                sx={{
-                  bgcolor: '#B68A37',
-                  color: 'white',
-                  '&:hover': { bgcolor: '#7B5A1F' },
-                  px: 4,
-                  py: 1.2,
-                  fontWeight: 700,
-                  textTransform: 'none',
-                  borderRadius: 2,
-                  width: { xs: '100%', sm: 'auto' }
-                }}
+                sx={{ ...goldButtonSx, width: { xs: '100%', sm: 'auto' }, fontSize: '0.9rem' }}
               >
-                {saving ? <CircularProgress size={22} color="inherit" /> : 'Save All Changes'}
+                {saving ? <CircularProgress size={20} color="inherit" /> : 'Save Profile Changes'}
               </Button>
             </Box>
           </Paper>
@@ -585,16 +630,19 @@ const MyProfile = () => {
 
     return (
       <Box sx={{ mt: 3 }}>
-        <Paper sx={{ p: 4, borderRadius: 3, border: '1px solid rgba(182, 138, 55, 0.15)' }}>
+        <Paper sx={{ p: 4, ...goldCard }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
             <Box>
-              <Typography variant="h6" sx={{ fontWeight: 800 }}>Buy Box Criteria</Typography>
-              <Typography variant="body2" sx={{ color: '#7C786E' }}>Your verified investment requirements</Typography>
+              <Typography sx={sectionEyebrowSx}>Investment Criteria</Typography>
+              <Typography sx={sectionTitleSx}>Buy Box Criteria</Typography>
+              <Typography variant="body2" sx={{ color: INK_MUTED }}>Your verified investment requirements</Typography>
             </Box>
             <Chip
               label={buyBox ? "Active" : "Not Configured"}
-              color={buyBox ? "success" : "warning"}
-              sx={{ fontWeight: 700 }}
+              sx={buyBox
+                ? { ...goldChip, bgcolor: 'rgba(46, 158, 91, 0.12)', color: '#1B6B3A' }
+                : { ...goldChip }
+              }
             />
           </Box>
 
@@ -636,7 +684,7 @@ const MyProfile = () => {
                     variant="contained"
                     startIcon={<EditIcon />}
                     onClick={() => navigate('/user/buy-box')}
-                    sx={{ bgcolor: '#B68A37', color: 'white', '&:hover': { bgcolor: '#7B5A1F' } }}
+                    sx={goldButtonSx}
                   >
                     Modify Buy Box
                   </Button>
@@ -649,7 +697,7 @@ const MyProfile = () => {
               <Button
                 variant="contained"
                 onClick={() => navigate('/user/buy-box')}
-                sx={{ bgcolor: '#B68A37', color: 'white', '&:hover': { bgcolor: '#7B5A1F' } }}
+                sx={goldButtonSx}
               >
                 Configure Buy Box
               </Button>
@@ -811,7 +859,7 @@ const MyProfile = () => {
               <Button
                 variant="contained"
                 onClick={handleSaveNewSearch}
-                sx={{ bgcolor: '#B68A37', color: 'white', '&:hover': { bgcolor: '#7B5A1F' } }}
+                sx={goldButtonSx}
               >
                 Save
               </Button>
@@ -833,7 +881,7 @@ const MyProfile = () => {
                       size="small"
                       variant="contained"
                       onClick={() => handleRunSearch(s.query)}
-                      sx={{ bgcolor: '#B68A37', color: 'white', '&:hover': { bgcolor: '#7B5A1F' }, textTransform: 'none' }}
+                      sx={{ ...goldButtonSx, textTransform: 'none' }}
                     >
                       Run
                     </Button>
@@ -928,7 +976,7 @@ const MyProfile = () => {
               <Button
                 variant="contained"
                 onClick={() => navigate('/user/post-property')}
-                sx={{ bgcolor: '#B68A37', color: 'white', '&:hover': { bgcolor: '#7B5A1F' } }}
+                sx={goldButtonSx}
               >
                 Post a Property
               </Button>
@@ -1008,7 +1056,7 @@ const MyProfile = () => {
           <Grid item xs={12} md={6}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2.5 }}>
               <Typography variant="h6" sx={{ fontWeight: 800 }}>SMS Campaign Performance</Typography>
-              <Chip label="VIP ONLY" size="small" icon={<CrownIcon size={12} />} sx={{ bgcolor: 'gold', color: '#1a1a1a', fontWeight: 800, fontSize: '0.65rem' }} />
+              <Chip label="VIP ONLY" size="small" icon={<CrownIcon size={12} />} sx={{ ...goldChip, bgcolor: 'rgba(239,213,138,0.35)', color: GOLD_DEEP, fontWeight: 800, fontSize: '0.65rem' }} />
             </Box>
 
             <Paper
@@ -1047,7 +1095,7 @@ const MyProfile = () => {
                   <Button
                     variant="contained"
                     onClick={() => navigate('/user/subscription')}
-                    sx={{ bgcolor: '#B68A37', color: 'white', '&:hover': { bgcolor: '#7B5A1F' }, fontWeight: 700, textTransform: 'none' }}
+                    sx={{ ...goldButtonSx, fontWeight: 700, textTransform: 'none' }}
                   >
                     Upgrade to VIP
                   </Button>
@@ -1109,7 +1157,7 @@ const MyProfile = () => {
                     size="small"
                     variant="contained"
                     onClick={() => navigate(o.id.startsWith('seed') ? '/user/inbox' : `/user/inbox?chatId=${o.id}`)}
-                    sx={{ bgcolor: '#B68A37', color: 'white', '&:hover': { bgcolor: '#7B5A1F' }, textTransform: 'none', fontWeight: 700 }}
+                    sx={{ ...goldButtonSx, textTransform: 'none', fontWeight: 700 }}
                   >
                     Reply in Chat Room
                   </Button>
@@ -1181,7 +1229,7 @@ const MyProfile = () => {
             </Box>
             <Chip
               label={planName.toUpperCase()}
-              sx={{ bgcolor: 'gold', color: '#1B1408', fontWeight: 800, px: 1 }}
+              sx={{ ...goldChip, bgcolor: 'rgba(239,213,138,0.35)', color: GOLD_DEEP, fontWeight: 800, px: 1 }}
             />
           </Box>
 
@@ -1222,7 +1270,7 @@ const MyProfile = () => {
                 <Button
                   variant="contained"
                   onClick={() => navigate('/user/subscription')}
-                  sx={{ bgcolor: '#B68A37', color: 'white', '&:hover': { bgcolor: '#7B5A1F' } }}
+                  sx={goldButtonSx}
                 >
                   Manage Subscription
                 </Button>
@@ -1260,134 +1308,202 @@ const MyProfile = () => {
   };
 
   return (
-    <Box sx={{ p: 4, backgroundColor: '#F9F7F4', minHeight: '100vh' }}>
+    <Box sx={{ bgcolor: PAGE_BG, minHeight: '100vh', py: { xs: 3, md: 4 }, px: { xs: 2, sm: 3, md: 4 } }}>
       <Box sx={{ maxWidth: 1200, mx: 'auto' }}>
-        
-        {/* Profile Header Card */}
-        <Paper sx={{ mb: 4, backgroundColor: '#fff', borderRadius: 3, overflow: 'hidden', boxShadow: '0 2px 12px rgba(0,0,0,0.08)' }}>
-          <Box sx={{ height: 6, background: 'linear-gradient(90deg, #7B5A1F 0%, #D4A574 50%, #7B5A1F 100%)' }} />
-          
-          <Box sx={{ p: { xs: 3, md: 5 } }}>
-            <Grid container spacing={5} alignItems="flex-start">
-              {/* Avatar & Basic Identity */}
+
+        {/* Page title */}
+        <Box sx={{ mb: 3 }}>
+          <Typography sx={sectionEyebrowSx}>
+            {isSeller ? 'Seller Account' : 'Buyer Account'}
+          </Typography>
+          <Typography
+            component="h1"
+            sx={{
+              fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
+              fontWeight: 800,
+              fontSize: { xs: '1.75rem', md: '2.1rem' },
+              background: goldText,
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              backgroundClip: 'text',
+              letterSpacing: '-0.02em',
+            }}
+          >
+            My Profile
+          </Typography>
+        </Box>
+
+        {/* Profile Header Card — dark hero band */}
+        <Paper sx={{ mb: 3, borderRadius: 3, overflow: 'hidden', boxShadow: '0 8px 32px rgba(11,12,13,0.12)' }}>
+          <Box sx={{ height: 5, background: goldBar }} />
+
+          {/* Dark hero section */}
+          <Box sx={{
+            position: 'relative', overflow: 'hidden',
+            background: 'linear-gradient(135deg, #0F1011 0%, #1A1408 45%, #2A2110 100%)',
+            px: { xs: 3, md: 5 }, pt: { xs: 4, md: 5 }, pb: { xs: 3, md: 4 },
+          }}>
+            <Box sx={{ position: 'absolute', top: -60, right: -40, width: 260, height: 260, borderRadius: '50%', background: 'radial-gradient(circle, rgba(201,161,78,0.18) 0%, transparent 70%)' }} />
+            <Box sx={{ position: 'absolute', bottom: -80, left: -30, width: 200, height: 200, borderRadius: '50%', background: 'radial-gradient(circle, rgba(182,138,55,0.12) 0%, transparent 70%)' }} />
+
+            <Grid container spacing={4} alignItems="center" sx={{ position: 'relative', zIndex: 1 }}>
               <Grid item xs={12} md={7}>
-                <Box sx={{ display: 'flex', gap: 4, alignItems: 'flex-start', flexDirection: { xs: 'column', sm: 'row' } }}>
+                <Box sx={{ display: 'flex', gap: 3.5, alignItems: 'center', flexDirection: { xs: 'column', sm: 'row' } }}>
                   <Box sx={{ position: 'relative', flexShrink: 0 }}>
                     <Box sx={{
-                      width: 160, height: 160, borderRadius: '50%',
-                      background: 'linear-gradient(135deg, #7B5A1F 0%, #D4A574 100%)',
-                      p: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      boxShadow: '0 8px 24px rgba(123, 90, 31, 0.2)'
+                      width: 140, height: 140, borderRadius: '50%',
+                      background: goldRing, p: 0.75,
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      boxShadow: '0 12px 32px rgba(123, 90, 31, 0.35)',
                     }}>
                       <Avatar
                         alt={name || user?.name || 'User'}
-                        src={imgUrl || 'https://via.placeholder.com/140'}
-                        sx={{ width: 152, height: 152, border: '4px solid white' }}
-                      />
+                        src={imgUrl || undefined}
+                        sx={{
+                          width: 130, height: 130, border: '3px solid #0F1011',
+                          bgcolor: GOLD_DEEP, color: GOLD_HIGHLIGHT, fontWeight: 800, fontSize: '2.5rem',
+                        }}
+                      >
+                        {(name || user?.name || 'U').trim()[0]?.toUpperCase()}
+                      </Avatar>
                     </Box>
                     <IconButton
                       component="label"
                       sx={{
-                        position: 'absolute', bottom: -8, right: -8,
-                        bgcolor: '#B68A37', color: 'white',
-                        boxShadow: '0 4px 12px rgba(123, 90, 31, 0.3)',
-                        '&:hover': { bgcolor: '#7B5A1F' },
-                        width: 48, height: 48
+                        position: 'absolute', bottom: 0, right: 0,
+                        background: goldButtonShine,
+                        color: GOLD_INK,
+                        boxShadow: '0 4px 16px rgba(182,138,55,0.45)',
+                        '&:hover': { filter: 'brightness(1.05)' },
+                        width: 40, height: 40,
                       }}
                     >
-                      <EditIcon fontSize="small" />
+                      <EditIcon sx={{ fontSize: 18 }} />
                       <input type="file" accept="image/*" hidden onChange={handleImageChange} />
                     </IconButton>
                   </Box>
 
-                  <Box sx={{ pt: 1 }}>
-                    <Typography variant="h4" sx={{ fontWeight: 800, mb: 1, color: '#161616' }}>
+                  <Box>
+                    <Typography sx={{
+                      fontFamily: '"Sora", sans-serif',
+                      fontWeight: 800, fontSize: { xs: '1.5rem', md: '1.85rem' },
+                      color: '#fff', letterSpacing: '-0.02em', mb: 1,
+                    }}>
                       {name || user?.name || 'Your Name'}
                     </Typography>
                     <Chip
                       label={isSeller ? 'Seller & Wholesaler' : 'Real Estate Buyer'}
                       sx={{
-                        bgcolor: 'rgba(182, 138, 55, 0.12)',
-                        color: '#7B5A1F',
-                        fontWeight: 800,
-                        fontSize: '0.75rem',
-                        letterSpacing: '0.05em',
-                        textTransform: 'uppercase',
-                        mb: 2.5
+                        bgcolor: 'rgba(239,213,138,0.15)',
+                        color: GOLD_HIGHLIGHT,
+                        fontWeight: 800, fontSize: '0.7rem',
+                        letterSpacing: '0.1em', textTransform: 'uppercase',
+                        border: '1px solid rgba(239,213,138,0.3)', mb: 1.5,
                       }}
                     />
                     {aboutMe && (
-                      <Typography variant="body2" sx={{ color: '#555', fontStyle: 'italic', maxWidth: 450, mt: 1 }}>
-                        "{aboutMe.length > 150 ? aboutMe.slice(0, 150) + '...' : aboutMe}"
+                      <Typography sx={{ color: 'rgba(247,243,233,0.72)', fontSize: '0.9rem', fontStyle: 'italic', maxWidth: 420, lineHeight: 1.6 }}>
+                        "{aboutMe.length > 120 ? aboutMe.slice(0, 120) + '...' : aboutMe}"
                       </Typography>
                     )}
                   </Box>
                 </Box>
               </Grid>
 
-              {/* Contact Panel */}
               <Grid item xs={12} md={5}>
-                <Paper sx={{ p: 3, backgroundColor: '#FBFAF7', border: '1px solid rgba(182, 138, 55, 0.22)', borderRadius: 2.5 }}>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#7B5A1F', mb: 2.5, textTransform: 'uppercase', letterSpacing: 0.5, fontSize: 11 }}>
-                    Contact Information
-                  </Typography>
-                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                    <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
-                      <MailIcon size={16} color="#7B5A1F" />
-                      <Typography variant="body2" sx={{ fontWeight: 600, color: '#3A3A3A' }}>
-                        {user?.email || 'No email set'}
-                      </Typography>
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                  <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
+                    <Box sx={{ width: 32, height: 32, borderRadius: 1.5, bgcolor: 'rgba(239,213,138,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <MailIcon size={15} color={GOLD_HIGHLIGHT} />
                     </Box>
-                    <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
-                      <PhoneIcon size={16} color="#7B5A1F" />
-                      <Typography variant="body2" sx={{ fontWeight: 600, color: '#3A3A3A' }}>
-                        {phone || 'No phone set'}
-                      </Typography>
-                    </Box>
-                    <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
-                      <CalendarIcon size={16} color="#7B5A1F" />
-                      <Typography variant="body2" sx={{ fontWeight: 600, color: '#3A3A3A' }}>
-                        Member since {memberSinceDate}
-                      </Typography>
-                    </Box>
+                    <Typography sx={{ fontWeight: 600, color: 'rgba(247,243,233,0.9)', fontSize: '0.9rem' }}>
+                      {user?.email || 'No email set'}
+                    </Typography>
                   </Box>
-                </Paper>
+                  <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
+                    <Box sx={{ width: 32, height: 32, borderRadius: 1.5, bgcolor: 'rgba(239,213,138,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <PhoneIcon size={15} color={GOLD_HIGHLIGHT} />
+                    </Box>
+                    <Typography sx={{ fontWeight: 600, color: 'rgba(247,243,233,0.9)', fontSize: '0.9rem' }}>
+                      {phone || 'No phone set'}
+                    </Typography>
+                  </Box>
+                  <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
+                    <Box sx={{ width: 32, height: 32, borderRadius: 1.5, bgcolor: 'rgba(239,213,138,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <CalendarIcon size={15} color={GOLD_HIGHLIGHT} />
+                    </Box>
+                    <Typography sx={{ fontWeight: 600, color: 'rgba(247,243,233,0.9)', fontSize: '0.9rem' }}>
+                      Member since {memberSinceDate}
+                    </Typography>
+                  </Box>
+                </Box>
               </Grid>
             </Grid>
+
+            {/* Quick stats row */}
+            <Box sx={{ display: 'flex', gap: 1.5, mt: 3.5, flexWrap: 'wrap', position: 'relative', zIndex: 1 }}>
+              {isSeller ? (
+                <>
+                  <StatPill icon={HomeIcon} label="Listings" value={listingsCount} />
+                  <StatPill icon={EyeIcon} label="Total Views" value={stats.totalViews || 0} />
+                  <StatPill icon={UsersIcon} label="Buyer Leads" value={stats.buyerLeadsCount || 0} />
+                  <StatPill icon={MessageSquareIcon} label="Offers" value={offersReceived.length} />
+                </>
+              ) : (
+                <>
+                  <StatPill icon={HeartIcon} label="Watchlist" value={watchlist.length} />
+                  <StatPill icon={EyeIcon} label="Viewed" value={viewedHistory.length} />
+                  <StatPill icon={SendIcon} label="Offers Sent" value={submittedOffers.length} />
+                  <StatPill icon={MessageSquareIcon} label="Messages" value={unreadMessagesCount || chats.length} />
+                </>
+              )}
+            </Box>
           </Box>
         </Paper>
 
-        {/* Tab Navigation Menu */}
-        <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 2 }}>
+        {/* Tab Navigation — pill style */}
+        <Paper sx={{ mb: 3, p: 1, ...goldCard, borderRadius: 999 }}>
           <Tabs
             value={activeTab}
             onChange={(e, v) => setActiveTab(v)}
-            textColor="inherit"
-            TabIndicatorProps={{ sx: { bgcolor: '#B68A37' } }}
+            variant="scrollable"
+            scrollButtons="auto"
+            TabIndicatorProps={{ sx: { display: 'none' } }}
             sx={{
-              '& .MuiTab-root': { fontWeight: 800, textTransform: 'none', minWidth: { xs: 'auto', sm: 120 }, px: 3 },
-              '& .Mui-selected': { color: '#B68A37' }
+              minHeight: 44,
+              '& .MuiTab-root': {
+                fontWeight: 700, textTransform: 'none', minHeight: 44,
+                minWidth: { xs: 'auto', sm: 100 }, px: { xs: 2, sm: 2.5 },
+                borderRadius: 999, color: INK_MUTED, fontSize: '0.85rem',
+                transition: 'all 0.2s ease',
+                '& .MuiTab-iconWrapper': { mr: 0.75 },
+              },
+              '& .Mui-selected': {
+                color: GOLD_DEEP,
+                bgcolor: 'rgba(182, 138, 55, 0.14)',
+                boxShadow: 'inset 0 0 0 1px rgba(182,138,55,0.25)',
+              },
             }}
           >
-            <Tab icon={<ShieldIcon size={16} />} iconPosition="start" label="Profile" />
-            
+            <Tab icon={<ShieldIcon size={15} />} iconPosition="start" label="Profile" />
+
             {isSeller ? (
               [
-                <Tab key="1" icon={<BarChart2Icon size={16} />} iconPosition="start" label="My Listings & Analytics" />,
-                <Tab key="2" icon={<UsersIcon size={16} />} iconPosition="start" label="Leads & Campaigns" />,
-                <Tab key="3" icon={<MessageSquareIcon size={16} />} iconPosition="start" label={`Offers Received (${offersReceived.length})`} />,
-                <Tab key="4" icon={<CrownIcon size={16} />} iconPosition="start" label="Subscription" />
+                <Tab key="1" icon={<BarChart2Icon size={15} />} iconPosition="start" label="Listings" />,
+                <Tab key="2" icon={<UsersIcon size={15} />} iconPosition="start" label="Leads" />,
+                <Tab key="3" icon={<MessageSquareIcon size={15} />} iconPosition="start" label={`Offers (${offersReceived.length})`} />,
+                <Tab key="4" icon={<CrownIcon size={15} />} iconPosition="start" label="Subscription" />
               ]
             ) : (
               [
-                <Tab key="1" icon={<ActivityIcon size={16} />} iconPosition="start" label="Buy Box Criteria" />,
-                <Tab key="2" icon={<HeartIcon size={16} />} iconPosition="start" label={`Watchlist (${watchlist.length})`} />,
-                <Tab key="3" icon={<EyeIcon size={16} />} iconPosition="start" label="Views & Offers" />,
-                <Tab key="4" icon={<SearchIcon size={16} />} iconPosition="start" label="Searches & Inbox" />
+                <Tab key="1" icon={<ActivityIcon size={15} />} iconPosition="start" label="Buy Box" />,
+                <Tab key="2" icon={<HeartIcon size={15} />} iconPosition="start" label={`Watchlist (${watchlist.length})`} />,
+                <Tab key="3" icon={<EyeIcon size={15} />} iconPosition="start" label="Views & Offers" />,
+                <Tab key="4" icon={<SearchIcon size={15} />} iconPosition="start" label="Searches" />
               ]
             )}
           </Tabs>
-        </Box>
+        </Paper>
 
         {/* Tab Content Display */}
         {renderTabContent()}

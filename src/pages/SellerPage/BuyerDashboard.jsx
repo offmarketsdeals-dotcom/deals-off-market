@@ -13,17 +13,19 @@ import { useNavigate } from 'react-router-dom';
 import ApiService from '../../api/api_service';
 import { useApp } from '../../context/AppContext';
 
-// Shared premium palette — one gold accent over ink/graphite neutrals.
-const GOLD = '#C49A00';
-const GOLD_SOFT = '#FBF6E6';
-const INK = '#0F172A';
-const INK2 = '#475467';
-const MUTED = '#98A2B3';
-const LINE = '#ECEEF2';
-const PAGE_BG = '#F6F7F9';
+import {
+  GOLD, GOLD_DEEP, GOLD_HIGHLIGHT, GOLD_INK, PAGE_BG,
+  goldText, goldButtonShine, goldChip, goldCard, goldButtonSx,
+  sectionEyebrowSx, INK_HEADING, INK_MUTED,
+} from '../../theme/gold';
+const GOLD_SOFT = 'rgba(239, 213, 138, 0.18)';
+const INK = INK_HEADING;
+const INK2 = INK_MUTED;
+const MUTED = INK_MUTED;
+const LINE = 'rgba(182, 138, 55, 0.15)';
 
 const Card = ({ children, sx }) => (
-  <Box sx={{ bgcolor: '#fff', borderRadius: 2.5, border: `1px solid ${LINE}`, boxShadow: '0 1px 2px rgba(16,24,40,0.04)', ...sx }}>
+  <Box sx={{ bgcolor: '#fff', borderRadius: 2.5, border: `1px solid ${LINE}`, boxShadow: '0 4px 20px rgba(123,90,31,0.06)', ...sx }}>
     {children}
   </Box>
 );
@@ -89,7 +91,7 @@ const BuyerDashboard = () => {
   })();
 
   const Chip = ({ children }) => (
-    <Box sx={{ px: 1.1, py: 0.4, borderRadius: 999, bgcolor: GOLD_SOFT, color: '#8A6D00', fontSize: 11.5, fontWeight: 700 }}>
+    <Box sx={{ px: 1.1, py: 0.4, borderRadius: 999, bgcolor: GOLD_SOFT, color: GOLD_DEEP, fontSize: 11.5, fontWeight: 700 }}>
       {children}
     </Box>
   );
@@ -100,22 +102,29 @@ const BuyerDashboard = () => {
       <Box sx={{
         position: 'relative', overflow: 'hidden', borderRadius: 3, mb: 3,
         p: { xs: 2.75, sm: 4 },
-        background: 'linear-gradient(120deg, #14130F 0%, #2A2110 58%, #1A1408 100%)',
+        background: 'linear-gradient(135deg, #0F1011 0%, #1A1408 45%, #2A2110 100%)',
       }}>
-        <Box sx={{ position: 'absolute', top: -50, right: -30, width: 220, height: 220, borderRadius: '50%', background: 'radial-gradient(circle, rgba(196,154,0,0.30) 0%, transparent 70%)' }} />
+        <Box sx={{ position: 'absolute', top: -50, right: -30, width: 220, height: 220, borderRadius: '50%', background: 'radial-gradient(circle, rgba(201,161,78,0.22) 0%, transparent 70%)' }} />
         <Box sx={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}>
           <Box>
-            <Typography sx={{ fontWeight: 800, fontSize: { xs: 23, sm: 30 }, color: '#fff', letterSpacing: '-0.025em', lineHeight: 1.1 }}>
+            <Typography sx={{ ...sectionEyebrowSx, color: GOLD_HIGHLIGHT, mb: 0.5 }}>Buyer Dashboard</Typography>
+            <Typography sx={{
+              fontFamily: '"Sora", sans-serif',
+              fontWeight: 800, fontSize: { xs: 23, sm: 30 },
+              background: goldText,
+              WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
+              backgroundClip: 'text', letterSpacing: '-0.025em', lineHeight: 1.1,
+            }}>
               Welcome back, {firstName}
             </Typography>
-            <Typography sx={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', mt: 0.85, maxWidth: 460 }}>
+            <Typography sx={{ fontSize: 14, color: 'rgba(247,243,233,0.72)', mt: 0.85, maxWidth: 460 }}>
               Discover off-market investment deals matched to your Buy Box — before they hit the open market.
             </Typography>
           </Box>
           <Button
             onClick={() => navigate('/search')}
             endIcon={<ArrowForwardIcon />}
-            sx={{ textTransform: 'none', fontWeight: 800, fontSize: 14, color: '#1B1408', bgcolor: GOLD, borderRadius: 999, px: 3, py: 1.1, flexShrink: 0, boxShadow: '0 10px 24px -10px rgba(196,154,0,0.7)', '&:hover': { bgcolor: '#D9B45F' } }}
+            sx={{ ...goldButtonSx, flexShrink: 0 }}
           >
             Browse Deals
           </Button>
@@ -177,7 +186,7 @@ const BuyerDashboard = () => {
                 Tell us your investment criteria and we'll match you with off-market deals automatically.
               </Typography>
               <Button onClick={() => navigate('/user/buy-box')}
-                sx={{ textTransform: 'none', fontWeight: 700, fontSize: 13, color: '#fff', bgcolor: GOLD, borderRadius: 2, px: 2.5, py: 0.85, '&:hover': { bgcolor: '#A68200' } }}>
+                sx={{ ...goldButtonSx, fontSize: 13, px: 2.5, py: 0.85 }}>
                 Create Buy Box
               </Button>
             </Box>
@@ -219,7 +228,7 @@ const BuyerDashboard = () => {
                 const img = p.images?.[p.mainPhotoIndex || 0] || p.images?.[0];
                 return (
                   <Box key={item._id} onClick={() => p._id && navigate(`/property/${p._id}`)}
-                    sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1, borderRadius: 2, border: `1px solid ${LINE}`, cursor: 'pointer', '&:hover': { borderColor: GOLD, bgcolor: '#FFFDF6' } }}>
+                    sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1, borderRadius: 2, border: `1px solid ${LINE}`, cursor: 'pointer', '&:hover': { borderColor: GOLD, bgcolor: 'rgba(239,213,138,0.08)' } }}>
                     {img ? (
                       <Box component="img" src={img} alt="" sx={{ width: 56, height: 56, borderRadius: 1.5, objectFit: 'cover', flexShrink: 0 }} />
                     ) : (
@@ -269,7 +278,7 @@ const BuyerDashboard = () => {
         <Button
           onClick={() => navigate('/user/post-property')}
           endIcon={<ArrowForwardIcon />}
-          sx={{ textTransform: 'none', fontWeight: 800, fontSize: 13.5, color: '#fff', bgcolor: INK, borderRadius: 999, px: 3, py: 1.05, flexShrink: 0, '&:hover': { bgcolor: '#000' } }}
+          sx={{ ...goldButtonSx, fontSize: 13.5, flexShrink: 0 }}
         >
           Post a Property
         </Button>
