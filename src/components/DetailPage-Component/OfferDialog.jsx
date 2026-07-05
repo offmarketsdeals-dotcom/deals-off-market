@@ -145,6 +145,26 @@ const OfferDialog = ({ open, onClose, property }) => {
         `Message:\n${form.message}`;
 
       await ApiService.sendMessage(chatId, formattedMessage, Date.now().toString());
+
+      // Save to submitted offers locally for Buyer Profile
+      try {
+        const raw = localStorage.getItem('om_submitted_offers');
+        let offers = [];
+        try { offers = JSON.parse(raw) || []; } catch (_) {}
+        offers.unshift({
+          propertyId: property._id,
+          propertyTitle: property.title || property.address || 'Off-Market Property',
+          propertyAddress: property.address,
+          propertyPrice: property.price,
+          propertyImage: property.images?.[0] || property.image || '',
+          message: form.message,
+          submittedAt: new Date().toISOString()
+        });
+        localStorage.setItem('om_submitted_offers', JSON.stringify(offers));
+      } catch (err) {
+        console.error('Failed to save offer locally', err);
+      }
+
       toast.success('Offer sent — chat opened');
       setForm({ firstName: '', phone: '', email: '', message: '', agree: false });
       onClose?.();

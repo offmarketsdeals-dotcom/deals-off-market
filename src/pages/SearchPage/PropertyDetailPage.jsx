@@ -1208,6 +1208,36 @@ const PropertyDetailPage = () => {
     if (property?.title) document.title = `${property.title} — OffMarket`;
   }, [property?.title]);
 
+  // Track viewed properties locally for Buyer Profile
+  useEffect(() => {
+    if (property) {
+      const raw = localStorage.getItem('om_viewed_properties');
+      let list = [];
+      try {
+        list = JSON.parse(raw) || [];
+      } catch (_) {}
+      list = list.filter(p => p.id !== property._id);
+      list.unshift({
+        id: property._id,
+        location: property.address,
+        city: property.city,
+        state: property.state,
+        rooms: property.rooms,
+        bathrooms: property.bathrooms,
+        area: property.area,
+        price: property.price,
+        image: property.images?.[0] || property.image || '',
+        propertyStatus: property.status || property.propertyStatus,
+        createdAt: property.createdAt,
+        viewCount: property.viewCount,
+        savedCount: property.savedCount,
+        priceDroppedAt: property.priceDroppedAt,
+        viewedAt: new Date().toISOString()
+      });
+      localStorage.setItem('om_viewed_properties', JSON.stringify(list.slice(0, 12)));
+    }
+  }, [property]);
+
   // Page bg
   useEffect(() => {
     const main = document.querySelector('main');
