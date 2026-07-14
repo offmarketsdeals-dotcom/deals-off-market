@@ -10,6 +10,8 @@ import Loader from '../../components/HomePage-Component/Loader';
 import Home2Svg from '../../assets/SVG/home2.svg';
 import { useApp } from '../../context/AppContext';
 import BuyerDashboard from './BuyerDashboard';
+import BuyBoxMatchesCard from '../../components/BuyBoxMatchesCard';
+import ProfileCompletionCard from '../../components/ProfileCompletionCard';
 
 const SellerDashboard = () => {
   document.title = "Seller Dashboard";
@@ -43,6 +45,7 @@ const SellerDashboard = () => {
         <Box sx={{ color: 'red', textAlign: 'center', py: 8 }}>{error?.message || 'Failed to load stats.'}</Box>
       ) : (
         <>
+      <BuyBoxMatchesCard sx={{ mb: 3 }} />
       <Grid container spacing={2.5} mb={4}>
         <Grid item xs={6} sm={6} md={3}>
           <StatsCard
@@ -87,6 +90,7 @@ const SellerDashboard = () => {
           />
         </Grid>
       </Grid>
+      <ProfileCompletionCard sx={{ mb: 4 }} />
       <Box sx={{ display: 'flex', gap: 3, flexDirection: { xs: 'column', md: 'row' }, width: '100%' }}>
         <Box sx={{ width: { xs: '100%', md: '70%' } }}>
           {/* Pass monthlyViews, totalProperties, totalViews to PropertyOverviewGraph */}

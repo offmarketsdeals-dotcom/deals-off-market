@@ -100,6 +100,11 @@ class ApiService {
         return response;
     }
 
+    async getBuyboxMatches(limit = 24) {
+        const response = await this.client.get(`/property/buybox/matches?limit=${limit}`);
+        return response;
+    }
+
     async saveMyBoxBuy(payload) {
         const response = await this.client.post('/property/buybox', payload);
         return response;

@@ -13,6 +13,8 @@ import { useNavigate } from 'react-router-dom';
 import ApiService from '../../api/api_service';
 import { useApp } from '../../context/AppContext';
 
+import BuyBoxMatchesCard from '../../components/BuyBoxMatchesCard';
+import ProfileCompletionCard from '../../components/ProfileCompletionCard';
 import {
   GOLD, GOLD_DEEP, GOLD_HIGHLIGHT, GOLD_INK, PAGE_BG,
   goldText, goldButtonShine, goldChip, goldCard, goldButtonSx,
@@ -130,6 +132,11 @@ const BuyerDashboard = () => {
           </Button>
         </Box>
       </Box>
+
+      {/* New Properties Matching My Buy Box */}
+      <BuyBoxMatchesCard sx={{ mb: 3 }} />
+
+      <ProfileCompletionCard sx={{ mb: 3 }} />
 
       {/* Two columns: Buy Box + Watchlist */}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1.25fr' }, gap: 2.5, mb: 3, alignItems: 'start' }}>

@@ -35,6 +35,8 @@ import {
 
 import ApiService from '../../api/api_service';
 import { useApp } from '../../context/AppContext';
+import BuyBoxMatchesCard from '../../components/BuyBoxMatchesCard';
+import RecommendedDeals from '../../components/RecommendedDeals';
 
 const PAGE_BG = '#F7F3E9';
 const INK_HEADING = '#161616';
@@ -253,6 +255,7 @@ const BuyBox = ({ publicMode = false }) => {
     mutationFn: (payload) => ApiService.saveMyBoxBuy(payload),
     onSuccess: () => {
       queryClient.invalidateQueries(['my-buy-box']);
+      queryClient.invalidateQueries({ queryKey: ['buybox-matches'] });
       // Show the thank-you screen, then take the user to the deals page.
       setSaved(true);
       setTimeout(() => navigate('/search'), 2200);
@@ -582,8 +585,10 @@ const BuyBox = ({ publicMode = false }) => {
         </Typography>
       </Box>
 
+      {!publicMode && <BuyBoxMatchesCard sx={{ mb: { xs: 2.5, md: 3.5 } }} />}
+
       {/* LOCATIONS */}
-      <Card>
+      <Card id="buybox-criteria">
         <SectionLabel hint="Where are you actively buying? Add as many cities or markets as you want.">
           Location
         </SectionLabel>
@@ -1265,6 +1270,11 @@ const BuyBox = ({ publicMode = false }) => {
           </Box>
         </Stack>
       </Box>
+
+      {/* Recommended deals matched to saved Buy Box */}
+      {!publicMode && (
+        <RecommendedDeals sx={{ mt: { xs: 4, md: 5 }, mb: 2 }} limit={6} />
+      )}
 
       {/* Public link (guest): collect contact details, then auto-register */}
       <Dialog

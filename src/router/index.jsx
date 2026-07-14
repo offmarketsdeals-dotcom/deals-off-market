@@ -32,6 +32,7 @@ import SellMyHouseOhio from '../pages/SellMyHouseOhio';
 import SoldProperties from '../pages/SoldProperties';
 import BuyBox from '../pages/SellerPage/MyBuyBox.jsx';
 import PublicBuyBox from '../pages/SellerPage/PublicBuyBox.jsx';
+import MatchedDeals from '../pages/SellerPage/MatchedDeals.jsx';
 import MyBuyers from '../pages/SellerPage/MyBuyers.jsx';
 import Subscription from '../pages/SellerPage/Subscription.jsx';
 import ExposureReport from '../pages/SellerPage/ExposureReport.jsx';
@@ -91,6 +92,7 @@ const generateRoutes = (isAuthenticated, user) => createBrowserRouter([
       {path: 'post-property', element: <PostPropertyForSale />},
       {path: 'watchlist', element: <Watchlist />},
             {path: 'buy-box', element: <BuyBox />},
+            {path: 'matched-deals', element: <MatchedDeals />},
             {path: 'my-buyers', element: <MyBuyers />},
             {path: 'subscription', element: <Subscription />},
 

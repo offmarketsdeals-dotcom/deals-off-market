@@ -2,8 +2,9 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   Box, Typography, TextField, Button, Avatar, IconButton, Grid,
   CircularProgress, InputAdornment, Paper, Divider, Tabs, Tab,
-  Card, CardContent, CardMedia, Table, TableBody, TableCell,
-  TableContainer, TableHead, TableRow, Chip, LinearProgress
+  Table, TableBody, TableCell,
+  TableContainer, TableHead, TableRow, Chip, LinearProgress,
+  Checkbox, Menu, MenuItem, Select, FormControl,
 } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import Visibility from '@mui/icons-material/Visibility';
@@ -21,7 +22,9 @@ import {
   Search as SearchIcon, Eye as EyeIcon, Activity as ActivityIcon, CheckCircle2 as CheckCircle2Icon,
   Sparkles as SparklesIcon, Plus as PlusIcon, Trash2 as Trash2Icon, ExternalLink as ExternalLinkIcon,
   FileText as FileTextIcon, Shield as ShieldIcon, BarChart2 as BarChart2Icon,
-  User as UserIcon, Facebook as FacebookIcon, Instagram as InstagramIcon
+  User as UserIcon, Facebook as FacebookIcon, Instagram as InstagramIcon,
+  ChevronDown as ChevronDownIcon, MailOpen as MailOpenIcon, MousePointerClick as MousePointerClickIcon,
+  ArrowRight as ArrowRightIcon,
 } from 'lucide-react';
 import {
   GOLD, GOLD_DEEP, GOLD_HIGHLIGHT, GOLD_INK, PAGE_BG, CREAM_SOFT,
@@ -78,6 +81,13 @@ const MyProfile = () => {
   const [savedSearches, setSavedSearches] = useState([]);
   const [newSearchQuery, setNewSearchQuery] = useState('');
 
+  // Watchlist list controls
+  const [selectedWatchlistIds, setSelectedWatchlistIds] = useState([]);
+  const [watchlistCategory, setWatchlistCategory] = useState('all');
+  const [watchlistSort, setWatchlistSort] = useState('recent');
+  const [watchlistMenu, setWatchlistMenu] = useState({ anchor: null, propertyId: null });
+  const [watchlistRemoving, setWatchlistRemoving] = useState(false);
+
   // 1. Fetch Stats & Listings
   const { data: statsData, isLoading: statsLoading } = useQuery({
     queryKey: ['property-stats'],
@@ -119,6 +129,33 @@ const MyProfile = () => {
     staleTime: 60_000,
   });
   const sub = subData?.data?.current || null;
+
+  // 6. Seller lead / campaign rollups (Leads tab)
+  const { data: exposureSummaryData, isLoading: exposureLoading } = useQuery({
+    queryKey: ['exposure-summary'],
+    queryFn: () => ApiService.getExposureSummary(),
+    enabled: isSeller,
+    staleTime: 30_000,
+  });
+  const { data: buyerCountData } = useQuery({
+    queryKey: ['my-buyer-count'],
+    queryFn: () => ApiService.getBuyerCount(),
+    enabled: isSeller,
+    staleTime: 30_000,
+  });
+  const privateBuyerCount = buyerCountData?.data?.count ?? 0;
+
+  const leadCampaignStats = useMemo(() => {
+    const rows = Array.isArray(exposureSummaryData?.data) ? exposureSummaryData.data : [];
+    const emailsSent = rows.reduce((a, s) => a + (s.emailsSent || 0), 0);
+    const opens = rows.reduce((a, s) => a + (s.opens || 0), 0);
+    const clicks = rows.reduce((a, s) => a + (s.clicks || 0), 0);
+    const matched = rows.reduce((a, s) => a + (s.buyersMatched || 0), 0);
+    const messages = rows.reduce((a, s) => a + (s.messages || 0), 0);
+    const openRate = emailsSent ? Math.round((opens / emailsSent) * 1000) / 10 : 0;
+    const ctr = emailsSent ? Math.round((clicks / emailsSent) * 1000) / 10 : 0;
+    return { emailsSent, opens, clicks, matched, messages, openRate, ctr };
+  }, [exposureSummaryData]);
 
   // Load and Seed Local Storage Data
   useEffect(() => {
@@ -525,7 +562,7 @@ const MyProfile = () => {
           }}>
             <SettingsSection
               eyebrow="Public Profile"
-              title="Bio & Social Links"
+              title="Bio"
               subtitle="How other investors see you on the platform"
             />
 
@@ -549,23 +586,20 @@ const MyProfile = () => {
 
             <Divider sx={{ my: 2.5, borderColor: 'rgba(182,138,55,0.12)' }} />
 
-            <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: GOLD, mb: 1.5 }}>
-              Social Links
-            </Typography>
             <Grid container spacing={2}>
               <Grid item xs={12} sm={6}>
                 <TextField
-                  label="Facebook"
                   value={facebookLink}
                   onChange={e => setFacebookLink(e.target.value)}
                   fullWidth
                   size="small"
                   placeholder="facebook.com/yourusername"
+                  aria-label="Facebook"
                   sx={profileFieldSx}
                   InputProps={{
                     startAdornment: (
                       <InputAdornment position="start">
-                        <FacebookIcon size={16} color={GOLD} style={{ opacity: 0.75 }} />
+                        <FacebookIcon size={18} color={GOLD} style={{ opacity: 0.85 }} />
                       </InputAdornment>
                     ),
                   }}
@@ -573,17 +607,17 @@ const MyProfile = () => {
               </Grid>
               <Grid item xs={12} sm={6}>
                 <TextField
-                  label="Instagram"
                   value={instagramLink}
                   onChange={e => setInstagramLink(e.target.value)}
                   fullWidth
                   size="small"
                   placeholder="instagram.com/yourusername"
+                  aria-label="Instagram"
                   sx={profileFieldSx}
                   InputProps={{
                     startAdornment: (
                       <InputAdornment position="start">
-                        <InstagramIcon size={16} color={GOLD} style={{ opacity: 0.75 }} />
+                        <InstagramIcon size={18} color={GOLD} style={{ opacity: 0.85 }} />
                       </InputAdornment>
                     ),
                   }}
@@ -708,60 +742,411 @@ const MyProfile = () => {
     );
   };
 
-  // Buyer Tab 3: Saved Properties (Watchlist)
-  const renderWatchlistView = () => (
-    <Box sx={{ mt: 3 }}>
-      <Typography variant="h6" sx={{ fontWeight: 800, mb: 3 }}>Saved Properties ({watchlist.length})</Typography>
-      {watchlist.length > 0 ? (
-        <Grid container spacing={3}>
-          {watchlist.map((item) => {
-            const p = item.property || item;
-            return (
-              <Grid item xs={12} sm={6} md={4} key={p._id || p.id}>
-                <Card sx={{ borderRadius: 3, overflow: 'hidden', border: '1px solid rgba(182, 138, 55, 0.16)' }}>
-                  <CardMedia
-                    component="img"
-                    height="160"
-                    image={p.images?.[0] || p.image || 'https://via.placeholder.com/350x200'}
-                    alt={p.title}
-                  />
-                  <CardContent sx={{ p: 2 }}>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#161616', mb: 0.5 }} noWrap>
-                      {p.title || p.address}
-                    </Typography>
-                    <Typography variant="caption" sx={{ color: '#7C786E', display: 'flex', alignItems: 'center', gap: 0.5, mb: 1.5 }}>
-                      <MapPinIcon size={12} /> {p.city}, {p.state}
-                    </Typography>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Typography sx={{ fontWeight: 800, color: '#B68A37', fontSize: '1.1rem' }}>
-                        ${(p.price || 0).toLocaleString()}
+  // Buyer Tab 3: Saved Properties (Watchlist) — list layout
+  const getWatchlistProperty = (item) => item.property || item;
+
+  const getWatchlistPropertyId = (item) => {
+    const p = getWatchlistProperty(item);
+    return p._id || p.id || item._id;
+  };
+
+  const getWatchlistCity = (item) => {
+    const p = getWatchlistProperty(item);
+    return p.location?.address?.city || p.city || 'Other';
+  };
+
+  const getWatchlistStatus = (item) => {
+    const p = getWatchlistProperty(item);
+    const status = (p.propertyStatus || p.status || 'active').toString().toLowerCase();
+    if (status.includes('sold') || status.includes('ended') || status.includes('inactive')) return 'ended';
+    return 'active';
+  };
+
+  const watchlistCategories = useMemo(() => {
+    const counts = {};
+    watchlist.forEach((item) => {
+      const city = getWatchlistCity(item);
+      counts[city] = (counts[city] || 0) + 1;
+    });
+    return Object.entries(counts).map(([label, count]) => ({ label, count }));
+  }, [watchlist]);
+
+  const filteredWatchlist = useMemo(() => {
+    let list = [...watchlist];
+    if (watchlistCategory !== 'all') {
+      list = list.filter((item) => getWatchlistCity(item) === watchlistCategory);
+    }
+    list.sort((a, b) => {
+      const pa = getWatchlistProperty(a);
+      const pb = getWatchlistProperty(b);
+      if (watchlistSort === 'price-asc') return (pa.price || 0) - (pb.price || 0);
+      if (watchlistSort === 'price-desc') return (pb.price || 0) - (pa.price || 0);
+      const da = new Date(a.createdAt || pa.createdAt || 0).getTime();
+      const db = new Date(b.createdAt || pb.createdAt || 0).getTime();
+      return db - da;
+    });
+    return list;
+  }, [watchlist, watchlistCategory, watchlistSort]);
+
+  const visibleWatchlistIds = filteredWatchlist.map(getWatchlistPropertyId).filter(Boolean);
+  const allVisibleSelected = visibleWatchlistIds.length > 0 && visibleWatchlistIds.every((id) => selectedWatchlistIds.includes(id));
+  const someVisibleSelected = visibleWatchlistIds.some((id) => selectedWatchlistIds.includes(id));
+
+  const toggleWatchlistSelectAll = () => {
+    if (allVisibleSelected) {
+      setSelectedWatchlistIds((prev) => prev.filter((id) => !visibleWatchlistIds.includes(id)));
+    } else {
+      setSelectedWatchlistIds((prev) => [...new Set([...prev, ...visibleWatchlistIds])]);
+    }
+  };
+
+  const toggleWatchlistSelect = (id) => {
+    setSelectedWatchlistIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
+
+  const handleRemoveFromWatchlist = async (propertyIds) => {
+    const ids = Array.isArray(propertyIds) ? propertyIds : [propertyIds];
+    if (!ids.length) return;
+    setWatchlistRemoving(true);
+    try {
+      await Promise.all(ids.map((id) => ApiService.updateWatchlist(id)));
+      toast.success(ids.length === 1 ? 'Removed from watchlist' : `Removed ${ids.length} properties`);
+      setSelectedWatchlistIds((prev) => prev.filter((id) => !ids.includes(id)));
+      setWatchlistMenu({ anchor: null, propertyId: null });
+      queryClient.invalidateQueries({ queryKey: ['my-watchlist'] });
+    } catch (_) {
+      toast.error('Failed to remove from watchlist');
+    } finally {
+      setWatchlistRemoving(false);
+    }
+  };
+
+  const renderWatchlistView = () => {
+    const outlineBtnSx = {
+      ...goldOutlineButtonSx,
+      borderRadius: 2,
+      fontSize: '0.8rem',
+      py: 0.9,
+      px: 1.5,
+      justifyContent: 'center',
+      whiteSpace: 'nowrap',
+    };
+
+    return (
+      <Box sx={{ mt: 3 }}>
+        {watchlistLoading ? (
+          <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
+            <CircularProgress sx={{ color: GOLD }} />
+          </Box>
+        ) : watchlist.length === 0 ? (
+          <Paper sx={{ p: 5, textAlign: 'center', borderRadius: 3, border: '1px solid rgba(182, 138, 55, 0.15)' }}>
+            <HeartIcon size={40} color="#7C786E" style={{ marginBottom: 12 }} />
+            <Typography sx={{ color: '#7C786E' }}>No saved properties yet. Start browsing deals to add them to your watchlist.</Typography>
+            <Button onClick={() => navigate('/search')} sx={{ mt: 2, color: '#B68A37', fontWeight: 700 }}>
+              Browse Deals
+            </Button>
+          </Paper>
+        ) : (
+          <Paper sx={{ ...goldCard, overflow: 'hidden' }}>
+            {/* Bulk actions + sort */}
+            <Box sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 2,
+              flexWrap: 'wrap',
+              px: { xs: 2, md: 2.5 },
+              py: 1.75,
+              borderBottom: '1px solid rgba(182,138,55,0.12)',
+            }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Checkbox
+                  size="small"
+                  checked={allVisibleSelected}
+                  indeterminate={!allVisibleSelected && someVisibleSelected}
+                  onChange={toggleWatchlistSelectAll}
+                  sx={{ color: GOLD, '&.Mui-checked, &.MuiCheckbox-indeterminate': { color: GOLD } }}
+                />
+                <Button
+                  size="small"
+                  startIcon={<Trash2Icon size={14} />}
+                  disabled={!selectedWatchlistIds.length || watchlistRemoving}
+                  onClick={() => handleRemoveFromWatchlist(selectedWatchlistIds)}
+                  sx={{
+                    textTransform: 'none',
+                    fontWeight: 700,
+                    color: selectedWatchlistIds.length ? '#B42318' : INK_MUTED,
+                    borderRadius: 2,
+                    px: 1.5,
+                  }}
+                >
+                  Delete{selectedWatchlistIds.length ? ` (${selectedWatchlistIds.length})` : ''}
+                </Button>
+              </Box>
+
+              <FormControl size="small" sx={{ minWidth: 170 }}>
+                <Select
+                  value={watchlistSort}
+                  onChange={(e) => setWatchlistSort(e.target.value)}
+                  sx={{
+                    fontSize: '0.85rem',
+                    fontWeight: 600,
+                    borderRadius: 2,
+                    '& .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(182,138,55,0.25)' },
+                    '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: GOLD },
+                  }}
+                >
+                  <MenuItem value="recent">Sort: Recently saved</MenuItem>
+                  <MenuItem value="price-asc">Sort: Price (low to high)</MenuItem>
+                  <MenuItem value="price-desc">Sort: Price (high to low)</MenuItem>
+                </Select>
+              </FormControl>
+            </Box>
+
+            {/* Category pills */}
+            <Box sx={{
+              display: 'flex',
+              gap: 1,
+              flexWrap: 'wrap',
+              px: { xs: 2, md: 2.5 },
+              py: 2,
+              borderBottom: '1px solid rgba(182,138,55,0.12)',
+            }}>
+              <Chip
+                label={`All Categories (${watchlist.length})`}
+                onClick={() => setWatchlistCategory('all')}
+                sx={{
+                  fontWeight: 700,
+                  borderRadius: 999,
+                  bgcolor: watchlistCategory === 'all' ? GOLD_INK : 'rgba(182,138,55,0.08)',
+                  color: watchlistCategory === 'all' ? '#fff' : GOLD_DEEP,
+                  '&:hover': { bgcolor: watchlistCategory === 'all' ? GOLD_INK : 'rgba(182,138,55,0.14)' },
+                }}
+              />
+              {watchlistCategories.map(({ label, count }) => (
+                <Chip
+                  key={label}
+                  label={`${label} (${count})`}
+                  onClick={() => setWatchlistCategory(label)}
+                  sx={{
+                    fontWeight: 700,
+                    borderRadius: 999,
+                    bgcolor: watchlistCategory === label ? GOLD_INK : 'rgba(182,138,55,0.08)',
+                    color: watchlistCategory === label ? '#fff' : GOLD_DEEP,
+                    '&:hover': { bgcolor: watchlistCategory === label ? GOLD_INK : 'rgba(182,138,55,0.14)' },
+                  }}
+                />
+              ))}
+            </Box>
+
+            {/* List rows */}
+            <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+              {filteredWatchlist.map((item) => {
+                const p = getWatchlistProperty(item);
+                const id = getWatchlistPropertyId(item);
+                const status = getWatchlistStatus(item);
+                const isEnded = status === 'ended';
+                const title = p.title || p.location?.address?.streetAddress || p.address || 'Off-Market Property';
+                const beds = p.bedrooms ?? p.rooms;
+                const baths = p.bathrooms;
+                const area = p.area;
+                const condition = p.condition;
+                const sellerId = typeof p.user === 'object' ? p.user?._id : p.user;
+                const sellerName = p.sellerName || (typeof p.user === 'object' ? p.user?.name : null) || 'Seller';
+                const img = p.images?.[p.mainPhotoIndex || 0] || p.images?.[0] || p.image || 'https://via.placeholder.com/300';
+                const specs = [
+                  condition,
+                  beds != null ? `${beds} Bed` : null,
+                  baths != null ? `${baths} Bath` : null,
+                  area ? `${Number(area).toLocaleString()} sqft` : null,
+                ].filter(Boolean).join(' · ');
+
+                return (
+                  <Box
+                    key={item._id || id}
+                    onClick={() => id && navigate(`/property/${id}`)}
+                    sx={{
+                      display: 'flex',
+                      flexWrap: { xs: 'wrap', md: 'nowrap' },
+                      gap: { xs: 1.5, md: 2.5 },
+                      alignItems: 'flex-start',
+                      px: { xs: 2, md: 2.5 },
+                      py: 2.5,
+                      cursor: 'pointer',
+                      borderBottom: '1px solid rgba(182,138,55,0.1)',
+                      transition: 'background-color 0.15s ease',
+                      '&:hover': { bgcolor: 'rgba(182,138,55,0.04)' },
+                      '&:last-child': { borderBottom: 'none' },
+                    }}
+                  >
+                    <Checkbox
+                      size="small"
+                      checked={selectedWatchlistIds.includes(id)}
+                      onClick={(e) => e.stopPropagation()}
+                      onChange={() => toggleWatchlistSelect(id)}
+                      sx={{ mt: 0.5, color: GOLD, '&.Mui-checked': { color: GOLD } }}
+                    />
+
+                    <Box
+                      component="img"
+                      src={img}
+                      alt={title}
+                      sx={{
+                        width: { xs: 88, sm: 132, md: 148 },
+                        height: { xs: 88, sm: 132, md: 148 },
+                        borderRadius: 2,
+                        objectFit: 'cover',
+                        flexShrink: 0,
+                        bgcolor: '#F4F5F7',
+                      }}
+                    />
+
+                    <Box sx={{ flex: 1, minWidth: 0, pt: 0.25 }}>
+                      <Typography
+                        sx={{
+                          fontWeight: 700,
+                          fontSize: { xs: '0.95rem', md: '1.05rem' },
+                          color: GOLD_DEEP,
+                          lineHeight: 1.35,
+                          mb: 0.75,
+                          display: '-webkit-box',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
+                          overflow: 'hidden',
+                        }}
+                      >
+                        {title}
                       </Typography>
+
+                      {isEnded && (
+                        <Chip
+                          label="ENDED"
+                          size="small"
+                          sx={{
+                            mb: 1,
+                            height: 22,
+                            fontSize: '0.65rem',
+                            fontWeight: 800,
+                            letterSpacing: '0.06em',
+                            color: '#B42318',
+                            bgcolor: 'transparent',
+                            border: '1.5px solid #B42318',
+                            borderRadius: 999,
+                          }}
+                        />
+                      )}
+
+                      {specs && (
+                        <Typography sx={{ fontSize: '0.82rem', color: INK_MUTED, mb: 1 }}>
+                          {specs}
+                        </Typography>
+                      )}
+
+                      <Typography sx={{ fontWeight: 800, fontSize: '1.2rem', color: INK_HEADING, letterSpacing: '-0.02em' }}>
+                        ${Number(p.price || 0).toLocaleString()}
+                      </Typography>
+
+                      {(p.city || p.state || p.location?.address?.city) && (
+                        <Typography sx={{ fontSize: '0.8rem', color: INK_MUTED, mt: 0.5, display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                          <MapPinIcon size={12} />
+                          {[p.location?.address?.city || p.city, p.location?.address?.state || p.state].filter(Boolean).join(', ')}
+                        </Typography>
+                      )}
+
+                      <Typography
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (sellerId) navigate(`/user-properties/${sellerId}`);
+                        }}
+                        sx={{
+                          mt: 1,
+                          fontSize: '0.82rem',
+                          color: GOLD_DEEP,
+                          fontWeight: 600,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 0.5,
+                          '&:hover': { textDecoration: 'underline' },
+                        }}
+                      >
+                        {sellerName}
+                      </Typography>
+                    </Box>
+
+                    <Box
+                      onClick={(e) => e.stopPropagation()}
+                      sx={{
+                        display: 'flex',
+                        flexDirection: { xs: 'row', md: 'column' },
+                        flexWrap: { xs: 'wrap', md: 'nowrap' },
+                        gap: 1,
+                        width: { xs: '100%', md: 'auto' },
+                        minWidth: { md: 168 },
+                        flexShrink: 0,
+                        pl: { xs: 5, md: 0 },
+                      }}
+                    >
                       <Button
-                        size="small"
-                        endIcon={<ExternalLinkIcon size={12} />}
-                        onClick={() => navigate(`/property/${p._id || p.id}`)}
-                        sx={{ textTransform: 'none', color: '#7B5A1F', fontWeight: 700 }}
+                        variant="contained"
+                        onClick={() => id && navigate(`/property/${id}`)}
+                        sx={{
+                          ...goldButtonSx,
+                          borderRadius: 2,
+                          fontSize: '0.8rem',
+                          py: 0.9,
+                          px: 1.5,
+                          flex: { xs: '1 1 auto', md: 'none' },
+                          boxShadow: 'none',
+                          '&:hover': { ...goldButtonSx['&:hover'], boxShadow: 'none', transform: 'none' },
+                        }}
                       >
                         View Deal
                       </Button>
+                      {sellerId && (
+                        <Button
+                          variant="outlined"
+                          onClick={() => navigate(`/user-properties/${sellerId}`)}
+                          sx={{ ...outlineBtnSx, flex: { xs: '1 1 auto', md: 'none' } }}
+                        >
+                          Seller&apos;s listings
+                        </Button>
+                      )}
+                      <Button
+                        variant="outlined"
+                        endIcon={<ChevronDownIcon size={14} />}
+                        onClick={(e) => setWatchlistMenu({ anchor: e.currentTarget, propertyId: id })}
+                        sx={{ ...outlineBtnSx, flex: { xs: '1 1 auto', md: 'none' } }}
+                      >
+                        More actions
+                      </Button>
                     </Box>
-                  </CardContent>
-                </Card>
-              </Grid>
-            );
-          })}
-        </Grid>
-      ) : (
-        <Paper sx={{ p: 5, textAlign: 'center', borderRadius: 3, border: '1px solid rgba(182, 138, 55, 0.15)' }}>
-          <HeartIcon size={40} color="#7C786E" style={{ marginBottom: 12 }} />
-          <Typography sx={{ color: '#7C786E' }}>No saved properties yet. Start browsing deals to add them to your watchlist.</Typography>
-          <Button onClick={() => navigate('/search')} sx={{ mt: 2, color: '#B68A37', fontWeight: 700 }}>
-            Browse Deals
-          </Button>
-        </Paper>
-      )}
-    </Box>
-  );
+                  </Box>
+                );
+              })}
+            </Box>
+
+            <Menu
+              anchorEl={watchlistMenu.anchor}
+              open={Boolean(watchlistMenu.anchor)}
+              onClose={() => setWatchlistMenu({ anchor: null, propertyId: null })}
+              anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+              transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+            >
+              <MenuItem
+                disabled={watchlistRemoving}
+                onClick={() => handleRemoveFromWatchlist(watchlistMenu.propertyId)}
+                sx={{ color: '#B42318', fontWeight: 600, fontSize: '0.875rem' }}
+              >
+                Remove from watchlist
+              </MenuItem>
+            </Menu>
+          </Paper>
+        )}
+      </Box>
+    );
+  };
 
   // Buyer Tab 4: Viewed Properties & Submitted Offers
   const renderViewsAndOffersView = () => (
@@ -773,7 +1158,32 @@ const MyProfile = () => {
           {viewedHistory.length > 0 ? (
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               {viewedHistory.map((p, idx) => (
-                <Paper key={idx} sx={{ p: 2, display: 'flex', gap: 2, alignItems: 'center', borderRadius: 2, border: '1px solid rgba(0,0,0,0.06)' }}>
+                <Paper
+                  key={idx}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => navigate(`/property/${p.id}`)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      navigate(`/property/${p.id}`);
+                    }
+                  }}
+                  sx={{
+                    p: 2,
+                    display: 'flex',
+                    gap: 2,
+                    alignItems: 'center',
+                    borderRadius: 2,
+                    border: '1px solid rgba(0,0,0,0.06)',
+                    cursor: 'pointer',
+                    transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
+                    '&:hover': {
+                      borderColor: 'rgba(182,138,55,0.35)',
+                      boxShadow: '0 2px 10px rgba(182,138,55,0.08)',
+                    },
+                  }}
+                >
                   <Avatar
                     variant="rounded"
                     src={p.image || 'https://via.placeholder.com/80'}
@@ -788,9 +1198,9 @@ const MyProfile = () => {
                       Viewed {new Date(p.viewedAt).toLocaleDateString()}
                     </Typography>
                   </Box>
-                  <IconButton onClick={() => navigate(`/property/${p.id}`)} size="small" sx={{ color: '#B68A37' }}>
+                  <Box sx={{ color: '#B68A37', display: 'flex', alignItems: 'center', p: 0.75 }}>
                     <ExternalLinkIcon size={16} />
-                  </IconButton>
+                  </Box>
                 </Paper>
               ))}
             </Box>
@@ -1016,112 +1426,364 @@ const MyProfile = () => {
 
   // Seller Tab 3: Buyer Leads & Campaigns
   const renderLeadsAndCampaignsView = () => {
-    const isVip = String(sub?.name || '').toLowerCase() === 'vip';
+    const isVip = String(sub?.plan || sub?.name || sub?.tier || '').toLowerCase().includes('vip');
+    const buyerLeads = stats.buyerLeadsCount || 0;
+    const inboxLeads = chats.length;
+    const { emailsSent, opens, clicks, matched, messages, openRate, ctr } = leadCampaignStats;
+    const hasCampaignData = emailsSent > 0 || opens > 0 || clicks > 0 || buyerLeads > 0;
+
+    const MetricCard = ({ icon: Icon, label, value, accent = GOLD }) => (
+      <Box sx={{
+        p: 2.25,
+        borderRadius: 2.5,
+        bgcolor: '#fff',
+        border: '1px solid rgba(182,138,55,0.14)',
+        boxShadow: '0 2px 12px rgba(123,90,31,0.04)',
+        height: '100%',
+      }}>
+        <Box sx={{
+          width: 36, height: 36, borderRadius: 1.75, mb: 1.5,
+          display: 'grid', placeItems: 'center',
+          bgcolor: 'rgba(182,138,55,0.1)', color: accent,
+        }}>
+          <Icon size={17} strokeWidth={2.2} />
+        </Box>
+        <Typography sx={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: INK_MUTED, mb: 0.4 }}>
+          {label}
+        </Typography>
+        <Typography sx={{ fontWeight: 800, fontSize: '1.55rem', color: INK_HEADING, letterSpacing: '-0.03em', lineHeight: 1.1 }}>
+          {value}
+        </Typography>
+      </Box>
+    );
+
+    const RateRow = ({ label, value, pct, color }) => (
+      <Box>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', mb: 0.85 }}>
+          <Typography sx={{ fontSize: '0.84rem', fontWeight: 600, color: INK_BODY }}>{label}</Typography>
+          <Typography sx={{ fontSize: '0.9rem', fontWeight: 800, color }}>{value}</Typography>
+        </Box>
+        <LinearProgress
+          variant="determinate"
+          value={Math.min(100, Number(pct) || 0)}
+          sx={{
+            height: 7,
+            borderRadius: 999,
+            bgcolor: 'rgba(182,138,55,0.1)',
+            '& .MuiLinearProgress-bar': { bgcolor: color, borderRadius: 999 },
+          }}
+        />
+      </Box>
+    );
 
     return (
       <Box sx={{ mt: 3 }}>
-        <Grid container spacing={4}>
-          {/* Email Campaign Performance */}
-          <Grid item xs={12} md={6}>
-            <Typography variant="h6" sx={{ fontWeight: 800, mb: 2.5 }}>Email Campaign Performance</Typography>
-            <Paper sx={{ p: 4, border: '1px solid rgba(182, 138, 55, 0.15)', borderRadius: 3, position: 'relative' }}>
-              <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 3 }}>Marketing Blasts Status</Typography>
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3.5 }}>
-                <Box>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                    <Typography variant="body2" sx={{ fontWeight: 700 }}>Total Blasts Sent</Typography>
-                    <Typography variant="body2" sx={{ fontWeight: 700 }}>14,250 emails</Typography>
-                  </Box>
-                  <LinearProgress variant="determinate" value={100} sx={{ height: 6, borderRadius: 3, bgcolor: '#F3F4F6', '& .MuiLinearProgress-bar': { bgcolor: '#B68A37' } }} />
-                </Box>
-                <Box>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                    <Typography variant="body2" sx={{ fontWeight: 700 }}>Open Rate</Typography>
-                    <Typography variant="body2" sx={{ fontWeight: 700, color: '#2E9E5B' }}>28.4%</Typography>
-                  </Box>
-                  <LinearProgress variant="determinate" value={28.4} sx={{ height: 6, borderRadius: 3, bgcolor: '#F3F4F6', '& .MuiLinearProgress-bar': { bgcolor: '#2E9E5B' } }} />
-                </Box>
-                <Box>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                    <Typography variant="body2" sx={{ fontWeight: 700 }}>Click-Through Rate (CTR)</Typography>
-                    <Typography variant="body2" sx={{ fontWeight: 700, color: '#B68A37' }}>8.6%</Typography>
-                  </Box>
-                  <LinearProgress variant="determinate" value={8.6} sx={{ height: 6, borderRadius: 3, bgcolor: '#F3F4F6', '& .MuiLinearProgress-bar': { bgcolor: '#B68A37' } }} />
-                </Box>
-              </Box>
-            </Paper>
-          </Grid>
-
-          {/* SMS Campaign Performance (VIP Gated) */}
-          <Grid item xs={12} md={6}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2.5 }}>
-              <Typography variant="h6" sx={{ fontWeight: 800 }}>SMS Campaign Performance</Typography>
-              <Chip label="VIP ONLY" size="small" icon={<CrownIcon size={12} />} sx={{ ...goldChip, bgcolor: 'rgba(239,213,138,0.35)', color: GOLD_DEEP, fontWeight: 800, fontSize: '0.65rem' }} />
-            </Box>
-
-            <Paper
-              sx={{
-                p: 4,
-                border: '1px solid rgba(182, 138, 55, 0.15)',
-                borderRadius: 3,
-                position: 'relative',
-                overflow: 'hidden'
-              }}
+        {/* Header */}
+        <Box sx={{
+          display: 'flex',
+          alignItems: { xs: 'flex-start', sm: 'center' },
+          justifyContent: 'space-between',
+          gap: 2,
+          flexWrap: 'wrap',
+          mb: 2.75,
+        }}>
+          <Box>
+            <Typography sx={{ ...sectionEyebrowSx, color: GOLD, mb: 0.5 }}>Lead Intelligence</Typography>
+            <Typography sx={{ fontWeight: 800, fontSize: { xs: '1.35rem', md: '1.55rem' }, color: INK_HEADING, letterSpacing: '-0.02em' }}>
+              Buyer Leads & Campaign Reach
+            </Typography>
+            <Typography sx={{ mt: 0.5, fontSize: '0.9rem', color: INK_MUTED, maxWidth: 520 }}>
+              Track how buyers engage with your blasts, then follow up from your private buyer list.
+            </Typography>
+          </Box>
+          <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+            <Button
+              variant="outlined"
+              onClick={() => navigate('/user/my-buyers')}
+              sx={{ ...goldOutlineButtonSx, borderRadius: 2, px: 2 }}
             >
-              {/* Blur Overlay if not VIP */}
-              {!isVip && (
-                <Box
-                  sx={{
-                    position: 'absolute',
-                    inset: 0,
-                    bgcolor: 'rgba(255,255,255,0.85)',
-                    backdropFilter: 'blur(3.5px)',
-                    zIndex: 2,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    p: 3,
-                    textAlign: 'center'
-                  }}
-                >
-                  <Box sx={{ bgcolor: 'rgba(182, 138, 55, 0.12)', color: '#7B5A1F', p: 1.5, borderRadius: '50%', mb: 1.5 }}>
-                    <LockIcon size={24} />
-                  </Box>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#161616', mb: 0.5 }}>SMS Campaign Analytics Locked</Typography>
-                  <Typography variant="body2" sx={{ color: '#7C786E', mb: 2.5, maxWidth: 280 }}>
-                    Upgrade your subscription plan to VIP to launch text blast campaigns and unlock full SMS analytics.
-                  </Typography>
-                  <Button
-                    variant="contained"
-                    onClick={() => navigate('/user/subscription')}
-                    sx={{ ...goldButtonSx, fontWeight: 700, textTransform: 'none' }}
-                  >
-                    Upgrade to VIP
-                  </Button>
-                </Box>
-              )}
+              My Buyers{privateBuyerCount ? ` (${privateBuyerCount})` : ''}
+            </Button>
+            <Button
+              variant="contained"
+              endIcon={<ArrowRightIcon size={15} />}
+              onClick={() => navigate('/user/buyer-activity')}
+              sx={{ ...goldButtonSx, borderRadius: 2, px: 2.25, py: 1 }}
+            >
+              Buyer Activity
+            </Button>
+          </Box>
+        </Box>
 
-              <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 3, color: isVip ? 'inherit' : 'rgba(0,0,0,0.3)' }}>SMS Blast Engagement</Typography>
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3.5, opacity: isVip ? 1 : 0.3 }}>
-                <Box>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                    <Typography variant="body2" sx={{ fontWeight: 700 }}>SMS Sent</Typography>
-                    <Typography variant="body2" sx={{ fontWeight: 700 }}>3,420 texts</Typography>
+        {exposureLoading ? (
+          <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
+            <CircularProgress sx={{ color: GOLD }} />
+          </Box>
+        ) : (
+          <>
+            {/* KPI strip */}
+            <Grid container spacing={2} sx={{ mb: 2.5 }}>
+              <Grid item xs={6} md={3}>
+                <MetricCard icon={UsersIcon} label="Buyer Leads" value={(buyerLeads || matched || 0).toLocaleString()} />
+              </Grid>
+              <Grid item xs={6} md={3}>
+                <MetricCard icon={SendIcon} label="Emails Sent" value={emailsSent.toLocaleString()} />
+              </Grid>
+              <Grid item xs={6} md={3}>
+                <MetricCard icon={MailOpenIcon} label="Open Rate" value={`${openRate}%`} accent="#2E9E5B" />
+              </Grid>
+              <Grid item xs={6} md={3}>
+                <MetricCard icon={MousePointerClickIcon} label="Click Rate" value={`${ctr}%`} />
+              </Grid>
+            </Grid>
+
+            <Grid container spacing={2.5}>
+              {/* Email channel */}
+              <Grid item xs={12} md={7}>
+                <Paper sx={{ ...goldCard, p: { xs: 2.5, md: 3 }, height: '100%' }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2.5, gap: 1 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+                      <Box sx={{
+                        width: 40, height: 40, borderRadius: 2,
+                        display: 'grid', placeItems: 'center',
+                        background: 'linear-gradient(135deg, rgba(182,138,55,0.16), rgba(239,213,138,0.28))',
+                        color: GOLD_DEEP,
+                      }}>
+                        <MailIcon size={18} />
+                      </Box>
+                      <Box>
+                        <Typography sx={{ fontWeight: 800, fontSize: '1.05rem', color: INK_HEADING }}>Email Campaigns</Typography>
+                        <Typography sx={{ fontSize: '0.78rem', color: INK_MUTED }}>Marketing blast performance across your listings</Typography>
+                      </Box>
+                    </Box>
+                    <Chip
+                      size="small"
+                      label={hasCampaignData ? 'Active' : 'No blasts yet'}
+                      sx={{
+                        fontWeight: 700,
+                        bgcolor: hasCampaignData ? 'rgba(46,158,91,0.12)' : 'rgba(182,138,55,0.1)',
+                        color: hasCampaignData ? '#1F5A30' : GOLD_DEEP,
+                      }}
+                    />
                   </Box>
-                  <LinearProgress variant="determinate" value={100} sx={{ height: 6, borderRadius: 3, bgcolor: '#F3F4F6', '& .MuiLinearProgress-bar': { bgcolor: '#B68A37' } }} />
-                </Box>
-                <Box>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                    <Typography variant="body2" sx={{ fontWeight: 700 }}>Click Rate</Typography>
-                    <Typography variant="body2" sx={{ fontWeight: 700, color: '#2E9E5B' }}>12.3%</Typography>
+
+                  {emailsSent === 0 ? (
+                    <Box sx={{
+                      py: 3.5, px: 2, textAlign: 'center', borderRadius: 2.5,
+                      bgcolor: 'rgba(182,138,55,0.04)', border: '1px dashed rgba(182,138,55,0.25)',
+                    }}>
+                      <SendIcon size={28} color={GOLD} style={{ marginBottom: 10, opacity: 0.85 }} />
+                      <Typography sx={{ fontWeight: 700, color: INK_HEADING, mb: 0.5 }}>No email blasts sent yet</Typography>
+                      <Typography sx={{ fontSize: '0.85rem', color: INK_MUTED, mb: 2, maxWidth: 340, mx: 'auto' }}>
+                        Send a deal to matched buyers from My Properties to start tracking opens and clicks here.
+                      </Typography>
+                      <Button
+                        onClick={() => navigate('/user/properties')}
+                        sx={{ ...goldOutlineButtonSx, borderRadius: 2 }}
+                      >
+                        Go to My Properties
+                      </Button>
+                    </Box>
+                  ) : (
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.75 }}>
+                      <Box sx={{
+                        display: 'grid',
+                        gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(3, 1fr)' },
+                        gap: 1.5,
+                      }}>
+                        {[
+                          { label: 'Emails sent', value: emailsSent.toLocaleString() },
+                          { label: 'Opens', value: opens.toLocaleString() },
+                          { label: 'Clicks', value: clicks.toLocaleString() },
+                        ].map((item) => (
+                          <Box key={item.label} sx={{
+                            p: 1.75, borderRadius: 2,
+                            bgcolor: PAGE_BG, border: '1px solid rgba(182,138,55,0.1)',
+                          }}>
+                            <Typography sx={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: INK_MUTED }}>
+                              {item.label}
+                            </Typography>
+                            <Typography sx={{ fontWeight: 800, fontSize: '1.25rem', color: INK_HEADING, mt: 0.35 }}>
+                              {item.value}
+                            </Typography>
+                          </Box>
+                        ))}
+                      </Box>
+                      <RateRow label="Open rate" value={`${openRate}%`} pct={openRate} color="#2E9E5B" />
+                      <RateRow label="Click-through rate" value={`${ctr}%`} pct={ctr} color={GOLD} />
+                    </Box>
+                  )}
+                </Paper>
+              </Grid>
+
+              {/* SMS channel */}
+              <Grid item xs={12} md={5}>
+                <Paper sx={{
+                  ...goldCard,
+                  p: { xs: 2.5, md: 3 },
+                  height: '100%',
+                  position: 'relative',
+                  overflow: 'hidden',
+                  background: isVip
+                    ? '#fff'
+                    : 'linear-gradient(160deg, #1B1408 0%, #2A2110 55%, #3A2F16 100%)',
+                  border: isVip ? '1px solid rgba(182,138,55,0.15)' : '1px solid rgba(239,213,138,0.28)',
+                }}>
+                  {!isVip && (
+                    <Box sx={{
+                      position: 'absolute', top: -40, right: -30,
+                      width: 160, height: 160, borderRadius: '50%',
+                      background: 'radial-gradient(circle, rgba(239,213,138,0.22) 0%, transparent 70%)',
+                      pointerEvents: 'none',
+                    }} />
+                  )}
+
+                  <Box sx={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2.25 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+                      <Box sx={{
+                        width: 40, height: 40, borderRadius: 2,
+                        display: 'grid', placeItems: 'center',
+                        bgcolor: isVip ? 'rgba(182,138,55,0.12)' : 'rgba(239,213,138,0.14)',
+                        color: isVip ? GOLD_DEEP : GOLD_HIGHLIGHT,
+                      }}>
+                        <PhoneIcon size={18} />
+                      </Box>
+                      <Box>
+                        <Typography sx={{ fontWeight: 800, fontSize: '1.05rem', color: isVip ? INK_HEADING : '#fff' }}>
+                          SMS Campaigns
+                        </Typography>
+                        <Typography sx={{ fontSize: '0.78rem', color: isVip ? INK_MUTED : 'rgba(247,243,233,0.65)' }}>
+                          Text blast engagement
+                        </Typography>
+                      </Box>
+                    </Box>
+                    <Chip
+                      size="small"
+                      icon={<CrownIcon size={12} />}
+                      label="VIP"
+                      sx={{
+                        fontWeight: 800,
+                        fontSize: '0.68rem',
+                        bgcolor: 'rgba(239,213,138,0.25)',
+                        color: isVip ? GOLD_DEEP : GOLD_HIGHLIGHT,
+                        '& .MuiChip-icon': { color: 'inherit' },
+                      }}
+                    />
                   </Box>
-                  <LinearProgress variant="determinate" value={12.3} sx={{ height: 6, borderRadius: 3, bgcolor: '#F3F4F6', '& .MuiLinearProgress-bar': { bgcolor: '#2E9E5B' } }} />
-                </Box>
-              </Box>
-            </Paper>
-          </Grid>
-        </Grid>
+
+                  {isVip ? (
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+                      <RateRow label="SMS sent" value="—" pct={0} color={GOLD} />
+                      <RateRow label="Click rate" value="—" pct={0} color="#2E9E5B" />
+                      <Typography sx={{ fontSize: '0.8rem', color: INK_MUTED }}>
+                        SMS analytics appear here once you launch a text blast from your listings.
+                      </Typography>
+                    </Box>
+                  ) : (
+                    <Box sx={{ position: 'relative', pt: 1 }}>
+                      <Typography sx={{ fontWeight: 800, fontSize: '1.15rem', color: '#fff', mb: 0.75, letterSpacing: '-0.02em' }}>
+                        Unlock SMS blast analytics
+                      </Typography>
+                      <Typography sx={{ fontSize: '0.88rem', color: 'rgba(247,243,233,0.72)', mb: 2.5, lineHeight: 1.55 }}>
+                        Upgrade to VIP to launch text campaigns and see delivery, clicks, and buyer engagement in one place.
+                      </Typography>
+                      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mb: 2.5 }}>
+                        {['Instant text alerts to matched buyers', 'SMS open & click tracking', 'Priority campaign placement'].map((line) => (
+                          <Box key={line} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                            <CheckCircle2Icon size={15} color={GOLD_HIGHLIGHT} />
+                            <Typography sx={{ fontSize: '0.82rem', color: 'rgba(247,243,233,0.88)', fontWeight: 500 }}>
+                              {line}
+                            </Typography>
+                          </Box>
+                        ))}
+                      </Box>
+                      <Button
+                        fullWidth
+                        startIcon={<CrownIcon size={15} />}
+                        onClick={() => navigate('/user/subscription')}
+                        sx={{ ...goldButtonSx, borderRadius: 2, py: 1.15 }}
+                      >
+                        Upgrade to VIP
+                      </Button>
+                    </Box>
+                  )}
+                </Paper>
+              </Grid>
+
+              {/* Pipeline shortcuts */}
+              <Grid item xs={12}>
+                <Paper sx={{
+                  ...goldCard,
+                  p: { xs: 2, md: 2.5 },
+                  display: 'grid',
+                  gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr 1fr' },
+                  gap: 1.5,
+                }}>
+                  {[
+                    {
+                      icon: MessageSquareIcon,
+                      title: 'Inbox conversations',
+                      value: inboxLeads,
+                      hint: unreadMessagesCount ? `${unreadMessagesCount} unread` : 'Open buyer chats',
+                      to: '/user/inbox',
+                    },
+                    {
+                      icon: UsersIcon,
+                      title: 'Private buyer list',
+                      value: privateBuyerCount,
+                      hint: 'Upload or manage buyers',
+                      to: '/user/my-buyers',
+                    },
+                    {
+                      icon: BarChart2Icon,
+                      title: 'Buyer activity',
+                      value: messages,
+                      hint: 'Views, opens & engagement',
+                      to: '/user/buyer-activity',
+                    },
+                  ].map((item) => (
+                    <Box
+                      key={item.title}
+                      onClick={() => navigate(item.to)}
+                      sx={{
+                        p: 2,
+                        borderRadius: 2.25,
+                        cursor: 'pointer',
+                        border: '1px solid rgba(182,138,55,0.12)',
+                        bgcolor: PAGE_BG,
+                        transition: 'border-color 0.15s ease, transform 0.15s ease',
+                        '&:hover': {
+                          borderColor: 'rgba(182,138,55,0.4)',
+                          transform: 'translateY(-1px)',
+                        },
+                      }}
+                    >
+                      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
+                        <Box sx={{
+                          width: 32, height: 32, borderRadius: 1.5,
+                          display: 'grid', placeItems: 'center',
+                          bgcolor: 'rgba(182,138,55,0.12)', color: GOLD_DEEP,
+                        }}>
+                          <item.icon size={15} />
+                        </Box>
+                        <ArrowRightIcon size={15} color={GOLD} />
+                      </Box>
+                      <Typography sx={{ fontWeight: 800, fontSize: '1.35rem', color: INK_HEADING, letterSpacing: '-0.02em' }}>
+                        {item.value.toLocaleString()}
+                      </Typography>
+                      <Typography sx={{ fontWeight: 700, fontSize: '0.86rem', color: INK_HEADING, mt: 0.15 }}>
+                        {item.title}
+                      </Typography>
+                      <Typography sx={{ fontSize: '0.75rem', color: INK_MUTED, mt: 0.25 }}>
+                        {item.hint}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Paper>
+              </Grid>
+            </Grid>
+          </>
+        )}
       </Box>
     );
   };
@@ -1214,69 +1876,213 @@ const MyProfile = () => {
 
   // Seller Tab 5: Subscription Plan
   const renderSubscriptionView = () => {
-    const planName = sub?.name || 'Basic / Free';
+    const planName = sub?.name || 'Basic';
     const limit = sub?.monthlyDealLimit;
     const currentPosted = sub?.dealsPostedThisPeriod || 0;
     const isUnlimited = limit === null || limit === undefined;
+    const usagePct = !isUnlimited && limit > 0
+      ? Math.min(100, Math.round((currentPosted / limit) * 100))
+      : 0;
+    const isVip = String(planName).toLowerCase().includes('vip');
+    const isPremium = String(planName).toLowerCase().includes('premium');
 
     return (
       <Box sx={{ mt: 3 }}>
-        <Paper sx={{ p: 4, border: '1px solid rgba(182, 138, 55, 0.15)', borderRadius: 3 }}>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3.5 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <CrownIcon size={24} color="#B68A37" />
-              <Typography variant="h6" sx={{ fontWeight: 800 }}>Subscription details</Typography>
-            </Box>
-            <Chip
-              label={planName.toUpperCase()}
-              sx={{ ...goldChip, bgcolor: 'rgba(239,213,138,0.35)', color: GOLD_DEEP, fontWeight: 800, px: 1 }}
-            />
-          </Box>
+        <Box sx={{ mb: 2.5 }}>
+          <Typography sx={{ ...sectionEyebrowSx, color: GOLD, mb: 0.5 }}>Billing</Typography>
+          <Typography sx={{ fontWeight: 800, fontSize: { xs: '1.35rem', md: '1.55rem' }, color: INK_HEADING, letterSpacing: '-0.02em' }}>
+            Your Subscription
+          </Typography>
+        </Box>
 
-          <Grid container spacing={4}>
-            <Grid item xs={12} md={6}>
-              <Box sx={{ mb: 3 }}>
-                <Typography variant="caption" sx={{ color: '#7C786E', fontWeight: 600, textTransform: 'uppercase' }}>Active Tier</Typography>
-                <Typography variant="h4" sx={{ fontWeight: 800, mt: 0.5, color: '#161616' }}>{planName}</Typography>
-              </Box>
-              <Box>
-                <Typography variant="caption" sx={{ color: '#7C786E', fontWeight: 600, textTransform: 'uppercase' }}>Billing Period</Typography>
-                <Typography variant="body2" sx={{ fontWeight: 600, mt: 0.5, color: '#161616' }}>Monthly Subscription</Typography>
-              </Box>
-            </Grid>
-
-            <Grid item xs={12} md={6}>
-              <Box sx={{ p: 3, bgcolor: '#FBFAF7', border: '1px solid rgba(0,0,0,0.06)', borderRadius: 2 }}>
-                <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 2 }}>Deal Posting Limits</Typography>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                  <Typography variant="body2" sx={{ fontWeight: 700 }}>Usage</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                    {currentPosted} / {isUnlimited ? 'Unlimited' : limit} deals
+        <Paper sx={{
+          ...goldCard,
+          overflow: 'hidden',
+          display: 'flex',
+          flexDirection: { xs: 'column', md: 'row' },
+          alignItems: 'stretch',
+        }}>
+          {/* Plan summary — left */}
+          <Box sx={{
+            flex: 1,
+            p: { xs: 2.75, md: 3.5 },
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 2.5,
+            borderRight: { md: '1px solid rgba(182,138,55,0.12)' },
+            borderBottom: { xs: '1px solid rgba(182,138,55,0.12)', md: 'none' },
+          }}>
+            <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                <Box sx={{
+                  width: 48, height: 48, borderRadius: 2.25,
+                  display: 'grid', placeItems: 'center',
+                  background: 'linear-gradient(135deg, #1B1408 0%, #3A2F16 100%)',
+                  color: GOLD_HIGHLIGHT,
+                  boxShadow: '0 8px 20px rgba(27,20,8,0.25)',
+                }}>
+                  <CrownIcon size={22} />
+                </Box>
+                <Box>
+                  <Typography sx={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: INK_MUTED }}>
+                    Active tier
+                  </Typography>
+                  <Typography sx={{ fontWeight: 800, fontSize: '1.75rem', color: INK_HEADING, letterSpacing: '-0.03em', lineHeight: 1.15 }}>
+                    {planName}
                   </Typography>
                 </Box>
-                {!isUnlimited && limit > 0 && (
+              </Box>
+              <Chip
+                label={String(planName).toUpperCase()}
+                sx={{
+                  fontWeight: 800,
+                  fontSize: '0.68rem',
+                  letterSpacing: '0.06em',
+                  bgcolor: isVip || isPremium ? 'rgba(239,213,138,0.45)' : 'rgba(182,138,55,0.12)',
+                  color: GOLD_DEEP,
+                }}
+              />
+            </Box>
+
+            <Box sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+              gap: 1.5,
+            }}>
+              <Box sx={{ p: 2, borderRadius: 2, bgcolor: PAGE_BG, border: '1px solid rgba(182,138,55,0.1)' }}>
+                <Typography sx={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: INK_MUTED, mb: 0.5 }}>
+                  Billing period
+                </Typography>
+                <Typography sx={{ fontWeight: 700, fontSize: '0.95rem', color: INK_HEADING }}>
+                  Monthly
+                </Typography>
+              </Box>
+              <Box sx={{ p: 2, borderRadius: 2, bgcolor: PAGE_BG, border: '1px solid rgba(182,138,55,0.1)' }}>
+                <Typography sx={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: INK_MUTED, mb: 0.5 }}>
+                  Status
+                </Typography>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#2E9E5B' }} />
+                  <Typography sx={{ fontWeight: 700, fontSize: '0.95rem', color: INK_HEADING }}>
+                    Active
+                  </Typography>
+                </Box>
+              </Box>
+            </Box>
+
+            {/* Usage */}
+            <Box sx={{
+              p: 2.25,
+              borderRadius: 2.25,
+              border: '1px solid rgba(182,138,55,0.14)',
+              bgcolor: '#fff',
+            }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', mb: 1.25 }}>
+                <Typography sx={{ fontWeight: 800, fontSize: '0.9rem', color: INK_HEADING }}>
+                  Deal posting this period
+                </Typography>
+                <Typography sx={{ fontWeight: 800, fontSize: '0.9rem', color: GOLD_DEEP }}>
+                  {currentPosted} / {isUnlimited ? '∞' : limit}
+                </Typography>
+              </Box>
+              {!isUnlimited && limit > 0 ? (
+                <>
                   <LinearProgress
                     variant="determinate"
-                    value={Math.min(100, (currentPosted / limit) * 100)}
-                    sx={{ height: 6, borderRadius: 3, bgcolor: '#E5E7EB', '& .MuiLinearProgress-bar': { bgcolor: '#B68A37' } }}
+                    value={usagePct}
+                    sx={{
+                      height: 8,
+                      borderRadius: 999,
+                      bgcolor: 'rgba(182,138,55,0.12)',
+                      '& .MuiLinearProgress-bar': { bgcolor: GOLD, borderRadius: 999 },
+                    }}
                   />
-                )}
-              </Box>
-            </Grid>
+                  <Typography sx={{ mt: 1, fontSize: '0.78rem', color: INK_MUTED }}>
+                    {Math.max(0, limit - currentPosted)} deal{limit - currentPosted === 1 ? '' : 's'} remaining this month
+                  </Typography>
+                </>
+              ) : (
+                <Typography sx={{ fontSize: '0.85rem', color: INK_MUTED }}>
+                  Unlimited deal posting on your plan.
+                </Typography>
+              )}
+            </Box>
+          </Box>
 
-            <Grid item xs={12}>
-              <Divider sx={{ my: 1 }} />
-              <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
+          {/* Actions — right rail */}
+          <Box sx={{
+            width: { xs: '100%', md: 280 },
+            flexShrink: 0,
+            p: { xs: 2.75, md: 3.5 },
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            gap: 2.5,
+            background: 'linear-gradient(165deg, #1B1408 0%, #2A2110 50%, #3A2F16 100%)',
+            position: 'relative',
+            overflow: 'hidden',
+          }}>
+            <Box sx={{
+              position: 'absolute', top: -36, right: -28,
+              width: 140, height: 140, borderRadius: '50%',
+              background: 'radial-gradient(circle, rgba(239,213,138,0.22) 0%, transparent 70%)',
+              pointerEvents: 'none',
+            }} />
+
+            <Box sx={{ position: 'relative' }}>
+              <Typography sx={{
+                fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.14em',
+                textTransform: 'uppercase', color: GOLD_HIGHLIGHT, mb: 1,
+              }}>
+                Manage plan
+              </Typography>
+              <Typography sx={{
+                fontWeight: 800, fontSize: '1.15rem', color: '#fff',
+                letterSpacing: '-0.02em', lineHeight: 1.3, mb: 0.75,
+              }}>
+                {isVip ? 'Your VIP plan is active' : isPremium ? 'You\'re on Premium' : 'Need more deal capacity?'}
+              </Typography>
+              <Typography sx={{ fontSize: '0.82rem', color: 'rgba(247,243,233,0.68)', lineHeight: 1.5 }}>
+                {isVip || isPremium
+                  ? 'Update billing, invoices, or change tiers anytime from the billing portal.'
+                  : 'Upgrade for more monthly posts, matched-buyer blasts, and SMS campaigns.'}
+              </Typography>
+            </Box>
+
+            <Box sx={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 1.25 }}>
+              <Button
+                fullWidth
+                variant="contained"
+                endIcon={<ArrowRightIcon size={15} />}
+                onClick={() => navigate('/user/subscription')}
+                sx={{ ...goldButtonSx, borderRadius: 2, py: 1.2 }}
+              >
+                Manage Subscription
+              </Button>
+              {!isVip && !isPremium && (
                 <Button
-                  variant="contained"
+                  fullWidth
+                  variant="outlined"
+                  startIcon={<CrownIcon size={14} />}
                   onClick={() => navigate('/user/subscription')}
-                  sx={goldButtonSx}
+                  sx={{
+                    textTransform: 'none',
+                    fontWeight: 700,
+                    borderRadius: 2,
+                    py: 1,
+                    color: GOLD_HIGHLIGHT,
+                    borderColor: 'rgba(239,213,138,0.35)',
+                    '&:hover': {
+                      borderColor: GOLD_HIGHLIGHT,
+                      bgcolor: 'rgba(239,213,138,0.08)',
+                    },
+                  }}
                 >
-                  Manage Subscription
+                  View upgrade plans
                 </Button>
-              </Box>
-            </Grid>
-          </Grid>
+              )}
+            </Box>
+          </Box>
         </Paper>
       </Box>
     );
