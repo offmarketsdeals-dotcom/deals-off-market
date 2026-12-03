@@ -70,6 +70,16 @@ export default function AppContextWrapper({children}) {
     const initializeApp = async () => {
         dispatch({type: 'SET_AUTH_ERROR', payload: false});
         try {
+            // Admin "Login as User" opens /?impersonate=<token>
+            const params = new URLSearchParams(window.location.search);
+            const impersonate = params.get('impersonate');
+            if (impersonate) {
+                localStorage.setItem('token', impersonate);
+                ApiService.client.setAuthToken(impersonate);
+                params.delete('impersonate');
+                const next = `${window.location.pathname}${params.toString() ? `?${params}` : ''}${window.location.hash || ''}`;
+                window.history.replaceState({}, '', next || '/');
+            }
             await fetchUser();
         }
         catch(error) {
