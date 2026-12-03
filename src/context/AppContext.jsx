@@ -8,6 +8,7 @@ import ApiService from "../api/api_service";
 const hasToken = typeof window !== 'undefined' && !!window.localStorage.getItem('token');
 const initialState = {
     loading: hasToken,
+    authError: false,
     isAuthenticated: false,
     user: null,
     dispatch: () => {},
@@ -26,6 +27,12 @@ const appReducer = (state, action) => {
                 ...state,
                 user: action.payload,
                 isAuthenticated: true,
+            }
+        }
+        case 'SET_AUTH_ERROR': {
+            return {
+                ...state,
+                authError: action.payload,
             }
         }
         case 'SET_LOADING': {
@@ -53,24 +60,59 @@ export default function AppContextWrapper({children}) {
         initializeApp();
     }, []);
 
+    // Fired by the API client when a request with a token gets a 401.
+    useEffect(() => {
+        const onExpired = () => dispatch({type: 'LOGOUT'});
+        window.addEventListener('auth:expired', onExpired);
+        return () => window.removeEventListener('auth:expired', onExpired);
+    }, []);
+
     const initializeApp = async () => {
+        dispatch({type: 'SET_AUTH_ERROR', payload: false});
         try {
-            await Promise.all([fetchUser()]);
+            await fetchUser();
         }
         catch(error) {
-            console.log(error);
+            console.error('Could not restore session', error);
+            // Keep the token: only a real "not authorized" answer should log
+            // the user out. A network blip / 5xx just shows a retry screen.
+            dispatch({type: 'SET_AUTH_ERROR', payload: true});
         } finally {
             dispatch({type: 'SET_LOADING', payload: false});
         }
     };
 
+    const retryInit = () => {
+        dispatch({type: 'SET_LOADING', payload: true});
+        initializeApp();
+    };
+
+    const isAuthRejection = (e) => {
+        const code = e?.response?.status ?? e?.statusCode;
+        return code === 401 || code === 403;
+    };
+
     const fetchUser = async () => {
         const token = localStorage.getItem('token');
-        if(token) {
-            ApiService.client.setAuthToken(token);
-            const response = await ApiService.getUser();
-            dispatch({type: 'SET_USER', payload: response.data});
+        if(!token) return;
+        ApiService.client.setAuthToken(token);
+        let lastError;
+        for (let attempt = 0; attempt < 3; attempt++) {
+            try {
+                const response = await ApiService.getUser();
+                dispatch({type: 'SET_USER', payload: response.data});
+                return;
+            } catch (e) {
+                lastError = e;
+                if (isAuthRejection(e)) {
+                    // Token is invalid/expired: treat as a normal logout.
+                    ApiService.client.removeAuthToken();
+                    return;
+                }
+                await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
+            }
         }
+        throw lastError;
     };
 
     const logout = () => {
@@ -78,8 +120,15 @@ export default function AppContextWrapper({children}) {
         dispatch({type: 'LOGOUT'});
     }
 
+    // From the "can't reach server" screen: drop the saved session and continue as a guest.
+    const continueAsGuest = () => {
+        ApiService.client.removeAuthToken();
+        dispatch({type: 'LOGOUT'});
+        dispatch({type: 'SET_AUTH_ERROR', payload: false});
+    }
+
     return (
-        <AppContext.Provider value={{...appState, dispatch, logout}}>
+        <AppContext.Provider value={{...appState, dispatch, logout, retryInit, continueAsGuest}}>
             {children}
         </AppContext.Provider>
     );

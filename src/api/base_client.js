@@ -7,8 +7,23 @@ class APIBase {
             baseURL: baseurl,
             headers: {
                 "Content-Type": 'application/json',
-            }
+            },
+            // Without a timeout a stalled API leaves the app on the loading screen forever.
+            timeout: 20000,
         });
+
+        // Expired / revoked token mid-session: clear it and tell the app to log out.
+        this.api.interceptors.response.use(
+            (response) => response,
+            (error) => {
+                const hadToken = !!this.api.defaults.headers.common['Authorization'];
+                if (error?.response?.status === 401 && hadToken && typeof window !== 'undefined') {
+                    this.removeAuthToken();
+                    window.dispatchEvent(new Event('auth:expired'));
+                }
+                return Promise.reject(error);
+            }
+        );
     }
 
     //Token

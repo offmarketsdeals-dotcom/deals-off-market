@@ -1,4 +1,5 @@
-import { BrowserRouter, createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
 import MainLayout from '../layouts/MainLayout';
 import SellerLayout from '../layouts/SellerLayout';
 import AuthLayout from '../pages/auth/AuthLayout';
@@ -38,10 +39,10 @@ import Subscription from '../pages/SellerPage/Subscription.jsx';
 import ExposureReport from '../pages/SellerPage/ExposureReport.jsx';
 import BuyerActivity from '../pages/SellerPage/BuyerActivity.jsx';
 import LandingLead from '../pages/LandingLead.jsx';
-import CardPreview from '../pages/__CardPreview.jsx'; // TEMP preview — remove later
-import ReportPreview from '../pages/__ReportPreview.jsx'; // TEMP preview — remove later
 
-const generateRoutes = (isAuthenticated, user) => createBrowserRouter([
+// Loaders read auth through getAuth() so the router can be created once and
+// still see the latest auth state (see AppRouter below).
+const generateRoutes = (getAuth) => createBrowserRouter([
   //Home Stack
   {
     path: '/',
@@ -67,7 +68,7 @@ const generateRoutes = (isAuthenticated, user) => createBrowserRouter([
   {
     path: '/',
     element: <AuthLayout />,
-    loader: () => authLoader(isAuthenticated, user),
+    loader: () => { const { isAuthenticated, user } = getAuth(); return authLoader(isAuthenticated, user); },
     children: [
       {path: 'login', element: <Login />},
       {path: 'signup', element: <Signup />},
@@ -79,7 +80,7 @@ const generateRoutes = (isAuthenticated, user) => createBrowserRouter([
   {
     path: '/user',
     element: <SellerLayout />,
-    loader: ({ request }) => dashboardLoader(isAuthenticated, user, new URL(request.url).pathname),
+    loader: ({ request }) => { const { isAuthenticated, user } = getAuth(); return dashboardLoader(isAuthenticated, user, new URL(request.url).pathname); },
     children: [
       {index: true, element: <SellerDashboard />},
       {path: 'inbox', element: <Inbox />},
@@ -115,14 +116,28 @@ const generateRoutes = (isAuthenticated, user) => createBrowserRouter([
     path: '/exclusive-deals',
     element: <LandingLead />,
   },
-  // TEMP card preview (public, no auth) — remove with __CardPreview.jsx
-  {path: '/__preview', element: <CardPreview />},
-  {path: '/__report-preview', element: <ReportPreview />},
   //Utils
   {path: "*", element: <NotFound />},
 ]);
 
+let authSnapshot = { isAuthenticated: false, user: null };
+let router = null;
+
 export default function AppRouter () {
-  const appState = useApp();
-  return <RouterProvider router={generateRoutes(appState.isAuthenticated, appState.user)} />;
+  const { isAuthenticated, user } = useApp();
+  authSnapshot = { isAuthenticated, user };
+
+  // Created once. Re-creating it on every context change remounted the whole
+  // page (losing form state / scroll) and re-ran loaders with stale closures.
+  if (!router) router = generateRoutes(() => authSnapshot);
+
+  // When auth state changes, re-run the loaders for the current URL so the
+  // same redirects happen as before (login -> dashboard, logout -> /login).
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    router.revalidate();
+  }, [isAuthenticated, user]);
+
+  return <RouterProvider router={router} />;
 }
