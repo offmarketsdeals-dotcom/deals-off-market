@@ -1,4 +1,4 @@
-const LIVE_API = 'https://api.offmarketsdeals.com'
+const LIVE_API = 'https://deals-off-market-backend.vercel.app'
 const LOCAL_API = 'http://localhost:3000'
 
 const stripTrailingSlash = (url) => (url || '').replace(/\/+$/, '')
