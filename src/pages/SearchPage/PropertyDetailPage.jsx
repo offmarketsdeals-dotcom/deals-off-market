@@ -1298,8 +1298,11 @@ const PropertyDetailPage = () => {
       toast.success(isSaved ? 'Removed from watchlist' : 'Added to watchlist');
       refetchWatchlist();
     },
-    onError: () => toast.error('Failed to update watchlist'),
+    onError: (err) => toast.error(err?.message || 'Failed to update watchlist'),
   });
+
+  // Owners cannot save their own listing (the API rejects it), so hide the button.
+  const isOwnListing = !!(user?._id && property?.user?._id && String(user._id) === String(property.user._id));
 
   const handleToggleSave = () => {
     if (!isAuthenticated) {
@@ -1666,13 +1669,15 @@ const PropertyDetailPage = () => {
               borderBottom: '1px solid rgba(182, 138, 55, 0.18)',
             }}
           >
-            <GalleryActionButton
-              icon={Heart}
-              label={isSaved ? 'Saved' : 'Save'}
-              active={isSaved}
-              onClick={handleToggleSave}
-              disabled={watchlistMutation.isPending}
-            />
+            {!isOwnListing && (
+              <GalleryActionButton
+                icon={Heart}
+                label={isSaved ? 'Saved' : 'Save'}
+                active={isSaved}
+                onClick={handleToggleSave}
+                disabled={watchlistMutation.isPending}
+              />
+            )}
             <GalleryActionButton
               icon={Share2}
               label="Share"
