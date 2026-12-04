@@ -7,7 +7,8 @@ import PropertyDetailsSection from '../../components/Post-Ad-Component/PropertyD
 import FeaturesConditionSection from '../../components/Post-Ad-Component/FeaturesConditionSection';
 import PhotosSection from '../../components/Post-Ad-Component/PhotosSection';
 import ContactInfoSection from '../../components/Post-Ad-Component/ContactInfoSection';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { refreshListingQueries } from '../../utils/queryRefresh';
 import base_client from '../../api/base_client';
 import toast from 'react-hot-toast';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -278,9 +279,12 @@ const PostPropertyForSale = () => {
     }));
   };
 
+  const queryClient = useQueryClient();
   const mutation = useMutation({
     mutationFn: postProperty,
     onSuccess: (response) => {
+      // New/edited listing: refresh the seller gate, lists and public feeds.
+      refreshListingQueries(queryClient);
       const params = new URLSearchParams(location.search);
       const editId = params.get('edit');
       if (editId) {
@@ -311,7 +315,7 @@ const PostPropertyForSale = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (isSubmitting.current || mutation.isLoading) return;
+    if (isSubmitting.current || mutation.isPending) return;
     
     // Validate required fields
     if (!form.title?.trim()) {
@@ -817,9 +821,9 @@ const PostPropertyForSale = () => {
               {isLastStep ? (
                 <Button
                   onClick={handleSubmit}
-                  disabled={mutation.isLoading || isSubmitting.current}
+                  disabled={mutation.isPending || isSubmitting.current}
                   startIcon={
-                    mutation.isLoading
+                    mutation.isPending
                       ? <CircularProgress size={16} color="inherit" />
                       : <Send size={16} strokeWidth={2.4} />
                   }
@@ -843,7 +847,7 @@ const PostPropertyForSale = () => {
                     '&.Mui-disabled': { opacity: 0.65, color: '#1B1408' },
                   }}
                 >
-                  {mutation.isLoading
+                  {mutation.isPending
                     ? (isEditMode ? 'Updating…' : 'Posting…')
                     : (isEditMode ? 'Update Property' : 'Post Property')}
                 </Button>

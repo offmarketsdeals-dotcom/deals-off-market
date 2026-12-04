@@ -164,38 +164,6 @@ const MyProfile = () => {
     try {
       viewed = JSON.parse(localStorage.getItem('om_viewed_properties')) || [];
     } catch (_) {}
-    // Seed viewed properties if empty to look alive
-    if (viewed.length === 0) {
-      viewed = [
-        {
-          id: 'mock-1',
-          location: '1248 Oakwood Ave, Columbus, OH',
-          city: 'Columbus',
-          state: 'OH',
-          rooms: 3,
-          bathrooms: 2,
-          area: 1450,
-          price: 135000,
-          image: 'https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=500',
-          propertyStatus: 'active',
-          viewedAt: new Date(Date.now() - 3600000).toISOString()
-        },
-        {
-          id: 'mock-2',
-          location: '3812 Maple Dr, Toledo, OH',
-          city: 'Toledo',
-          state: 'OH',
-          rooms: 4,
-          bathrooms: 2.5,
-          area: 1980,
-          price: 165000,
-          image: 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=500',
-          propertyStatus: 'active',
-          viewedAt: new Date(Date.now() - 86400000).toISOString()
-        }
-      ];
-      localStorage.setItem('om_viewed_properties', JSON.stringify(viewed));
-    }
     setViewedHistory(viewed);
 
     // 2. Submitted Offers
@@ -203,19 +171,6 @@ const MyProfile = () => {
     try {
       offers = JSON.parse(localStorage.getItem('om_submitted_offers')) || [];
     } catch (_) {}
-    if (offers.length === 0) {
-      offers = [
-        {
-          propertyId: 'mock-1',
-          propertyTitle: 'Oakwood Ave Wholesale Deal',
-          propertyAddress: '1248 Oakwood Ave, Columbus, OH',
-          propertyPrice: 135000,
-          message: 'Offering $120,000 cash, closing in 10 days.',
-          submittedAt: new Date(Date.now() - 2 * 86400000).toISOString()
-        }
-      ];
-      localStorage.setItem('om_submitted_offers', JSON.stringify(offers));
-    }
     setSubmittedOffers(offers);
 
     // 3. Saved Searches
@@ -223,21 +178,6 @@ const MyProfile = () => {
     try {
       searches = JSON.parse(localStorage.getItem('om_saved_searches')) || [];
     } catch (_) {}
-    if (searches.length === 0) {
-      searches = [
-        {
-          id: 'search-1',
-          query: 'Columbus, OH - Duplex - Under $200k',
-          createdAt: new Date(Date.now() - 5 * 86400000).toISOString()
-        },
-        {
-          id: 'search-2',
-          query: 'Toledo SFR fixer upper',
-          createdAt: new Date(Date.now() - 12 * 86400000).toISOString()
-        }
-      ];
-      localStorage.setItem('om_saved_searches', JSON.stringify(searches));
-    }
     setSavedSearches(searches);
   }, []);
 
@@ -361,18 +301,6 @@ const MyProfile = () => {
         });
       }
     });
-    // Add seed offers if empty to look beautiful
-    if (list.length === 0 && isSeller) {
-      return [
-        {
-          id: 'seed-offer-1',
-          buyerName: 'Hafiz Sakhawat',
-          propertyTitle: 'Akron Single Family Cash Cow',
-          message: 'Offer Inquiry\nName: Hafiz\nPhone: (555) 019-2831\nEmail: hafiz@example.com\n\nMessage: Interested in buying Akon SF. I can offer $95,000 cash, close in 7 days.',
-          date: new Date(Date.now() - 43200000).toISOString()
-        }
-      ];
-    }
     return list;
   }, [chats, isSeller]);
 

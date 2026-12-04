@@ -8,6 +8,7 @@ import { useNavigate, Navigate } from 'react-router-dom';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import toast from 'react-hot-toast';
+import { refreshListingQueries } from '../../utils/queryRefresh';
 import SellerPropertyCard from '../../components/SellerPage-Component/SellerPropertyCard';
 import PortfolioOverview from '../../components/SellerPage-Component/PortfolioOverview';
 import PropertyViewersDialog from '../../components/SellerPage-Component/PropertyViewersDialog';
@@ -128,14 +129,14 @@ const MyProperties = () => {
   const refetch = () => {
     refetchActive();
     refetchSold();
-    queryClient.invalidateQueries({ queryKey: ['property-stats'] });
-    queryClient.invalidateQueries({ queryKey: ['exposure-summary'] });
+    refreshListingQueries(queryClient);
   };
 
   const deleteMutation = useMutation({
     mutationFn: (propertyId) => ApiService.deleteProperty(propertyId),
     onSuccess: () => {
       toast.success('Property deleted successfully.');
+      refreshListingQueries(queryClient);
       setDeleteDialog({ open: false, propertyId: null, title: '' });
       setPropertyBeingDeleted(null);
       refetch();

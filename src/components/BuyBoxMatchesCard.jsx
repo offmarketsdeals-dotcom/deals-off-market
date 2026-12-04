@@ -4,7 +4,7 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import ApiService from '../api/api_service';
 import {
   GOLD, GOLD_HIGHLIGHT, goldButtonSx, INK_HEADING, INK_MUTED,
@@ -12,6 +12,8 @@ import {
 
 const LINE = 'rgba(182, 138, 55, 0.15)';
 const GOLD_SOFT = 'rgba(239, 213, 138, 0.18)';
+const BUY_BOX_PATH = '/user/buy-box';
+const BUY_BOX_CRITERIA_HASH = '#buybox-criteria';
 
 /**
  * Shows how many active deals currently match the user's Buy Box,
@@ -19,6 +21,10 @@ const GOLD_SOFT = 'rgba(239, 213, 138, 0.18)';
  */
 const BuyBoxMatchesCard = ({ sx = {}, compact = false }) => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const isOnBuyBoxPage = location.pathname === BUY_BOX_PATH
+    || location.pathname.endsWith('/buy-box');
+
   const { data, isLoading } = useQuery({
     queryKey: ['buybox-matches'],
     queryFn: () => ApiService.getBuyboxMatches(6),
@@ -33,9 +39,15 @@ const BuyBoxMatchesCard = ({ sx = {}, compact = false }) => {
   const newCount = payload.newCount ?? 0;
   const count = payload.count ?? 0;
 
-  // Don't show anything while loading a first empty state briefly —
-  // still show the card when we know there's a buy box (even at 0 matches).
+  // On the Buy Box page itself the form is already the create UI — don't
+  // render a dead "Create Buy Box" CTA that only navigates to this same route.
   if (!isLoading && payload.hasBuyBox === false) {
+    if (isOnBuyBoxPage) return null;
+
+    const handleCreateBuyBox = () => {
+      navigate(`${BUY_BOX_PATH}${BUY_BOX_CRITERIA_HASH}`);
+    };
+
     return (
       <Box
         sx={{
@@ -65,7 +77,7 @@ const BuyBoxMatchesCard = ({ sx = {}, compact = false }) => {
             </Box>
           </Box>
           <Button
-            onClick={() => navigate('/user/buy-box')}
+            onClick={handleCreateBuyBox}
             endIcon={<ArrowForwardIcon />}
             sx={{ ...goldButtonSx, fontSize: 13, px: 2.25, py: 0.85, flexShrink: 0 }}
           >

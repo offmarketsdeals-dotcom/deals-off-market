@@ -243,7 +243,7 @@ const BuyBox = ({ publicMode = false }) => {
 
   // Fetch existing buy box
   const { data: buyBoxData, isLoading: isLoadingBuyBox } = useQuery({
-    queryKey: ['my-buy-box'],
+    queryKey: ['my-buybox'],
     queryFn: () => ApiService.getMyBoxBuy(),
     retry: false,
     // Guests (public link) aren't authenticated — don't hit the protected
@@ -254,8 +254,12 @@ const BuyBox = ({ publicMode = false }) => {
   const saveBuyBoxMutation = useMutation({
     mutationFn: (payload) => ApiService.saveMyBoxBuy(payload),
     onSuccess: () => {
-      queryClient.invalidateQueries(['my-buy-box']);
+      queryClient.invalidateQueries({ queryKey: ['my-buybox'] });
       queryClient.invalidateQueries({ queryKey: ['buybox-matches'] });
+      // Keep the session user in sync so gates/cards stop saying "no buy box".
+      if (user && !user.buyBoxCompleted) {
+        dispatch({ type: 'SET_USER', payload: { ...user, buyBoxCompleted: true, dealAlertsEnabled: true } });
+      }
       // Show the thank-you screen, then take the user to the deals page.
       setSaved(true);
       setTimeout(() => navigate('/search'), 2200);
@@ -295,6 +299,18 @@ const BuyBox = ({ publicMode = false }) => {
       }
     }
   }, [buyBoxData]);
+
+  // Deep-link from dashboard "Create Buy Box" → /user/buy-box#buybox-criteria
+  useEffect(() => {
+    if (publicMode || isLoadingBuyBox || saved) return;
+    if (window.location.hash !== '#buybox-criteria') return;
+    const timer = window.setTimeout(() => {
+      document
+        .getElementById('buybox-criteria')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [publicMode, isLoadingBuyBox, saved]);
 
   // Handlers
   const onPlaceChanged = () => {

@@ -55,6 +55,8 @@ const LuxuryHomeSection = () => {
   const { data: watchlistData, refetch: refetchWatchlist } = useQuery({
     queryKey: ['my-watchlist'],
     queryFn: () => ApiService.getMyWatchlist(),
+    // Guests have no watchlist: skip the call instead of logging a 401.
+    enabled: !!localStorage.getItem('token'),
   });
   const likedPropertyIds = (watchlistData?.data || []).map(
     (item) => item.property?._id || item.property

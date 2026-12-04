@@ -63,7 +63,7 @@ const Watchlist = () => {
         </Box>
       ) : (
         <Grid container spacing={3} direction="column" alignItems="start">
-          {watchlist.map((item) => (
+          {watchlist.filter((item) => item.property).map((item) => (
             <Grid item key={item._id} xs={12}>
               <SearchPropertyCard
                 property={{

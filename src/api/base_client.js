@@ -1,6 +1,33 @@
 import axios from "axios";
 import config from "./config";
 
+// Normalise any axios/app failure into one error shape so callers can rely on
+// `err.message`, `err.status` / `err.statusCode` / `err.httpStatus` and
+// `err.network` (no response at all: offline, CORS, timeout).
+const toAppError = (e) => {
+    if (e?.response) {
+        const data = e.response.data && typeof e.response.data === 'object' ? e.response.data : {};
+        return {
+            name: 'app',
+            ...data,
+            message: data.message || e.message || 'Something went wrong',
+            httpStatus: e.response.status,
+            status: data.status && typeof data.status === 'number' ? data.status : e.response.status,
+            statusCode: data.statusCode ?? e.response.status,
+        };
+    }
+    if (e?.name === 'app') return e;
+    const timedOut = e?.code === 'ECONNABORTED';
+    return {
+        name: 'app',
+        network: true,
+        message: timedOut
+            ? 'The server took too long to respond. Please try again.'
+            : 'Network error. Check your connection and try again.',
+        cause: e,
+    };
+};
+
 class APIBase {
     constructor (baseurl) {
         this.api = axios.create({
@@ -32,131 +59,35 @@ class APIBase {
         this.api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
     }
 
-    removeAuthToken() {   
+    removeAuthToken() {
         localStorage.removeItem('token');
         delete this.api.defaults.headers.common['Authorization'];
     }
 
+    async request(method, url, payload) {
+        try {
+            const result = await this.api.request({ method, url, data: payload });
+            const resultData = result.data;
+
+            if (!resultData?.success) {
+                throw {
+                    name: 'app',
+                    message: resultData?.message,
+                };
+            }
+
+            return resultData;
+        } catch (e) {
+            throw toAppError(e);
+        }
+    }
+
     //Calls
-    async get (url) {
-        try {
-            const result = await this.api.get(url);
-            const resultData = result.data;
-
-            if(!resultData.success) {
-                throw {
-                    name: 'app',
-                    message: resultData.message,
-                };
-            }
-
-            return resultData; 
-        } catch(e) {
-            if(e.response?.data) {
-                throw {
-                    name: 'app',
-                    ...e.response.data,
-                }
-            }
-            throw e;
-        }
-    }
-
-    async post (url, payload) {
-        try {
-            const result = await this.api.post(url, payload);
-            const resultData = result.data;
-
-            if(!resultData.success) {
-                throw {
-                    name: 'app',
-                    message: resultData.message,
-                };
-            }
-
-            return resultData; 
-        } catch(e) {
-            if(e.response?.data) {
-                throw {
-                    name: 'app',
-                    ...e.response.data,
-                }
-            }
-            throw e;
-        }
-    }
-
-    async put (url, payload) {
-        try {
-            const result = await this.api.put(url, payload);
-            const resultData = result.data;
-
-            if(!resultData.success) {
-                throw {
-                    name: 'app',
-                    message: resultData.message,
-                };
-            }
-
-            return resultData;
-        } catch(e) {
-            if(e.response?.data) {
-                throw {
-                    name: 'app',
-                    ...e.response.data,
-                }
-            }
-            throw e;
-        }
-    }
-
-    async patch (url, payload) {
-        try {
-            const result = await this.api.patch(url, payload);
-            const resultData = result.data;
-
-            if(!resultData.success) {
-                throw {
-                    name: 'app',
-                    message: resultData.message,
-                };
-            }
-
-            return resultData;
-        } catch(e) {
-            if(e.response?.data) {
-                throw {
-                    name: 'app',
-                    ...e.response.data,
-                }
-            }
-            throw e;
-        }
-    }
-
-    async delete (url) {
-        try {
-            const result = await this.api.delete(url);
-            const resultData = result.data;
-
-            if(!resultData.success) {
-                throw {
-                    name: 'app',
-                    message: resultData.message,
-                };
-            }
-
-            return resultData;
-        } catch(e) {
-            if(e.response?.data) {
-                throw {
-                    name: 'app',
-                    ...e.response.data,
-                }
-            }
-            throw e;
-        }
-    }
+    get(url) { return this.request('get', url); }
+    post(url, payload) { return this.request('post', url, payload); }
+    put(url, payload) { return this.request('put', url, payload); }
+    patch(url, payload) { return this.request('patch', url, payload); }
+    delete(url) { return this.request('delete', url); }
 }
 
 export default new APIBase(config.baseurl);

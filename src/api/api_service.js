@@ -264,8 +264,8 @@ class ApiService {
         return response;
     }
 
-    async getChats() {
-        const response = await this.client.get(`/chat/getChats`);
+    async getChats(page = 1, limit = 10) {
+        const response = await this.client.get(`/chat/getChats?page=${page}&limit=${limit}`);
         return response;
     }
 

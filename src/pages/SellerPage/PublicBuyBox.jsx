@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import BuyBox from './MyBuyBox';
@@ -11,7 +12,11 @@ import BuyBox from './MyBuyBox';
 //     and save their Buy Box.
 const PublicBuyBox = () => {
   const { isAuthenticated } = useApp();
-  if (isAuthenticated) return <Navigate to="/user/buy-box" replace />;
+  // Decide once, on arrival. A guest who submits the form becomes
+  // authenticated mid-flow; redirecting then would unmount the form and
+  // swallow its thank-you screen.
+  const wasAuthenticatedOnArrival = useRef(isAuthenticated).current;
+  if (wasAuthenticatedOnArrival) return <Navigate to="/user/buy-box" replace />;
   return <BuyBox publicMode />;
 };
 

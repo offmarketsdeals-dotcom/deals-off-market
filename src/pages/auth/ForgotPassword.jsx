@@ -43,7 +43,7 @@ const ForgotPassword = () => { // Renamed component
 
         await api_service.sendOtp(formData.email);
         setTimeout(() => {
-          navigate(`/reset/confirm?email=${formData.email}`);
+          navigate(`/reset/confirm?email=${encodeURIComponent(formData.email)}`);
         }, 2000);
       } catch(e) {
         setLoading(false);

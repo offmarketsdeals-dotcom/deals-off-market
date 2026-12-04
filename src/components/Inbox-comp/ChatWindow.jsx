@@ -21,6 +21,7 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import AddBusinessIcon from '@mui/icons-material/AddBusiness';
 import LockIcon from '@mui/icons-material/Lock';
 import { useSearchParams, useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import apiService from '../../api/api_service';
 import { useApp } from '../../context/AppContext';
@@ -103,6 +104,8 @@ const ChatWindow = () => {
   const savedScrollHeightRef = useRef(null);
   // True only on the very first load so we can jump straight to the bottom
   const isFirstLoad = useRef(true);
+  // Re-arm the jump-to-bottom whenever a different chat is opened.
+  useEffect(() => { isFirstLoad.current = true; }, [chatId]);
 
   const navigate = useNavigate();
   const { chatSocket } = useSocket();
@@ -151,11 +154,16 @@ const ChatWindow = () => {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    dataUpdatedAt,
   } = useInfiniteQuery({
     queryKey: ['messages', chatId],
     queryFn: ({ pageParam = 1 }) => apiService.getMessages(chatId, pageParam, LIMIT),
     enabled: !!chatId,
     retry: false,
+    // Live updates without WebSockets (the API is serverless): poll while the
+    // tab is visible. Socket pushes, when enabled, simply make this redundant.
+    refetchInterval: chatSocket ? false : 6000,
+    refetchIntervalInBackground: false,
     getNextPageParam: (lastPage, allPages) =>
       lastPage.data?.length === LIMIT ? allPages.length + 1 : undefined,
   });
@@ -166,26 +174,28 @@ const ChatWindow = () => {
 
   // ─── Unread count sync ─────────────────────────────────────────────────────
 
+  // Runs once per completed fetch (dataUpdatedAt), NOT on every render, so the
+  // badge can never be decremented repeatedly while the user types.
   useEffect(() => {
-    if (!messagesLoading && !isFetchingNextPage && messages.length) {
-      if (data?.pages[0]?.meta) {
-        queryClient.setQueryData(['chats'], old => {
-          if (!old) return old;
-          return {
-            ...old,
-            pages: old.pages.map(page => ({
-              ...page,
-              data: page.data.map(chat =>
-                chat._id === chatId
-                  ? { ...chat, unreadCount: chat.unreadCount - data.pages[0].meta }
-                  : chat
-              ),
-            })),
-          };
-        });
-      }
-    }
-  }, [messagesLoading, isFetchingNextPage, messages]);
+    const justRead = Number(data?.pages?.[0]?.meta) || 0;
+    if (!dataUpdatedAt || justRead <= 0) return;
+    queryClient.setQueryData(['chats'], old => {
+      if (!old) return old;
+      return {
+        ...old,
+        pages: old.pages.map(page => ({
+          ...page,
+          data: page.data.map(chat =>
+            chat._id === chatId
+              ? { ...chat, unreadCount: Math.max(0, (chat.unreadCount || 0) - justRead) }
+              : chat
+          ),
+        })),
+      };
+    });
+    queryClient.invalidateQueries({ queryKey: ['nav-chats-unread'] });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dataUpdatedAt, chatId]);
 
   // ─── Scroll helpers ────────────────────────────────────────────────────────
 
@@ -276,6 +286,20 @@ const ChatWindow = () => {
         };
       });
       return { previousMessages };
+    },
+    // Replace the optimistic message with the saved one (clears the pending clock).
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['messages', chatId] });
+      queryClient.invalidateQueries({ queryKey: ['chats'] });
+    },
+    // Roll back and tell the user: a failed send must not look sent.
+    onError: (err, _vars, context) => {
+      if (context?.previousMessages !== undefined) {
+        queryClient.setQueryData(['messages', chatId], context.previousMessages);
+      } else {
+        queryClient.invalidateQueries({ queryKey: ['messages', chatId] });
+      }
+      toast.error(err?.message || 'Message could not be sent. Please try again.');
     },
   });
 

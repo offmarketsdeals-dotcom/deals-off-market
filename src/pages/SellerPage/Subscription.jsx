@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Box, Typography, Button, CircularProgress, LinearProgress, Checkbox } from '@mui/material';
 import { Crown, Check, Zap, MessageSquare, Sparkles, CreditCard, Plus } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -254,6 +254,10 @@ const Subscription = () => {
   // Mandatory legal agreement before any paid upgrade / checkout (required by
   // the credit-card processor). Upgrade buttons stay disabled until checked.
   const [agreed, setAgreed] = useState(false);
+  // Checkout-return polling handle. Kept in a ref so the effect re-running
+  // (it clears ?status= from the URL) can't cancel it.
+  const pollRef = useRef(null);
+  useEffect(() => () => { if (pollRef.current) clearInterval(pollRef.current); }, []);
 
   const { data, isLoading } = useQuery({
     queryKey: ['my-subscription'],
@@ -281,15 +285,21 @@ const Subscription = () => {
     if (status === 'success') {
       toast.success('Payment successful — your plan is being activated.', { duration: 5000 });
       queryClient.invalidateQueries({ queryKey: ['my-subscription'] });
-      const t = setTimeout(() => {
-        queryClient.invalidateQueries({ queryKey: ['my-subscription'] });
-      }, 2500);
+      // The Stripe webhook can lag the redirect: poll for ~20s until the new plan shows.
+      if (!pollRef.current) {
+        let n = 0;
+        pollRef.current = setInterval(() => {
+          n += 1;
+          queryClient.invalidateQueries({ queryKey: ['my-subscription'] });
+          if (n >= 10) { clearInterval(pollRef.current); pollRef.current = null; }
+        }, 2000);
+      }
       // Clear ?status= from URL so a reload doesn't re-fire the toast.
       const next = new URLSearchParams(searchParams);
       next.delete('status');
       next.delete('session_id');
       setSearchParams(next, { replace: true });
-      return () => clearTimeout(t);
+      return undefined;
     }
     if (status === 'canceled') {
       toast('Checkout canceled — your plan is unchanged.', { icon: 'ℹ️' });
@@ -346,7 +356,11 @@ const Subscription = () => {
 
   // Non-sellers (no posted property) can't see the plans — send them to the
   // dashboard, consistent with the other seller-only pages.
-  if (totalProperties === 0) {
+  // ...but anyone who already pays (or has a billing profile) must always be
+  // able to reach billing, even after deleting or selling every listing.
+  const current = data?.data?.current;
+  const hasPlan = !!(current?.isPremium || current?.hasBilling);
+  if (totalProperties === 0 && !hasPlan) {
     return <Navigate to="/user" replace />;
   }
 

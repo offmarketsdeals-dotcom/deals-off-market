@@ -38,7 +38,7 @@ const EnterOtp = () => {
           };
         }
 
-        await api_service.confirmOtp({email, otp: parseInt(otp), password});
+        await api_service.confirmOtp({email, otp: String(otp), password});
         setTimeout(() => {
           navigate('/login');
         }, 2000);
@@ -71,7 +71,7 @@ const EnterOtp = () => {
         <OtpInput
           value={otp}
           onChange={handleOtpChange}
-          numInputs={4}
+          numInputs={6}
           renderInput={(props) => <input {...props} disabled={loading} />}
           containerStyle={{
             gap: '8px',

@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useReducer } from "react";
+import { createContext, useContext, useEffect, useReducer, useRef } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import ApiService from "../api/api_service";
 
 //Initial State
@@ -55,6 +56,19 @@ const appReducer = (state, action) => {
 
 export default function AppContextWrapper({children}) {
     const [appState, dispatch] = useReducer(appReducer, initialState);
+    const queryClient = useQueryClient();
+
+    // Never let one account's cached data (subscription tier, chats, saved
+    // properties, buy box...) leak to the next account on a shared browser:
+    // drop the whole cache on logout and when the signed-in user changes.
+    const lastUserIdRef = useRef(null);
+    useEffect(() => {
+        const id = appState.user?._id || null;
+        if (lastUserIdRef.current && lastUserIdRef.current !== id) {
+            queryClient.clear();
+        }
+        lastUserIdRef.current = id;
+    }, [appState.user?._id, queryClient]);
 
     useEffect(() => {
         initializeApp();
