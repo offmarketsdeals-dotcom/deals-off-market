@@ -364,7 +364,6 @@ const Subscription = () => {
     return <Navigate to="/user" replace />;
   }
 
-  const current = data?.data?.current;
   const tiers = data?.data?.tiers || [];
 
   const usagePct = current?.monthlyDealLimit
