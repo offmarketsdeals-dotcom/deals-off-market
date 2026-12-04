@@ -85,6 +85,7 @@ const SearchPropertyCard = ({ property, isSellerPage, liked, onLike, onMarkAsSol
           src={property.images && property.images.length > 0 
             ? property.images[property.mainPhotoIndex || 0] 
             : cardimg}
+          onError={(e) => { if (e.currentTarget.dataset.fb) return; e.currentTarget.dataset.fb = "1"; e.currentTarget.src = cardimg }}
           alt="Property Image"
           style={{
             width: '100%',

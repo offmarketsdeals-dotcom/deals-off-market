@@ -390,6 +390,7 @@ const PropertyCard = ({
           component="img"
           className="pc-image"
           src={image || cardImg}
+          onError={(e) => { if (e.currentTarget.dataset.fb) return; e.currentTarget.dataset.fb = "1"; e.currentTarget.src = cardImg }}
           alt="Property"
           sx={{
             width: '100%',

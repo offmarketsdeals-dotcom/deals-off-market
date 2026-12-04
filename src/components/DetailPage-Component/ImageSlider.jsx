@@ -84,6 +84,7 @@ const ImageSlider = ({
           <Box
             component="img"
             src={imgs[0] || fallback}
+            onError={(e) => { if (e.currentTarget.dataset.fb) return; e.currentTarget.dataset.fb = "1"; e.currentTarget.src = fallback }}
             alt="Property primary"
             sx={{
               width: '100%',
@@ -123,6 +124,7 @@ const ImageSlider = ({
                 <Box
                   component="img"
                   src={src}
+                  onError={(e) => { if (e.currentTarget.dataset.fb) return; e.currentTarget.dataset.fb = "1"; e.currentTarget.src = fallback }}
                   alt={`Property image ${photoIdx + 1}`}
                   sx={{
                     width: '100%',
