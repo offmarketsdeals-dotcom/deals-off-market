@@ -56,8 +56,31 @@ const STATUS_STYLES = {
 };
 
 // One inline stat column (icon on top, number, label, optional sub).
-const StatCol = ({ icon: Icon, value, label, suffix = '', color, soft, sub }) => (
-  <Box sx={{ flex: '1 1 0', minWidth: 64, textAlign: 'center', px: { xs: 0.5, md: 0.75 } }}>
+// Optional onClick turns the column into a tappable control (Views → who watched).
+const StatCol = ({ icon: Icon, value, label, suffix = '', color, soft, sub, onClick, clickHint }) => (
+  <Box
+    onClick={onClick}
+    title={onClick ? (clickHint || label) : undefined}
+    role={onClick ? 'button' : undefined}
+    tabIndex={onClick ? 0 : undefined}
+    onKeyDown={onClick ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } } : undefined}
+    sx={{
+      flex: '1 1 0',
+      minWidth: 64,
+      textAlign: 'center',
+      px: { xs: 0.5, md: 0.75 },
+      borderRadius: '10px',
+      py: 0.35,
+      cursor: onClick ? 'pointer' : 'default',
+      transition: 'background-color 0.18s ease, transform 0.18s ease',
+      ...(onClick
+        ? {
+            '&:hover': { bgcolor: soft, transform: 'translateY(-1px)' },
+            '&:focus-visible': { outline: `2px solid ${color}`, outlineOffset: 2 },
+          }
+        : {}),
+    }}
+  >
     <Box sx={{ width: 30, height: 30, mx: 'auto', mb: 0.6, borderRadius: '9px', display: 'grid', placeItems: 'center', bgcolor: soft, color }}>
       <Icon size={16} strokeWidth={2.2} />
     </Box>
@@ -73,6 +96,7 @@ const SellerPropertyCard = ({
   property,
   stats,
   onViewReport,
+  onViewViewers,
   onMarkAsSold,
   onMarkAsActive,
   onDelete,
@@ -208,7 +232,15 @@ const SellerPropertyCard = ({
             transition: 'filter 0.2s ease',
           }}
         >
-          <StatCol icon={Eye} value={s.views} label="Views" color="#2F6FB3" soft="rgba(47,111,179,0.1)" />
+          <StatCol
+            icon={Eye}
+            value={s.views}
+            label="Views"
+            color="#2F6FB3"
+            soft="rgba(47,111,179,0.1)"
+            onClick={canSend && onViewViewers ? () => onViewViewers(property) : undefined}
+            clickHint="See who watched this property"
+          />
           <StatCol icon={Send} value={s.emailsSent} label="Email Sent" color={GOLD_DEEP} soft="rgba(217,180,95,0.16)" />
           <StatCol icon={MailOpen} value={s.opens} label="Email Opens" color="#2E9E5B" soft="rgba(46,158,91,0.12)" sub={s.emailsSent ? `${s.openRate}% rate` : null} />
           <StatCol icon={Users} value={s.buyersMatched} label="Buyers Matched" color="#7E57C2" soft="rgba(126,87,194,0.12)" />

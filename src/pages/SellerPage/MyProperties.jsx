@@ -10,6 +10,7 @@ import Tab from '@mui/material/Tab';
 import toast from 'react-hot-toast';
 import SellerPropertyCard from '../../components/SellerPage-Component/SellerPropertyCard';
 import PortfolioOverview from '../../components/SellerPage-Component/PortfolioOverview';
+import PropertyViewersDialog from '../../components/SellerPage-Component/PropertyViewersDialog';
 
 const PAGE_BG = '#F7F3E9';
 const INK = '#161616';
@@ -28,6 +29,7 @@ const MyProperties = () => {
   const [query, setQuery] = useState('');
   const [deleteDialog, setDeleteDialog] = useState({ open: false, propertyId: null, title: '' });
   const [propertyBeingDeleted, setPropertyBeingDeleted] = useState(null);
+  const [viewersDialog, setViewersDialog] = useState({ open: false, property: null });
 
   // Active properties
   const { data: activeData, isLoading: activeLoading, isError: activeError, error: activeErrorMsg, refetch: refetchActive } = useQuery({
@@ -416,6 +418,7 @@ const MyProperties = () => {
                 property={property}
                 stats={statsMap[property._id]}
                 onViewReport={() => navigate(`/user/properties/${property._id}/report`)}
+                onViewViewers={() => setViewersDialog({ open: true, property })}
                 onMarkAsSold={() => handleMarkAsSold(property._id)}
                 showMarkAsSold={tab === 'active'}
                 onMarkAsActive={() => handleMarkAsActive(property._id)}
@@ -460,6 +463,12 @@ const MyProperties = () => {
           </Button>
         </DialogActions>
       </Dialog>
+
+      <PropertyViewersDialog
+        open={viewersDialog.open}
+        property={viewersDialog.property}
+        onClose={() => setViewersDialog({ open: false, property: null })}
+      />
     </Box>
   );
 };

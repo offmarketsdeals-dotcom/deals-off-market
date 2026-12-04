@@ -462,6 +462,11 @@ async contactUsForm(payload) {
         const response = await this.client.get(`/property/exposure/${propertyId}?range=${range}`);
         return response;
     }
+    // Who viewed a listing (Premium/VIP, owner-scoped).
+    async getPropertyViewers(propertyId) {
+        const response = await this.client.get(`/property/${propertyId}/viewers`);
+        return response;
+    }
     // Fire-and-forget buyer-activity tracking from the public property page.
     // Never throws — tracking must not interrupt the buyer's experience.
     async trackPropertyEvent(payload) {
