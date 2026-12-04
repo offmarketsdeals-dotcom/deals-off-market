@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Box, Typography, TextField, Button, CircularProgress, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions } from '@mui/material';
 import { Search, Plus, Sparkles, ArrowRight, Crown, Lock, Users, Send, MailOpen, Clock, BarChart3, Target, Wand2, ShieldCheck, CreditCard, Zap } from 'lucide-react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import ApiService from '../../api/api_service';
 import Home2Svg from '../../assets/SVG/home2.svg';
 import { useNavigate, Navigate } from 'react-router-dom';
@@ -25,6 +25,7 @@ const MyProperties = () => {
   const [page, setPage] = useState(1);
   const limit = 6;
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [tab, setTab] = useState('active');
   const [query, setQuery] = useState('');
   const [deleteDialog, setDeleteDialog] = useState({ open: false, propertyId: null, title: '' });
@@ -122,9 +123,13 @@ const MyProperties = () => {
   const properties = currentData?.data || [];
   const meta = currentData?.meta || { pages: 1, count: properties.length };
 
+  // A status change moves a listing between the two tabs, so refresh both
+  // lists plus the stats / exposure data derived from them.
   const refetch = () => {
-    if (tab === 'active') refetchActive();
-    else refetchSold();
+    refetchActive();
+    refetchSold();
+    queryClient.invalidateQueries({ queryKey: ['property-stats'] });
+    queryClient.invalidateQueries({ queryKey: ['exposure-summary'] });
   };
 
   const deleteMutation = useMutation({

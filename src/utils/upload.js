@@ -13,7 +13,9 @@ export const uploadImage = async (file) => {
       
       //If response ok return url
       if (response.ok && data.data) {
-        return data.data; 
+        return typeof data.data === 'string'
+          ? data.data.replace(/^http:\/\//i, 'https://')
+          : data.data;
       } else {
         throw new Error(data.message || "Image upload failed.");
       }
