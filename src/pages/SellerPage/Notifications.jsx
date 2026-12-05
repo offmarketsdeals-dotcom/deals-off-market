@@ -24,7 +24,6 @@ const Notifications = () => {
     setLoading(true);
     apiService.getNotifications({ page, limit: 10 })
       .then(res => {
-        console.log('Full API response:', res);
         if (mounted) {
           setNotifications(res.data || []);
           setTotalPages(res.meta?.pages || 1);
@@ -35,7 +34,6 @@ const Notifications = () => {
     return () => { mounted = false; };
   }, [page]);
 
-  console.log('notifications state:', notifications);
 
   const getIcon = (type) => {
     const iconProps = { sx: { color: 'primary.main', fontSize: isMobile ? 20 : 28 } };

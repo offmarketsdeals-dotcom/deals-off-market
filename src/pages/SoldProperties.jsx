@@ -155,7 +155,7 @@ const SoldProperties = () => {
           </Typography>
           <Typography sx={{ color: 'rgba(255,255,255,0.7)', fontSize: '1.05rem', maxWidth: 620 }}>
             Every deal we’ve closed through our network of cash investors in Ohio.
-            {count > 0 ? ` ${count}+ properties sold and counting.` : ''}
+            {count > 0 ? ` ${count} ${count === 1 ? "property" : "properties"} sold so far.` : ''}
           </Typography>
         </Container>
       </Box>

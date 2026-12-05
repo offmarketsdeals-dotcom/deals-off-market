@@ -148,7 +148,7 @@ const SoldPropertiesTableSection = () => {
                   backgroundClip: 'text',
                 }}
               >
-                {count}+ Properties Sold
+                {count} {count === 1 ? "Property" : "Properties"} Sold
               </Typography>
               <Typography sx={{ color: MUTED, fontSize: '0.95rem', mt: 0.5 }}>
                 in the last 12 months

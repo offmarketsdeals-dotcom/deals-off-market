@@ -78,9 +78,6 @@ const LandingLead = () => {
           <Typography variant="body1" sx={{ color: theme.palette.text.secondary }}>
             Join investors getting early access to properties with verified ARV & rent data.
           </Typography>
-          <Typography variant="body2" sx={{ color: theme.palette.text.secondary }}>
-            Trusted by 500+ Cleveland Investors
-          </Typography>
           <Stack spacing={1.2} sx={{ mt: 1 }}>
             <Typography variant="body2" color={theme.palette.text.primary}>• Exclusive off-market deals</Typography>
             <Typography variant="body2" color={theme.palette.text.primary}>• Clear ARV and rent comps</Typography>

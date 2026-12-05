@@ -113,7 +113,7 @@ const ProductDetails = ({ property, onMakeOffer }) => {
       <Box mt={1} display="flex" flexDirection="column" alignItems="center">
         <Avatar
           alt={user?.name || 'User'}
-          src={user?.imgUrl || user?.avatar || 'https://via.placeholder.com/150'}
+          src={user?.imgUrl || user?.avatar || undefined}
           sx={{ width: 75, height: 75, mb: 1 }}
         />
         <Typography variant="subtitle2" fontWeight={500} color='#6C6C6C'>

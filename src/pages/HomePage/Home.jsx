@@ -14,7 +14,6 @@ import LuxuryHomeSection from '../../components/HomePage-Component/LuxuryHomeSec
 import PremiumOfficeSection from '../../components/HomePage-Component/PremiumOfficeSection';
 import BrowseOffMarketSection from '../../components/HomePage-Component/BrowseOffMarketSection';
 import ServiceAreaMap from '../../components/HomePage-Component/ServiceAreaMap';
-import ClientTestimonialSection from '../../components/HomePage-Component/ClientTestimonialSection';
 import SubscribeSection from '../../components/HomePage-Component/SubscribeSection';
 
 const PAGE_BG = '#F7F3E9';
@@ -81,7 +80,6 @@ const Home = () => {
       {/* Embedded Google Map — service area */}
       <ServiceAreaMap />
 
-      <ClientTestimonialSection />
       <div ref={subscribeSectionRef}>
         <SubscribeSection />
       </div>

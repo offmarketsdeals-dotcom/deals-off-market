@@ -24,8 +24,7 @@ const goldSurface = `linear-gradient(
 
 const formatStat = (n) => {
   if (n === undefined || n === null) return '—';
-  if (n >= 1000) return `${Math.floor(n / 100) / 10}k+`;
-  return `${n}+`;
+  return Number(n).toLocaleString();
 };
 
 const Stat = ({ icon: Icon, value, label }) => (

@@ -30,8 +30,9 @@ const SellerDashboard = () => {
   if (!isLoading && !isError && (stats.totalProperties || 0) === 0) {
     return <BuyerDashboard />;
   }
-  // Helper for percentage (dummy for now)
+  // Percent-change label; blank when there is no previous period to compare.
   const percent = (val) => {
+    if (!val) return '';
     const formattedVal = Math.abs(val).toFixed(2);
     return val > 0 ? `+${formattedVal}%` : `-${formattedVal}%`;
   };
@@ -71,7 +72,7 @@ const SellerDashboard = () => {
           <StatsCard
             title="Today's Views"
             value={stats.dailyViews?.totalViews ?? '-'}
-            percentage={percent(stats.dailyViews?.change ?? 0)}
+            percentage={percent(stats.dailyViews?.change)}
             percentageColor={stats.dailyViews?.change >= 0 ? '#4CAF50' : '#F44336'}
             bgColor="#fff"
             textColor="#000"
@@ -82,7 +83,7 @@ const SellerDashboard = () => {
           <StatsCard
             title="Monthly Views"
             value={stats.monthlyViewsStats?.totalViews ?? '-'}
-            percentage={percent(stats.monthlyViewsStats?.change ?? 0)}
+            percentage={percent(stats.monthlyViewsStats?.change)}
             percentageColor={stats.monthlyViewsStats?.change >= 0 ? '#4CAF50' : '#F44336'}
             bgColor="#fff"
             textColor="#000"
