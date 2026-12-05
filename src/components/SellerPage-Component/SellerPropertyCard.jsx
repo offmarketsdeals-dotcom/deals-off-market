@@ -104,6 +104,7 @@ const SellerPropertyCard = ({
   showMarkAsActive,
   deleteLoading,
   canSend,
+  isVip,
   onSend,
   sending,
   onSendMyBuyers,
@@ -238,8 +239,8 @@ const SellerPropertyCard = ({
             label="Views"
             color="#2F6FB3"
             soft="rgba(47,111,179,0.1)"
-            onClick={canSend && onViewViewers ? () => onViewViewers(property) : undefined}
-            clickHint="See who watched this property"
+            onClick={isVip && onViewViewers ? () => onViewViewers(property) : undefined}
+            clickHint={isVip ? 'See who watched this property' : 'VIP: see who watched this property'}
           />
           <StatCol icon={Send} value={s.emailsSent} label="Email Sent" color={GOLD_DEEP} soft="rgba(217,180,95,0.16)" />
           <StatCol icon={MailOpen} value={s.opens} label="Email Opens" color="#2E9E5B" soft="rgba(46,158,91,0.12)" sub={s.emailsSent ? `${s.openRate}% rate` : null} />

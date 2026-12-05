@@ -61,12 +61,14 @@ const MyProperties = () => {
   }, [summaryData]);
 
   // Subscription — gates "Send to Matched Buyers" (Premium/VIP only).
+  // "Who watched" viewer identities are VIP-only.
   const { data: subData } = useQuery({
     queryKey: ['my-subscription'],
     queryFn: () => ApiService.getMySubscription(),
     staleTime: 300_000,
   });
   const canSend = !!subData?.data?.current?.autoEmailEnabled;
+  const isVip = String(subData?.data?.current?.tier || '').toLowerCase() === 'vip';
 
   // Seller-only page — My Properties is visible only after the user posts their
   // first property (client spec). Shares the cached ['property-stats'] query the
@@ -432,6 +434,7 @@ const MyProperties = () => {
                 onDelete={() => handleOpenDeleteDialog(property)}
                 deleteLoading={deleteMutation.isPending && propertyBeingDeleted === property._id}
                 canSend={canSend}
+                isVip={isVip}
                 onSend={() => handleSend(property)}
                 sending={sendMutation.isPending && sendMutation.variables === property._id}
                 onSendMyBuyers={() => handleSendMy(property)}
