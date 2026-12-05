@@ -188,7 +188,16 @@ const OfferDialog = ({ open, onClose, property }) => {
         sx: {
           background: 'transparent',
           boxShadow: 'none',
-          overflow: 'visible',
+          overflowX: 'hidden',
+          overflowY: 'auto',
+          m: { xs: 1, sm: 2 },
+          width: { xs: 'calc(100% - 16px)', sm: 'calc(100% - 32px)' },
+          maxHeight: { xs: 'calc(100vh - 16px)', sm: 'calc(100vh - 32px)' },
+          '@supports (height: 100dvh)': {
+            maxHeight: { xs: 'calc(100dvh - 16px)', sm: 'calc(100dvh - 32px)' },
+          },
+          WebkitOverflowScrolling: 'touch',
+          overscrollBehavior: 'contain',
         },
       }}
     >
@@ -198,7 +207,7 @@ const OfferDialog = ({ open, onClose, property }) => {
         sx={{
           position: 'relative',
           borderRadius: '14px',
-          p: { xs: 3, sm: 4 },
+          p: { xs: 2.5, sm: 4 },
           background: formGradient,
           boxShadow:
             '0 30px 60px -20px rgba(20, 18, 10, 0.55), 0 12px 30px -10px rgba(20, 18, 10, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04)',
@@ -257,7 +266,7 @@ const OfferDialog = ({ open, onClose, property }) => {
           </Typography>
         </Box>
 
-        <Stack spacing={2.25} sx={{ position: 'relative', zIndex: 1 }}>
+        <Stack spacing={{ xs: 1.75, sm: 2.25 }} sx={{ position: 'relative', zIndex: 1 }}>
           <Box>
             <FieldLabel>Your Name</FieldLabel>
             <TextField
@@ -310,7 +319,7 @@ const OfferDialog = ({ open, onClose, property }) => {
               placeholder="Offer amount, terms, questions..."
               fullWidth
               multiline
-              minRows={4}
+              minRows={3}
               sx={formFieldSx}
               error={!!errors.message}
               helperText={errors.message}
