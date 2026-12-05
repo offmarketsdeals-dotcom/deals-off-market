@@ -462,9 +462,14 @@ async contactUsForm(payload) {
         const response = await this.client.get(`/property/exposure/${propertyId}?range=${range}`);
         return response;
     }
-    // Who viewed a listing (Premium/VIP, owner-scoped).
+    // Who viewed a listing (VIP, owner-scoped).
     async getPropertyViewers(propertyId) {
         const response = await this.client.get(`/property/${propertyId}/viewers`);
+        return response;
+    }
+    // Email a viewer through the platform (their address is never revealed).
+    async emailPropertyViewer(propertyId, userId, message) {
+        const response = await this.client.post(`/property/${propertyId}/viewers/${userId}/email`, { message });
         return response;
     }
     // Fire-and-forget buyer-activity tracking from the public property page.
