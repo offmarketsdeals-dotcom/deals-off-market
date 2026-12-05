@@ -160,13 +160,95 @@ const ChatWindow = () => {
     queryFn: ({ pageParam = 1 }) => apiService.getMessages(chatId, pageParam, LIMIT),
     enabled: !!chatId,
     retry: false,
-    // Live updates without WebSockets (the API is serverless): poll while the
-    // tab is visible. Socket pushes, when enabled, simply make this redundant.
-    refetchInterval: chatSocket ? false : 6000,
-    refetchIntervalInBackground: false,
+    // Live updates are handled by the fast delta poll below (the API is
+    // serverless, so no WebSockets); the full list only refetches on focus.
     getNextPageParam: (lastPage, allPages) =>
       lastPage.data?.length === LIMIT ? allPages.length + 1 : undefined,
   });
+
+  // ─── Fast delta polling (WhatsApp-style) ──────────────────────────────────
+  // Every ~1.5s while the tab is visible, ask only for messages that are new or
+  // changed (read receipts) since the newest one we hold, and merge them in.
+  const mergeDelta = useCallback((incoming) => {
+    queryClient.setQueryData(['messages', chatId], (old) => {
+      if (!old || !incoming.length) return old;
+      const known = new Set(old.pages.flatMap((pg) => pg.data.map((m) => m._id)));
+      const byId = new Map(incoming.map((m) => [m._id, m]));
+      const pages = old.pages.map((pg, i) => ({
+        ...pg,
+        // Zero the "just read" meta so the unread sync effect never double-counts.
+        meta: i === 0 ? 0 : pg.meta,
+        data: pg.data
+          .filter((m) => !(m.isDelivered === false && incoming.some((n) => n.content === m.content && n.user === m.user && !known.has(n._id))))
+          .map((m) => (byId.has(m._id) ? { ...m, ...byId.get(m._id), isDelivered: true } : m)),
+      }));
+      const fresh = incoming.filter((m) => !known.has(m._id));
+      if (fresh.length) {
+        pages[0] = { ...pages[0], data: [...fresh, ...pages[0].data].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)) };
+      }
+      return { ...old, pages };
+    });
+  }, [queryClient, chatId]);
+
+  useEffect(() => {
+    if (!chatId || chatSocket) return undefined;
+    let stopped = false;
+    let timer = null;
+    let inFlight = false;
+
+    const tick = async () => {
+      if (stopped) return;
+      if (document.visibilityState === 'visible' && !inFlight) {
+        const cached = queryClient.getQueryData(['messages', chatId]);
+        const all = cached?.pages?.flatMap((pg) => pg.data) || [];
+        const stamps = all.filter((m) => m.isDelivered !== false && m.updatedAt).map((m) => m.updatedAt);
+        if (stamps.length) {
+          const after = stamps.reduce((a, b) => (new Date(a) > new Date(b) ? a : b));
+          inFlight = true;
+          try {
+            const res = await apiService.getMessages(chatId, 1, LIMIT, after);
+            const incoming = res?.data || [];
+            if (!stopped && incoming.length) {
+              mergeDelta(incoming);
+              const justRead = Number(res?.meta) || 0;
+              if (justRead > 0) {
+                queryClient.setQueryData(['chats'], (old) => old && ({
+                  ...old,
+                  pages: old.pages.map((pg) => ({
+                    ...pg,
+                    data: pg.data.map((c) => (c._id === chatId ? { ...c, unreadCount: Math.max(0, (c.unreadCount || 0) - justRead) } : c)),
+                  })),
+                }));
+              }
+              queryClient.invalidateQueries({ queryKey: ['chats'] });
+              queryClient.invalidateQueries({ queryKey: ['nav-chats-unread'] });
+            }
+          } catch (_) {
+            /* transient network error: the next tick retries */
+          } finally {
+            inFlight = false;
+          }
+        }
+      }
+      if (!stopped) timer = setTimeout(tick, 1500);
+    };
+
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        clearTimeout(timer);
+        tick();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onVisible);
+    timer = setTimeout(tick, 1500);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onVisible);
+    };
+  }, [chatId, chatSocket, queryClient, mergeDelta]);
 
   // Flatten pages: page[0] = newest, page[1] = older, etc.
   // We render them reversed (oldest → newest top → bottom).
@@ -288,8 +370,19 @@ const ChatWindow = () => {
       return { previousMessages };
     },
     // Replace the optimistic message with the saved one (clears the pending clock).
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['messages', chatId] });
+    onSuccess: (res, { tmpId }) => {
+      const saved = res?.data;
+      if (saved && saved._id) {
+        queryClient.setQueryData(['messages', chatId], (old) => old && ({
+          ...old,
+          pages: old.pages.map((pg) => ({
+            ...pg,
+            data: pg.data.map((m) => (m._id === tmpId ? { ...saved, isDelivered: true } : m)),
+          })),
+        }));
+      } else {
+        queryClient.invalidateQueries({ queryKey: ['messages', chatId] });
+      }
       queryClient.invalidateQueries({ queryKey: ['chats'] });
     },
     // Roll back and tell the user: a failed send must not look sent.

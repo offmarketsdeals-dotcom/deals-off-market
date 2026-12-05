@@ -269,8 +269,9 @@ class ApiService {
         return response;
     }
 
-    async getMessages(chatId, page = 1, limit = 30) {
-        const response = await this.client.get(`/chat/getMessages/${chatId}?page=${page}&limit=${limit}`);
+    async getMessages(chatId, page = 1, limit = 30, after = null) {
+        const afterQs = after ? `&after=${encodeURIComponent(after)}` : '';
+        const response = await this.client.get(`/chat/getMessages/${chatId}?page=${page}&limit=${limit}${afterQs}`);
         return response;
     }
 

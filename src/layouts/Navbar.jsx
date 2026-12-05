@@ -170,7 +170,7 @@ const Navbar = () => {
     queryFn: () => ApiService.getChats(),
     enabled: isAuthenticated,
     staleTime: 30_000,
-    refetchInterval: 30_000,
+    refetchInterval: 10_000,
     retry: false,
   });
   const inboxCount = (chatsData?.data || []).reduce(

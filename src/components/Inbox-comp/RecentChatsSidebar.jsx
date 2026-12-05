@@ -82,7 +82,7 @@ const RecentChatsSidebar = () => {
       lastPage.data?.length === LIMIT ? allPages.length + 1 : undefined,
     retry: false,
     // No WebSockets on the serverless API: poll for new chats / unread counts.
-    refetchInterval: chatSocket ? false : 15000,
+    refetchInterval: chatSocket ? false : 4000,
     refetchIntervalInBackground: false,
   });
   const chats = data?.pages?.flatMap((page) => page.data) || [];

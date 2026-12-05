@@ -35,8 +35,8 @@ const SellerSidebar = ({ mobileOpen, onDrawerToggle }) => {
   const { data: chatsData } = useQuery({
     queryKey: ['nav-chats-unread'],
     queryFn: () => apiService.getChats(),
-    staleTime: 30_000,
-    refetchInterval: 30_000,
+    staleTime: 5_000,
+    refetchInterval: 10_000,
     retry: false,
   });
 
