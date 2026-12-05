@@ -1,7 +1,7 @@
 import { Box, Paper, Typography } from '@mui/material';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import authBg from '../../assets/authbg.png';
-import offmarketLogo from '../../assets/offmarket-logo.png';
+import authBg from '../../assets/authbg.webp';
+import offmarketLogo from '../../assets/offmarket-logo-sm.webp';
 import tickIcon from '../../assets/tick.svg';
 
 const AuthLayout = () => {
@@ -26,7 +26,9 @@ const AuthLayout = () => {
         <Box
           sx={{
             flex: 1,
-            backgroundImage: `url(${authBg})`,
+            // Dark fallback so the white text stays readable until the photo has loaded.
+            backgroundColor: '#1c1a17',
+            backgroundImage: `linear-gradient(rgba(0,0,0,0.25), rgba(0,0,0,0.25)), url(${authBg})`,
             backgroundSize: 'cover',
             backgroundPosition: 'left',
             display: { xs: 'none', md: 'flex' },
@@ -62,7 +64,7 @@ const AuthLayout = () => {
             }}
           >
 
-            <img src={offmarketLogo} alt="Deals Off Market Logo" style={{ height: '100%', width: '100%' }} />
+            <img src={offmarketLogo} alt="Deals Off Market Logo" width="150" height="80" decoding="async" style={{ height: '100%', width: '100%', objectFit: 'contain' }} />
           </Box>
 
           {isLoginPageOrSignupPage && (
