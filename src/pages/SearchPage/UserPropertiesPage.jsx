@@ -90,7 +90,7 @@ const UserPropertiesPage = () => {
 
   if (isLoading) {
     return (
-      <Box sx={{ minHeight: 400, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <Box sx={{ minHeight: '70vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <Loader message="Loading properties..." />
       </Box>
     );

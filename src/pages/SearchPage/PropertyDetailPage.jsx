@@ -1447,7 +1447,7 @@ const PropertyDetailPage = () => {
     return (
       <Box
         sx={{
-          minHeight: 400,
+          minHeight: '100vh',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',

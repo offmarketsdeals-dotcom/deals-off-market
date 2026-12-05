@@ -39,7 +39,7 @@ const SellerDashboard = () => {
   return (
     <Box sx={{ px: { xs: 1, sm: 2, md: 3 }, py: { xs: 1, sm: 2, md: 3 } }}>
       {isLoading ? (
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 400 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '70vh' }}>
           <Loader message="Loading dashboard..." color="primary" size={60} fontSize={20} />
         </Box>
       ) : isError ? (
