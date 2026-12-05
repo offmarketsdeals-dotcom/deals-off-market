@@ -33,6 +33,7 @@ import { useQuery } from '@tanstack/react-query';
 import offMarketLogo from '../assets/offmarket-logo.png';
 import { useApp } from '../context/AppContext';
 import ApiService from '../api/api_service';
+import { useUnreadSound } from '../utils/messageSound';
 
 const PAGE_BG = '#F7F3E9';
 const INK_HEADING = '#161616';
@@ -171,12 +172,15 @@ const Navbar = () => {
     enabled: isAuthenticated,
     staleTime: 30_000,
     refetchInterval: 10_000,
+    // Keep checking in a background tab so the message sound can still ring.
+    refetchIntervalInBackground: true,
     retry: false,
   });
   const inboxCount = (chatsData?.data || []).reduce(
     (sum, chat) => sum + (chat?.unreadCount || 0),
     0,
   );
+  useUnreadSound(chatsData ? inboxCount : null);
   const inboxLabel = inboxCount > 99 ? '99+' : inboxCount;
 
   const handleLogout = () => {

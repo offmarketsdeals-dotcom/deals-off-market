@@ -22,6 +22,7 @@ import AddBusinessIcon from '@mui/icons-material/AddBusiness';
 import LockIcon from '@mui/icons-material/Lock';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { isPageUnfocused, playMessageSound } from '../../utils/messageSound';
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import apiService from '../../api/api_service';
 import { useApp } from '../../context/AppContext';
@@ -198,7 +199,7 @@ const ChatWindow = () => {
 
     const tick = async () => {
       if (stopped) return;
-      if (document.visibilityState === 'visible' && !inFlight) {
+      if (!inFlight) {
         const cached = queryClient.getQueryData(['messages', chatId]);
         const all = cached?.pages?.flatMap((pg) => pg.data) || [];
         const stamps = all.filter((m) => m.isDelivered !== false && m.updatedAt).map((m) => m.updatedAt);
@@ -210,6 +211,7 @@ const ChatWindow = () => {
             const incoming = res?.data || [];
             if (!stopped && incoming.length) {
               mergeDelta(incoming);
+              if (isPageUnfocused() && incoming.some((m) => m.user !== authState.user?._id && m.isRead === false)) playMessageSound();
               const justRead = Number(res?.meta) || 0;
               if (justRead > 0) {
                 queryClient.setQueryData(['chats'], (old) => old && ({
@@ -230,7 +232,7 @@ const ChatWindow = () => {
           }
         }
       }
-      if (!stopped) timer = setTimeout(tick, 1500);
+      if (!stopped) timer = setTimeout(tick, document.visibilityState === 'visible' ? 1500 : 5000);
     };
 
     const onVisible = () => {
