@@ -90,7 +90,7 @@ const GOLD_DEEP = '#7B5A1F';
 const GREEN_DEEP = '#0A3E1C';
 
 const goldText =
-  'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';
+  'linear-gradient(135deg, #A67C25 0%, #8C6920 50%, #5E4512 100%)';
 
 // ------------------------- PDF (kept, lightly cleaned) -------------------------
 const OFFMARKET_LOGO_SVG =
