@@ -13,6 +13,7 @@ import { toast } from 'react-hot-toast';
 
 import api_service from '../../api/api_service';
 import { useApp } from '../../context/AppContext';
+import { formatNameField } from '../../utils/formatName';
 
 const INK_HEADING = '#161616';
 const INK_BODY = '#3A3A3A';
@@ -96,7 +97,7 @@ const Signup = () => {
   const { dispatch } = useApp();
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setFormData({ ...formData, [e.target.name]: formatNameField(e.target.name, e.target.value) });
   };
 
   // Hard nav instead of react-router navigate(): the router regenerates

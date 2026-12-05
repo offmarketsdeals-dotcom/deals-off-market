@@ -19,6 +19,7 @@ import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import Navbar from '../layouts/Navbar';
 import ApiService from '../api/api_service';
 import toast from 'react-hot-toast';
+import { formatNameField } from '../utils/formatName';
 
 const PAGE_BG = '#F7F3E9';
 const INK_HEADING = '#161616';
@@ -161,7 +162,7 @@ const Contact = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    setForm((prev) => ({ ...prev, [name]: formatNameField(name, value) }));
   };
 
   const handleSubmit = async (e) => {

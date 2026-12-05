@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import siteLogo from '../assets/offmarket-logo.png';
 import ApiService from '../api/api_service';
 import { useApp } from '../context/AppContext';
+import { formatNameField } from '../utils/formatName';
 
 const LandingLead = () => {
   const navigate = useNavigate();
@@ -18,7 +19,7 @@ const LandingLead = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
+    setForm(prev => ({ ...prev, [name]: formatNameField(name, value) }));
   };
 
   const handleSubmit = async (e) => {

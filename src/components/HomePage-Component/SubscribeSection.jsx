@@ -18,6 +18,7 @@ import ExpertCard from './ExpertCard';
 import SectionHeader from './SectionHeader';
 import ApiService from '../../api/api_service';
 import { useApp } from '../../context/AppContext';
+import { formatNameField } from '../../utils/formatName';
 
 const PAGE_BG = '#F7F3E9';
 const GOLD_HIGHLIGHT = '#EFD58A';
@@ -151,7 +152,7 @@ const SubscribeSection = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    setForm((prev) => ({ ...prev, [name]: formatNameField(name, value) }));
   };
 
   // Real onboarding flow per client spec:

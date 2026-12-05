@@ -14,6 +14,7 @@ import { toast } from 'react-hot-toast';
 import ApiService from '../../api/api_service';
 import { useApp } from '../../context/AppContext';
 import { useNavigate } from 'react-router-dom';
+import { formatNameField } from '../../utils/formatName';
 
 const GOLD_HIGHLIGHT = '#EFD58A';
 const GOLD_BRIGHT = '#D9B45F';
@@ -105,7 +106,7 @@ const OfferDialog = ({ open, onClose, property }) => {
     const { name, value, type, checked } = e.target;
     setForm((prev) => ({
       ...prev,
-      [name]: type === 'checkbox' ? checked : value,
+      [name]: type === 'checkbox' ? checked : formatNameField(name, value),
     }));
   };
 

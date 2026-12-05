@@ -32,6 +32,7 @@ import {
   goldOutlineButtonSx, sectionEyebrowSx, sectionTitleSx,
   INK_HEADING, INK_BODY, INK_MUTED,
 } from '../../theme/gold';
+import { formatNameField, capitalizeWords } from '../../utils/formatName';
 
 const StatPill = ({ icon: Icon, label, value }) => (
   <Box sx={{
@@ -359,7 +360,7 @@ const MyProfile = () => {
                 <TextField
                   label="Full Name"
                   value={name}
-                  onChange={e => setName(e.target.value)}
+                  onChange={e => setName(capitalizeWords(e.target.value))}
                   fullWidth
                   size="small"
                   sx={profileFieldSx}
