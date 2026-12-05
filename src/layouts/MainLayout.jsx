@@ -19,7 +19,11 @@ const MainLayout = () => {
       <ScrollToTop />
       <Box component="main" sx={{
         flexGrow: 1,
-        width: '100%'
+        width: '100%',
+        // Reserve a full screen so short/loading states never pull the footer
+        // up and make the layout jump when content arrives.
+        minHeight: '100vh',
+        '@supports (height: 100dvh)': { minHeight: '100dvh' },
       }}>
         <Outlet />
       </Box>
