@@ -66,6 +66,7 @@ const MyProfile = () => {
   const [phone, setPhone] = useState(user?.phone || '');
   const [imgUrl, setImgUrl] = useState(user?.imgUrl || user?.avatar || '');
   const [imgFile, setImgFile] = useState(null);
+  const [photoUploading, setPhotoUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [pwSaving, setPwSaving] = useState(false);
   const [oldPassword, setOldPassword] = useState('');
@@ -190,13 +191,38 @@ const MyProfile = () => {
     setImgUrl(user?.imgUrl || user?.avatar || '');
   }, [user]);
 
-  // Handle image file select
+  // Profile photo: validate, upload to the CDN, save to the account right away.
   const handleImageChange = async (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setImgFile(file);
-      const preview = URL.createObjectURL(file);
-      setImgUrl(preview);
+    const input = e.target;
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type)) {
+      toast.error('Please choose a PNG, JPG, WebP or GIF image');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Image is too large. Please choose one under 5 MB');
+      return;
+    }
+    const previous = imgUrl;
+    const preview = URL.createObjectURL(file);
+    setImgUrl(preview);
+    setPhotoUploading(true);
+    try {
+      const uploaded = await uploadImage(file);
+      if (!uploaded) throw new Error('Upload failed. Please try again');
+      const res = await ApiService.updateProfile({ imgUrl: uploaded });
+      setImgUrl(uploaded);
+      setImgFile(null);
+      if (res?.data) dispatch({ type: 'SET_USER', payload: res.data });
+      toast.success('Profile photo updated');
+    } catch (err) {
+      setImgUrl(previous);
+      toast.error(err?.message || 'Could not update your profile photo');
+    } finally {
+      URL.revokeObjectURL(preview);
+      setPhotoUploading(false);
     }
   };
 
@@ -2102,8 +2128,15 @@ const MyProfile = () => {
                         {(name || user?.name || 'U').trim()[0]?.toUpperCase()}
                       </Avatar>
                     </Box>
+                    {photoUploading && (
+                      <Box sx={{ position: 'absolute', inset: 0, borderRadius: '50%', display: 'grid', placeItems: 'center', bgcolor: 'rgba(15,16,17,0.55)' }}>
+                        <CircularProgress size={34} sx={{ color: GOLD_HIGHLIGHT }} />
+                      </Box>
+                    )}
                     <IconButton
                       component="label"
+                      aria-label="Change profile photo"
+                      disabled={photoUploading}
                       sx={{
                         position: 'absolute', bottom: 0, right: 0,
                         background: goldButtonShine,
