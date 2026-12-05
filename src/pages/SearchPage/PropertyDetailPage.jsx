@@ -1732,7 +1732,7 @@ const PropertyDetailPage = () => {
                     gap: 1.25,
                     background:
                       'linear-gradient(90deg, #B68A37 0%, #F5DC9A 50%, #B68A37 100%)',
-                    borderBottom: '1px solid rgba(123, 90, 31, 0.45)',
+                    borderBottom: '1px solid rgba(182, 138, 55, 0.22)',
                     boxShadow:
                       'inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.08)',
                   }}
@@ -1914,7 +1914,7 @@ const PropertyDetailPage = () => {
                       gap: 1.25,
                       background:
                         'linear-gradient(90deg, #B68A37 0%, #F5DC9A 50%, #B68A37 100%)',
-                      borderBottom: '1px solid rgba(123, 90, 31, 0.45)',
+                      borderBottom: '1px solid rgba(182, 138, 55, 0.22)',
                       boxShadow:
                         'inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.08)',
                     }}
@@ -2076,7 +2076,7 @@ const PropertyDetailPage = () => {
                       gap: 1.25,
                       background:
                         'linear-gradient(90deg, #B68A37 0%, #F5DC9A 50%, #B68A37 100%)',
-                      borderBottom: '1px solid rgba(123, 90, 31, 0.45)',
+                      borderBottom: '1px solid rgba(182, 138, 55, 0.22)',
                       boxShadow:
                         'inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.08)',
                     }}
@@ -2221,7 +2221,7 @@ const PropertyDetailPage = () => {
                       gap: 1.25,
                       background:
                         'linear-gradient(90deg, #B68A37 0%, #F5DC9A 50%, #B68A37 100%)',
-                      borderBottom: '1px solid rgba(123, 90, 31, 0.45)',
+                      borderBottom: '1px solid rgba(182, 138, 55, 0.22)',
                       boxShadow:
                         'inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.08)',
                     }}
@@ -2313,7 +2313,7 @@ const PropertyDetailPage = () => {
                       border: '1px solid rgba(182, 138, 55, 0.22)',
                       boxShadow:
                         '0 12px 28px -10px rgba(123, 90, 31, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
-                      bgcolor: '#0F1011',
+                      bgcolor: '#FFFFFF',
                     }}
                   >
                     <Box
@@ -2533,7 +2533,7 @@ const PropertyDetailPage = () => {
                             fontWeight: 700,
                             border: '3px solid #fff',
                             boxShadow:
-                              '0 0 0 3px rgba(182, 138, 55, 0.45), 0 10px 22px -6px rgba(123, 90, 31, 0.45)',
+                              '0 0 0 3px rgba(182, 138, 55, 0.45), 0 10px 22px -6px rgba(182, 138, 55, 0.22)',
                           }}
                         >
                           {ownerName[0].toUpperCase()}
@@ -2555,7 +2555,7 @@ const PropertyDetailPage = () => {
                               justifyContent: 'center',
                               color: '#1B1408',
                               border: '2px solid #fff',
-                              boxShadow: '0 4px 8px -2px rgba(123, 90, 31, 0.45)',
+                              boxShadow: '0 4px 8px -2px rgba(182, 138, 55, 0.22)',
                             }}
                           >
                             <BadgeCheck size={15} strokeWidth={2.6} />
