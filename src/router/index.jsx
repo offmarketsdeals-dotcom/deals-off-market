@@ -116,6 +116,8 @@ const generateRoutes = (getAuth) => createBrowserRouter([
     path: '/exclusive-deals',
     element: <LandingLead />,
   },
+  // Old/guessed pricing URL goes to the subscription plans (login required there).
+  {path: "/pricing", element: <Navigate to="/user/subscription" replace />},
   //Utils
   {path: "*", element: <NotFound />},
 ]);
