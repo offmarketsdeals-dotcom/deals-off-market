@@ -86,6 +86,12 @@ const OurServices = () => {
                   <Typography variant="body1" color="text.secondary" paragraph>
                     Need to sell your property quickly? We buy homes in as-is condition, directly from sellers — <strong>no agents, no fees, no waiting.</strong>
                   </Typography>
+                  <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
+                    → Get a fair cash offer within 72 hours.
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
+                    → Licensed, insured, and trusted by 250+ homeowners.
+                  </Typography>
                 </Box>
               </Stack>
             </Paper>
