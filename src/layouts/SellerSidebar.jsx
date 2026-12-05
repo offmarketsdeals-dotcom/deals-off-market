@@ -19,6 +19,7 @@ import LogoutIcon from '@mui/icons-material/Logout';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import apiService from '../api/api_service';
+import { useUnreadSound } from '../utils/messageSound';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 const drawerWidth = 240;
@@ -37,8 +38,10 @@ const SellerSidebar = ({ mobileOpen, onDrawerToggle }) => {
     queryFn: () => apiService.getChats(),
     staleTime: 5_000,
     refetchInterval: 10_000,
+    refetchIntervalInBackground: true,
     retry: false,
   });
+  useUnreadSound(chatsData ? (chatsData.data || []).reduce((s, ch) => s + (ch?.unreadCount || 0), 0) : null);
 
   const { data: statsData } = useQuery({
     queryKey: ['property-stats'],
