@@ -23,7 +23,7 @@ const SellMyHouseOhio = () => {
       metaDescription.name = 'description';
       document.head.appendChild(metaDescription);
     }
-    metaDescription.content = "Sell your house fast in Cleveland, Ohio. No agents, no fees. Get a fair cash offer within 72 hours. We buy houses as-is.";
+    metaDescription.content = "Sell your house fast in Cleveland, Ohio. No agents, no fees. Get a fair cash offer. We buy houses as-is.";
 
     let metaRobots = document.querySelector('meta[name="robots"]');
     if (!metaRobots) {
