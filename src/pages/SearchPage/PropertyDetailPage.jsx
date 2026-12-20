@@ -78,6 +78,7 @@ import PropertySummaryCard from '../../components/DetailPage-Component/PropertyS
 import MobilePriceBar from '../../components/DetailPage-Component/MobilePriceBar';
 import OfferDialog from '../../components/DetailPage-Component/OfferDialog';
 import { track } from '../../utils/track';
+import { formatAddress } from '../../utils/address';
 
 // ------------------------- Design tokens -------------------------
 const PAGE_BG = '#F7F3E9';
@@ -530,8 +531,7 @@ const PropertyPDFDocument = ({ property, comps = [], rentComps = [] }) => {
 
   // -------- Address line --------
   const addr = property?.location?.address || {};
-  const addressParts = [addr.streetAddress, addr.city, addr.state, addr.zipCode].filter(Boolean);
-  const addressFull = addressParts.join(', ');
+  const addressFull = formatAddress(addr);
 
   // -------- Quick specs --------
   const beds = property?.bedrooms ?? null;
@@ -1617,10 +1617,7 @@ const PropertyDetailPage = () => {
                   lineHeight: 1.45,
                 }}
               >
-                {address?.streetAddress}
-                {address?.city ? `, ${address.city}` : ''}
-                {address?.state ? `, ${address.state}` : ''}
-                {address?.zipCode ? ` ${address.zipCode}` : ''}
+                {formatAddress(address)}
               </Typography>
             </Box>
 
@@ -2368,9 +2365,7 @@ const PropertyDetailPage = () => {
                             textOverflow: 'ellipsis',
                           }}
                         >
-                          {address?.streetAddress}
-                          {address?.city ? `, ${address.city}` : ''}
-                          {address?.state ? `, ${address.state}` : ''}
+                          {formatAddress(address, { zip: false })}
                         </Typography>
                       </Box>
                       <Button
@@ -3045,7 +3040,7 @@ const PropertyDetailPage = () => {
                     Coordinates not available
                   </Typography>
                   <Typography sx={{ color: INK_MUTED, fontSize: '0.9rem', mt: 0.5 }}>
-                    {address?.streetAddress}, {address?.city}, {address?.state}
+                    {formatAddress(address, { zip: false })}
                   </Typography>
                 </Box>
               </Box>

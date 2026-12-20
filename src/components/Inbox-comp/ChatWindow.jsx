@@ -28,6 +28,7 @@ import apiService from '../../api/api_service';
 import { useApp } from '../../context/AppContext';
 import { useSocket } from '../../context/SocketContext';
 import timeAgo from '../../utils/time-ago';
+import { formatAddress } from '../../utils/address';
 
 const LIMIT = 30;
 // How many px from the top edge trigger a fetch
@@ -1019,7 +1020,7 @@ const ChatWindow = () => {
             </Typography>
             {property.location?.address && (
               <Typography sx={{ fontSize: isMobile ? 11 : 12.5, color: '#667085', mt: 0.25, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {property.location.address.streetAddress}, {property.location.address.city}
+                {formatAddress(property.location.address, { zip: false })}
               </Typography>
             )}
             {property.price && (

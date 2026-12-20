@@ -21,9 +21,41 @@ const staticImages = [
   slider6, slider7, slider8, slider9, slider10,
 ];
 
-// Zillow / Redfin-style hero gallery — 1 large left + 2×2 grid right.
-// Single connected layout (one outer radius, hairline inner gaps) so the
-// 5 tiles read as one premium gallery panel rather than 5 separate cards.
+// Full-width hero (whole photo visible, fixed height) followed by every other photo
+// in justified rows: no gaps, no cropping beyond a hairline, no repeated tiles.
+const ROW_HEIGHT = { xs: 150, sm: 190, md: 230 };
+
+const JustifiedPhoto = ({ src, alt, onClick, fallback }) => {
+  const [ratio, setRatio] = useState(1.5);
+  return (
+    <Box
+      onClick={onClick}
+      sx={{
+        position: 'relative',
+        overflow: 'hidden',
+        cursor: 'pointer',
+        height: ROW_HEIGHT,
+        flex: `${ratio * 100} 1 0px`,
+        minWidth: { xs: 110, md: 140 },
+        '&:hover img': { transform: 'scale(1.04)' },
+      }}
+    >
+      <Box
+        component="img"
+        src={src}
+        alt={alt}
+        loading="lazy"
+        onLoad={(e) => {
+          const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+          if (w && h) setRatio(Math.min(3, Math.max(0.6, w / h)));
+        }}
+        onError={(e) => { if (e.currentTarget.dataset.fb) return; e.currentTarget.dataset.fb = '1'; e.currentTarget.src = fallback; }}
+        sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', transition: 'transform 0.5s ease' }}
+      />
+    </Box>
+  );
+};
+
 const ImageSlider = ({
   images,
   property,
@@ -41,136 +73,92 @@ const ImageSlider = ({
   const totalCount = imgs.length;
 
   const openModalAt = (idx) => {
-    // Buyer opened the photo gallery — tracked for the Exposure Report.
+    // Buyer opened the photo gallery: tracked for the Exposure Report.
     if (property?._id) track(property._id, 'photo_click');
     setGalleryImageIndex(idx);
     setGalleryModalOpen(true);
   };
 
-  // Right-grid slots (index 1–4). Empty slots fall back to first image so
-  // the grid never collapses on properties with fewer than 5 photos.
-  const rightSlots = [1, 2, 3, 4].map((i) => imgs[i] ?? imgs[0] ?? fallback);
+  const heroSrc = imgs[0] || fallback;
+  const rest = imgs.slice(1);
 
   return (
     <Box sx={{ width: '100%' }}>
-      {/* Outer gallery shell — rounded corners + inner overflow:hidden so
-          the 5 tiles share one rounded outline like the competitor. */}
       <Box
         sx={{
-          position: 'relative',
-          display: 'grid',
-          gridTemplateColumns: { xs: '1fr', md: '1.45fr 1fr' },
-          gap: { xs: '4px', md: '6px' },
-          height: { xs: 280, sm: 380, md: 460, lg: 520 },
           borderRadius: '14px',
           overflow: 'hidden',
           border: '1px solid rgba(182, 138, 55, 0.18)',
-          boxShadow:
-            '0 12px 28px -10px rgba(123, 90, 31, 0.18), 0 4px 10px -4px rgba(20, 18, 10, 0.08)',
+          boxShadow: '0 12px 28px -10px rgba(123, 90, 31, 0.18), 0 4px 10px -4px rgba(20, 18, 10, 0.08)',
           bgcolor: '#1A1408',
         }}
       >
-        {/* HERO — single large image left */}
+        {/* HERO: fixed height, full width, whole photo shown over a blurred copy of itself */}
         <Box
           onClick={() => openModalAt(0)}
           sx={{
             position: 'relative',
-            overflow: 'hidden',
+            width: '100%',
+            height: { xs: 260, sm: 380, md: 520 },
             cursor: 'pointer',
-            display: { xs: 'block', md: 'block' },
-            '&:hover img': { transform: 'scale(1.04)' },
+            overflow: 'hidden',
+            bgcolor: '#1A1408',
           }}
         >
           <Box
-            component="img"
-            src={imgs[0] || fallback}
-            onError={(e) => { if (e.currentTarget.dataset.fb) return; e.currentTarget.dataset.fb = "1"; e.currentTarget.src = fallback }}
-            alt="Property primary"
+            aria-hidden="true"
             sx={{
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              display: 'block',
-              transition: 'transform 0.5s ease',
+              position: 'absolute',
+              inset: -30,
+              backgroundImage: `url(${heroSrc})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              filter: 'blur(28px) brightness(0.8)',
             }}
           />
+          <Box
+            component="img"
+            src={heroSrc}
+            alt="Property primary"
+            onError={(e) => { if (e.currentTarget.dataset.fb) return; e.currentTarget.dataset.fb = '1'; e.currentTarget.src = fallback; }}
+            sx={{ position: 'relative', width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
+          />
+          <Box
+            sx={{
+              position: 'absolute', right: 12, bottom: 12, px: 1.4, py: 0.6,
+              borderRadius: '999px', bgcolor: 'rgba(15, 16, 17, 0.72)', color: '#fff',
+              display: 'flex', alignItems: 'center', gap: 0.7,
+            }}
+          >
+            <GridViewIcon sx={{ fontSize: '1rem' }} />
+            <Typography sx={{ fontSize: '0.8rem', fontWeight: 700 }}>
+              {totalCount} {totalCount === 1 ? 'photo' : 'photos'}
+            </Typography>
+          </Box>
         </Box>
 
-        {/* RIGHT — 2×2 grid of 4 smaller tiles, hidden on mobile to keep
-            the hero readable on small screens. */}
-        <Box
-          sx={{
-            display: { xs: 'none', md: 'grid' },
-            gridTemplateColumns: 'repeat(2, 1fr)',
-            gridTemplateRows: 'repeat(2, 1fr)',
-            gap: '6px',
-          }}
-        >
-          {rightSlots.map((src, gridIdx) => {
-            const photoIdx = gridIdx + 1;
-            const isLastTile = gridIdx === 3;
-            const showOverlay = isLastTile && totalCount > 5;
-            return (
-              <Box
-                key={gridIdx}
-                onClick={() => openModalAt(showOverlay ? 0 : photoIdx)}
-                sx={{
-                  position: 'relative',
-                  overflow: 'hidden',
-                  cursor: 'pointer',
-                  '&:hover img': { transform: 'scale(1.06)' },
-                }}
-              >
-                <Box
-                  component="img"
-                  src={src}
-                  onError={(e) => { if (e.currentTarget.dataset.fb) return; e.currentTarget.dataset.fb = "1"; e.currentTarget.src = fallback }}
-                  alt={`Property image ${photoIdx + 1}`}
-                  sx={{
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                    display: 'block',
-                    transition: 'transform 0.5s ease',
-                  }}
-                />
-                {showOverlay && (
-                  <Box
-                    sx={{
-                      position: 'absolute',
-                      inset: 0,
-                      background:
-                        'linear-gradient(135deg, rgba(15, 16, 17, 0.55) 0%, rgba(15, 16, 17, 0.78) 100%)',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: 0.6,
-                      color: '#fff',
-                      transition: 'background 0.25s ease',
-                      '&:hover': {
-                        background:
-                          'linear-gradient(135deg, rgba(15, 16, 17, 0.7) 0%, rgba(15, 16, 17, 0.9) 100%)',
-                      },
-                    }}
-                  >
-                    <GridViewIcon sx={{ fontSize: '1.6rem' }} />
-                    <Typography
-                      sx={{
-                        fontSize: '0.85rem',
-                        fontWeight: 700,
-                        letterSpacing: '0.05em',
-                      }}
-                    >
-                      View all {totalCount} photos
-                    </Typography>
-                  </Box>
-                )}
-              </Box>
-            );
-          })}
-        </Box>
-
+        {/* REST: justified rows, no gaps (2px hairline), last row keeps natural size */}
+        {rest.length > 0 && (
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '2px',
+              mt: '2px',
+              '&::after': { content: '""', flexGrow: 1000000 },
+            }}
+          >
+            {rest.map((src, i) => (
+              <JustifiedPhoto
+                key={i}
+                src={src}
+                alt={`Property image ${i + 2}`}
+                fallback={fallback}
+                onClick={() => openModalAt(i + 1)}
+              />
+            ))}
+          </Box>
+        )}
       </Box>
 
       <ImageGalleryModal

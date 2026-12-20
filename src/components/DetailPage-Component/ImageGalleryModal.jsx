@@ -13,6 +13,7 @@ import {
   MessageCircle,
   Heart,
 } from 'lucide-react';
+import { formatAddress } from '../../utils/address';
 
 const GOLD = '#B68A37';
 const GOLD_DEEP = '#7B5A1F';
@@ -349,10 +350,7 @@ const ImageGalleryModal = ({
                     lineHeight: 1.45,
                   }}
                 >
-                  {address.streetAddress}
-                  {address.city ? `, ${address.city}` : ''}
-                  {address.state ? `, ${address.state}` : ''}
-                  {address.zipCode ? ` ${address.zipCode}` : ''}
+                  {formatAddress(address)}
                 </Typography>
               </Box>
             )}
