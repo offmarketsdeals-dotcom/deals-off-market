@@ -195,7 +195,11 @@ const Watchlist = () => {
           {shown.map(({ id, p, prev, dropped, st }) => {
             const a = p.location?.address || {};
             const img = p.images?.[p.mainPhotoIndex || 0] || p.images?.[0];
-            const addr = [a.streetAddress, a.city, [a.state, a.zipCode].filter(Boolean).join(' ')].filter(Boolean).join(', ') || p.title;
+            const street = a.streetAddress || '';
+            // Many listings already store the full address in streetAddress.
+            const addr = (a.city && street.toLowerCase().includes(String(a.city).toLowerCase()))
+              ? street
+              : ([street, a.city, [a.state, a.zipCode].filter(Boolean).join(' ')].filter(Boolean).join(', ') || p.title);
             const saved = prev ? prev - p.price : 0;
             const meta = [p.propertyTypeName, p.bedrooms != null && `${p.bedrooms} bd`, p.bathrooms != null && `${p.bathrooms} ba`, p.area && `${Number(p.area).toLocaleString()} sq ft`, p.year && `Built ${p.year}`].filter(Boolean).join(' · ');
             return (
