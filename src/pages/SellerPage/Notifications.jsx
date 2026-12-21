@@ -1,172 +1,139 @@
-import React, { useEffect, useState } from 'react';
-import { Box, Typography, List, ListItem, ListItemIcon, ListItemText, Divider, useMediaQuery, Button } from '@mui/material';
-import { useTheme } from '@mui/material/styles';
-import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined';
-import ChatBubbleOutlineOutlinedIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Box, Typography, Button, Pagination, CircularProgress } from '@mui/material';
+import DoneAllIcon from '@mui/icons-material/DoneAll';
 import NotificationsNoneOutlinedIcon from '@mui/icons-material/NotificationsNoneOutlined';
-import CircularProgress from '@mui/material/CircularProgress';
-import Pagination from '@mui/material/Pagination';
-import apiService from '../../api/api_service';
 import { useNavigate } from 'react-router-dom';
+import apiService from '../../api/api_service';
+import timeAgo from '../../utils/time-ago';
+import { D, cardSx } from '../../theme/design';
+
+const PAGE = 10;
+const FILTERS = [
+  { key: 'all', label: 'All' },
+  { key: 'unread', label: 'Unread' },
+  { key: 'messages', label: 'Messages' },
+  { key: 'offers', label: 'Offers & Inquiries' },
+  { key: 'buyer_activity', label: 'Buyer Activity' },
+  { key: 'property_alerts', label: 'Property Alerts' },
+  { key: 'system', label: 'System' },
+];
+
+const initials = (n = '') => n.trim().split(/\s+/).slice(0, 2).map((s) => s[0]?.toUpperCase()).join('') || '?';
+const timeText = (d) => {
+  const x = new Date(d);
+  if (x.toDateString() === new Date().toDateString()) return x.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  return `${timeAgo(d)} ago`;
+};
 
 const Notifications = () => {
-  document.title = "Notifications";
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-  const [notifications, setNotifications] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
+  document.title = 'Notifications | DealsOffMarket';
   const navigate = useNavigate();
+  const [filter, setFilter] = useState('all');
+  const [page, setPage] = useState(1);
+  const [items, setItems] = useState([]);
+  const [meta, setMeta] = useState({ count: 0, pages: 1, unread: 0, all: 0 });
+  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    let mounted = true;
+  const load = useCallback(() => {
     setLoading(true);
-    apiService.getNotifications({ page, limit: 10 })
-      .then(res => {
-        if (mounted) {
-          setNotifications(res.data || []);
-          setTotalPages(res.meta?.pages || 1);
-        }
-      })
-      .catch(() => setNotifications([]))
+    // "Messages" and "All" both show every stored notification (all of them are chat messages today).
+    const server = filter === 'unread' ? 'unread' : ['buyer_activity', 'property_alerts', 'system'].includes(filter) ? filter : undefined;
+    const q = new URLSearchParams({ page, limit: PAGE, ...(server ? { filter: server } : {}) });
+    return apiService.client.get(`/chat/getNotifications?${q}`)
+      .then((res) => { setItems(res.data || []); setMeta({ count: 0, pages: 1, unread: 0, all: 0, ...(res.meta || {}) }); })
+      .catch(() => setItems([]))
       .finally(() => setLoading(false));
-    return () => { mounted = false; };
-  }, [page]);
+  }, [filter, page]);
 
+  useEffect(() => { load(); }, [load]);
 
-  const getIcon = (type) => {
-    const iconProps = { sx: { color: 'primary.main', fontSize: isMobile ? 20 : 28 } };
-    switch (type) {
-      case 'listing':
-        return <HomeOutlinedIcon {...iconProps} />;
-      case 'message':
-        return <ChatBubbleOutlineOutlinedIcon {...iconProps} />;
-      case 'price_reduction':
-        return <NotificationsNoneOutlinedIcon {...iconProps} />;
-      default:
-        return null;
+  const open = async (n) => {
+    if (!n.isRead) {
+      try { await apiService.markNotificationRead(n._id); window.dispatchEvent(new Event('refreshNotifications')); } catch { /* ignore */ }
     }
+    if (n.chatId) navigate(`/user/inbox?chatId=${n.chatId}`);
+  };
+  const clear = async (e, id) => {
+    e.stopPropagation();
+    try { await apiService.clearNotification(id); window.dispatchEvent(new Event('refreshNotifications')); load(); } catch { /* ignore */ }
+  };
+  const markAll = async () => {
+    try { await apiService.client.patch('/chat/notifications/markAllRead'); window.dispatchEvent(new Event('refreshNotifications')); load(); } catch { /* ignore */ }
+  };
+  const clearAll = async () => {
+    try { await apiService.clearAllNotifications(); window.dispatchEvent(new Event('refreshNotifications')); setPage(1); load(); } catch { /* ignore */ }
   };
 
-  const handleNotificationClick = async (notification) => {
-    if (notification.chatId) {
-      if (!notification.isRead) {
-        try {
-          await apiService.markNotificationRead(notification._id);
-          setNotifications((prev) => prev.map(n => n._id === notification._id ? { ...n, isRead: true } : n));
-          window.dispatchEvent(new Event('refreshNotifications'));
-        } catch (e) {
-          // Optionally handle error
-        }
-      }
-      navigate(`/user/inbox?chatId=${notification.chatId}`);
-    }
-  };
-
-  const handlePageChange = (event, value) => {
-    setPage(value);
-  };
-
-  const handleClear = async (notificationId) => {
-    try {
-      await apiService.clearNotification(notificationId);
-      setNotifications((prev) => prev.filter(n => n._id !== notificationId));
-      setTotalPages((prev) => Math.max(1, prev));
-    } catch (e) {
-      // silently ignore for now
-    }
-  };
+  const from = meta.count === 0 ? 0 : (page - 1) * PAGE + 1;
+  const to = Math.min(page * PAGE, meta.count);
 
   return (
-    <Box sx={{ p: { xs: 1.5, sm: 3 }, backgroundColor: '#fff', borderRadius: 2, width: '100%', overflowX: 'auto', minHeight: 480, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start' }}>
-      <Typography variant="h6" component="h1" gutterBottom sx={{ fontWeight: 600, mb: 3, fontSize: isMobile ? 17 : 20 }}>
-        Notifications
-      </Typography>
-      <Divider sx={{ mb: 2 }} />
-      <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 1 }}>
-        <Button size="small" variant="outlined" color="primary" onClick={async () => {
-          try {
-            await apiService.clearAllNotifications();
-            setNotifications([]);
-            setPage(1);
-            setTotalPages(1);
-          } catch (e) {
-            // ignore
-          }
-        }} sx={{ textTransform: 'none' }}>
-          Clear All
-        </Button>
+    <Box sx={{ maxWidth: 900, mx: 'auto', py: 1 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 2, mb: 2.5 }}>
+        <Box>
+          <Typography component="h1" sx={{ fontSize: '2.1rem', fontWeight: 800, color: D.ink }}>Notifications</Typography>
+          <Typography sx={{ color: D.muted, fontSize: '0.9rem' }}>Buyer messages, property inquiries, and watchlist alerts across your account</Typography>
+        </Box>
+        <Box sx={{ display: 'flex', gap: 1 }}>
+          <Button startIcon={<DoneAllIcon sx={{ fontSize: 18 }} />} onClick={markAll} disabled={!meta.unread} sx={{ textTransform: 'none', fontWeight: 600, color: D.ink, bgcolor: '#fff', border: `1px solid ${D.line}`, borderRadius: '8px', px: 2, '&:hover': { bgcolor: D.goldSoft } }}>Mark All Read</Button>
+          <Button onClick={clearAll} disabled={!meta.all} sx={{ textTransform: 'none', fontWeight: 600, color: D.ink, bgcolor: '#fff', border: `1px solid ${D.line}`, borderRadius: '8px', px: 2, '&:hover': { bgcolor: D.goldSoft } }}>Clear All</Button>
+        </Box>
       </Box>
-      <Box sx={{ flexGrow: 1, minHeight: 320, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start' }}>
+
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1.5, mb: 2 }}>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.25, p: 0.5, bgcolor: '#fff', border: `1px solid ${D.line}`, borderRadius: '10px' }}>
+          {FILTERS.map((f) => {
+            const active = filter === f.key;
+            return (
+              <Box key={f.key} onClick={() => { setFilter(f.key); setPage(1); }} sx={{ px: 1.75, py: 0.8, borderRadius: '8px', cursor: 'pointer', fontSize: '0.86rem', fontWeight: active ? 700 : 500, bgcolor: active ? D.gold : 'transparent', color: active ? '#1B1408' : D.ink, '&:hover': { bgcolor: active ? D.gold : D.goldSoft } }}>
+                {f.label}{f.key === 'all' ? ` ${meta.all || ''}` : f.key === 'unread' && meta.unread ? ` ${meta.unread}` : ''}
+              </Box>
+            );
+          })}
+        </Box>
+        <Typography sx={{ color: D.muted, fontSize: '0.8rem', fontFamily: 'monospace' }}>Showing {from}-{to} of {meta.count}</Typography>
+      </Box>
+
+      <Box sx={{ ...cardSx, overflow: 'hidden', minHeight: 200 }}>
         {loading ? (
-          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 6 }}>
-            <CircularProgress size={36} sx={{ mb: 2 }} />
-            <Typography>Loading...</Typography>
+          <Box sx={{ display: 'grid', placeItems: 'center', py: 8 }}><CircularProgress sx={{ color: D.gold }} /></Box>
+        ) : items.length === 0 ? (
+          <Box sx={{ textAlign: 'center', py: 8, color: D.muted }}>
+            <NotificationsNoneOutlinedIcon sx={{ fontSize: 48, color: D.gold, mb: 1 }} />
+            <Typography sx={{ fontWeight: 600 }}>No notifications here</Typography>
+            <Typography sx={{ fontSize: '0.85rem' }}>New activity will appear as it happens.</Typography>
           </Box>
-        ) : notifications.length === 0 ? (
-          <Box sx={{ textAlign: 'center', py: 6, color: '#bbb', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <NotificationsNoneOutlinedIcon sx={{ fontSize: 48, mb: 1 }} />
-            <Typography variant="body1" sx={{ fontWeight: 500, color: '#bbb' }}>No notifications yet</Typography>
-          </Box>
-        ) : (
-      <List>
-            {notifications.map((notification) => (
-              <React.Fragment key={notification._id}>
-                <ListItem
-                  alignItems="flex-start"
-                  sx={{
-                    py: isMobile ? 0.5 : 1,
-                    cursor: notification.chatId ? 'pointer' : 'default',
-                    bgcolor: !notification.isRead ? '#fffbe6' : undefined
-                  }}
-                  onClick={() => handleNotificationClick(notification)}
-                >
-              <ListItemIcon sx={{ minWidth: isMobile ? 32 : 40, mt: 1.1 }}>
-                    <NotificationsNoneOutlinedIcon sx={{ color: 'primary.main', fontSize: isMobile ? 20 : 28 }} />
-              </ListItemIcon>
-              <ListItemText
-                primary={
-                  <Typography variant="subtitle2" sx={{ fontWeight: 600, fontSize: isMobile ? 13 : 15 }}>
-                        {notification.fromUser?.name || 'New Message'}
-                  </Typography>
-                }
-                secondary={
-                  <Typography fontSize={isMobile ? 11 : 12} color="text.secondary" sx={{ wordBreak: 'break-word' }}>
-                        {notification.message}
-                  </Typography>
-                  }
-                />
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <Typography fontSize={isMobile ? 9 : 10} color="text.secondary" sx={{ alignSelf: 'flex-start', whiteSpace: 'nowrap' }}>
-                    {new Date(notification.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true })}
-                  </Typography>
-                  <Button size="small" variant="text" color="primary" onClick={(e) => { e.stopPropagation(); handleClear(notification._id); }} sx={{ textTransform: 'none', fontSize: isMobile ? 10 : 12 }}>
-                    Clear
-                  </Button>
+        ) : items.map((n, i) => {
+          const name = n.fromUser?.name || 'New Message';
+          return (
+            <Box key={n._id} onClick={() => open(n)} sx={{ display: 'flex', gap: 2, p: 2.25, borderTop: i ? `1px solid ${D.line}` : 'none', cursor: n.chatId ? 'pointer' : 'default', bgcolor: n.isRead ? '#fff' : '#FBF3E0', '&:hover': { bgcolor: n.isRead ? D.bg : '#F8EDD0' } }}>
+              <Box sx={{ position: 'relative', flexShrink: 0 }}>
+                <Box sx={{ width: 40, height: 40, borderRadius: '50%', display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: '0.85rem', bgcolor: n.isRead ? '#EEE9DE' : D.goldDark, color: n.isRead ? D.ink : '#fff' }}>{initials(name)}</Box>
+                {!n.isRead && <Box sx={{ position: 'absolute', top: -1, right: -1, width: 9, height: 9, borderRadius: '50%', bgcolor: '#D9480F', border: '2px solid #FBF3E0' }} />}
+              </Box>
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                  <Typography sx={{ fontWeight: 700, fontSize: '1rem' }}>{name}</Typography>
+                  {n.propertyTitle && <Box component="span" sx={{ px: 1, py: 0.1, borderRadius: '6px', fontSize: '0.72rem', bgcolor: D.bg, border: `1px solid ${D.line}`, color: D.muted }}>{n.propertyTitle}</Box>}
+                  <Box component="span" sx={{ px: 1, py: 0.1, borderRadius: '6px', fontSize: '0.72rem', bgcolor: D.purple, color: D.purpleInk }}>Message</Box>
                 </Box>
-            </ListItem>
-            <Divider component="li" />
-          </React.Fragment>
-        ))}
-      </List>
-        )}
+                <Typography sx={{ color: D.ink, fontSize: '0.9rem', mt: 0.4, wordBreak: 'break-word' }}>{n.message}</Typography>
+              </Box>
+              <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
+                <Typography sx={{ fontFamily: 'monospace', fontSize: '0.78rem', color: D.muted }}>{timeText(n.createdAt)}</Typography>
+                <Box onClick={(e) => clear(e, n._id)} sx={{ fontSize: '0.8rem', color: D.goldDark, fontWeight: 600, mt: 0.5, cursor: 'pointer' }}>Clear</Box>
+              </Box>
+            </Box>
+          );
+        })}
       </Box>
-      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2 }}>
-        <Pagination
-          count={totalPages}
-          page={page}
-          onChange={handlePageChange}
-          color="primary"
-          shape="rounded"
-          showFirstButton
-          showLastButton
-          siblingCount={isMobile ? 0 : 1}
-          boundaryCount={isMobile ? 1 : 2}
-        />
+
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2 }}>
+        <Typography sx={{ fontSize: '0.8rem', color: D.muted, fontFamily: 'monospace' }}>Page {page} of {meta.pages || 1}</Typography>
+        <Pagination count={meta.pages || 1} page={page} onChange={(_, v) => setPage(v)} shape="rounded" showFirstButton showLastButton sx={{ '& .Mui-selected': { bgcolor: `${D.gold} !important`, color: '#1B1408' } }} />
       </Box>
     </Box>
   );
 };
 
-export default Notifications; 
+export default Notifications;

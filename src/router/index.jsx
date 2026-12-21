@@ -90,7 +90,6 @@ const generateRoutes = (getAuth) => createBrowserRouter([
       {path: 'buyer-activity', element: <BuyerActivity />},
       {path: 'profile', element: <MyProfile />},
   
-      {path: 'notifications', element: <Notifications />},
       {path: 'post-property', element: <PostPropertyForSale />},
             {path: 'buy-box', element: <BuyBox />},
             {path: 'matched-deals', element: <MatchedDeals />},
@@ -117,6 +116,7 @@ const generateRoutes = (getAuth) => createBrowserRouter([
     loader: ({ request }) => { const { isAuthenticated, user } = getAuth(); return dashboardLoader(isAuthenticated, user, new URL(request.url).pathname); },
     children: [
       {path: 'watchlist', element: <Watchlist />},
+      {path: 'notifications', element: <Notifications />},
     ],
   },
   // Dana's personal seller lead landing page — direct link only, NOT in any menu.
