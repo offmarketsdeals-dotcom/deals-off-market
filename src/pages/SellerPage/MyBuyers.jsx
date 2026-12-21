@@ -103,9 +103,9 @@ const TagChip = ({ label }) => (
       bgcolor: 'rgba(182, 138, 55, 0.1)',
       border: '1px solid rgba(182, 138, 55, 0.3)',
       color: GOLD_DEEP,
-      fontSize: '0.7rem',
+      fontSize: '0.82rem',
       fontWeight: 700,
-      letterSpacing: '0.04em',
+      letterSpacing: '0.02em',
     }}
   >
     {label}
@@ -116,7 +116,7 @@ const BuyerRow = ({ buyer, onEdit, onDelete }) => (
   <Box
     sx={{
       display: 'grid',
-      gridTemplateColumns: { xs: '1fr', md: '1.4fr 1.2fr 1fr 1fr 100px' },
+      gridTemplateColumns: { xs: '1fr', md: '1.2fr 1.3fr 0.9fr 1.1fr 1.4fr 90px' },
       alignItems: 'center',
       gap: 1.5,
       px: { xs: 1.5, md: 2 },
@@ -134,8 +134,8 @@ const BuyerRow = ({ buyer, onEdit, onDelete }) => (
       {buyer.name ? (
         <Typography
           sx={{
-            fontSize: '0.92rem',
-            fontWeight: 700,
+            fontSize: '1.02rem',
+            fontWeight: 800,
             color: INK_HEADING,
             lineHeight: 1.2,
             overflow: 'hidden',
@@ -148,27 +148,13 @@ const BuyerRow = ({ buyer, onEdit, onDelete }) => (
       ) : (
         <Typography sx={{ fontSize: '0.92rem', color: INK_MUTED }}>—</Typography>
       )}
-      {buyer.notes && (
-        <Typography
-          sx={{
-            fontSize: '0.78rem',
-            color: INK_MUTED,
-            mt: 0.25,
-            display: '-webkit-box',
-            WebkitLineClamp: 1,
-            WebkitBoxOrient: 'vertical',
-            overflow: 'hidden',
-          }}
-        >
-          {buyer.notes}
-        </Typography>
-      )}
     </Box>
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 }}>
       <Mail size={13} strokeWidth={2} color={GOLD_DEEP} />
       <Typography
         sx={{
-          fontSize: '0.85rem',
+          fontSize: '0.95rem',
+          fontWeight: 600,
           color: INK_BODY,
           overflow: 'hidden',
           textOverflow: 'ellipsis',
@@ -182,7 +168,7 @@ const BuyerRow = ({ buyer, onEdit, onDelete }) => (
       {buyer.phone ? (
         <>
           <Phone size={13} strokeWidth={2} color={GOLD_DEEP} />
-          <Typography sx={{ fontSize: '0.85rem', color: INK_BODY }}>
+          <Typography sx={{ fontSize: '0.95rem', fontWeight: 600, color: INK_BODY }}>
             {buyer.phone}
           </Typography>
         </>
@@ -199,6 +185,26 @@ const BuyerRow = ({ buyer, onEdit, onDelete }) => (
       )}
       {(!buyer.tags || buyer.tags.length === 0) && (
         <Typography sx={{ fontSize: '0.8rem', color: INK_MUTED }}>—</Typography>
+      )}
+    </Box>
+    <Box sx={{ minWidth: 0 }}>
+      {buyer.notes ? (
+        <Typography
+          title={buyer.notes}
+          sx={{
+            fontSize: '0.92rem',
+            fontWeight: 600,
+            color: INK_BODY,
+            display: '-webkit-box',
+            WebkitLineClamp: 3,
+            WebkitBoxOrient: 'vertical',
+            overflow: 'hidden',
+          }}
+        >
+          {buyer.notes}
+        </Typography>
+      ) : (
+        <Typography sx={{ fontSize: '0.9rem', color: INK_MUTED }}>—</Typography>
       )}
     </Box>
     <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}>
@@ -941,7 +947,7 @@ const MyBuyers = () => {
         <Box
           sx={{
             display: { xs: 'none', md: 'grid' },
-            gridTemplateColumns: '1.4fr 1.2fr 1fr 1fr 100px',
+            gridTemplateColumns: '1.2fr 1.3fr 0.9fr 1.1fr 1.4fr 90px',
             gap: 1.5,
             px: 2,
             py: 1.5,
@@ -949,13 +955,13 @@ const MyBuyers = () => {
             borderBottom: '1px solid rgba(182, 138, 55, 0.18)',
           }}
         >
-          {['Name', 'Email', 'Phone', 'Tags', ''].map((h) => (
+          {['Name', 'Email', 'Phone', 'Tags', 'Notes', ''].map((h) => (
             <Typography
               key={h || 'actions'}
               sx={{
-                fontSize: '0.7rem',
-                fontWeight: 700,
-                letterSpacing: '0.12em',
+                fontSize: '0.8rem',
+                fontWeight: 800,
+                letterSpacing: '0.1em',
                 textTransform: 'uppercase',
                 color: GOLD_DEEP,
               }}

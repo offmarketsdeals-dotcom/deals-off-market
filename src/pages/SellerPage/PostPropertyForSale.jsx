@@ -755,6 +755,11 @@ const PostPropertyForSale = () => {
                 border: '1px solid rgba(182, 138, 55, 0.22)',
                 borderRadius: '12px',
                 boxShadow: '0 4px 12px -6px rgba(123, 90, 31, 0.14)',
+                // Client request: form text was too light — make it a little bigger and bold.
+                '& .MuiInputLabel-root': { fontSize: '0.95rem !important', fontWeight: '600 !important', color: '#3A3A3A' },
+                '& .MuiInputBase-input, & .MuiSelect-select': { fontSize: '0.98rem !important', fontWeight: '600 !important', color: '#161616' },
+                '& .MuiFormHelperText-root': { fontSize: '0.82rem', fontWeight: 600, color: '#3A3A3A' },
+                '& .MuiFormControlLabel-label, & .MuiTypography-body2': { fontSize: '0.92rem', fontWeight: 600 },
               }}
             >
               <Box sx={{ mb: 2.5, pb: 2, borderBottom: '1px solid rgba(182, 138, 55, 0.15)' }}>
