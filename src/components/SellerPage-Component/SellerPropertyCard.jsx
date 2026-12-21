@@ -259,26 +259,6 @@ const SellerPropertyCard = ({
         )}
       </Box>
 
-      {/* interest gauge — also Premium-gated (buyer-interest signal). Blurred
-          for Basic sellers; the "Premium" pill on the stat columns covers the
-          upgrade nudge, so this just blurs without a second badge. */}
-      <Box
-        aria-hidden={!canSend}
-        sx={{
-          display: 'flex', flexDirection: 'column', alignItems: 'center', flexShrink: 0, gap: 0.4, order: { xs: 4, md: 0 },
-          filter: canSend ? 'none' : 'blur(6px)',
-          userSelect: canSend ? 'auto' : 'none',
-          pointerEvents: canSend ? 'auto' : 'none',
-          transition: 'filter 0.2s ease',
-        }}
-      >
-        <InterestGauge score={s.interestScore || 0} level={level} size={56} stroke={5} />
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3 }}>
-          {level === 'High' && <Flame size={11} color="#D8593E" fill="#D8593E" />}
-          <Typography sx={{ fontSize: '0.62rem', fontWeight: 800, color: levelColor, whiteSpace: 'nowrap' }}>{level} Interest</Typography>
-        </Box>
-      </Box>
-
       {/* last activity feed — falls back to "Listed" so a fresh property still
           reads alive instead of an empty "no activity" column */}
       <Box sx={{ width: { xs: '100%', md: 188 }, flexShrink: 0, order: { xs: 5, md: 0 }, borderLeft: { md: '1px solid rgba(0,0,0,0.06)' }, pl: { md: 1.75 } }}>

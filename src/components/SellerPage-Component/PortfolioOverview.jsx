@@ -162,75 +162,8 @@ const PortfolioOverview = ({ summary = [], properties = [] }) => {
           <Metric icon={MessageSquare} value={totals.messages} label="Messages" color="#E0852E" soft="rgba(224,133,46,0.12)" last />
         </Box>
 
-        {/* portfolio interest score — gauge shows score / 100 + engagement tier inline */}
-        <Divider orientation="vertical" flexItem sx={{ display: { xs: 'none', md: 'block' }, borderColor: 'rgba(0,0,0,0.06)', mx: 1 }} />
-        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', px: { xs: 1, md: 2 }, py: 1, width: { xs: '100%', md: 'auto' }, minWidth: { md: 150 } }}>
-          <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.4, mb: 0.5 }}>
-            <Typography sx={{ fontSize: '0.66rem', color: INK_MUTED, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-              Portfolio Interest Score
-            </Typography>
-            <IconButton
-              size="small"
-              aria-label="Explain Portfolio Interest Score"
-              onClick={(e) => setExplainAnchor(explainAnchor ? null : e.currentTarget)}
-              sx={{
-                p: 0.3,
-                color: explainOpen ? GOLD_DEEP : INK_MUTED,
-                bgcolor: explainOpen ? 'rgba(182,138,55,0.12)' : 'transparent',
-                transition: 'background 0.18s ease, color 0.18s ease',
-                '&:hover': { bgcolor: 'rgba(182,138,55,0.15)', color: GOLD_DEEP },
-              }}
-            >
-              <HelpCircle size={14} strokeWidth={2.3} />
-            </IconButton>
-          </Box>
-          <SemiGauge score={totals.avgScore} level={level} size={132} stroke={11} />
-        </Box>
       </Box>
 
-      {/* Explain popover — opens on the ? icon, closes on outside click.
-          Lives at the Portfolio Performance card level so it can anchor
-          to the icon while floating above the row. */}
-      <Popover
-        open={explainOpen}
-        anchorEl={explainAnchor}
-        onClose={() => setExplainAnchor(null)}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-        transformOrigin={{ vertical: 'top', horizontal: 'center' }}
-        slotProps={{
-          paper: {
-            sx: {
-              mt: 1,
-              p: 2.25,
-              maxWidth: 340,
-              borderRadius: '14px',
-              border: '1px solid rgba(182,138,55,0.25)',
-              boxShadow: '0 16px 40px -16px rgba(20,18,10,0.32), 0 4px 10px -6px rgba(20,18,10,0.18)',
-            },
-          },
-        }}
-      >
-        <Typography sx={{ fontSize: '0.92rem', fontWeight: 800, color: INK, mb: 0.6 }}>
-          Portfolio Interest Score
-        </Typography>
-        <Typography sx={{ fontSize: '0.78rem', color: INK_BODY, lineHeight: 1.55, mb: 1.25 }}>
-          Measures how strongly buyers are engaging with your active listings.
-        </Typography>
-        <Typography sx={{ fontSize: '0.66rem', color: GOLD_DEEP, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', mb: 0.85 }}>
-          Calculated using
-        </Typography>
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.55, mb: 1.4 }}>
-          {SCORE_FACTORS.map((f) => (
-            <Box key={f.label} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: f.color, flexShrink: 0 }} />
-              <Typography sx={{ fontSize: '0.78rem', color: INK_BODY, fontWeight: 600 }}>{f.label}</Typography>
-            </Box>
-          ))}
-        </Box>
-        <Typography sx={{ fontSize: '0.74rem', color: INK_MUTED, lineHeight: 1.55, fontStyle: 'italic' }}>
-          Higher scores indicate stronger buyer demand and greater exposure across your portfolio.
-        </Typography>
-      </Popover>
     </Box>
 
     {/* ===== 4 INTELLIGENT INSIGHT CARDS — separate section under the
