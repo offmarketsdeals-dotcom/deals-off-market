@@ -139,8 +139,12 @@ class ApiService {
     }
 
     // Watchlist
-    async getMyWatchlist() {
-        const response = await this.client.get('/watchlist/my');
+    async recordVisit() {
+        const response = await this.client.post('/auth/visit');
+        return response;
+    }
+    async getMyWatchlist(limit = 200) {
+        const response = await this.client.get(`/watchlist/my?page=1&limit=${limit}`);
         return response;
     }
 

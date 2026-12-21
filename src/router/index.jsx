@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
 import MainLayout from '../layouts/MainLayout';
 import SellerLayout from '../layouts/SellerLayout';
+import TopNavLayout from '../layouts/TopNavLayout';
 import AuthLayout from '../pages/auth/AuthLayout';
 import NotFound from '../pages/NotFound';
 import Login from '../pages/auth/Login';
@@ -91,7 +92,6 @@ const generateRoutes = (getAuth) => createBrowserRouter([
   
       {path: 'notifications', element: <Notifications />},
       {path: 'post-property', element: <PostPropertyForSale />},
-      {path: 'watchlist', element: <Watchlist />},
             {path: 'buy-box', element: <BuyBox />},
             {path: 'matched-deals', element: <MatchedDeals />},
             {path: 'my-buyers', element: <MyBuyers />},
@@ -99,6 +99,15 @@ const generateRoutes = (getAuth) => createBrowserRouter([
 
  
 
+    ],
+  },
+  // Pages that use the new top-navigation shell (Buyer View / Seller View toggle)
+  {
+    path: '/user',
+    element: <TopNavLayout />,
+    loader: ({ request }) => { const { isAuthenticated, user } = getAuth(); return dashboardLoader(isAuthenticated, user, new URL(request.url).pathname); },
+    children: [
+      {path: 'watchlist', element: <Watchlist />},
     ],
   },
   // Dana's personal seller lead landing page — direct link only, NOT in any menu.
