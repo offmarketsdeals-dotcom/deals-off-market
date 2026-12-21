@@ -3,7 +3,8 @@ import { Box, useMediaQuery } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import RecentChatsSidebar from '../../components/Inbox-comp/RecentChatsSidebar';
 import ChatWindow from '../../components/Inbox-comp/ChatWindow';
-import BuyerDetailCard from '../../components/Inbox-comp/BuyerDetailCard';
+import QuickActionsPanel from '../../components/Inbox-comp/QuickActionsPanel';
+import { D } from '../../theme/design';
 import { useSocket } from '../../context/SocketContext';
 import { useApp } from '../../context/AppContext';
 import { useSearchParams } from 'react-router-dom';
@@ -51,23 +52,23 @@ const Inbox = () => {
     }
   }, [chatId, chatSocket]);
 
-  // Full-bleed: cancel the dashboard content padding (p:3 = 24px) so the
-  // inbox covers the whole content area edge-to-edge (no grey gap).
-  const fullBleed = { m: -3, height: 'calc(100% + 48px)' };
+  // Three separate rounded cards on the page background (client design): Messages / Chat / Quick Actions.
+  const card = { bgcolor: '#fff', border: `1px solid ${D.line}`, borderRadius: '14px', overflow: 'hidden', display: 'flex', minHeight: 0 };
+  const H = { height: { xs: 'calc(100vh - 160px)', md: 'calc(100vh - 190px)' }, minHeight: 480 };
 
   if (isMobile) {
     return (
-      <Box sx={{ ...fullBleed, bgcolor: '#F5F6F8', overflow: 'hidden' }}>
+      <Box sx={{ ...card, ...H }}>
         {!chatId ? <RecentChatsSidebar /> : <ChatWindow />}
       </Box>
     );
   }
 
   return (
-    <Box sx={{ ...fullBleed, display: 'flex', bgcolor: '#F5F6F8', gap: '1px', overflow: 'hidden' }}>
-      <RecentChatsSidebar />
-      <ChatWindow />
-      {chatId && isWide && isSeller && <BuyerDetailCard chatId={chatId} />}
+    <Box sx={{ display: 'flex', gap: 2.5, ...H }}>
+      <Box sx={{ ...card, flexShrink: 0 }}><RecentChatsSidebar /></Box>
+      <Box sx={{ ...card, flex: 1, minWidth: 0 }}><ChatWindow /></Box>
+      {chatId && isWide && isSeller && <QuickActionsPanel chatId={chatId} />}
     </Box>
   );
 };

@@ -84,7 +84,6 @@ const generateRoutes = (getAuth) => createBrowserRouter([
     element: <SellerLayout />,
     loader: ({ request }) => { const { isAuthenticated, user } = getAuth(); return dashboardLoader(isAuthenticated, user, new URL(request.url).pathname); },
     children: [
-      {path: 'inbox', element: <Inbox />},
       {path: 'properties', element: <MyProperties />},
       {path: 'properties/:propertyId/report', element: <ExposureReport />},
   
@@ -115,6 +114,7 @@ const generateRoutes = (getAuth) => createBrowserRouter([
     children: [
       {path: 'watchlist', element: <Watchlist />},
       {path: 'notifications', element: <Notifications />},
+      {path: 'inbox', element: <Inbox />},
       {path: 'profile', element: <MyProfile />},
       {path: 'buyer-activity', element: <ActivityHub />},
     ],

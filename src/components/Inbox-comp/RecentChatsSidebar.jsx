@@ -153,7 +153,7 @@ const RecentChatsSidebar = () => {
       <Box sx={{ px: 2.25, pt: 2.25, pb: 1.5 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Typography sx={{ fontWeight: 800, fontSize: 18.5, color: '#0F172A', letterSpacing: '-0.01em' }}>Conversations</Typography>
+            <Typography sx={{ fontWeight: 800, fontSize: 18.5, color: '#0F172A', letterSpacing: '-0.01em' }}>Messages</Typography>
             {totalUnread > 0 && (
               <Box sx={{ minWidth: 20, height: 20, px: 0.7, borderRadius: 999, bgcolor: GOLD, color: '#fff', fontSize: 11, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 {totalUnread}
@@ -170,7 +170,7 @@ const RecentChatsSidebar = () => {
               '&:hover': { bgcolor: '#F9FAFB', borderColor: '#D0D5DD' },
             }}
           >
-            {filter}
+            {filter} ({filter === 'All' ? chats.length : filteredChats.length})
             <ChevronDown size={14} color="#667085" />
           </Box>
           <Menu
@@ -194,7 +194,7 @@ const RecentChatsSidebar = () => {
           </Menu>
         </Box>
         <TextField
-          fullWidth size="small" placeholder="Search conversations..."
+          fullWidth size="small" placeholder="Search buyers..."
           value={search} onChange={(e) => setSearch(e.target.value)}
           sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5, bgcolor: '#F7F8FA', '& fieldset': { borderColor: 'transparent' }, '&:hover fieldset': { borderColor: '#E4E7EC' }, '&.Mui-focused fieldset': { borderColor: GOLD } } }}
           InputProps={{ startAdornment: (<InputAdornment position="start"><Search size={17} color="#98A2B3" /></InputAdornment>) }}
