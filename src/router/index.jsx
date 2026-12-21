@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
 import MainLayout from '../layouts/MainLayout';
 import SellerLayout from '../layouts/SellerLayout';
+import ActivityHub from '../pages/SellerPage/ActivityHub';
 import TopNavLayout from '../layouts/TopNavLayout';
 import DashboardLayout from '../layouts/DashboardLayout';
 import AuthLayout from '../pages/auth/AuthLayout';
@@ -39,7 +40,6 @@ import MatchedDeals from '../pages/SellerPage/MatchedDeals.jsx';
 import MyBuyers from '../pages/SellerPage/MyBuyers.jsx';
 import Subscription from '../pages/SellerPage/Subscription.jsx';
 import ExposureReport from '../pages/SellerPage/ExposureReport.jsx';
-import BuyerActivity from '../pages/SellerPage/BuyerActivity.jsx';
 import LandingLead from '../pages/LandingLead.jsx';
 
 // Loaders read auth through getAuth() so the router can be created once and
@@ -87,7 +87,6 @@ const generateRoutes = (getAuth) => createBrowserRouter([
       {path: 'inbox', element: <Inbox />},
       {path: 'properties', element: <MyProperties />},
       {path: 'properties/:propertyId/report', element: <ExposureReport />},
-      {path: 'buyer-activity', element: <BuyerActivity />},
   
       {path: 'post-property', element: <PostPropertyForSale />},
             {path: 'buy-box', element: <BuyBox />},
@@ -117,6 +116,7 @@ const generateRoutes = (getAuth) => createBrowserRouter([
       {path: 'watchlist', element: <Watchlist />},
       {path: 'notifications', element: <Notifications />},
       {path: 'profile', element: <MyProfile />},
+      {path: 'buyer-activity', element: <ActivityHub />},
     ],
   },
   // Dana's personal seller lead landing page — direct link only, NOT in any menu.

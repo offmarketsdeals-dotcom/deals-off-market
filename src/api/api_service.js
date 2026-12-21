@@ -139,6 +139,12 @@ class ApiService {
     }
 
     // Watchlist
+    async getActivityHub(params = {}) {
+        const q = new URLSearchParams(params).toString();
+        const response = await this.client.get(`/dashboard/activity?${q}`);
+        return response;
+    }
+
     async getBuyerDashboard() {
         const response = await this.client.get('/dashboard/buyer');
         return response;

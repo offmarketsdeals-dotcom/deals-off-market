@@ -22,7 +22,7 @@ const initials = (n = '') => n.trim().split(/\s+/).slice(0, 2).map((s) => s[0]?.
 const timeText = (d) => {
   const x = new Date(d);
   if (x.toDateString() === new Date().toDateString()) return x.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-  return `${timeAgo(d)} ago`;
+  return timeAgo(d);
 };
 
 const Notifications = () => {

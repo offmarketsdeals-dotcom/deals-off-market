@@ -219,7 +219,7 @@ const Watchlist = () => {
                       {prev && <Chip bg={D.green} fg={D.greenInk}>Saved {money(saved)} ({((saved / prev) * 100).toFixed(1)}%)</Chip>}
                     </Box>
                     <Typography sx={{ color: D.muted, fontSize: '0.75rem', mt: 0.5 }}>
-                      Updated {timeAgo(p.updatedAt)} ago • {p.totalViews || 0} {p.totalViews === 1 ? 'View' : 'Views'}
+                      Updated {timeAgo(p.updatedAt)} • {p.totalViews || 0} {p.totalViews === 1 ? 'View' : 'Views'}
                     </Typography>
                   </Box>
                   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75, width: narrow ? '100%' : 148, flexShrink: 0 }}>

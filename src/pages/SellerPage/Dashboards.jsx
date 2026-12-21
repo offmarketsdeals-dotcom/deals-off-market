@@ -178,7 +178,7 @@ export const BuyerDash = () => {
                   <Typography sx={{ fontSize: '0.75rem', color: D.muted }}>{specs(p)}</Typography>
                 </Box>
                 <Box sx={{ textAlign: 'right' }}>
-                  <Typography sx={{ fontSize: '0.7rem', color: D.muted, mb: 0.5 }}>Posted {timeAgo(p.createdAt)} ago</Typography>
+                  <Typography sx={{ fontSize: '0.7rem', color: D.muted, mb: 0.5 }}>Posted {timeAgo(p.createdAt)}</Typography>
                   <Box sx={{ display: 'flex', gap: 0.75 }}>
                     <Button size="small" startIcon={<FavoriteBorderIcon sx={{ fontSize: 14 }} />} onClick={() => save(p._id)} sx={outlineBtnSx}>Save</Button>
                     <Button size="small" startIcon={<ChatBubbleOutlineIcon sx={{ fontSize: 14 }} />} onClick={() => contact(p)} sx={outlineBtnSx}>Contact Seller</Button>
@@ -232,7 +232,7 @@ export const BuyerDash = () => {
                 <Typography sx={{ fontWeight: 700, fontSize: '0.92rem' }}>{addr(p)}</Typography>
                 <Typography sx={{ fontWeight: 800, fontSize: '1.05rem' }}>{money(p.price)}</Typography>
                 <Typography sx={{ fontSize: '0.76rem', color: D.muted }}>{specs(p)}</Typography>
-                <Pill>Posted {timeAgo(p.createdAt)} ago</Pill>
+                <Pill>Posted {timeAgo(p.createdAt)}</Pill>
               </Box>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, width: 96 }}>
                 <Button size="small" startIcon={<FavoriteBorderIcon sx={{ fontSize: 14 }} />} onClick={() => save(p._id)} sx={outlineBtnSx}>Save</Button>
@@ -253,7 +253,7 @@ export const BuyerDash = () => {
                   <Box component="img" src={p.image} sx={{ width: 48, height: 40, objectFit: 'cover', borderRadius: '6px' }} />
                   <Box sx={{ flex: 1, minWidth: 0 }}>
                     <Typography noWrap sx={{ fontWeight: 700, fontSize: '0.8rem' }}>{addr(p)}</Typography>
-                    <Typography sx={{ fontSize: '0.7rem', color: D.muted }}>{specs(p).split(' • ').slice(0, 2).join(' • ')} • Viewed {timeAgo(p.viewedAt)} ago</Typography>
+                    <Typography sx={{ fontSize: '0.7rem', color: D.muted }}>{specs(p).split(' • ').slice(0, 2).join(' • ')} • Viewed {timeAgo(p.viewedAt)}</Typography>
                   </Box>
                   <Box sx={{ textAlign: 'right' }}><Typography sx={{ fontWeight: 700, fontSize: '0.8rem' }}>{money(p.price)}</Typography><Typography sx={{ fontSize: '0.7rem', color: D.goldDark, fontWeight: 600 }}>Continue →</Typography></Box>
                 </Box>
@@ -271,7 +271,7 @@ export const BuyerDash = () => {
                 <Box key={i} sx={{ display: 'flex', gap: 1.25, py: 1.25, borderTop: i ? `1px solid ${D.line}` : 'none' }}>
                   <Box sx={{ width: 32, height: 32, borderRadius: '8px', bgcolor: bg, color: c, display: 'grid', placeItems: 'center', flexShrink: 0 }}><Ic sx={{ fontSize: 17 }} /></Box>
                   <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}><Typography sx={{ fontWeight: 700, fontSize: '0.85rem' }}>{a.title}</Typography><Typography sx={{ fontSize: '0.7rem', color: D.muted, whiteSpace: 'nowrap' }}>{timeAgo(a.at)} ago</Typography></Box>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}><Typography sx={{ fontWeight: 700, fontSize: '0.85rem' }}>{a.title}</Typography><Typography sx={{ fontSize: '0.7rem', color: D.muted, whiteSpace: 'nowrap' }}>{timeAgo(a.at)}</Typography></Box>
                     <Typography sx={{ fontSize: '0.78rem', color: D.muted }}>{a.text}</Typography>
                     <Box onClick={() => navigate(a.link)} sx={{ color: D.goldDark, fontSize: '0.78rem', fontWeight: 600, cursor: 'pointer' }}>{a.linkLabel} →</Box>
                   </Box>
@@ -391,7 +391,7 @@ export const SellerDash = () => {
                 <Box sx={{ width: 118 }}><Pill bg={tone[a.kind][0]} fg={tone[a.kind][1]}>{a.label}</Pill></Box>
                 <Box sx={{ flex: 1, minWidth: 160 }}>
                   <Typography sx={{ fontWeight: 700, fontSize: '0.85rem' }}>{a.title}</Typography>
-                  <Typography sx={{ fontSize: '0.75rem', color: D.muted }}>{a.sub}{a.kind === 'offer' ? ` • Received ${timeAgo(a.at)} ago` : ''}</Typography>
+                  <Typography sx={{ fontSize: '0.75rem', color: D.muted }}>{a.sub}{a.kind === 'offer' ? ` • Received ${timeAgo(a.at)}` : ''}</Typography>
                 </Box>
                 <Button size="small" onClick={() => navigate(a.link)} sx={a.kind === 'offer' ? goldBtnSx : outlineBtnSx}>{a.action}</Button>
               </Box>
@@ -444,7 +444,7 @@ export const SellerDash = () => {
                   {a.type === 'save' ? <FavoriteBorderIcon sx={{ fontSize: 16 }} /> : a.type === 'offer' ? <LocalOfferOutlinedIcon sx={{ fontSize: 16 }} /> : <PeopleAltOutlinedIcon sx={{ fontSize: 16 }} />}
                 </Box>
                 <Box sx={{ flex: 1, minWidth: 0 }}><Typography sx={{ fontWeight: 700, fontSize: '0.82rem' }}>{a.title}</Typography><Typography noWrap sx={{ fontSize: '0.74rem', color: D.muted }}>{a.text}</Typography></Box>
-                <Typography sx={{ fontSize: '0.7rem', color: D.muted, whiteSpace: 'nowrap' }}>{timeAgo(a.at)} ago</Typography>
+                <Typography sx={{ fontSize: '0.7rem', color: D.muted, whiteSpace: 'nowrap' }}>{timeAgo(a.at)}</Typography>
               </Box>
             ))}
           </Box>
