@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import MainLayout from '../layouts/MainLayout';
 import SellerLayout from '../layouts/SellerLayout';
 import TopNavLayout from '../layouts/TopNavLayout';
+import DashboardLayout from '../layouts/DashboardLayout';
 import AuthLayout from '../pages/auth/AuthLayout';
 import NotFound from '../pages/NotFound';
 import Login from '../pages/auth/Login';
@@ -83,7 +84,6 @@ const generateRoutes = (getAuth) => createBrowserRouter([
     element: <SellerLayout />,
     loader: ({ request }) => { const { isAuthenticated, user } = getAuth(); return dashboardLoader(isAuthenticated, user, new URL(request.url).pathname); },
     children: [
-      {index: true, element: <SellerDashboard />},
       {path: 'inbox', element: <Inbox />},
       {path: 'properties', element: <MyProperties />},
       {path: 'properties/:propertyId/report', element: <ExposureReport />},
@@ -99,6 +99,15 @@ const generateRoutes = (getAuth) => createBrowserRouter([
 
  
 
+    ],
+  },
+  // Dashboards (sidebar shell from the client design)
+  {
+    path: '/user',
+    element: <DashboardLayout />,
+    loader: ({ request }) => { const { isAuthenticated, user } = getAuth(); return dashboardLoader(isAuthenticated, user, new URL(request.url).pathname); },
+    children: [
+      {index: true, element: <SellerDashboard />},
     ],
   },
   // Pages that use the new top-navigation shell (Buyer View / Seller View toggle)

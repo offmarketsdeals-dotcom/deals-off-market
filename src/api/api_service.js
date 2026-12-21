@@ -139,6 +139,14 @@ class ApiService {
     }
 
     // Watchlist
+    async getBuyerDashboard() {
+        const response = await this.client.get('/dashboard/buyer');
+        return response;
+    }
+    async getSellerDashboard() {
+        const response = await this.client.get('/dashboard/seller');
+        return response;
+    }
     async recordVisit() {
         const response = await this.client.post('/auth/visit');
         return response;

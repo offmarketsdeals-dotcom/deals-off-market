@@ -1,0 +1,455 @@
+import React, { useState } from 'react';
+import { Box, Typography, Button, InputBase, Select, MenuItem, Checkbox, CircularProgress, useMediaQuery } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { toast } from 'react-hot-toast';
+import SearchIcon from '@mui/icons-material/Search';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import LocalOfferOutlinedIcon from '@mui/icons-material/LocalOfferOutlined';
+import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
+import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
+import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
+import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
+import StarBorderIcon from '@mui/icons-material/StarBorder';
+import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
+import MyLocationIcon from '@mui/icons-material/MyLocation';
+import HomeWorkOutlinedIcon from '@mui/icons-material/HomeWorkOutlined';
+import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
+import ApiService from '../../api/api_service';
+import { useApp } from '../../context/AppContext';
+import timeAgo from '../../utils/time-ago';
+import { D, cardSx, goldBtnSx, outlineBtnSx } from '../../theme/design';
+
+const money = (n) => `$${Number(n || 0).toLocaleString('en-US')}`;
+const short = (n) => (n >= 1000 ? `$${Math.round(n / 1000)}k` : `$${n}`);
+const first = (n = '') => n.trim().split(/\s+/)[0] || '';
+const addr = (p) => {
+  const a = p.location?.address || {};
+  const s = a.streetAddress || p.title || '';
+  return a.city && s.toLowerCase().includes(String(a.city).toLowerCase()) ? s : [s, a.city, [a.state, a.zipCode].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+};
+const specs = (p) => [p.bedrooms != null && `${p.bedrooms} bd`, p.bathrooms != null && `${p.bathrooms} ba`, p.area && `${Number(p.area).toLocaleString()} sqft`, p.propertyTypeName].filter(Boolean).join(' • ');
+const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
+const timeLabel = (d) => {
+  if (!d) return null;
+  const x = new Date(d);
+  const same = x.toDateString() === new Date().toDateString();
+  return `${same ? 'Today' : x.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}, ${x.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
+};
+const Spinner = () => <Box sx={{ display: 'grid', placeItems: 'center', minHeight: 300 }}><CircularProgress sx={{ color: D.gold }} /></Box>;
+const Title = ({ children, right }) => (
+  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
+    <Typography sx={{ fontWeight: 700, fontSize: '1.05rem' }}>{children}</Typography>{right}
+  </Box>
+);
+const Pill = ({ children, bg = D.bg, fg = D.muted }) => (
+  <Box component="span" sx={{ px: 1, py: 0.25, borderRadius: '6px', fontSize: '0.68rem', fontWeight: 600, bgcolor: bg, color: fg, border: `1px solid ${D.line}`, whiteSpace: 'nowrap' }}>{children}</Box>
+);
+const Link2 = ({ onClick, children }) => (
+  <Box onClick={onClick} sx={{ color: D.goldDark, fontWeight: 600, fontSize: '0.8rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
+    {children} <ArrowForwardIcon sx={{ fontSize: 14 }} />
+  </Box>
+);
+
+const SearchRow = ({ label = 'Search Deals', typeLabel = 'All Property Types' }) => {
+  const navigate = useNavigate();
+  const [q, setQ] = useState('');
+  const [type, setType] = useState('');
+  const { data } = useQuery({ queryKey: ['property-types'], queryFn: () => ApiService.getAllHomeTypes() });
+  const go = () => {
+    const p = new URLSearchParams();
+    if (q.trim()) p.set('search', q.trim());
+    if (type) p.set('propertyType', type);
+    navigate(`/search?${p}`);
+  };
+  return (
+    <Box sx={{ display: 'flex', gap: 1.5, flexWrap: { xs: 'wrap', md: 'nowrap' }, alignItems: 'center' }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 1.5, height: 44, bgcolor: '#fff', border: `1px solid ${D.line}`, borderRadius: '8px', flex: 1, minWidth: 220 }}>
+        <SearchIcon sx={{ color: D.muted, fontSize: 19 }} />
+        <InputBase value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && go()} placeholder="Search by City, State, or ZIP Code..." sx={{ flex: 1, fontSize: '0.88rem' }} />
+      </Box>
+      <Select displayEmpty size="small" value={type} onChange={(e) => setType(e.target.value)} sx={{ height: 44, minWidth: 170, bgcolor: '#fff', borderRadius: '8px', fontSize: '0.88rem', '& fieldset': { borderColor: D.line } }} renderValue={(v) => (data?.data || []).find((t) => t._id === v)?.name || typeLabel}>
+        <MenuItem value="">{typeLabel}</MenuItem>
+        {(data?.data || []).map((t) => <MenuItem key={t._id} value={t._id}>{t.name}</MenuItem>)}
+      </Select>
+      <Button endIcon={<ArrowForwardIcon sx={{ fontSize: 16 }} />} onClick={go} sx={{ ...goldBtnSx, height: 44, px: 2.5 }}>{label}</Button>
+    </Box>
+  );
+};
+
+const StepChip = ({ n, t }) => (
+  <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, px: 1.25, py: 0.5, border: `1px solid ${D.line}`, borderRadius: '6px', bgcolor: '#fff', fontSize: '0.75rem' }}><b>{n}.</b> {t}</Box>
+);
+const Stat = ({ label, value, sub, icon: Ic, color, bg }) => (
+  <Box sx={{ ...cardSx, p: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+    <Box>
+      <Typography sx={{ fontSize: '0.78rem', fontWeight: 600 }}>{label}</Typography>
+      <Typography sx={{ fontSize: '1.6rem', fontWeight: 800, lineHeight: 1.2, color }}>{value}</Typography>
+      <Typography sx={{ fontSize: '0.7rem', color: D.muted }}>{sub}</Typography>
+    </Box>
+    <Box sx={{ width: 30, height: 30, borderRadius: '8px', bgcolor: bg, color, display: 'grid', placeItems: 'center' }}><Ic sx={{ fontSize: 17 }} /></Box>
+  </Box>
+);
+const Banner = ({ icon: Ic, title, text, steps, children }) => (
+  <Box sx={{ ...cardSx, bgcolor: '#FCF5E4', borderColor: '#EBD9A8', p: 2.5, display: 'flex', gap: 2, flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center' }}>
+    <Box sx={{ display: 'flex', gap: 1.5, flex: 1, minWidth: 260 }}>
+      <Box sx={{ width: 40, height: 40, borderRadius: '10px', bgcolor: '#fff', border: `1px solid ${D.line}`, color: D.gold, display: 'grid', placeItems: 'center', flexShrink: 0 }}><Ic /></Box>
+      <Box>
+        <Typography sx={{ fontWeight: 700 }}>{title}</Typography>
+        <Typography sx={{ color: D.muted, fontSize: '0.85rem', mb: 1 }}>{text}</Typography>
+        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>{steps.map((s, i) => <StepChip key={s} n={i + 1} t={s} />)}</Box>
+      </Box>
+    </Box>
+    <Box sx={{ textAlign: 'center' }}>{children}</Box>
+  </Box>
+);
+const Card3 = ({ icon: Ic, title, big, sub, bg, bd, color }) => (
+  <Box sx={{ ...cardSx, bgcolor: bg, borderColor: bd, p: 2, display: 'flex', alignItems: big === undefined ? 'center' : 'flex-start', gap: 1.5, flexDirection: big === undefined ? 'row' : 'column' }}>
+    {big === undefined ? (
+      <>
+        <Box sx={{ width: 36, height: 36, borderRadius: '9px', bgcolor: '#fff', color, display: 'grid', placeItems: 'center' }}><Ic sx={{ fontSize: 20 }} /></Box>
+        <Box><Typography sx={{ fontWeight: 800, fontSize: '1.05rem' }}>{title}</Typography><Typography sx={{ fontSize: '0.78rem', color: D.muted }}>{sub}</Typography></Box>
+      </>
+    ) : (
+      <>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color, fontWeight: 700, fontSize: '0.95rem' }}><Ic sx={{ fontSize: 18 }} />{title}</Box>
+        <Typography sx={{ fontSize: '1.9rem', fontWeight: 800, lineHeight: 1.2, color: D.ink }}>{big}</Typography>
+        <Typography sx={{ fontSize: '0.8rem', color: D.muted }}>{sub}</Typography>
+      </>
+    )}
+  </Box>
+);
+
+/* ----------------------------------------------------------------- BUYER */
+export const BuyerDash = () => {
+  const { user } = useApp();
+  const navigate = useNavigate();
+  const narrow = useMediaQuery('(max-width:1100px)');
+  const [skipped, setSkipped] = useState(() => localStorage.getItem('dom_skip_buybox') === '1');
+  const { data, isLoading, refetch } = useQuery({ queryKey: ['dash-buyer'], queryFn: () => ApiService.getBuyerDashboard(), staleTime: 15000 });
+  if (isLoading) return <Spinner />;
+  const d = data?.data || {};
+  const save = async (id) => { try { await ApiService.updateWatchlist(id); toast.success('Watchlist updated'); refetch(); } catch { toast.error('Could not update watchlist'); } };
+  const contact = async (p) => {
+    try {
+      const own = await ApiService.getPropertyById(p._id);
+      const uid = own?.data?.user?._id || own?.data?.user;
+      const r = await ApiService.getChatId(uid, p._id);
+      if (r?.data) navigate(`/user/inbox?chatId=${r.data}`);
+    } catch { toast.error('Could not open chat'); }
+  };
+
+  if (!d.hasActivity) {
+    const s = d.stats || {};
+    return (
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+        <Box>
+          <Typography sx={{ fontSize: '1.7rem', fontWeight: 800 }}>Welcome to DealsOffMarket, {first(user?.name)} 👋</Typography>
+          <Typography sx={{ color: D.muted, fontSize: '0.9rem' }}>Find your next off-market investment opportunity.</Typography>
+        </Box>
+        <SearchRow label="Explore Deals" typeLabel="All Properties" />
+        {!skipped && (
+          <Banner icon={AutoAwesomeIcon} title="Create Your Buy Box to Unlock Matching Off-Market Opportunities" text="Tell us your target markets, budget, and criteria to instantly get matched with off-market deals." steps={['Set target locations & budget', 'Choose property types', 'Get matched with deals']}>
+            <Box sx={{ display: 'flex', gap: 1, mb: 0.75 }}>
+              <Button startIcon={<AutoAwesomeIcon sx={{ fontSize: 16 }} />} onClick={() => navigate('/user/buy-box')} sx={goldBtnSx}>Create My Buy Box</Button>
+              <Button endIcon={<ArrowForwardIcon sx={{ fontSize: 16 }} />} onClick={() => { localStorage.setItem('dom_skip_buybox', '1'); setSkipped(true); }} sx={outlineBtnSx}>Skip for now</Button>
+            </Box>
+            <Typography sx={{ fontSize: '0.7rem', color: D.muted }}>Takes less than 3 minutes • Or skip to browse directly</Typography>
+          </Banner>
+        )}
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4,1fr)' }, gap: 2 }}>
+          <Stat label="Matches Found" value={s.matchesFound || 0} sub="Set Buy Box to find matches" icon={SearchIcon} color={D.blueInk} bg={D.blue} />
+          <Stat label="Saved Properties" value={s.savedProperties || 0} sub={`${s.savedProperties || 0} watchlisted properties`} icon={FavoriteBorderIcon} color={D.greenInk} bg={D.green} />
+          <Stat label="Inquiries Sent" value={s.inquiriesSent || 0} sub="Contact sellers directly" icon={ChatBubbleOutlineIcon} color={D.purpleInk} bg={D.purple} />
+          <Stat label="Deals Viewed" value={s.dealsViewed || 0} sub={`${s.dealsViewed || 0} properties inspected`} icon={VisibilityOutlinedIcon} color={D.amberInk} bg={D.amber} />
+        </Box>
+        <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? '1fr' : '1fr 300px', gap: 2.5, alignItems: 'start' }}>
+          <Box sx={{ ...cardSx, p: 2.5 }}>
+            <Title>Featured Off-Market Properties Available Now</Title>
+            <Typography sx={{ color: D.muted, fontSize: '0.82rem', mb: 1.5 }}>Explore active inventory, save favorites, or contact sellers directly</Typography>
+            {(d.featured || []).map((p) => (
+              <Box key={p._id} sx={{ display: 'flex', gap: 1.5, py: 1.25, borderTop: `1px solid ${D.line}`, alignItems: 'center', flexWrap: 'wrap' }}>
+                <Box component="img" src={p.image} sx={{ width: 76, height: 56, objectFit: 'cover', borderRadius: '6px' }} />
+                <Box sx={{ flex: 1, minWidth: 180 }}>
+                  <Typography sx={{ fontWeight: 700, fontSize: '0.9rem' }}>{addr(p)}</Typography>
+                  <Typography sx={{ fontWeight: 700, fontSize: '1rem' }}>{money(p.price)}</Typography>
+                  <Typography sx={{ fontSize: '0.75rem', color: D.muted }}>{specs(p)}</Typography>
+                </Box>
+                <Box sx={{ textAlign: 'right' }}>
+                  <Typography sx={{ fontSize: '0.7rem', color: D.muted, mb: 0.5 }}>Posted {timeAgo(p.createdAt)} ago</Typography>
+                  <Box sx={{ display: 'flex', gap: 0.75 }}>
+                    <Button size="small" startIcon={<FavoriteBorderIcon sx={{ fontSize: 14 }} />} onClick={() => save(p._id)} sx={outlineBtnSx}>Save</Button>
+                    <Button size="small" startIcon={<ChatBubbleOutlineIcon sx={{ fontSize: 14 }} />} onClick={() => contact(p)} sx={outlineBtnSx}>Contact Seller</Button>
+                    <Button size="small" onClick={() => navigate(`/property/${p._id}`)} sx={goldBtnSx}>View Deal</Button>
+                  </Box>
+                </Box>
+              </Box>
+            ))}
+            <Box sx={{ textAlign: 'center', pt: 1.5, borderTop: `1px solid ${D.line}` }}><Link2 onClick={() => navigate('/search')}>Browse All Active Properties</Link2></Box>
+          </Box>
+          <Box sx={{ ...cardSx, p: 2.5 }}>
+            <Title>My Buy Box</Title>
+            <Box sx={{ mt: 1.5, border: `1px dashed ${D.line}`, borderRadius: '10px', p: 2.5, textAlign: 'center', bgcolor: D.bg }}>
+              <MyLocationIcon sx={{ color: D.gold }} />
+              <Typography sx={{ fontWeight: 600, fontSize: '0.85rem', mt: 0.5 }}>Not configured yet.</Typography>
+              <Typography sx={{ color: D.muted, fontSize: '0.78rem', mb: 1 }}>Match your criteria with off-market properties.</Typography>
+              <Link2 onClick={() => navigate('/user/buy-box')}>Set Up Buy Box</Link2>
+            </Box>
+          </Box>
+        </Box>
+      </Box>
+    );
+  }
+
+  const sm = d.summary || {};
+  const iconFor = { new_property: [AutoAwesomeIcon, D.goldSoft, D.gold], message: [ChatBubbleOutlineIcon, D.purple, D.purpleInk], price_drop: [LocalOfferOutlinedIcon, D.green, D.greenInk] };
+  const prefs = d.prefs || {};
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
+        <Box>
+          <Typography sx={{ fontSize: '1.7rem', fontWeight: 800 }}>{greet()}, {first(user?.name)}! Here&apos;s what&apos;s new.</Typography>
+          <Typography sx={{ color: D.muted, fontSize: '0.9rem' }}>Your latest off-market opportunities • Updated today</Typography>
+        </Box>
+        <Box sx={{ flex: 1, minWidth: 320, maxWidth: 640 }}><SearchRow /></Box>
+      </Box>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3,1fr)' }, gap: 2 }}>
+        <Card3 icon={AutoAwesomeIcon} title={`${sm.newInAreas || 0} New in Searched Areas`} sub="In locations you recently searched" bg={D.blue} bd="#C9DBF3" color={D.blueInk} />
+        <Card3 icon={LocalOfferOutlinedIcon} title={`${sm.priceDrops || 0} Price ${sm.priceDrops === 1 ? 'Drop' : 'Drops'}`} sub="In your watched locations" bg={D.green} bd="#BFE0CF" color={D.greenInk} />
+        <Card3 icon={ChatBubbleOutlineIcon} title={`${sm.newReplies || 0} New ${sm.newReplies === 1 ? 'Reply' : 'Replies'}`} sub={sm.replyFrom ? `From seller on ${sm.replyFrom}` : 'From sellers'} bg={D.purple} bd="#D8CFF1" color={D.purpleInk} />
+      </Box>
+      <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? '1fr' : '1fr 410px', gap: 2.5, alignItems: 'start' }}>
+        <Box sx={{ ...cardSx, p: 2.5 }}>
+          <Title>New Since Your Last Visit</Title>
+          <Typography sx={{ color: D.muted, fontSize: '0.8rem', mb: 1.5 }}>{d.previousVisitAt ? `Properties posted since your last visit (${timeLabel(d.previousVisitAt)})` : 'This is your first visit — properties posted from now on will show here.'}</Typography>
+          {(d.newSinceLastVisit || []).length === 0 && <Typography sx={{ color: D.muted, fontSize: '0.85rem', py: 2 }}>No new properties since your last visit.</Typography>}
+          {(d.newSinceLastVisit || []).map((p) => (
+            <Box key={p._id} sx={{ border: `1px solid ${D.line}`, borderRadius: '10px', p: 1.25, mb: 1.25, display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap' }}>
+              <Box component="img" src={p.image} sx={{ width: 90, height: 66, objectFit: 'cover', borderRadius: '8px' }} />
+              <Box sx={{ flex: 1, minWidth: 180 }}>
+                <Typography sx={{ fontWeight: 700, fontSize: '0.92rem' }}>{addr(p)}</Typography>
+                <Typography sx={{ fontWeight: 800, fontSize: '1.05rem' }}>{money(p.price)}</Typography>
+                <Typography sx={{ fontSize: '0.76rem', color: D.muted }}>{specs(p)}</Typography>
+                <Pill>Posted {timeAgo(p.createdAt)} ago</Pill>
+              </Box>
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, width: 96 }}>
+                <Button size="small" startIcon={<FavoriteBorderIcon sx={{ fontSize: 14 }} />} onClick={() => save(p._id)} sx={outlineBtnSx}>Save</Button>
+                <Button size="small" startIcon={<ChatBubbleOutlineIcon sx={{ fontSize: 14 }} />} onClick={() => contact(p)} sx={outlineBtnSx}>Contact</Button>
+                <Button size="small" onClick={() => navigate(`/property/${p._id}`)} sx={goldBtnSx}>View Deal</Button>
+              </Box>
+            </Box>
+          ))}
+          <Box sx={{ borderTop: `1px solid ${D.line}`, mt: 1.5, pt: 1.5 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+              <Typography sx={{ fontWeight: 700, fontSize: '0.9rem' }}>Recently Viewed Properties</Typography>
+              <Button size="small" endIcon={<ArrowForwardIcon sx={{ fontSize: 14 }} />} onClick={() => navigate('/search')} sx={{ ...outlineBtnSx, color: D.goldDark, borderColor: D.gold }}>Continue Browsing</Button>
+            </Box>
+            {(d.recentlyViewed || []).length === 0 && <Typography sx={{ color: D.muted, fontSize: '0.82rem' }}>You haven&apos;t viewed any properties yet.</Typography>}
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 1.25 }}>
+              {(d.recentlyViewed || []).slice(0, 2).map((p) => (
+                <Box key={p._id} onClick={() => navigate(`/property/${p._id}`)} sx={{ border: `1px solid ${D.line}`, borderRadius: '10px', p: 1, display: 'flex', gap: 1, alignItems: 'center', cursor: 'pointer' }}>
+                  <Box component="img" src={p.image} sx={{ width: 48, height: 40, objectFit: 'cover', borderRadius: '6px' }} />
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Typography noWrap sx={{ fontWeight: 700, fontSize: '0.8rem' }}>{addr(p)}</Typography>
+                    <Typography sx={{ fontSize: '0.7rem', color: D.muted }}>{specs(p).split(' • ').slice(0, 2).join(' • ')} • Viewed {timeAgo(p.viewedAt)} ago</Typography>
+                  </Box>
+                  <Box sx={{ textAlign: 'right' }}><Typography sx={{ fontWeight: 700, fontSize: '0.8rem' }}>{money(p.price)}</Typography><Typography sx={{ fontSize: '0.7rem', color: D.goldDark, fontWeight: 600 }}>Continue →</Typography></Box>
+                </Box>
+              ))}
+            </Box>
+          </Box>
+        </Box>
+        <Box sx={{ ...cardSx, overflow: 'hidden' }}>
+          <Box sx={{ p: 2.5 }}>
+            <Title right={<Typography sx={{ fontSize: '0.75rem', color: D.muted }}>Live updates • <Box component="span" onClick={() => navigate('/user/notifications')} sx={{ color: D.goldDark, fontWeight: 600, cursor: 'pointer' }}>See All New Activity →</Box></Typography>}>Your Activity Feed</Title>
+            {(d.activity || []).length === 0 && <Typography sx={{ color: D.muted, fontSize: '0.85rem', py: 2 }}>No new activity yet.</Typography>}
+            {(d.activity || []).map((a, i) => {
+              const [Ic, bg, c] = iconFor[a.type] || iconFor.message;
+              return (
+                <Box key={i} sx={{ display: 'flex', gap: 1.25, py: 1.25, borderTop: i ? `1px solid ${D.line}` : 'none' }}>
+                  <Box sx={{ width: 32, height: 32, borderRadius: '8px', bgcolor: bg, color: c, display: 'grid', placeItems: 'center', flexShrink: 0 }}><Ic sx={{ fontSize: 17 }} /></Box>
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}><Typography sx={{ fontWeight: 700, fontSize: '0.85rem' }}>{a.title}</Typography><Typography sx={{ fontSize: '0.7rem', color: D.muted, whiteSpace: 'nowrap' }}>{timeAgo(a.at)} ago</Typography></Box>
+                    <Typography sx={{ fontSize: '0.78rem', color: D.muted }}>{a.text}</Typography>
+                    <Box onClick={() => navigate(a.link)} sx={{ color: D.goldDark, fontSize: '0.78rem', fontWeight: 600, cursor: 'pointer' }}>{a.linkLabel} →</Box>
+                  </Box>
+                </Box>
+              );
+            })}
+          </Box>
+          <Box sx={{ bgcolor: '#FCF5E4', borderTop: `1px solid ${D.line}`, p: 2 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}><NotificationsNoneIcon sx={{ fontSize: 18 }} /><Typography sx={{ fontWeight: 700, fontSize: '0.88rem' }}>Alert Preferences</Typography></Box>
+            <Typography sx={{ fontSize: '0.75rem', color: D.muted, mb: 1 }}>Choose how you&apos;d like to receive alerts:</Typography>
+            <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
+              <Box>
+                <Typography sx={{ fontSize: '0.7rem', fontWeight: 700 }}>Event Types</Typography>
+                <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap' }}>
+                  {['New Listings', 'Price Drops', 'Messages'].map((l) => <Box key={l} sx={{ display: 'flex', alignItems: 'center', fontSize: '0.72rem', mr: 1 }}><Checkbox size="small" checked disabled sx={{ p: 0.4, '&.Mui-checked': { color: D.gold } }} />{l}</Box>)}
+                </Box>
+              </Box>
+              <Box>
+                <Typography sx={{ fontSize: '0.7rem', fontWeight: 700 }}>Delivery Channels</Typography>
+                <Box sx={{ display: 'flex' }}>
+                  {[['Email', prefs.email], ['SMS', prefs.sms]].map(([l, v]) => <Box key={l} sx={{ display: 'flex', alignItems: 'center', fontSize: '0.72rem', mr: 1 }}><Checkbox size="small" checked={!!v} disabled sx={{ p: 0.4, '&.Mui-checked': { color: D.gold } }} />{l}</Box>)}
+                </Box>
+              </Box>
+            </Box>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 1, fontSize: '0.7rem', color: D.muted, flexWrap: 'wrap', gap: 1 }}>
+              <span>Opt-in required • Choose how you&apos;d like to receive alerts</span>
+              <Box onClick={() => navigate('/user/buy-box')} sx={{ color: D.goldDark, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 0.5 }}>Manage Notification Settings <SettingsOutlinedIcon sx={{ fontSize: 14 }} /></Box>
+            </Box>
+          </Box>
+        </Box>
+      </Box>
+    </Box>
+  );
+};
+
+/* ---------------------------------------------------------------- SELLER */
+export const SellerDash = () => {
+  const { user } = useApp();
+  const navigate = useNavigate();
+  const narrow = useMediaQuery('(max-width:1100px)');
+  const { data, isLoading, refetch } = useQuery({ queryKey: ['dash-seller'], queryFn: () => ApiService.getSellerDashboard(), staleTime: 15000 });
+  const [sending, setSending] = useState(null);
+  if (isLoading) return <Spinner />;
+  const d = data?.data || {};
+
+  if (!d.hasListings) {
+    return (
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+        <Box>
+          <Typography sx={{ fontSize: '1.7rem', fontWeight: 800 }}>Welcome to DealsOffMarket, {first(user?.name)} 👋</Typography>
+          <Typography sx={{ color: D.muted, fontSize: '0.9rem' }}>List your off-market properties and reach active buyers in your network.</Typography>
+        </Box>
+        <Banner icon={HomeWorkOutlinedIcon} title="Post Your First Off-Market Property to Reach Active Buyers" text="Get matched with buyers whose saved criteria fit your property." steps={['Enter property details & specs', 'Set your price & terms', 'Find buyers matching your property criteria']}>
+          <Button endIcon={<ArrowForwardIcon sx={{ fontSize: 16 }} />} onClick={() => navigate('/user/post-property')} sx={goldBtnSx}>Post a Deal Now</Button>
+          <Typography sx={{ fontSize: '0.7rem', color: D.muted, mt: 0.5 }}>Takes less than 5 minutes • Reaches interested buyers</Typography>
+        </Banner>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4,1fr)' }, gap: 2 }}>
+          <Stat label="Active Listings" value={0} sub="Post a deal to start listing" icon={HomeWorkOutlinedIcon} color={D.blueInk} bg={D.blue} />
+          <Stat label="Total Property Views" value={0} sub="0 total buyer visits" icon={VisibilityOutlinedIcon} color={D.greenInk} bg={D.green} />
+          <Stat label="Offers Received" value={0} sub="Pending buyer offers" icon={LocalOfferOutlinedIcon} color={D.purpleInk} bg={D.purple} />
+          <Stat label="Live Inquiries" value={0} sub="Buyer conversations" icon={ChatBubbleOutlineIcon} color={D.amberInk} bg={D.amber} />
+        </Box>
+        <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? '1fr' : '1fr 300px', gap: 2.5, alignItems: 'start' }}>
+          <Box sx={{ ...cardSx, p: 2.5 }}>
+            <Title right={<Button size="small" onClick={() => navigate('/user/post-property')} sx={goldBtnSx}>+ Post New Deal</Button>}>My Properties</Title>
+            <Typography sx={{ color: D.muted, fontSize: '0.8rem' }}>Active Listings & Performance</Typography>
+            <Box sx={{ textAlign: 'center', py: 5 }}>
+              <HomeWorkOutlinedIcon sx={{ fontSize: 64, color: D.gold, opacity: 0.8 }} />
+              <Typography sx={{ fontWeight: 700, mt: 1 }}>You haven&apos;t posted any properties yet</Typography>
+              <Typography sx={{ color: D.muted, fontSize: '0.8rem', mb: 2 }}>Once you post an off-market deal, its views, saves, inquiries, and offers will be tracked here.</Typography>
+              <Box sx={{ display: 'flex', gap: 1.5, justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' }}>
+                <Button onClick={() => navigate('/user/post-property')} sx={goldBtnSx}>Post Your First Listing</Button>
+                <Box onClick={() => navigate('/our-services')} sx={{ color: D.goldDark, fontWeight: 600, fontSize: '0.8rem', cursor: 'pointer' }}>See listing guide & requirements</Box>
+              </Box>
+            </Box>
+          </Box>
+          <Box sx={{ ...cardSx, p: 2.5 }}>
+            <Title>Seller Guidelines & Tips</Title>
+            <Typography sx={{ color: D.muted, fontSize: '0.8rem', mb: 1.5 }}>Best practices for off-market success</Typography>
+            {[['Flexible listing options:', 'List off-market deals or properties ready for direct outreach'], ['Accurate pricing:', 'Clear pricing helps attract serious buyers'], ['Direct inquiry flow:', 'Review offers and message interested buyers in one place']].map(([h, t]) => (
+              <Box key={h} sx={{ display: 'flex', gap: 1, mb: 1.25 }}><Box sx={{ color: D.greenInk, fontWeight: 800 }}>✓</Box><Typography sx={{ fontSize: '0.8rem' }}><b>{h}</b> {t}</Typography></Box>
+            ))}
+            <Box sx={{ pt: 1.5, borderTop: `1px solid ${D.line}` }}><Link2 onClick={() => navigate('/our-services')}>Read Seller Guide</Link2></Box>
+          </Box>
+        </Box>
+      </Box>
+    );
+  }
+
+  const sm = d.summary || {};
+  const send = async (m) => {
+    if (!window.confirm('Send this property to matching buyers through the platform? Buyers’ contact details stay private.')) return;
+    try { setSending(m.propertyId); await ApiService.sendToMatchedBuyers(m.propertyId); toast.success('Property sent to matching buyers'); refetch(); }
+    catch (e) { toast.error(e?.response?.data?.message || 'Could not send property'); } finally { setSending(null); }
+  };
+  const tone = { offer: [D.amber, D.amberInk], message: [D.purple, D.purpleInk], task: [D.bg, D.muted] };
+  const pct = sm.viewsChange != null ? `${sm.viewsChange >= 0 ? '+' : ''}${sm.viewsChange}%` : null;
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+      <Box>
+        <Typography sx={{ fontSize: '1.7rem', fontWeight: 800 }}>Welcome back, {first(user?.name)}! Here&apos;s what&apos;s new.</Typography>
+        <Typography sx={{ color: D.muted, fontSize: '0.9rem' }}>Your listing activity and next steps{d.previousVisitAt ? ` • Updated since your last visit ${timeLabel(d.previousVisitAt)}` : ''}</Typography>
+      </Box>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3,1fr)' }, gap: 2 }}>
+        <Card3 icon={NotificationsNoneIcon} title={`${sm.newInquiries || 0} New Inquiries`} big={sm.newInquiries || 0} sub="Unread buyer messages waiting" bg={D.blue} bd="#C9DBF3" color={D.blueInk} />
+        <Card3 icon={DescriptionOutlinedIcon} title={`${sm.offersAwaiting || 0} Offers Awaiting Reply`} big={sm.offersAwaiting || 0} sub="Requires your response" bg={D.purple} bd="#D8CFF1" color={D.purpleInk} />
+        <Card3 icon={VisibilityOutlinedIcon} title={`Listing Views${pct ? ` ${pct}` : ''}`} big={pct || sm.views7 || 0} sub={`${sm.views7 || 0} views (${sm.unique7 || 0} unique visitors) this week`} bg={D.green} bd="#BFE0CF" color={D.greenInk} />
+      </Box>
+      <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? '1fr' : '1.35fr 1fr', gap: 2.5, alignItems: 'start' }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+          <Box sx={{ ...cardSx, p: 2.5 }}>
+            <Title>Needs Your Attention</Title>
+            <Typography sx={{ color: D.muted, fontSize: '0.8rem', mb: 1 }}>Inquiries, offers, and listing tasks requiring response</Typography>
+            {(d.attention || []).length === 0 && <Typography sx={{ color: D.muted, fontSize: '0.85rem', py: 1 }}>You&apos;re all caught up.</Typography>}
+            {(d.attention || []).map((a, i) => (
+              <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 1, flexWrap: 'wrap' }}>
+                <Box sx={{ width: 118 }}><Pill bg={tone[a.kind][0]} fg={tone[a.kind][1]}>{a.label}</Pill></Box>
+                <Box sx={{ flex: 1, minWidth: 160 }}>
+                  <Typography sx={{ fontWeight: 700, fontSize: '0.85rem' }}>{a.title}</Typography>
+                  <Typography sx={{ fontSize: '0.75rem', color: D.muted }}>{a.sub}{a.kind === 'offer' ? ` • Received ${timeAgo(a.at)} ago` : ''}</Typography>
+                </Box>
+                <Button size="small" onClick={() => navigate(a.link)} sx={a.kind === 'offer' ? goldBtnSx : outlineBtnSx}>{a.action}</Button>
+              </Box>
+            ))}
+          </Box>
+          <Box sx={{ ...cardSx, p: 2.5 }}>
+            <Title right={<Button size="small" onClick={() => navigate('/user/post-property')} sx={outlineBtnSx}>+ Post New Deal</Button>}>My Listings & Performance</Title>
+            {(d.listings || []).slice(0, 5).map((l) => (
+              <Box key={l._id} sx={{ display: 'flex', gap: 1.5, py: 1.25, borderTop: `1px solid ${D.line}`, alignItems: 'center', flexWrap: 'wrap', mt: 1 }}>
+                <Box component="img" src={l.image} sx={{ width: 76, height: 56, objectFit: 'cover', borderRadius: '6px' }} />
+                <Box sx={{ flex: 1, minWidth: 200 }}>
+                  <Typography sx={{ fontWeight: 700, fontSize: '0.88rem' }}>{addr(l)}</Typography>
+                  <Typography sx={{ fontSize: '0.74rem', color: D.muted }}>{money(l.price)} • {specs(l)}</Typography>
+                  <Typography sx={{ fontSize: '0.72rem', color: D.muted }}>{l.views14} Views (14d) • {l.uniqueVisitors} Unique Visitors • {l.saves} {l.saves === 1 ? 'Save' : 'Saves'} • {l.inquiries} {l.inquiries === 1 ? 'Inquiry' : 'Inquiries'} • {l.offers} {l.offers === 1 ? 'Offer' : 'Offers'}</Typography>
+                </Box>
+                <Box sx={{ textAlign: 'right' }}>
+                  <Typography sx={{ fontSize: '0.7rem', fontWeight: 600, color: l.status === 'Active' ? D.greenInk : D.muted, mb: 0.5 }}>{l.status}</Typography>
+                  <Box sx={{ display: 'flex', gap: 0.75 }}>
+                    {l.status === 'Active' && <Button size="small" startIcon={<StarBorderIcon sx={{ fontSize: 14 }} />} onClick={() => navigate(`/user/properties/${l._id}/report`)} sx={outlineBtnSx}>Report</Button>}
+                    <Button size="small" onClick={() => navigate('/user/properties')} sx={goldBtnSx}>Manage Listing</Button>
+                  </Box>
+                </Box>
+              </Box>
+            ))}
+          </Box>
+        </Box>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+          <Box sx={{ ...cardSx, p: 2.5 }}>
+            <Title>Matching Buyers</Title>
+            <Typography sx={{ color: D.muted, fontSize: '0.8rem', mb: 1 }}>Buyers with criteria fitting your properties{d.matchingTotal ? ` (${d.matchingTotal} matches)` : ''}</Typography>
+            {(d.matchingBuyers || []).length === 0 && <Typography sx={{ color: D.muted, fontSize: '0.85rem', py: 1 }}>No saved Buy Boxes match your active properties yet.</Typography>}
+            {(d.matchingBuyers || []).map((m, i) => (
+              <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 1.1, borderTop: i ? `1px solid ${D.line}` : 'none' }}>
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Box sx={{ display: 'flex', gap: 0.75, alignItems: 'center', flexWrap: 'wrap' }}>
+                    <Typography sx={{ fontWeight: 700, fontSize: '0.8rem' }}>Buyer {m.buyer} • Matches {String(m.propertyTitle).slice(0, 26)}</Typography>
+                    <Pill>{[m.area, m.type].filter(Boolean).join(' ')}</Pill>
+                  </Box>
+                  <Typography sx={{ fontSize: '0.72rem', color: D.muted }}>{m.budget ? `Budget up to ${short(m.budget)}` : 'Budget not specified'}</Typography>
+                </Box>
+                <Button size="small" disabled={sending === m.propertyId} onClick={() => send(m)} sx={goldBtnSx}>Send Property</Button>
+              </Box>
+            ))}
+          </Box>
+          <Box sx={{ ...cardSx, p: 2.5 }}>
+            <Title right={<Typography sx={{ fontSize: '0.75rem', color: D.muted }}>Live updates • <Box component="span" onClick={() => navigate('/user/buyer-activity')} sx={{ color: D.goldDark, fontWeight: 600, cursor: 'pointer' }}>See All New Activity →</Box></Typography>}>Recent Activity</Title>
+            {(d.activity || []).map((a, i) => (
+              <Box key={i} onClick={() => navigate(a.link)} sx={{ display: 'flex', gap: 1.25, py: 1.1, cursor: 'pointer' }}>
+                <Box sx={{ width: 30, height: 30, borderRadius: '8px', bgcolor: D.goldSoft, color: D.goldDark, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+                  {a.type === 'save' ? <FavoriteBorderIcon sx={{ fontSize: 16 }} /> : a.type === 'offer' ? <LocalOfferOutlinedIcon sx={{ fontSize: 16 }} /> : <PeopleAltOutlinedIcon sx={{ fontSize: 16 }} />}
+                </Box>
+                <Box sx={{ flex: 1, minWidth: 0 }}><Typography sx={{ fontWeight: 700, fontSize: '0.82rem' }}>{a.title}</Typography><Typography noWrap sx={{ fontSize: '0.74rem', color: D.muted }}>{a.text}</Typography></Box>
+                <Typography sx={{ fontSize: '0.7rem', color: D.muted, whiteSpace: 'nowrap' }}>{timeAgo(a.at)} ago</Typography>
+              </Box>
+            ))}
+          </Box>
+        </Box>
+      </Box>
+    </Box>
+  );
+};
