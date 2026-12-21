@@ -454,8 +454,7 @@ const ExposureReport = ({ previewData }) => {
   const { propertyId } = useParams();
   const navigate = useNavigate();
   const [range, setRange] = useState('30d');
-  const [explainAnchor, setExplainAnchor] = useState(null);
-  const explainOpen = Boolean(explainAnchor);
+  const [messaging, setMessaging] = useState(false);
 
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ['exposure', propertyId, range],
@@ -565,6 +564,20 @@ const ExposureReport = ({ previewData }) => {
 
     return [hot, top, match, ai];
   }, [report]);
+
+
+  const handleMessageMatched = async () => {
+    if (!window.confirm('Send this property to the buyers whose Buy Box matches it? Their contact details stay private.')) return;
+    try {
+      setMessaging(true);
+      await ApiService.sendToMatchedBuyers(propertyId);
+      toast.success('Sent to matching buyers through the platform');
+    } catch (e) {
+      toast.error(e?.response?.data?.message || e?.message || 'Could not send to matched buyers');
+    } finally {
+      setMessaging(false);
+    }
+  };
 
   const handleExport = async () => {
     if (!report) return;
@@ -760,24 +773,23 @@ const ExposureReport = ({ previewData }) => {
           mt: { xs: -10, md: -14 },
         } : undefined}
       >
+      {/* back / range / export bar (above the hero, as in the design) */}
+      <Box sx={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.5, mb: 1.5 }}>
+          <Button startIcon={<ArrowLeft size={16} />} onClick={() => navigate('/user/properties')} sx={{ textTransform: 'none', color: INK_BODY, fontWeight: 600, fontSize: '0.85rem', p: 0.5, '&:hover': { bgcolor: 'rgba(0,0,0,0.04)' } }}>Back to My Properties</Button>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Box sx={{ display: 'inline-flex', bgcolor: '#fff', border: '1px solid rgba(0,0,0,0.1)', borderRadius: '10px', p: 0.4 }}>
+              {RANGES.map((r) => (
+                <Box key={r.key} onClick={() => setRange(r.key)} sx={{ px: 1.4, py: 0.5, borderRadius: '7px', cursor: 'pointer', fontSize: '0.76rem', fontWeight: 700, color: range === r.key ? '#1B1408' : INK_MUTED, background: range === r.key ? goldButtonShine : 'transparent' }}>{r.label}</Box>
+              ))}
+            </Box>
+            <Button onClick={handleExport} startIcon={<Download size={15} />} sx={{ textTransform: 'none', fontWeight: 700, fontSize: '0.8rem', color: INK, bgcolor: '#fff', border: '1px solid rgba(0,0,0,0.12)', borderRadius: '9px', px: 1.5, py: 0.7, '&:hover': { bgcolor: 'rgba(217,180,95,0.1)' } }}>Export Report</Button>
+          </Box>
+      </Box>
       {/* ===== HERO ===== */}
       <Box sx={{ position: 'relative', borderRadius: '20px', overflow: 'hidden', background: formGradient, border: '1px solid rgba(217,180,95,0.3)', p: { xs: 2, md: 3 }, mb: { xs: 2, md: 2.5 }, boxShadow: '0 4px 24px -8px rgba(20,18,10,0.35)' }}>
         {/* subtle gold radial accents */}
         <Box sx={{ position: 'absolute', top: -80, right: -60, width: 300, height: 300, borderRadius: '50%', background: 'radial-gradient(circle, rgba(217,180,95,0.18) 0%, transparent 70%)', pointerEvents: 'none' }} />
         <Box sx={{ position: 'absolute', bottom: -50, left: -30, width: 200, height: 200, borderRadius: '50%', background: 'radial-gradient(circle, rgba(217,180,95,0.1) 0%, transparent 70%)', pointerEvents: 'none' }} />
-
-        {/* top bar — back link left, range + export right */}
-        <Box sx={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.5, mb: 2.5 }}>
-          <Button startIcon={<ArrowLeft size={16} />} onClick={() => navigate('/user/properties')} sx={{ textTransform: 'none', color: GOLD_HIGHLIGHT, fontWeight: 700, fontSize: '0.85rem', p: 0.5, '&:hover': { bgcolor: 'rgba(239,213,138,0.08)' } }}>Back to My Properties</Button>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Box sx={{ display: 'inline-flex', bgcolor: 'rgba(255,255,255,0.06)', border: '1px solid rgba(217,180,95,0.3)', borderRadius: '10px', p: 0.4 }}>
-              {RANGES.map((r) => (
-                <Box key={r.key} onClick={() => setRange(r.key)} sx={{ px: 1.4, py: 0.5, borderRadius: '7px', cursor: 'pointer', fontSize: '0.76rem', fontWeight: 700, color: range === r.key ? '#1B1408' : 'rgba(255,255,255,0.55)', background: range === r.key ? goldButtonShine : 'transparent' }}>{r.label}</Box>
-              ))}
-            </Box>
-            <Button onClick={handleExport} startIcon={<Download size={15} />} sx={{ textTransform: 'none', fontWeight: 700, fontSize: '0.8rem', color: GOLD_HIGHLIGHT, border: '1px solid rgba(217,180,95,0.4)', borderRadius: '9px', px: 1.5, py: 0.7, '&:hover': { bgcolor: 'rgba(217,180,95,0.1)' } }}>Export Report</Button>
-          </Box>
-        </Box>
 
         {/* identity row — image (with price overlay) | title + chips + listed/ID/status | interest gauge */}
         <Box sx={{ position: 'relative', display: 'flex', alignItems: 'flex-start', gap: { xs: 2, md: 2.5 }, flexWrap: { xs: 'wrap', md: 'nowrap' } }}>
@@ -819,114 +831,31 @@ const ExposureReport = ({ previewData }) => {
             </Box>
           </Box>
 
-          {/* right: interest gauge + Explain ? */}
-          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: { xs: '100%', md: 180 }, flexShrink: 0, pt: { md: 0.5 } }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}>
-              <Typography sx={{ fontSize: '0.62rem', color: GOLD_HIGHLIGHT, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase' }}>Interest Score</Typography>
-              <IconButton
-                size="small"
-                aria-label="Explain Interest Score"
-                onClick={(e) => setExplainAnchor(explainAnchor ? null : e.currentTarget)}
-                sx={{ p: 0.25, color: explainOpen ? GOLD_HIGHLIGHT : 'rgba(255,255,255,0.4)', bgcolor: explainOpen ? 'rgba(239,213,138,0.12)' : 'transparent', '&:hover': { bgcolor: 'rgba(239,213,138,0.15)', color: GOLD_HIGHLIGHT } }}
-              >
-                <HelpCircle size={13} strokeWidth={2.3} />
-              </IconButton>
-            </Box>
-            <SemiGauge score={interestRaw} level={kpis?.interestScore?.level || 'Low'} size={108} stroke={9} />
-            {typeof kpis?.weeklyGrowth?.value === 'number' && (
-              <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.3, mt: -0.5, fontSize: '0.7rem', fontWeight: 800, color: kpis.weeklyGrowth.value >= 0 ? '#86C98A' : '#E68A7A' }}>
-                {kpis.weeklyGrowth.value >= 0 ? <TrendingUp size={11} /> : <TrendingDown size={11} />}
-                {kpis.weeklyGrowth.value >= 0 ? '+' : ''}{kpis.weeklyGrowth.value}% vs last period
-              </Box>
-            )}
-          </Box>
         </Box>
-
-        {/* Explain popover — stays open until clicked outside (client direction). */}
-        <Popover
-          open={explainOpen}
-          anchorEl={explainAnchor}
-          onClose={() => setExplainAnchor(null)}
-          anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-          transformOrigin={{ vertical: 'top', horizontal: 'center' }}
-          slotProps={{ paper: { sx: { mt: 1, p: 2.25, maxWidth: 340, borderRadius: '14px', border: '1px solid rgba(182,138,55,0.25)', boxShadow: '0 16px 40px -16px rgba(20,18,10,0.32)' } } }}
-        >
-          <Typography sx={{ fontSize: '0.92rem', fontWeight: 800, color: INK, mb: 0.6 }}>Interest Score</Typography>
-          <Typography sx={{ fontSize: '0.78rem', color: INK_BODY, lineHeight: 1.55, mb: 1.25 }}>Measures how strongly buyers are engaging with this listing.</Typography>
-          <Typography sx={{ fontSize: '0.66rem', color: GOLD_DEEP, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', mb: 0.85 }}>Calculated using</Typography>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.55, mb: 1.4 }}>
-            {[
-              { label: 'Property views',                       color: '#2F6FB3' },
-              { label: 'Email opens',                          color: '#2E9E5B' },
-              { label: 'Buyer matches',                        color: '#7E57C2' },
-              { label: 'Returning buyer activity',             color: '#E0A12E' },
-              { label: 'Buyer actions and engagement trends',  color: '#D8593E' },
-            ].map((f) => (
-              <Box key={f.label} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: f.color, flexShrink: 0 }} />
-                <Typography sx={{ fontSize: '0.78rem', color: INK_BODY, fontWeight: 600 }}>{f.label}</Typography>
-              </Box>
-            ))}
-          </Box>
-          <Typography sx={{ fontSize: '0.74rem', color: INK_MUTED, lineHeight: 1.55, fontStyle: 'italic' }}>Higher scores indicate stronger buyer demand and greater exposure across your portfolio.</Typography>
-        </Popover>
       </Box>
 
-      {/* ===== KPI ROW — 7 sparkline tiles ===== */}
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2,1fr)', sm: 'repeat(4,1fr)', lg: 'repeat(7,1fr)' }, gap: 1.25, mb: { xs: 2, md: 2.5 } }}>
-        <SparkKpi icon={Eye}      label="Property Views" value={kpis.views.value}        delta={kpis.views.deltaPct}        series={engagementSeries.views}     color="#2F6FB3" />
-        <SparkKpi icon={Send}     label="Emails Sent"    value={kpis.emailsSent.value}   delta={kpis.emailsSent.deltaPct}   series={engagementSeries.sent}      color={GOLD_DEEP} />
-        <SparkKpi icon={MailOpen} label="Email Opens"    value={kpis.emailOpens.value}   delta={kpis.emailOpens.deltaPct}   series={engagementSeries.opens}     color={GREEN}
-                  sub={kpis.emailsSent.value ? `${kpis.emailOpens.openRate}% open rate` : null} />
-        <SparkKpi icon={MousePointerClick} label="Clicks" value={kpis.clicks.value}      delta={kpis.clicks.deltaPct}       series={engagementSeries.clicks}    color="#C77D3A"
-                  sub={kpis.emailsSent.value ? `${kpis.clicks.clickRate}% CTR` : null} />
-        <SparkKpi icon={Users}    label="Buyers Matched" value={kpis.buyersMatched.value} delta={kpis.buyersMatched.deltaPct} color="#7E57C2" />
+      {/* ===== KPI ROW (4 tiles) ===== */}
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2,1fr)', md: 'repeat(4,1fr)' }, gap: 1.25, mb: 1.25 }}>
+        <SparkKpi icon={Eye}      label="Property Views" value={kpis.views.value}        delta={kpis.views.deltaPct}        series={engagementSeries.views}     color="#2F6FB3" sub="Repeat buyer interest" />
+        <SparkKpi icon={Send}     label="Emails Sent"    value={kpis.emailsSent.value}   delta={kpis.emailsSent.deltaPct}   series={engagementSeries.sent}      color={GOLD_DEEP} sub={kpis.emailsSent.value ? null : 'No campaign sent yet'} />
+        <SparkKpi icon={MailOpen} label="Email Opens"    value={kpis.emailOpens.value}   delta={kpis.emailOpens.deltaPct}   series={engagementSeries.opens}     color={GREEN} sub={`${kpis.emailOpens.openRate || 0}% open rate`} />
+        <SparkKpi icon={MousePointerClick} label="Clicks" value={kpis.clicks.value}      delta={kpis.clicks.deltaPct}       series={engagementSeries.clicks}    color="#C77D3A" sub={`${kpis.clicks.clickRate || 0}% click-through rate`} />
+      </Box>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 1.25, mb: { xs: 2, md: 2.5 } }}>
+        <SparkKpi icon={Users}    label="Buyers Matched" value={kpis.buyersMatched.value} delta={kpis.buyersMatched.deltaPct} color="#7E57C2" sub="High-intent" />
         <SparkKpi icon={MessageSquare} label="Conversations" value={kpis.conversations.value} delta={kpis.conversations.deltaPct} series={engagementSeries.messages} color="#D8593E" />
-        <SparkKpi icon={Brain}    label="Interest Score" value={kpis.interestScore.value} color={GOLD_BASE} />
       </Box>
 
-      {/* ===== 4 INSIGHT CARDS ===== */}
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' }, gap: 1.5, mb: { xs: 2, md: 2.5 } }}>
-        {reportInsights.map((it, i) => (
-          <InsightCard key={i} tone={it.tone} icon={it.icon} title={it.title} text={it.text} />
+      {/* ===== 3 INSIGHT CARDS (Hot Activity / Buyer Match / AI Tip) ===== */}
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 1.5, mb: { xs: 2, md: 2.5 } }}>
+        {reportInsights.filter((it) => it.title !== 'Top Performing').map((it, i) => (
+          <Box key={i} sx={{ display: 'flex', flexDirection: 'column', gap: 0.75, height: '100%' }}>
+            <InsightCard tone={it.tone} icon={it.icon} title={it.title} text={it.text} />
+            {it.tone === 'red' && <Button onClick={() => navigate('/user/buyer-activity')} sx={{ alignSelf: 'flex-start', textTransform: 'none', fontWeight: 700, fontSize: '0.78rem', color: GOLD_DEEP, p: 0.5 }}>View Activity Log →</Button>}
+            {it.tone === 'blue' && (buyerMatch?.matchedCount || 0) > 0 && <Button onClick={handleMessageMatched} disabled={messaging} sx={{ textTransform: 'none', fontWeight: 800, fontSize: '0.82rem', color: '#1B1408', background: goldButtonShine, borderRadius: '9px', py: 0.9 }}>{messaging ? 'Sending…' : `Message ${buyerMatch.matchedCount} Buyer${buyerMatch.matchedCount === 1 ? '' : 's'}`}</Button>}
+            {it.tone === 'purple' && <Button onClick={() => navigate(`/user/post-property?edit=${property._id}`)} sx={{ alignSelf: 'flex-start', textTransform: 'none', fontWeight: 700, fontSize: '0.78rem', color: GOLD_DEEP, p: 0.5 }}>Upload Photos →</Button>}
+          </Box>
         ))}
-      </Box>
-
-      {/* ===== CHARTS ===== */}
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1.5fr 1fr' }, gap: { xs: 2, md: 2.5 }, mb: { xs: 2, md: 2.5 } }}>
-        {locked ? (
-          <LockedPanelStub title="Engagement Over Time" icon={LineChartIcon} note="Daily views, opens and clicks chart." onUpgrade={goUpgrade} sx={{ minHeight: 340 }} />
-        ) : (
-          <Panel title="Engagement Over Time" icon={LineChartIcon}>
-            {hasEngagement ? <Box sx={{ height: 280 }}><Line data={lineData} options={lineOptions} /></Box> : <Collecting icon={LineChartIcon} title="No engagement yet" note="Daily views, opens and clicks will start charting here the moment buyers begin interacting with this listing." />}
-          </Panel>
-        )}
-        {locked ? (
-          <LockedPanelStub title="Traffic Sources" icon={PieChartIcon} note="Where your buyers came from — email, Buy Box, Google, direct." onUpgrade={goUpgrade} sx={{ minHeight: 340 }} />
-        ) : (
-        <Panel title="Traffic Sources" icon={PieChartIcon}>
-          {trafficTotal > 0 ? (
-            <Box>
-              <Box sx={{ position: 'relative', height: 190 }}>
-                <Doughnut data={donutData} options={donutOptions} />
-                <Box sx={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
-                  <Typography sx={{ fontWeight: 800, fontSize: '1.5rem', color: INK }}>{fmt(trafficTotal)}</Typography>
-                  <Typography sx={{ fontSize: '0.64rem', color: INK_MUTED, fontWeight: 700, textTransform: 'uppercase' }}>Visits</Typography>
-                </Box>
-              </Box>
-              <Box sx={{ mt: 1.5 }}>
-                {trafficSources.map((s, i) => (
-                  <Box key={s.label} sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 0.4 }}>
-                    <Box sx={{ width: 9, height: 9, borderRadius: '50%', bgcolor: DONUT_COLORS[i % DONUT_COLORS.length] }} />
-                    <Typography sx={{ fontSize: '0.78rem', color: INK_BODY, flex: 1 }}>{s.label}</Typography>
-                    <Typography sx={{ fontSize: '0.78rem', fontWeight: 800, color: INK }}>{s.pct}%</Typography>
-                  </Box>
-                ))}
-              </Box>
-            </Box>
-          ) : <Collecting icon={PieChartIcon} title="No traffic data yet" note="Once buyers start visiting, you'll see where they came from — email, Buy Box, Google, Facebook, direct and shared links." />}
-        </Panel>
-        )}
       </Box>
 
       {/* ===== ACTIVITY + QUALITY + LOCATIONS (with US map) ===== */}
@@ -1125,42 +1054,6 @@ const ExposureReport = ({ previewData }) => {
         </Panel>
       </Box>
 
-      {/* ===== OUTPERFORMING BANNER ===== */}
-      {portfolioComparison && portfolioComparison.propertyCount > 1 && typeof portfolioComparison.outperformancePct === 'number' && (
-        <Box sx={{
-          mt: { xs: 1, md: 1.5 }, mb: { xs: 1, md: 2 },
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.5,
-          p: { xs: 1.75, md: 2 }, borderRadius: '14px',
-          background: 'linear-gradient(135deg, #1B1408 0%, #2A2010 100%)',
-          border: '1px solid rgba(239,213,138,0.35)',
-          color: '#fff',
-          boxShadow: '0 12px 28px -16px rgba(20,18,10,0.45)',
-        }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, flex: 1, minWidth: 0 }}>
-            <Box sx={{ width: 38, height: 38, borderRadius: '10px', display: 'grid', placeItems: 'center', background: 'linear-gradient(135deg, #EFD58A, #B68A37)', color: '#1B1408', flexShrink: 0 }}>
-              <Trophy size={18} strokeWidth={2.3} />
-            </Box>
-            <Typography sx={{ fontSize: { xs: '0.85rem', md: '0.95rem' }, fontWeight: 700, lineHeight: 1.4 }}>
-              This property is outperforming{' '}
-              <Box component="span" sx={{ color: GOLD_HIGHLIGHT, fontWeight: 800 }}>{portfolioComparison.outperformancePct}%</Box>
-              {' '}of similar listings on OffMarket Deals
-            </Typography>
-          </Box>
-          <Button
-            onClick={() => navigate('/user/inbox')}
-            endIcon={<Send size={14} />}
-            sx={{
-              textTransform: 'none', fontWeight: 800, fontSize: '0.85rem', color: '#1B1408',
-              background: goldButtonShine, borderRadius: '10px', px: 2.25, py: 0.9,
-              border: '1px solid rgba(255,235,165,0.55)',
-              boxShadow: '0 8px 18px -8px rgba(143,100,30,0.6)',
-              '&:hover': { background: goldButtonShine, transform: 'translateY(-1px)' },
-            }}
-          >
-            Share Report with Team
-          </Button>
-        </Box>
-      )}
       </Box>{/* /blur wrapper */}
     </Box>
   );
