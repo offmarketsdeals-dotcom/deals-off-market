@@ -34,6 +34,8 @@ import offMarketLogo from '../assets/offmarket-logo.png';
 import { useApp } from '../context/AppContext';
 import ApiService from '../api/api_service';
 import { useUnreadSound } from '../utils/messageSound';
+import { ViewToggle, useIsSeller } from './TopNavLayout';
+import useViewMode from '../hooks/useViewMode';
 
 const PAGE_BG = '#F7F3E9';
 const INK_HEADING = '#161616';
@@ -141,6 +143,8 @@ const Navbar = () => {
   const navigate = useNavigate();
 
   const { isAuthenticated, user, logout } = useApp();
+  const sellerAccount = useIsSeller();
+  const [viewMode, setViewMode] = useViewMode(sellerAccount ? 'seller' : 'buyer');
 
   // The compact in-nav Search action is ONLY for the home page — it appears
   // after the user scrolls past the hero (whose own large search bar is no
@@ -354,12 +358,12 @@ const Navbar = () => {
             <Box
               sx={{
                 position: 'absolute',
-                left: '50%',
+                left: isAuthenticated ? '44%' : '50%',
                 top: '50%',
                 transform: 'translate(-50%, -50%)',
                 display: { xs: 'none', md: 'flex' },
                 alignItems: 'center',
-                gap: 2.25,
+                gap: isAuthenticated ? 1.5 : 2.25,
                 pointerEvents: 'auto',
               }}
             >
@@ -368,6 +372,7 @@ const Navbar = () => {
                   {link.label}
                 </NavLink>
               ))}
+              {isAuthenticated && <ViewToggle mode={viewMode} onChange={setViewMode} />}
 
               {/* Home-only: once the user scrolls past the hero (its own
                   search bar is no longer in view), a compact Search pill

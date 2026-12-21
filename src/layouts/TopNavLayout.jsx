@@ -43,6 +43,7 @@ export const useIsSeller = () => {
     queryFn: () => ApiService.getPropertyStats(),
     staleTime: 60_000,
     retry: false,
+    enabled: !!localStorage.getItem('token'),
   });
   return (data?.data?.totalProperties || 0) > 0;
 };
