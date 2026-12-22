@@ -141,13 +141,13 @@ const ActivityHub = () => {
         </Box>
       ) : seller ? (
         <>
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4,1fr)' }, gap: 2, mb: 2.5 }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2,minmax(0,1fr))', md: 'repeat(4,minmax(0,1fr))' }, gap: 2, mb: 2.5 }}>
             <Stat title="Property Views" value={s.views ?? 0} sub={`${s.unique ?? 0} unique visitors`} icon={VisibilityOutlinedIcon} bg={D.blue} bd="#C9DBF3" color={D.blueInk} />
             <Stat title="Offer Inquiries" value={s.offers ?? 0} sub="Buyers who sent an offer inquiry" icon={DescriptionOutlinedIcon} bg={D.green} bd="#BFE0CF" color={D.greenInk} />
             <Stat title="Messages" value={s.messages ?? 0} sub="New buyer conversations" icon={ChatBubbleOutlineIcon} bg={D.amber} bd="#EBD9A8" color={D.amberInk} />
             <Stat title="Active Buyers" value={s.buyers ?? 0} sub="Buyers in active conversations" icon={PeopleAltOutlinedIcon} bg={D.purple} bd="#D8CFF1" color={D.purpleInk} />
           </Box>
-          <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? '1fr' : '1fr 380px', gap: 2.5, alignItems: 'start' }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? 'minmax(0,1fr)' : 'minmax(0,1fr) 380px', gap: 2.5, alignItems: 'start' }}>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
               <Box sx={{ ...cardSx, p: 2.5 }}>
                 <Typography sx={{ fontWeight: 700, fontSize: '1.1rem' }}>Engagement Trend</Typography>
@@ -180,13 +180,13 @@ const ActivityHub = () => {
         </>
       ) : (
         <>
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4,1fr)' }, gap: 2, mb: 2.5 }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2,minmax(0,1fr))', md: 'repeat(4,minmax(0,1fr))' }, gap: 2, mb: 2.5 }}>
             <Stat title="Offers Submitted" value={s.offers ?? 0} sub={`${s.offersPending ?? 0} awaiting seller reply`} icon={DescriptionOutlinedIcon} bg={D.green} bd="#BFE0CF" color={D.greenInk} />
             <Stat title="Active Conversations" value={s.conversations ?? 0} sub={`${s.unread ?? 0} unread messages from sellers`} icon={ChatBubbleOutlineIcon} bg={D.blue} bd="#C9DBF3" color={D.blueInk} />
             <Stat title="Watchlist Price Drops" value={s.priceDrops ?? 0} sub={`↓ Total savings ${money(s.savings)}`} icon={LocalOfferOutlinedIcon} bg={D.amber} bd="#EBD9A8" color={D.amberInk} />
             <Stat title="Showings Requested" value={s.showings ?? 0} sub={s.showings ? 'Requested through listings' : 'No showings requested'} icon={EventAvailableOutlinedIcon} bg={D.purple} bd="#D8CFF1" color={D.purpleInk} />
           </Box>
-          <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? '1fr' : '1fr 400px', gap: 2.5, alignItems: 'start' }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? 'minmax(0,1fr)' : 'minmax(0,1fr) 400px', gap: 2.5, alignItems: 'start' }}>
             {Feed}
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
               <Box sx={{ ...cardSx, p: 2.5 }}>

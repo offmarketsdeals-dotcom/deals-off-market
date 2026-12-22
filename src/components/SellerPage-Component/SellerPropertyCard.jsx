@@ -168,7 +168,7 @@ const SellerPropertyCard = ({
       <Box
         onClick={() => property?._id && navigate(`/property/${property._id}`)}
         sx={{
-          position: 'relative', width: { xs: 130, md: 200 }, height: { xs: 105, md: 150 }, flexShrink: 0,
+          position: 'relative', width: { xs: 130, md: 150, xl: 200 }, height: { xs: 105, md: 120, xl: 150 }, flexShrink: 0,
           borderRadius: '14px', overflow: 'hidden', bgcolor: '#ECE5D6',
           border: '1px solid rgba(182,138,55,0.22)',
           cursor: 'pointer',
@@ -179,7 +179,7 @@ const SellerPropertyCard = ({
         }}
       >
         {img ? (
-          <Box component="img" src={img} alt={line1} loading="lazy" sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+          <Box component="img" src={img} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
         ) : (
           <Box sx={{ width: '100%', height: '100%', display: 'grid', placeItems: 'center', color: 'rgba(123,90,31,0.4)' }}><HomeIcon size={40} /></Box>
         )}
@@ -193,7 +193,7 @@ const SellerPropertyCard = ({
       </Box>
 
       {/* address block */}
-      <Box sx={{ minWidth: { xs: 140, md: 150 }, flex: { xs: '1 1 40%', md: '0 1 200px' } }}>
+      <Box sx={{ minWidth: { xs: 140, md: 150 }, flex: { xs: '1 1 40%', md: '0 1 170px', xl: '0 1 200px' } }}>
         <Typography sx={{ fontWeight: 800, fontSize: '1rem', color: INK, lineHeight: 1.2, mb: 0.3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{line1}</Typography>
         {line2 && (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.4, color: INK_MUTED, mb: 0.5 }}>
@@ -261,7 +261,7 @@ const SellerPropertyCard = ({
 
       {/* last activity feed — falls back to "Listed" so a fresh property still
           reads alive instead of an empty "no activity" column */}
-      <Box sx={{ width: { xs: '100%', md: 188 }, flexShrink: 0, order: { xs: 5, md: 0 }, borderLeft: { md: '1px solid rgba(0,0,0,0.06)' }, pl: { md: 1.75 } }}>
+      <Box sx={{ width: { xs: '100%', md: 140, xl: 188 }, flexShrink: 0, order: { xs: 5, md: 0 }, borderLeft: { md: '1px solid rgba(0,0,0,0.06)' }, pl: { md: 1.75 } }}>
         <Typography sx={{ fontSize: '0.6rem', color: INK_MUTED, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', mb: 0.5 }}>Last Activity</Typography>
         {(() => {
           const feed = recent.length
@@ -285,7 +285,7 @@ const SellerPropertyCard = ({
       </Box>
 
       {/* actions */}
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.6, flexShrink: 0, order: { xs: 6, md: 0 }, ml: { xs: 'auto', md: 0 }, width: { xs: '100%', md: 190 } }}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.6, flexShrink: 0, order: { xs: 6, md: 0 }, ml: { xs: 'auto', md: 0 }, width: { xs: '100%', md: 172, xl: 190 } }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
           <Button
             onClick={onViewReport}

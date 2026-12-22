@@ -73,7 +73,7 @@ const DashboardLayout = () => {
   const nav = mode === 'seller' ? sellerNav : buyerNav;
 
   const side = (
-    <Box sx={{ width: 224, height: '100%', bgcolor: '#fff', borderRight: `1px solid ${D.line}`, display: 'flex', flexDirection: 'column' }}>
+    <Box sx={{ width: 236, height: '100%', bgcolor: '#fff', borderRight: `1px solid ${D.line}`, display: 'flex', flexDirection: 'column' }}>
       <Link to="/" style={{ textDecoration: 'none', color: 'inherit' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 2, height: 76 }}>
           <HomeWorkOutlinedIcon sx={{ color: D.gold }} />

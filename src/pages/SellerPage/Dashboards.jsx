@@ -40,8 +40,8 @@ const timeLabel = (d) => {
 };
 const Spinner = () => <Box sx={{ display: 'grid', placeItems: 'center', minHeight: 300 }}><CircularProgress sx={{ color: D.gold }} /></Box>;
 const Title = ({ children, right }) => (
-  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
-    <Typography sx={{ fontWeight: 700, fontSize: '1.05rem' }}>{children}</Typography>{right}
+  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 0.5, mb: 0.5 }}>
+    <Typography sx={{ fontWeight: 700, fontSize: '1.05rem', whiteSpace: 'nowrap' }}>{children}</Typography><Box sx={{ whiteSpace: { sm: 'nowrap' } }}>{right}</Box>
   </Box>
 );
 const Pill = ({ children, bg = D.bg, fg = D.muted }) => (
@@ -85,7 +85,7 @@ const StepChip = ({ n, t }) => (
 const Stat = ({ label, value, sub, icon: Ic, color, bg }) => (
   <Box sx={{ ...cardSx, p: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
     <Box>
-      <Typography sx={{ fontSize: '0.78rem', fontWeight: 600 }}>{label}</Typography>
+      <Typography sx={{ fontSize: '0.78rem', fontWeight: 600, color: D.ink }}>{label}</Typography>
       <Typography sx={{ fontSize: '1.6rem', fontWeight: 800, lineHeight: 1.2, color }}>{value}</Typography>
       <Typography sx={{ fontSize: '0.7rem', color: D.muted }}>{sub}</Typography>
     </Box>
@@ -114,7 +114,7 @@ const Card3 = ({ icon: Ic, title, big, sub, bg, bd, color }) => (
       </>
     ) : (
       <>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color, fontWeight: 700, fontSize: '0.95rem' }}><Ic sx={{ fontSize: 18 }} />{title}</Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: D.ink, fontWeight: 700, fontSize: '0.95rem' }}><Ic sx={{ fontSize: 18, color }} />{title}</Box>
         <Typography sx={{ fontSize: '1.9rem', fontWeight: 800, lineHeight: 1.2, color: D.ink }}>{big}</Typography>
         <Typography sx={{ fontSize: '0.8rem', color: D.muted }}>{sub}</Typography>
       </>
@@ -165,7 +165,7 @@ export const BuyerDash = () => {
           <Stat label="Inquiries Sent" value={s.inquiriesSent || 0} sub="Contact sellers directly" icon={ChatBubbleOutlineIcon} color={D.purpleInk} bg={D.purple} />
           <Stat label="Deals Viewed" value={s.dealsViewed || 0} sub={`${s.dealsViewed || 0} properties inspected`} icon={VisibilityOutlinedIcon} color={D.amberInk} bg={D.amber} />
         </Box>
-        <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? '1fr' : '1fr 300px', gap: 2.5, alignItems: 'start' }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? 'minmax(0,1fr)' : 'minmax(0,1fr) 300px', gap: 2.5, alignItems: 'start' }}>
           <Box sx={{ ...cardSx, p: 2.5 }}>
             <Title>Featured Off-Market Properties Available Now</Title>
             <Typography sx={{ color: D.muted, fontSize: '0.82rem', mb: 1.5 }}>Explore active inventory, save favorites, or contact sellers directly</Typography>
@@ -215,12 +215,12 @@ export const BuyerDash = () => {
         </Box>
         <Box sx={{ flex: 1, minWidth: 320, maxWidth: 640 }}><SearchRow /></Box>
       </Box>
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3,1fr)' }, gap: 2 }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'repeat(3,minmax(0,1fr))' }, gap: 2 }}>
         <Card3 icon={AutoAwesomeIcon} title={`${sm.newInAreas || 0} New in Searched Areas`} sub="In locations you recently searched" bg={D.blue} bd="#C9DBF3" color={D.blueInk} />
         <Card3 icon={LocalOfferOutlinedIcon} title={`${sm.priceDrops || 0} Price ${sm.priceDrops === 1 ? 'Drop' : 'Drops'}`} sub="In your watched locations" bg={D.green} bd="#BFE0CF" color={D.greenInk} />
         <Card3 icon={ChatBubbleOutlineIcon} title={`${sm.newReplies || 0} New ${sm.newReplies === 1 ? 'Reply' : 'Replies'}`} sub={sm.replyFrom ? `From seller on ${sm.replyFrom}` : 'From sellers'} bg={D.purple} bd="#D8CFF1" color={D.purpleInk} />
       </Box>
-      <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? '1fr' : '1fr 410px', gap: 2.5, alignItems: 'start' }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? 'minmax(0,1fr)' : 'minmax(0,1fr) 450px', gap: 2.5, alignItems: 'start' }}>
         <Box sx={{ ...cardSx, p: 2.5 }}>
           <Title>New Since Your Last Visit</Title>
           <Typography sx={{ color: D.muted, fontSize: '0.8rem', mb: 1.5 }}>{d.previousVisitAt ? `Properties posted since your last visit (${timeLabel(d.previousVisitAt)})` : 'This is your first visit — properties posted from now on will show here.'}</Typography>
@@ -282,16 +282,16 @@ export const BuyerDash = () => {
           <Box sx={{ bgcolor: '#FCF5E4', borderTop: `1px solid ${D.line}`, p: 2 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}><NotificationsNoneIcon sx={{ fontSize: 18 }} /><Typography sx={{ fontWeight: 700, fontSize: '0.88rem' }}>Alert Preferences</Typography></Box>
             <Typography sx={{ fontSize: '0.75rem', color: D.muted, mb: 1 }}>Choose how you&apos;d like to receive alerts:</Typography>
-            <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
+            <Box sx={{ display: 'flex', gap: 4, flexWrap: 'nowrap' }}>
               <Box>
                 <Typography sx={{ fontSize: '0.7rem', fontWeight: 700 }}>Event Types</Typography>
-                <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap' }}>
+                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
                   {['New Listings', 'Price Drops', 'Messages'].map((l) => <Box key={l} sx={{ display: 'flex', alignItems: 'center', fontSize: '0.72rem', mr: 1 }}><Checkbox size="small" checked disabled sx={{ p: 0.4, '&.Mui-checked': { color: D.gold } }} />{l}</Box>)}
                 </Box>
               </Box>
               <Box>
                 <Typography sx={{ fontSize: '0.7rem', fontWeight: 700 }}>Delivery Channels</Typography>
-                <Box sx={{ display: 'flex' }}>
+                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
                   {[['Email', prefs.email], ['SMS', prefs.sms]].map(([l, v]) => <Box key={l} sx={{ display: 'flex', alignItems: 'center', fontSize: '0.72rem', mr: 1 }}><Checkbox size="small" checked={!!v} disabled sx={{ p: 0.4, '&.Mui-checked': { color: D.gold } }} />{l}</Box>)}
                 </Box>
               </Box>
@@ -334,7 +334,7 @@ export const SellerDash = () => {
           <Stat label="Offers Received" value={0} sub="Pending buyer offers" icon={LocalOfferOutlinedIcon} color={D.purpleInk} bg={D.purple} />
           <Stat label="Live Inquiries" value={0} sub="Buyer conversations" icon={ChatBubbleOutlineIcon} color={D.amberInk} bg={D.amber} />
         </Box>
-        <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? '1fr' : '1fr 300px', gap: 2.5, alignItems: 'start' }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? 'minmax(0,1fr)' : 'minmax(0,1fr) 300px', gap: 2.5, alignItems: 'start' }}>
           <Box sx={{ ...cardSx, p: 2.5 }}>
             <Title right={<Button size="small" onClick={() => navigate('/user/post-property')} sx={goldBtnSx}>+ Post New Deal</Button>}>My Properties</Title>
             <Typography sx={{ color: D.muted, fontSize: '0.8rem' }}>Active Listings & Performance</Typography>
@@ -375,12 +375,12 @@ export const SellerDash = () => {
         <Typography sx={{ fontSize: '1.7rem', fontWeight: 800 }}>Welcome back, {first(user?.name)}! Here&apos;s what&apos;s new.</Typography>
         <Typography sx={{ color: D.muted, fontSize: '0.9rem' }}>Your listing activity and next steps{d.previousVisitAt ? ` • Updated since your last visit ${timeLabel(d.previousVisitAt)}` : ''}</Typography>
       </Box>
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3,1fr)' }, gap: 2 }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'repeat(3,minmax(0,1fr))' }, gap: 2 }}>
         <Card3 icon={NotificationsNoneIcon} title={`${sm.newInquiries || 0} New Inquiries`} big={sm.newInquiries || 0} sub="Unread buyer messages waiting" bg={D.blue} bd="#C9DBF3" color={D.blueInk} />
         <Card3 icon={DescriptionOutlinedIcon} title={`${sm.offersAwaiting || 0} Offers Awaiting Reply`} big={sm.offersAwaiting || 0} sub="Requires your response" bg={D.purple} bd="#D8CFF1" color={D.purpleInk} />
         <Card3 icon={VisibilityOutlinedIcon} title={`Listing Views${pct ? ` ${pct}` : ''}`} big={pct || sm.views7 || 0} sub={`${sm.views7 || 0} views (${sm.unique7 || 0} unique visitors) this week`} bg={D.green} bd="#BFE0CF" color={D.greenInk} />
       </Box>
-      <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? '1fr' : '1.35fr 1fr', gap: 2.5, alignItems: 'start' }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? 'minmax(0,1fr)' : 'minmax(0,1.35fr) minmax(0,1fr)', gap: 2.5, alignItems: 'start' }}>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
           <Box sx={{ ...cardSx, p: 2.5 }}>
             <Title>Needs Your Attention</Title>
@@ -401,21 +401,27 @@ export const SellerDash = () => {
             <Title right={<Button size="small" onClick={() => navigate('/user/post-property')} sx={outlineBtnSx}>+ Post New Deal</Button>}>My Listings & Performance</Title>
             {(d.listings || []).slice(0, 5).map((l) => (
               <Box key={l._id} sx={{ display: 'flex', gap: 1.5, py: 1.25, borderTop: `1px solid ${D.line}`, alignItems: 'center', flexWrap: 'wrap', mt: 1 }}>
-                <Box component="img" src={l.image} sx={{ width: 76, height: 56, objectFit: 'cover', borderRadius: '6px' }} />
+                <Box sx={{ position: 'relative', width: 76, height: 56, borderRadius: '6px', overflow: 'hidden', bgcolor: '#EFE9DC', flexShrink: 0, display: 'grid', placeItems: 'center' }}><HomeWorkOutlinedIcon sx={{ color: D.muted, opacity: 0.45 }} />{l.image && <Box component="img" src={l.image} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />}</Box>
                 <Box sx={{ flex: 1, minWidth: 200 }}>
                   <Typography sx={{ fontWeight: 700, fontSize: '0.88rem' }}>{addr(l)}</Typography>
                   <Typography sx={{ fontSize: '0.74rem', color: D.muted }}>{money(l.price)} • {specs(l)}</Typography>
                   <Typography sx={{ fontSize: '0.72rem', color: D.muted }}>{l.views14} Views (14d) • {l.uniqueVisitors} Unique Visitors • {l.saves} {l.saves === 1 ? 'Save' : 'Saves'} • {l.inquiries} {l.inquiries === 1 ? 'Inquiry' : 'Inquiries'} • {l.offers} {l.offers === 1 ? 'Offer' : 'Offers'}</Typography>
                 </Box>
                 <Box sx={{ textAlign: 'right' }}>
-                  <Typography sx={{ fontSize: '0.7rem', fontWeight: 600, color: l.status === 'Active' ? D.greenInk : D.muted, mb: 0.5 }}>{l.status}</Typography>
+                  <Box component="span" sx={{ display: 'inline-block', fontSize: '0.68rem', fontWeight: 600, px: 0.9, py: 0.15, borderRadius: '6px', mb: 0.5, bgcolor: l.status === 'Active' ? D.green : '#F1EEE7', color: l.status === 'Active' ? D.greenInk : D.muted }}>{l.status}</Box>
                   <Box sx={{ display: 'flex', gap: 0.75 }}>
-                    {l.status === 'Active' && <Button size="small" startIcon={<StarBorderIcon sx={{ fontSize: 14 }} />} onClick={() => navigate(`/user/properties/${l._id}/report`)} sx={outlineBtnSx}>Report</Button>}
+                    <Button size="small" startIcon={<StarBorderIcon sx={{ fontSize: 14 }} />} onClick={() => navigate('/user/subscription')} sx={outlineBtnSx}>Promote Listing</Button>
                     <Button size="small" onClick={() => navigate('/user/properties')} sx={goldBtnSx}>Manage Listing</Button>
                   </Box>
                 </Box>
               </Box>
             ))}
+            {(d.listings || []).some((l) => l.incomplete) && (
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mt: 1, px: 1.5, py: 1, bgcolor: '#FCF5E4', border: `1px solid #EBD9A8`, borderRadius: '8px', fontSize: '0.78rem' }}>
+                <Box>Tip: Add more interior photos to increase buyer engagement.</Box>
+                <Box role="button" onClick={() => navigate('/user/properties')} sx={{ color: D.goldDark, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>Add Photos →</Box>
+              </Box>
+            )}
           </Box>
         </Box>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
