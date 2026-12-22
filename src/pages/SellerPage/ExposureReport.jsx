@@ -802,6 +802,15 @@ const ExposureReport = ({ previewData }) => {
 
           {/* title + chips + meta */}
           <Box sx={{ flex: 1, minWidth: 220 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1.25, fontSize: '0.78rem', color: '#A8A39A', mb: 1 }}>
+              <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.4, ml: 0.25, px: 0.85, py: 0.25, borderRadius: '999px', bgcolor: property.propertyStatus === 'active' ? 'rgba(46,158,91,0.2)' : 'rgba(255,255,255,0.08)', color: property.propertyStatus === 'active' ? '#86C98A' : '#A8A39A', border: `1px solid ${property.propertyStatus === 'active' ? 'rgba(46,158,91,0.4)' : 'rgba(255,255,255,0.15)'}`, fontSize: '0.7rem', fontWeight: 800, textTransform: 'capitalize' }}>
+                <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: property.propertyStatus === 'active' ? '#86C98A' : '#A8A39A' }} />
+                {property.propertyStatus === 'active' ? 'Active' : property.propertyStatus === 'under_contract' ? 'Under Contract' : 'Sold'}
+              </Box>
+              <Box>ID: DOM-{String(property._id).slice(-6).toUpperCase()}</Box>
+              <Box>·</Box>
+              <Box>Listed {new Date(property.createdAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</Box>
+            </Box>
             <Typography sx={{ fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif', fontWeight: 800, fontSize: { xs: '1.55rem', md: '1.95rem' }, color: '#fff', lineHeight: 1.05, mb: 0.5 }}>{property.title}</Typography>
             {addrLine && <Typography sx={{ color: '#C9BFA8', fontSize: '0.92rem', mb: 1.25 }}>{addrLine}</Typography>}
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mb: 1.25 }}>
@@ -817,15 +826,6 @@ const ExposureReport = ({ previewData }) => {
               {property.area > 0 && (
                 <Box sx={{ px: 1, py: 0.35, borderRadius: '8px', bgcolor: 'rgba(239,213,138,0.1)', border: '1px solid rgba(217,180,95,0.3)', fontSize: '0.74rem', color: GOLD_HIGHLIGHT, fontWeight: 700 }}>{fmt(property.area)} Sq Ft</Box>
               )}
-            </Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1.25, fontSize: '0.78rem', color: '#A8A39A' }}>
-              <Box>Listed {new Date(property.createdAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</Box>
-              <Box>·</Box>
-              <Box>ID: DOM-{String(property._id).slice(-6).toUpperCase()}</Box>
-              <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.4, ml: 0.25, px: 0.85, py: 0.25, borderRadius: '999px', bgcolor: property.propertyStatus === 'active' ? 'rgba(46,158,91,0.2)' : 'rgba(255,255,255,0.08)', color: property.propertyStatus === 'active' ? '#86C98A' : '#A8A39A', border: `1px solid ${property.propertyStatus === 'active' ? 'rgba(46,158,91,0.4)' : 'rgba(255,255,255,0.15)'}`, fontSize: '0.7rem', fontWeight: 800, textTransform: 'capitalize' }}>
-                <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: property.propertyStatus === 'active' ? '#86C98A' : '#A8A39A' }} />
-                {property.propertyStatus === 'active' ? 'Active' : property.propertyStatus === 'under_contract' ? 'Under Contract' : 'Sold'}
-              </Box>
             </Box>
           </Box>
 

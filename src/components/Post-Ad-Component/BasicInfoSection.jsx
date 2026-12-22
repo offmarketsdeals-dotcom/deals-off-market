@@ -161,7 +161,7 @@ const BasicInfoSection = ({ form, onChange, onAddressFromGoogle }) => {
         />
 
         <TextField
-          label="Description *"
+          label="Description"
           variant="outlined"
           size="small"
           value={form.description || ''}

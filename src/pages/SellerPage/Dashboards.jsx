@@ -171,7 +171,7 @@ export const BuyerDash = () => {
             <Typography sx={{ color: D.muted, fontSize: '0.82rem', mb: 1.5 }}>Explore active inventory, save favorites, or contact sellers directly</Typography>
             {(d.featured || []).map((p) => (
               <Box key={p._id} sx={{ display: 'flex', gap: 1.5, py: 1.25, borderTop: `1px solid ${D.line}`, alignItems: 'center', flexWrap: 'wrap' }}>
-                <Box component="img" src={p.image} sx={{ width: 76, height: 56, objectFit: 'cover', borderRadius: '6px' }} />
+                <Box component="img" src={p.image} alt="" sx={{ width: 76, height: 56, objectFit: 'cover', borderRadius: '6px', flexShrink: 0, bgcolor: '#EFE9DC' }} />
                 <Box sx={{ flex: 1, minWidth: 180 }}>
                   <Typography sx={{ fontWeight: 700, fontSize: '0.9rem' }}>{addr(p)}</Typography>
                   <Typography sx={{ fontWeight: 700, fontSize: '1rem' }}>{money(p.price)}</Typography>
@@ -227,7 +227,7 @@ export const BuyerDash = () => {
           {(d.newSinceLastVisit || []).length === 0 && <Typography sx={{ color: D.muted, fontSize: '0.85rem', py: 2 }}>No new properties since your last visit.</Typography>}
           {(d.newSinceLastVisit || []).map((p) => (
             <Box key={p._id} sx={{ border: `1px solid ${D.line}`, borderRadius: '10px', p: 1.25, mb: 1.25, display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap' }}>
-              <Box component="img" src={p.image} sx={{ width: 90, height: 66, objectFit: 'cover', borderRadius: '8px' }} />
+              <Box component="img" src={p.image} alt="" sx={{ width: 90, height: 66, objectFit: 'cover', borderRadius: '8px', flexShrink: 0, bgcolor: '#EFE9DC' }} />
               <Box sx={{ flex: 1, minWidth: 180 }}>
                 <Typography sx={{ fontWeight: 700, fontSize: '0.92rem' }}>{addr(p)}</Typography>
                 <Typography sx={{ fontWeight: 800, fontSize: '1.05rem' }}>{money(p.price)}</Typography>
@@ -247,10 +247,10 @@ export const BuyerDash = () => {
               <Button size="small" endIcon={<ArrowForwardIcon sx={{ fontSize: 14 }} />} onClick={() => navigate('/search')} sx={{ ...outlineBtnSx, color: D.goldDark, borderColor: D.gold }}>Continue Browsing</Button>
             </Box>
             {(d.recentlyViewed || []).length === 0 && <Typography sx={{ color: D.muted, fontSize: '0.82rem' }}>You haven&apos;t viewed any properties yet.</Typography>}
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 1.25 }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 1.25 }}>
               {(d.recentlyViewed || []).slice(0, 2).map((p) => (
-                <Box key={p._id} onClick={() => navigate(`/property/${p._id}`)} sx={{ border: `1px solid ${D.line}`, borderRadius: '10px', p: 1, display: 'flex', gap: 1, alignItems: 'center', cursor: 'pointer' }}>
-                  <Box component="img" src={p.image} sx={{ width: 48, height: 40, objectFit: 'cover', borderRadius: '6px' }} />
+                <Box key={p._id} onClick={() => navigate(`/property/${p._id}`)} sx={{ border: `1px solid ${D.line}`, borderRadius: '10px', p: 1, display: 'flex', gap: 1, alignItems: 'center', cursor: 'pointer', minWidth: 0 }}>
+                  <Box component="img" src={p.image} alt="" sx={{ width: 48, height: 40, objectFit: 'cover', borderRadius: '6px', flexShrink: 0, bgcolor: '#EFE9DC' }} />
                   <Box sx={{ flex: 1, minWidth: 0 }}>
                     <Typography noWrap sx={{ fontWeight: 700, fontSize: '0.8rem' }}>{addr(p)}</Typography>
                     <Typography sx={{ fontSize: '0.7rem', color: D.muted }}>{specs(p).split(' • ').slice(0, 2).join(' • ')} • Viewed {timeAgo(p.viewedAt)}</Typography>
@@ -401,7 +401,7 @@ export const SellerDash = () => {
             <Title right={<Button size="small" onClick={() => navigate('/user/post-property')} sx={outlineBtnSx}>+ Post New Deal</Button>}>My Listings & Performance</Title>
             {(d.listings || []).slice(0, 5).map((l) => (
               <Box key={l._id} sx={{ display: 'flex', gap: 1.5, py: 1.25, borderTop: `1px solid ${D.line}`, alignItems: 'center', flexWrap: 'wrap', mt: 1 }}>
-                <Box sx={{ position: 'relative', width: 76, height: 56, borderRadius: '6px', overflow: 'hidden', bgcolor: '#EFE9DC', flexShrink: 0, display: 'grid', placeItems: 'center' }}><HomeWorkOutlinedIcon sx={{ color: D.muted, opacity: 0.45 }} />{l.image && <Box component="img" src={l.image} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />}</Box>
+                <Box sx={{ position: 'relative', width: 76, height: 56, borderRadius: '6px', overflow: 'hidden', bgcolor: '#EFE9DC', flexShrink: 0, display: 'grid', placeItems: 'center' }}><HomeWorkOutlinedIcon sx={{ color: D.muted, opacity: 0.45 }} />{l.image && <Box component="img" src={l.image} onError={(e) => { e.currentTarget.style.display = 'none'; }} alt="" sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />}</Box>
                 <Box sx={{ flex: 1, minWidth: 200 }}>
                   <Typography sx={{ fontWeight: 700, fontSize: '0.88rem' }}>{addr(l)}</Typography>
                   <Typography sx={{ fontSize: '0.74rem', color: D.muted }}>{money(l.price)} • {specs(l)}</Typography>

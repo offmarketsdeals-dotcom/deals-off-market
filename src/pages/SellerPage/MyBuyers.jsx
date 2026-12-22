@@ -654,7 +654,8 @@ const MyBuyers = () => {
     queryFn: () => ApiService.getMyBuyers({ page, limit, q: appliedQuery }),
   });
   const buyers = data?.data || [];
-  const pagination = data?.pagination || { count: 0, pages: 1 };
+  // The API sends the totals as `meta` (kept `pagination` as a fallback).
+  const pagination = data?.meta || data?.pagination || { count: buyers.length, pages: 1 };
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['my-buyers'] });
 
