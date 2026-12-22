@@ -19,6 +19,8 @@ export default function useViewMode(defaultMode = 'buyer') {
 
   useEffect(() => {
     const sync = () => setModeState(readViewMode() || defaultMode);
+    // The default is only known once listing stats load, so apply it then too.
+    sync();
     window.addEventListener(EVT, sync);
     window.addEventListener('storage', sync);
     return () => {
