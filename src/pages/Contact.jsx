@@ -19,6 +19,7 @@ import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import Navbar from '../layouts/Navbar';
 import ApiService from '../api/api_service';
 import toast from 'react-hot-toast';
+import { useApp } from '../context/AppContext';
 import { formatNameField } from '../utils/formatName';
 
 const PAGE_BG = '#F7F3E9';
@@ -139,6 +140,22 @@ const formFieldSx = {
 
 const Contact = () => {
   const navigate = useNavigate();
+  const { isAuthenticated } = useApp();
+
+  const handleUnsubscribe = async () => {
+    // Guests are not identified, so nobody can switch off another person's alerts.
+    if (!isAuthenticated) {
+      toast('Sign in to unsubscribe, or use the Unsubscribe link in any of our emails.');
+      navigate('/login');
+      return;
+    }
+    try {
+      await ApiService.unsubscribeAlerts();
+      toast.success('You have been unsubscribed from property alert emails.');
+    } catch (err) {
+      toast.error(err?.message || 'Could not unsubscribe. Please try again.');
+    }
+  };
 
   useEffect(() => {
     document.title = 'Contact Us | Deals Off Market';
@@ -449,7 +466,7 @@ const Contact = () => {
                 <Box
                   component="button"
                   type="button"
-                  onClick={() => toast.success('You have successfully unsubscribed')}
+                  onClick={handleUnsubscribe}
                   sx={{
                     fontSize: '0.78rem',
                     color: GOLD,

@@ -424,6 +424,11 @@ async contactUsForm(payload) {
         return response;
     }
 
+    async unsubscribeAlerts() {
+        const response = await this.client.post('/auth/unsubscribe');
+        return response;
+    }
+
     async leadSignup(payload) {
         const response = await this.client.post('/auth/lead-signup', payload);
         return response;
