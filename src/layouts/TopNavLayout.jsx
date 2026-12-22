@@ -52,7 +52,7 @@ const TopNavLayout = ({ children }) => {
   const location = useLocation();
   const isSeller = useIsSeller();
   const [mode, setMode] = useViewMode(isSeller ? 'seller' : 'buyer');
-  const isMobile = useMediaQuery('(max-width:900px)');
+  const isMobile = useMediaQuery('(max-width:1340px)');
   const [anchor, setAnchor] = React.useState(null);
 
   const { data: notif } = useQuery({
@@ -117,7 +117,7 @@ const TopNavLayout = ({ children }) => {
                 </Box>
               </Box>
             </Link>
-            {!isMobile && <Box sx={{ display: 'flex', gap: { md: 1.5, lg: 2, xl: 2.75 }, flexShrink: 0 }}><NavItems /></Box>}
+            {!isMobile && <Box sx={{ display: 'flex', gap: { md: 1.25, lg: 1.25, xl: 2.5 }, flexShrink: 0 }}><NavItems /></Box>}
           </Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, md: 1.5 }, flexShrink: 0 }}>
             <ViewToggle mode={mode} onChange={onToggle} />
@@ -126,7 +126,7 @@ const TopNavLayout = ({ children }) => {
               <Badge variant="dot" invisible={!unread} color="warning"><NotificationsNoneIcon /></Badge>
             </IconButton>
             {!isMobile && (
-              <Typography noWrap sx={{ fontSize: '0.82rem', fontWeight: 600, maxWidth: 130 }}>{user?.name} <Box component="span" sx={{ fontWeight: 400, color: D.muted, display: { xs: 'none', xl: 'inline' } }}>({mode === 'seller' ? 'Seller' : 'Buyer'})</Box></Typography>
+              <Typography noWrap sx={{ fontSize: '0.82rem', fontWeight: 600, maxWidth: { md: 96, xl: 130 } }}>{user?.name} <Box component="span" sx={{ fontWeight: 400, color: D.muted, display: { xs: 'none', xl: 'inline' } }}>({mode === 'seller' ? 'Seller' : 'Buyer'})</Box></Typography>
             )}
             <IconButton onClick={() => { logout(); navigate('/login'); }} aria-label="log out"><LogoutIcon fontSize="small" /></IconButton>
           </Box>
