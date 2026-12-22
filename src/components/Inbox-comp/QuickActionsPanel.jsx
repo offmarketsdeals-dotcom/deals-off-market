@@ -78,7 +78,7 @@ const QuickActionsPanel = ({ chatId }) => {
     <Box sx={{ width: { md: 300, xl: 340 }, flexShrink: 0, bgcolor: '#fff', border: `1px solid ${D.line}`, borderRadius: '14px', overflowY: 'auto', p: 2.5 }}>
       <Box sx={{ textAlign: 'center' }}>
         <Avatar src={b.imgUrl} sx={{ width: 64, height: 64, mx: 'auto', bgcolor: D.goldSoft, color: D.goldDark, fontWeight: 700, fontSize: '1.3rem' }}>{initials(b.name)}</Avatar>
-        <Typography sx={{ fontWeight: 800, fontSize: '1.3rem', mt: 1 }}>{b.name}</Typography>
+        <Typography sx={{ fontWeight: 700, fontSize: '1.3rem', mt: 1 }}>{b.name}</Typography>
         <Box component="span" sx={{ display: 'inline-block', mt: 0.5, px: 1.5, py: 0.3, borderRadius: '999px', fontSize: '0.75rem', fontWeight: 600, bgcolor: D.goldSoft, color: D.goldDark }}>{['Buyer', hot ? 'Hot' : null].filter(Boolean).join(' + ')}</Box>
         {(d.tags || []).length > 0 && <Box sx={{ mt: 0.75, display: 'flex', gap: 0.5, justifyContent: 'center', flexWrap: 'wrap' }}>{d.tags.filter((t) => t !== 'Hot Buyer').map((t) => <Box key={t} component="span" sx={{ px: 0.9, py: 0.1, borderRadius: '6px', fontSize: '0.68rem', bgcolor: D.bg, border: `1px solid ${D.line}`, color: D.muted }}>{t}</Box>)}</Box>}
       </Box>

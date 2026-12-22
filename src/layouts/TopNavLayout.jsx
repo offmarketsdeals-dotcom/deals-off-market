@@ -138,12 +138,12 @@ const TopNavLayout = ({ children }) => {
         ))}
       </Menu>
 
-      <Box component="main" sx={{ flex: 1, width: '100%', maxWidth: 1344, mx: 'auto', px: { xs: 2, md: 4 }, py: 3 }}>
+      <Box component="main" sx={{ flex: 1, width: '100%', maxWidth: 1440, mx: 'auto', px: { xs: 2, md: 4 }, py: 3 }}>
         {children ?? <Outlet />}
       </Box>
 
       <Box sx={{ borderTop: `1px solid ${D.line}` }}>
-        <Box sx={{ maxWidth: 1344, mx: 'auto', px: { xs: 2, md: 4 }, py: 2, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 1, fontSize: '0.75rem', color: D.muted }}>
+        <Box sx={{ maxWidth: 1440, mx: 'auto', px: { xs: 2, md: 4 }, py: 2, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 1, fontSize: '0.75rem', color: D.muted }}>
           <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
             {FOOT.map((f) => <Link key={f} to={FOOT_TO[f]} style={{ color: 'inherit', textDecoration: 'none' }}>{f}</Link>)}
           </Box>

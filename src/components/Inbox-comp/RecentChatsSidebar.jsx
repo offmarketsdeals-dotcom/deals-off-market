@@ -153,7 +153,7 @@ const RecentChatsSidebar = () => {
       <Box sx={{ px: 2.25, pt: 2.25, pb: 1.5 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Typography sx={{ fontWeight: 800, fontSize: 18.5, color: '#0F172A', letterSpacing: '-0.01em' }}>Messages</Typography>
+            <Typography sx={{ fontWeight: 700, fontSize: 18.5, color: '#0F172A', letterSpacing: '-0.01em' }}>Messages</Typography>
             {totalUnread > 0 && (
               <Box sx={{ minWidth: 20, height: 20, px: 0.7, borderRadius: 999, bgcolor: GOLD, color: '#fff', fontSize: 11, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 {totalUnread}
