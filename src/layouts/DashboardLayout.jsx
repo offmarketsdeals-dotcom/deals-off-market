@@ -18,6 +18,7 @@ import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import LocalOfferOutlinedIcon from '@mui/icons-material/LocalOfferOutlined';
 import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
 import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
+import WorkspacePremiumOutlinedIcon from '@mui/icons-material/WorkspacePremiumOutlined';
 import { useApp } from '../context/AppContext';
 import ApiService from '../api/api_service';
 import useViewMode from '../hooks/useViewMode';
@@ -51,7 +52,9 @@ const DashboardLayout = () => {
     { t: 'My Buy Box', to: '/user/buy-box', i: Inventory2OutlinedIcon, tag: user?.buyBoxCompleted ? null : 'Setup required' },
     { t: 'My Watchlist', to: '/user/watchlist', i: VisibilityOutlinedIcon },
     { t: 'Saved Deals', to: '/user/watchlist', i: FavoriteBorderIcon, key: 'saved' },
-    { t: 'Buyer Activity', to: '/user/buyer-activity', i: ShowChartIcon },
+    { t: 'Activity Hub', to: '/user/buyer-activity', i: ShowChartIcon },
+    { t: 'Subscription', to: '/user/subscription', i: WorkspacePremiumOutlinedIcon },
+    { t: 'Notifications', to: '/user/notifications', i: NotificationsNoneIcon, dot: hasUnreadNotif },
     { t: 'Settings', to: '/user/profile', i: SettingsOutlinedIcon },
   ];
   const sellerNav = [
@@ -60,13 +63,17 @@ const DashboardLayout = () => {
     { t: 'Offers Received', to: '/user/inbox', i: LocalOfferOutlinedIcon, badge: sd.summary?.offersAwaiting || null, key: 'offers' },
     { t: 'Live Inquiries', to: '/user/inbox', i: ChatBubbleOutlineIcon, badge: sd.summary?.newInquiries || null, key: 'live' },
     { t: 'Inbox', to: '/user/inbox', i: MailOutlineIcon, badge: unread || null },
-    { t: 'Buyer Activity', to: '/user/buyer-activity', i: PeopleAltOutlinedIcon },
+    { t: 'Activity Hub', to: '/user/buyer-activity', i: ShowChartIcon },
+    { t: 'My Buyers', to: '/user/my-buyers', i: PeopleAltOutlinedIcon },
+    { t: 'My Buy Box', to: '/user/buy-box', i: Inventory2OutlinedIcon },
+    { t: 'Subscription', to: '/user/subscription', i: WorkspacePremiumOutlinedIcon },
+    { t: 'Notifications', to: '/user/notifications', i: NotificationsNoneIcon, dot: hasUnreadNotif },
     { t: 'Settings', to: '/user/profile', i: SettingsOutlinedIcon },
   ];
   const nav = mode === 'seller' ? sellerNav : buyerNav;
 
   const side = (
-    <Box sx={{ width: 200, height: '100%', bgcolor: '#fff', borderRight: `1px solid ${D.line}`, display: 'flex', flexDirection: 'column' }}>
+    <Box sx={{ width: 224, height: '100%', bgcolor: '#fff', borderRight: `1px solid ${D.line}`, display: 'flex', flexDirection: 'column' }}>
       <Link to="/" style={{ textDecoration: 'none', color: 'inherit' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 2, height: 76 }}>
           <HomeWorkOutlinedIcon sx={{ color: D.gold }} />
@@ -90,9 +97,10 @@ const DashboardLayout = () => {
               return (
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 2, py: 1.15, mx: 0, fontSize: '0.85rem', whiteSpace: 'nowrap', color: active ? D.goldDark : D.ink, fontWeight: active ? 700 : 500, bgcolor: active ? '#FBF1E1' : 'transparent', borderLeft: `3px solid ${active ? D.gold : 'transparent'}` }}>
                   <n.i sx={{ fontSize: 19 }} />
-                  <Box sx={{ flex: 1, minWidth: 0 }}>{n.t}</Box>
-                  {n.tag && <Box sx={{ fontSize: '0.55rem', px: 0.6, py: 0.1, bgcolor: D.amber, color: D.amberInk, borderRadius: '4px', fontWeight: 600, whiteSpace: 'nowrap' }}>{n.tag}</Box>}
-                  {n.badge ? <Box sx={{ fontSize: '0.68rem', color: D.muted, fontWeight: 600 }}>{n.badge}</Box> : null}
+                  <Box sx={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{n.t}</Box>
+                  {n.tag && <Box sx={{ fontSize: '0.55rem', px: 0.6, py: 0.1, bgcolor: D.amber, color: D.amberInk, borderRadius: '4px', fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>{n.tag}</Box>}
+                  {n.badge ? <Box sx={{ minWidth: 20, height: 20, px: 0.6, borderRadius: '10px', display: 'grid', placeItems: 'center', fontSize: '0.68rem', bgcolor: D.goldSoft, color: D.goldDark, fontWeight: 700, flexShrink: 0 }}>{n.badge}</Box> : null}
+                  {n.dot ? <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: D.red || '#D9534F', flexShrink: 0 }} /> : null}
                 </Box>
               );
             }}
@@ -118,7 +126,7 @@ const DashboardLayout = () => {
             {!mobile && (
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <Box sx={{ width: 28, height: 28, borderRadius: '50%', bgcolor: D.goldSoft, color: D.goldDark, display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: '0.8rem' }}>{initial(user?.name)}</Box>
-                <Box><Typography sx={{ fontSize: '0.85rem', fontWeight: 600, lineHeight: 1.15 }}>{user?.name}</Typography>{mode === 'seller' && <Typography sx={{ fontSize: '0.7rem', color: D.muted, lineHeight: 1.1 }}>Seller</Typography>}</Box>
+                <Box><Typography sx={{ fontSize: '0.85rem', fontWeight: 600, lineHeight: 1.15 }}>{user?.name} <span style={{ fontWeight: 400, color: D.muted }}>({mode === 'seller' ? 'Seller' : 'Buyer'})</span></Typography></Box>
               </Box>
             )}
             <IconButton onClick={() => { logout(); navigate('/login'); }}><LogoutIcon fontSize="small" /></IconButton>

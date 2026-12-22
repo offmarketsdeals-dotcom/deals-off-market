@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
 import MainLayout from '../layouts/MainLayout';
-import SellerLayout from '../layouts/SellerLayout';
 import ActivityHub from '../pages/SellerPage/ActivityHub';
 import TopNavLayout from '../layouts/TopNavLayout';
 import DashboardLayout from '../layouts/DashboardLayout';
@@ -81,7 +80,7 @@ const generateRoutes = (getAuth) => createBrowserRouter([
   //Dashboard Stack
   {
     path: '/user',
-    element: <SellerLayout />,
+    element: <DashboardLayout />,
     loader: ({ request }) => { const { isAuthenticated, user } = getAuth(); return dashboardLoader(isAuthenticated, user, new URL(request.url).pathname); },
     children: [
       {path: 'properties', element: <MyProperties />},
@@ -92,6 +91,7 @@ const generateRoutes = (getAuth) => createBrowserRouter([
             {path: 'matched-deals', element: <MatchedDeals />},
             {path: 'my-buyers', element: <MyBuyers />},
             {path: 'subscription', element: <Subscription />},
+      {path: 'notifications', element: <Notifications />},
 
  
 
@@ -113,7 +113,6 @@ const generateRoutes = (getAuth) => createBrowserRouter([
     loader: ({ request }) => { const { isAuthenticated, user } = getAuth(); return dashboardLoader(isAuthenticated, user, new URL(request.url).pathname); },
     children: [
       {path: 'watchlist', element: <Watchlist />},
-      {path: 'notifications', element: <Notifications />},
       {path: 'inbox', element: <Inbox />},
       {path: 'profile', element: <MyProfile />},
       {path: 'buyer-activity', element: <ActivityHub />},

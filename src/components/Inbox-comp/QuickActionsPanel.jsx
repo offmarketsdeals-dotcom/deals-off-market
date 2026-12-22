@@ -33,7 +33,7 @@ const ActionBtn = ({ icon: Ic, children, onClick, disabled, primary, full }) => 
 const QuickActionsPanel = ({ chatId }) => {
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const { data, isLoading } = useQuery({ queryKey: ['buyer-detail', chatId], queryFn: () => apiService.getBuyerDetail(chatId), enabled: !!chatId, staleTime: 20000 });
+  const { data, isLoading, isError } = useQuery({ queryKey: ['buyer-detail', chatId], queryFn: () => apiService.getBuyerDetail(chatId), enabled: !!chatId, staleTime: 20000, retry: false });
   const d = data?.data;
   const [hot, setHot] = useState(false);
   const [note, setNote] = useState('');
@@ -45,6 +45,7 @@ const QuickActionsPanel = ({ chatId }) => {
   useEffect(() => { if (d) { setHot(!!d.isHot); setNote(d.myNote || ''); } }, [d]);
   const { data: props } = useQuery({ queryKey: ['my-active-props'], queryFn: () => apiService.getMyProperties({ page: 1, limit: 50 }), enabled: dlg === 'deal', staleTime: 30000 });
 
+  if (isError) return null;
   if (isLoading) return <Box sx={{ width: 340, flexShrink: 0, display: 'grid', placeItems: 'center', bgcolor: '#fff', border: `1px solid ${D.line}`, borderRadius: '14px' }}><CircularProgress size={26} sx={{ color: D.gold }} /></Box>;
   if (!d || !d.buyer) return null;
   const b = d.buyer;

@@ -3,6 +3,7 @@ import { Box, Typography, Button, InputBase, Select, MenuItem, CircularProgress,
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
+import HomeWorkOutlinedIcon from '@mui/icons-material/HomeWorkOutlined';
 import SearchIcon from '@mui/icons-material/Search';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
@@ -122,7 +123,7 @@ const Watchlist = () => {
     }}>{label} ({n})</Box>
   );
 
-  const showBanner = previousVisit && (changes.drops || changes.status || changes.updates);
+  const showBanner = items.length > 0;
 
   return (
     <Box>
@@ -145,9 +146,9 @@ const Watchlist = () => {
             <Typography sx={{ fontWeight: 700 }}>What’s Changed Since Your Last Visit</Typography>
           </Box>
           <Box sx={{ display: 'flex', gap: 1.25, flexWrap: 'wrap' }}>
-            {changes.drops > 0 && <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, px: 1.5, py: 0.6, borderRadius: '8px', bgcolor: D.red, color: D.redInk, fontWeight: 600, fontSize: '0.85rem', border: `1px solid #F3C8C4` }}><ArrowDownwardIcon sx={{ fontSize: 16 }} />{changes.drops} Price {changes.drops === 1 ? 'Drop' : 'Drops'}</Box>}
-            {changes.status > 0 && <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, px: 1.5, py: 0.6, borderRadius: '8px', bgcolor: D.blue, color: D.blueInk, fontWeight: 600, fontSize: '0.85rem', border: '1px solid #C9DBF3' }}><SyncIcon sx={{ fontSize: 16 }} />{changes.status} Status {changes.status === 1 ? 'Change' : 'Changes'}</Box>}
-            {changes.updates > 0 && <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, px: 1.5, py: 0.6, borderRadius: '8px', bgcolor: D.green, color: D.greenInk, fontWeight: 600, fontSize: '0.85rem', border: '1px solid #BFE0CF' }}><CheckIcon sx={{ fontSize: 16 }} />{changes.updates} Property {changes.updates === 1 ? 'Update' : 'Updates'}</Box>}
+            {<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, px: 1.5, py: 0.6, borderRadius: '8px', bgcolor: D.red, color: D.redInk, fontWeight: 600, fontSize: '0.85rem', border: `1px solid #F3C8C4` }}><ArrowDownwardIcon sx={{ fontSize: 16 }} />{changes.drops} Price {changes.drops === 1 ? 'Drop' : 'Drops'}</Box>}
+            {<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, px: 1.5, py: 0.6, borderRadius: '8px', bgcolor: D.blue, color: D.blueInk, fontWeight: 600, fontSize: '0.85rem', border: '1px solid #C9DBF3' }}><SyncIcon sx={{ fontSize: 16 }} />{changes.status} Status {changes.status === 1 ? 'Change' : 'Changes'}</Box>}
+            {<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, px: 1.5, py: 0.6, borderRadius: '8px', bgcolor: D.green, color: D.greenInk, fontWeight: 600, fontSize: '0.85rem', border: '1px solid #BFE0CF' }}><CheckIcon sx={{ fontSize: 16 }} />{changes.updates} Property {changes.updates === 1 ? 'Update' : 'Updates'}</Box>}
           </Box>
           <Box role="button" onClick={() => { setOnlyChanges((v) => !v); setPage(1); }} sx={{ color: D.goldDark, fontWeight: 600, fontSize: '0.88rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 0.5 }}>
             {onlyChanges ? 'Show All' : 'View Only Changes'} <ArrowForwardIcon sx={{ fontSize: 16 }} />
@@ -204,7 +205,10 @@ const Watchlist = () => {
             const meta = [p.propertyTypeName, p.bedrooms != null && `${p.bedrooms} bd`, p.bathrooms != null && `${p.bathrooms} ba`, p.area && `${Number(p.area).toLocaleString()} sq ft`, p.year && `Built ${p.year}`].filter(Boolean).join(' · ');
             return (
               <Box key={id} sx={{ ...cardSx, display: 'flex', flexDirection: narrow ? 'column' : 'row', overflow: 'hidden' }}>
-                <Box component="img" src={img} alt="" onClick={() => navigate(`/property/${id}`)} sx={{ width: narrow ? '100%' : 184, height: narrow ? 180 : 'auto', minHeight: 108, objectFit: 'cover', cursor: 'pointer', flexShrink: 0 }} />
+                <Box onClick={() => navigate(`/property/${id}`)} sx={{ position: 'relative', width: narrow ? '100%' : 184, height: narrow ? 180 : 'auto', minHeight: 140, alignSelf: 'stretch', flexShrink: 0, cursor: 'pointer', bgcolor: '#EFE9DC', display: 'grid', placeItems: 'center', color: D.muted, fontSize: '0.75rem', overflow: 'hidden' }}>
+                  <HomeWorkOutlinedIcon sx={{ fontSize: 34, opacity: 0.45 }} />
+                  {img && <Box component="img" src={img} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />}
+                </Box>
                 <Box sx={{ flex: 1, p: 1.75, display: 'flex', gap: 2, flexDirection: narrow ? 'column' : 'row', justifyContent: 'space-between' }}>
                   <Box sx={{ minWidth: 0 }}>
                     <Box sx={{ display: 'flex', gap: 0.75, mb: 0.75, flexWrap: 'wrap' }}>

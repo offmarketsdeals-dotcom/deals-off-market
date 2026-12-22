@@ -34,8 +34,6 @@ const LIMIT = 30;
 // How many px from the top edge trigger a fetch
 const SCROLL_THRESHOLD = 80;
 const GOLD = '#C49A00';
-// Outgoing (seller) bubble — dark charcoal per the approved reference design.
-const CHARCOAL = '#23262E';
 
 // Uniform dark avatars with gold initials — brand-consistent, no rainbow tones.
 const AVATAR_BG = '#23262E';
@@ -491,21 +489,21 @@ const ChatWindow = () => {
           <Box sx={{
             maxWidth: '74%', minWidth: isMobile ? 70 : 96,
             px: 1.6, py: 1.05,
-            bgcolor: CHARCOAL, color: '#fff',
+            bgcolor: '#FBF0DC', color: '#1D2939', border: '1px solid #EBDDBE',
             borderRadius: '12px 12px 4px 12px',
-            boxShadow: '0 6px 16px -10px rgba(15,23,42,0.55)',
+            boxShadow: 'none',
           }}>
             <div style={{ whiteSpace: 'pre-line', fontSize: isMobile ? 13 : 14, lineHeight: 1.5, wordBreak: 'break-word' }}>
-              {renderWithLinks(msg.content, '#EFD58A')}
+              {renderWithLinks(msg.content, '#8A6A1F')}
             </div>
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 0.4, mt: 0.35 }}>
-              <Typography sx={{ fontSize: isMobile ? 9.5 : 10, color: 'rgba(255,255,255,0.55)' }}>{timeString}</Typography>
+              <Typography sx={{ fontSize: isMobile ? 9.5 : 10, color: '#8A8F98' }}>{timeString}</Typography>
               {msg.isDelivered === false ? (
-                <ScheduleIcon sx={{ fontSize: 12.5, color: 'rgba(255,255,255,0.5)' }} />
+                <ScheduleIcon sx={{ fontSize: 12.5, color: '#98A2B3' }} />
               ) : msg.isRead ? (
-                <DoneAllIcon sx={{ fontSize: 13, color: '#E6C15A' }} />
+                <DoneAllIcon sx={{ fontSize: 13, color: '#B58A2F' }} />
               ) : (
-                <CheckIcon sx={{ fontSize: 13, color: 'rgba(255,255,255,0.55)' }} />
+                <CheckIcon sx={{ fontSize: 13, color: '#98A2B3' }} />
               )}
             </Box>
           </Box>
@@ -921,39 +919,6 @@ const ChatWindow = () => {
 
   return (
     <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', bgcolor: '#fff', height: isMobile ? '100%' : 'auto', overflow: 'hidden', minWidth: 0 }}>
-      {/* Welcome banner — black, persistent above the active conversation
-          (desktop). Seller-only: it nudges to Buyer Activity (a seller page),
-          so buyers don't see it — only after they post a property. */}
-      {!isMobile && isSellerUser && (
-        <Box sx={{
-          m: 3, mb: 0, borderRadius: 3, px: 3, py: 2,
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap',
-          background: 'linear-gradient(120deg, #161616 0%, #23262E 100%)',
-        }}>
-          <Box>
-            <Typography sx={{ fontWeight: 800, fontSize: 20, color: '#fff', letterSpacing: '-0.02em' }}>
-              Welcome back, {firstName} 👋
-            </Typography>
-            <Typography sx={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', mt: 0.4 }}>
-              Stay on top of your conversations and close more deals.
-            </Typography>
-          </Box>
-          <Button
-            onClick={() => navigate('/user/buyer-activity')}
-            endIcon={<ArrowForwardIcon />}
-            sx={{
-              textTransform: 'none', fontWeight: 800, fontSize: 13,
-              color: '#1B1408', borderRadius: 999, px: 2.25, py: 0.9, flexShrink: 0,
-              background: 'linear-gradient(135deg, #EFD58A 0%, #B68A37 100%)',
-              boxShadow: '0 10px 24px -10px rgba(182,138,55,0.6)',
-              '&:hover': { background: 'linear-gradient(135deg, #F2DC92 0%, #A87E2E 100%)' },
-            }}
-          >
-            View Buyer Activity
-          </Button>
-        </Box>
-      )}
-
       {/* Header */}
       <Box sx={{ px: 2.25, py: 1.5, borderBottom: '1px solid #ECEEF2', display: 'flex', alignItems: 'center', gap: 1.25 }}>
         {isMobile && (
@@ -1002,18 +967,18 @@ const ChatWindow = () => {
           boxShadow: '0 1px 2px rgba(16,24,40,0.04), 0 14px 30px -24px rgba(16,24,40,0.25)',
           display: 'flex', alignItems: 'center', gap: 1.75,
         }}>
-          {property.images?.length > 0 ? (
-            <Box
-              component="img"
-              src={property.images[property.mainPhotoIndex || 0]}
-              alt={property.title || 'Property'}
-              sx={{ width: isMobile ? 64 : 104, height: isMobile ? 64 : 76, objectFit: 'cover', borderRadius: 2, flexShrink: 0 }}
-            />
-          ) : (
-            <Box sx={{ width: isMobile ? 64 : 104, height: isMobile ? 64 : 76, borderRadius: 2, bgcolor: '#F2F4F7', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <HomeWorkIcon sx={{ color: '#CBD2DC', fontSize: 28 }} />
-            </Box>
-          )}
+          <Box sx={{ position: 'relative', width: isMobile ? 64 : 104, height: isMobile ? 64 : 76, borderRadius: 2, bgcolor: '#F2F4F7', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, overflow: 'hidden' }}>
+            <HomeWorkIcon sx={{ color: '#CBD2DC', fontSize: 28 }} />
+            {property.images?.length > 0 && (
+              <Box
+                component="img"
+                src={property.images[property.mainPhotoIndex || 0]}
+                alt=""
+                onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+              />
+            )}
+          </Box>
           <Box sx={{ flexGrow: 1, minWidth: 0 }}>
             <Typography sx={{ fontWeight: 800, fontSize: isMobile ? 13 : 14.5, color: GOLD, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {property.title || 'Property Conversation'}
@@ -1055,7 +1020,7 @@ const ChatWindow = () => {
           pt: 1.5,
           pb: isMobile ? 1.5 : 2.5,
           overflowY: 'auto',
-          bgcolor: '#F7F8FA',
+          bgcolor: '#FFFFFF',
           // Needed so the scroll container has a defined height and scrolls
           // independently from the outer flex container.
           minHeight: 0,
