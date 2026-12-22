@@ -22,7 +22,7 @@ import { D, cardSx, goldBtnSx, outlineBtnSx } from '../../theme/design';
 
 const Card = ({ title, sub, children, sx }) => (
   <Box sx={{ ...cardSx, p: 3, ...sx }}>
-    <Typography sx={{ fontWeight: 700, fontSize: '1.15rem' }}>{title}</Typography>
+    <Typography sx={{ fontWeight: 700, fontSize: '1.05rem' }}>{title}</Typography>
     <Typography sx={{ color: D.muted, fontSize: '0.85rem', mb: 2 }}>{sub}</Typography>
     {children}
   </Box>
@@ -31,7 +31,7 @@ const Label = ({ children, req }) => (
   <Typography sx={{ fontSize: '0.8rem', fontWeight: 600, mb: 0.5, mt: 1.5 }}>{children}{req && <Box component="span" sx={{ color: '#C0392B' }}> *</Box>}</Typography>
 );
 const Field = ({ icon, value, onChange, placeholder, type = 'text', end, multiline, rows, readOnly }) => (
-  <Box sx={{ display: 'flex', alignItems: multiline ? 'flex-start' : 'center', gap: 1, px: 1.5, py: multiline ? 1 : 0, minHeight: multiline ? 0 : 42, bgcolor: '#fff', border: `1px solid ${D.line}`, borderRadius: '8px', '&:focus-within': { borderColor: D.gold } }}>
+  <Box sx={{ display: 'flex', alignItems: multiline ? 'flex-start' : 'center', gap: 1, px: 1.5, py: multiline ? 1 : 0, minHeight: multiline ? 0 : 38, bgcolor: '#fff', border: `1px solid ${D.line}`, borderRadius: '8px', '&:focus-within': { borderColor: D.gold } }}>
     {icon && <Box sx={{ color: D.muted, display: 'grid' }}>{icon}</Box>}
     <InputBase fullWidth value={value} onChange={(e) => onChange?.(e.target.value)} placeholder={placeholder} type={type} multiline={multiline} rows={rows} readOnly={readOnly} sx={{ fontSize: '0.9rem' }} />
     {end}
@@ -131,8 +131,10 @@ const MyProfile = () => {
 
   const personal = (
     <Card title="Personal Details" sub="Your name, phone, and login email">
-      <Label req>Full Name</Label><Field value={name} onChange={setName} />
-      <Label req>Phone Number</Label><Field icon={<PhoneOutlinedIcon sx={{ fontSize: 18 }} />} value={phone} onChange={setPhone} />
+      <Box sx={{ display: 'grid', gridTemplateColumns: seller ? '1fr' : { xs: '1fr', sm: '1fr 1fr' }, columnGap: 2 }}>
+        <Box><Label req>Full Name</Label><Field value={name} onChange={setName} /></Box>
+        <Box><Label req>Phone Number</Label><Field icon={<PhoneOutlinedIcon sx={{ fontSize: 18 }} />} value={phone} onChange={setPhone} /></Box>
+      </Box>
       <Label req>Email Address</Label><Field icon={<MailOutlineIcon sx={{ fontSize: 18 }} />} value={user?.email || ''} readOnly />
       {seller && (<><Label>Company / Business Name</Label><Field value={company} onChange={setCompany} placeholder="Your company or business name" /></>)}
     </Card>
@@ -154,11 +156,11 @@ const MyProfile = () => {
   );
 
   return (
-    <Box sx={{ maxWidth: 1180, mx: 'auto' }}>
+    <Box sx={{ maxWidth: 1300, mx: 'auto' }}>
       <Typography sx={{ fontSize: '0.8rem', color: D.muted, mb: 1.5 }}>Home &nbsp;/&nbsp; Settings &nbsp;/&nbsp; <b style={{ color: D.ink }}>My Profile</b></Typography>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2, mb: 2.5 }}>
         <Box>
-          <Typography component="h1" sx={{ fontSize: '2rem', fontWeight: 800 }}>My Profile</Typography>
+          <Typography component="h1" sx={{ fontSize: '1.75rem', fontWeight: 700 }}>My Profile</Typography>
           <Typography sx={{ color: D.muted }}>{seller ? 'Manage your investor account, seller bio, and platform preferences.' : 'Manage your investor account, buyer preferences, and platform security.'}</Typography>
         </Box>
         {seller && <Button endIcon={<ArrowForwardIcon sx={{ fontSize: 16 }} />} startIcon={<AddIcon sx={{ fontSize: 18 }} />} onClick={() => navigate('/user/post-property')} sx={goldBtnSx}>Post a Property</Button>}
@@ -173,7 +175,7 @@ const MyProfile = () => {
           </Box>
           <Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-              <Typography sx={{ fontWeight: 800, fontSize: '1.4rem' }}>{user?.name}</Typography>
+              <Typography sx={{ fontWeight: 700, fontSize: '1.3rem' }}>{user?.name}</Typography>
               {vip && <Box component="span" sx={{ px: 1, py: 0.2, borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, bgcolor: D.green, color: D.greenInk }}>✓ VIP Verified</Box>}
               <Box component="span" sx={{ px: 1, py: 0.2, borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, bgcolor: seller ? D.amber : D.blue, color: seller ? D.amberInk : D.blueInk }}>{seller ? 'Seller & Wholesaler' : 'Buyer Profile'}</Box>
             </Box>

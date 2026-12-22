@@ -110,12 +110,12 @@ const Card3 = ({ icon: Ic, title, big, sub, bg, bd, color }) => (
     {big === undefined ? (
       <>
         <Box sx={{ width: 36, height: 36, borderRadius: '9px', bgcolor: '#fff', color, display: 'grid', placeItems: 'center' }}><Ic sx={{ fontSize: 20 }} /></Box>
-        <Box><Typography sx={{ fontWeight: 800, fontSize: '1.05rem' }}>{title}</Typography><Typography sx={{ fontSize: '0.78rem', color: D.muted }}>{sub}</Typography></Box>
+        <Box><Typography sx={{ fontWeight: 700, fontSize: '1rem' }}>{title}</Typography><Typography sx={{ fontSize: '0.78rem', color: D.muted }}>{sub}</Typography></Box>
       </>
     ) : (
       <>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: D.ink, fontWeight: 700, fontSize: '0.95rem' }}><Ic sx={{ fontSize: 18, color }} />{title}</Box>
-        <Typography sx={{ fontSize: '1.9rem', fontWeight: 800, lineHeight: 1.2, color: D.ink }}>{big}</Typography>
+        <Typography sx={{ fontSize: '1.6rem', fontWeight: 800, lineHeight: 1.2, color: D.ink }}>{big}</Typography>
         <Typography sx={{ fontSize: '0.8rem', color: D.muted }}>{sub}</Typography>
       </>
     )}
@@ -146,7 +146,7 @@ export const BuyerDash = () => {
     return (
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
         <Box>
-          <Typography sx={{ fontSize: '1.7rem', fontWeight: 800 }}>Welcome to DealsOffMarket, {first(user?.name)} 👋</Typography>
+          <Typography sx={{ fontSize: '1.45rem', fontWeight: 700 }}>Welcome to DealsOffMarket, {first(user?.name)} 👋</Typography>
           <Typography sx={{ color: D.muted, fontSize: '0.9rem' }}>Find your next off-market investment opportunity.</Typography>
         </Box>
         <SearchRow label="Explore Deals" typeLabel="All Properties" />
@@ -210,7 +210,7 @@ export const BuyerDash = () => {
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
         <Box>
-          <Typography sx={{ fontSize: '1.7rem', fontWeight: 800 }}>{greet()}, {first(user?.name)}! Here&apos;s what&apos;s new.</Typography>
+          <Typography sx={{ fontSize: '1.45rem', fontWeight: 700 }}>{greet()}, {first(user?.name)}! Here&apos;s what&apos;s new</Typography>
           <Typography sx={{ color: D.muted, fontSize: '0.9rem' }}>Your latest off-market opportunities • Updated today</Typography>
         </Box>
         <Box sx={{ flex: 1, minWidth: 320, maxWidth: 640 }}><SearchRow /></Box>
@@ -321,7 +321,7 @@ export const SellerDash = () => {
     return (
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
         <Box>
-          <Typography sx={{ fontSize: '1.7rem', fontWeight: 800 }}>Welcome to DealsOffMarket, {first(user?.name)} 👋</Typography>
+          <Typography sx={{ fontSize: '1.45rem', fontWeight: 700 }}>Welcome to DealsOffMarket, {first(user?.name)} 👋</Typography>
           <Typography sx={{ color: D.muted, fontSize: '0.9rem' }}>List your off-market properties and reach active buyers in your network.</Typography>
         </Box>
         <Banner icon={HomeWorkOutlinedIcon} title="Post Your First Off-Market Property to Reach Active Buyers" text="Get matched with buyers whose saved criteria fit your property." steps={['Enter property details & specs', 'Set your price & terms', 'Find buyers matching your property criteria']}>
@@ -372,7 +372,7 @@ export const SellerDash = () => {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
       <Box>
-        <Typography sx={{ fontSize: '1.7rem', fontWeight: 800 }}>Welcome back, {first(user?.name)}! Here&apos;s what&apos;s new.</Typography>
+        <Typography sx={{ fontSize: '1.45rem', fontWeight: 700 }}>Welcome back, {first(user?.name)}! Here&apos;s what&apos;s new</Typography>
         <Typography sx={{ color: D.muted, fontSize: '0.9rem' }}>Your listing activity and next steps{d.previousVisitAt ? ` • Updated since your last visit ${timeLabel(d.previousVisitAt)}` : ''}</Typography>
       </Box>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'repeat(3,minmax(0,1fr))' }, gap: 2 }}>

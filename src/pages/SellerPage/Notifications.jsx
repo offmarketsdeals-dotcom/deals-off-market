@@ -71,7 +71,7 @@ const Notifications = () => {
     <Box sx={{ maxWidth: 900, mx: 'auto', py: 1 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 2, mb: 2.5 }}>
         <Box>
-          <Typography component="h1" sx={{ fontSize: '2.1rem', fontWeight: 800, color: D.ink }}>Notifications</Typography>
+          <Typography component="h1" sx={{ fontSize: '1.75rem', fontWeight: 700, color: D.ink }}>Notifications</Typography>
           <Typography sx={{ color: D.muted, fontSize: '0.9rem' }}>Buyer messages, property inquiries, and watchlist alerts across your account</Typography>
         </Box>
         <Box sx={{ display: 'flex', gap: 1 }}>
