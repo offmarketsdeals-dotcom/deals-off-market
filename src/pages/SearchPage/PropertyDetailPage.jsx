@@ -1385,7 +1385,7 @@ const PropertyDetailPage = () => {
       const res = await ApiService.getChatId(property.user._id, property._id);
       const chatId = res.data;
       if (chatId) {
-        await ApiService.sendMessage(chatId, "Hi — I'd like to request a showing for this property. When would it be available to view?");
+        await ApiService.sendMessage(chatId, "Hi — I'd like to request a showing for this property. When would it be available to view?", Date.now().toString());
       }
       return chatId;
     },
