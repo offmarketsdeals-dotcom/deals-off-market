@@ -23,7 +23,7 @@ const theme = createTheme({
     }
   },
   typography: {
-    fontFamily: ['Poppins', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'].join(','),
+    fontFamily: ['Inter', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'].join(','),
     h1: {
       fontSize: '2.5rem',
       fontWeight: 500,
