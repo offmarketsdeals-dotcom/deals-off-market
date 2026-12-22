@@ -44,7 +44,9 @@ class APIBase {
             (response) => response,
             (error) => {
                 const hadToken = !!this.api.defaults.headers.common['Authorization'];
-                if (error?.response?.status === 401 && hadToken && typeof window !== 'undefined') {
+                // A wrong current password is also answered with 401; that is not an expired session.
+                const wrongPassword = String(error?.config?.url || '').includes('/auth/update-password') && /current password/i.test(error?.response?.data?.message || '');
+                if (error?.response?.status === 401 && hadToken && !wrongPassword && typeof window !== 'undefined') {
                     this.removeAuthToken();
                     window.dispatchEvent(new Event('auth:expired'));
                 }

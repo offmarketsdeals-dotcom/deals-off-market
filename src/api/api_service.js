@@ -25,6 +25,8 @@ class ApiService {
     }
     async updatePassword(payload) {
         const response = await this.client.patch('/auth/update-password', payload);
+        // The server revokes every earlier token, so keep the new one or we get signed out.
+        if (response?.data?.token) this.client.setAuthToken(response.data.token);
         return response;
     }
 

@@ -83,7 +83,7 @@ const MyProfile = () => {
   const { data: stats } = useQuery({ queryKey: ['property-stats'], queryFn: () => ApiService.getPropertyStats(), staleTime: 30_000 });
   const { data: bc } = useQuery({ queryKey: ['my-buyer-count'], queryFn: () => ApiService.getBuyerCount(), enabled: isSeller, staleTime: 30_000 });
   const { data: sub } = useQuery({ queryKey: ['my-subscription'], queryFn: () => ApiService.getMySubscription(), staleTime: 60_000 });
-  const { data: chats } = useQuery({ queryKey: ['chats'], queryFn: () => ApiService.getChats(), staleTime: 30_000 });
+  const { data: offerData } = useQuery({ queryKey: ['profile-offers-sent'], queryFn: () => ApiService.getActivityHub({ mode: 'buyer', range: 'all', limit: 1 }), staleTime: 30_000 });
 
   const watchCount = (wl?.data || []).length;
   const buyboxRaw = bb?.data || null;
@@ -93,7 +93,7 @@ const MyProfile = () => {
   const buyers = bc?.data?.count ?? 0;
   const plan = sub?.data?.current;
   const vip = /vip/i.test(String(plan?.plan || plan?.name || plan?.tier || ''));
-  const offersSent = (chats?.data || []).filter((c) => /^offer inquiry/i.test(c?.lastMessage?.message || c?.lastMessage?.text || c?.firstMessage || '')).length;
+  const offersSent = offerData?.data?.stats?.offers ?? 0;
   const since = user?.createdAt ? new Date(user.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : null;
   const initials = (user?.name || '?').split(/\s+/).slice(0, 2).map((s) => s[0]?.toUpperCase()).join('');
 
@@ -176,7 +176,7 @@ const MyProfile = () => {
           <Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
               <Typography sx={{ fontWeight: 700, fontSize: '1.3rem' }}>{user?.name}</Typography>
-              {vip && <Box component="span" sx={{ px: 1, py: 0.2, borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, bgcolor: D.green, color: D.greenInk }}>✓ VIP Verified</Box>}
+              {vip && <Box component="span" sx={{ px: 1, py: 0.2, borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, bgcolor: D.green, color: D.greenInk }}>✓ VIP</Box>}
               <Box component="span" sx={{ px: 1, py: 0.2, borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, bgcolor: seller ? D.amber : D.blue, color: seller ? D.amberInk : D.blueInk }}>{seller ? 'Seller & Wholesaler' : 'Buyer Profile'}</Box>
             </Box>
             <Typography sx={{ color: D.muted, fontSize: '0.88rem', mb: 0.5 }}>{seller ? 'Off-Market Seller & Wholesaler' : 'Active Off-Market Buyer • Investor'}</Typography>
