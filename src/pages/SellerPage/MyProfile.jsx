@@ -86,7 +86,8 @@ const MyProfile = () => {
   const { data: chats } = useQuery({ queryKey: ['chats'], queryFn: () => ApiService.getChats(), staleTime: 30_000 });
 
   const watchCount = (wl?.data || []).length;
-  const buybox = bb?.data || null;
+  const buyboxRaw = bb?.data || null;
+  const buybox = buyboxRaw && ((buyboxRaw.locations || []).length > 0) ? buyboxRaw : null;
   const markets = (buybox?.locations || []).map((l) => [l.address?.city, l.address?.state].filter(Boolean).join(', ')).filter(Boolean);
   const propCount = stats?.data?.totalProperties || 0;
   const buyers = bc?.data?.count ?? 0;
@@ -147,8 +148,8 @@ const MyProfile = () => {
   );
   const social = (
     <>
-      <Label>Facebook</Label><Field icon={<FacebookIcon sx={{ fontSize: 18 }} />} value={facebook} onChange={setFacebook} placeholder="facebook.com/yourpage" />
-      <Label>LinkedIn</Label><Field icon={<LinkedInIcon sx={{ fontSize: 18 }} />} value={linkedin} onChange={setLinkedin} placeholder="linkedin.com/in/yourname" />
+      <Box><Label>Facebook</Label><Field icon={<FacebookIcon sx={{ fontSize: 18 }} />} value={facebook} onChange={setFacebook} placeholder="facebook.com/yourpage" /></Box>
+      <Box><Label>LinkedIn</Label><Field icon={<LinkedInIcon sx={{ fontSize: 18 }} />} value={linkedin} onChange={setLinkedin} placeholder="linkedin.com/in/yourname" /></Box>
     </>
   );
 
@@ -164,7 +165,7 @@ const MyProfile = () => {
       </Box>
 
       <Box sx={{ ...cardSx, p: 3, mb: 2.5, display: 'flex', gap: 3, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between' }}>
-        <Box sx={{ display: 'flex', gap: 2.5, alignItems: 'center', flexWrap: 'wrap' }}>
+        <Box sx={{ display: 'flex', gap: 2.5, alignItems: 'center', flexWrap: { xs: 'wrap', md: 'nowrap' }, flex: '1 1 420px', minWidth: 0 }}>
           <Box component="label" sx={{ cursor: 'pointer', position: 'relative' }} title="Change photo">
             <Avatar src={user?.imgUrl} sx={{ width: seller ? 64 : 84, height: seller ? 64 : 84, bgcolor: D.goldSoft, color: D.goldDark, fontWeight: 700, fontSize: '1.5rem', border: `2px solid ${D.gold}` }}>{initials}</Avatar>
             {photoBusy && <CircularProgress size={20} sx={{ position: 'absolute', top: 'calc(50% - 10px)', left: 'calc(50% - 10px)', color: D.gold }} />}
@@ -184,7 +185,7 @@ const MyProfile = () => {
             </Box>
           </Box>
         </Box>
-        <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
+        <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', flex: '0 0 auto', ml: 'auto' }}>
           {seller ? (
             <>
               <Shortcut label="My Properties" value={`${propCount} Listing${propCount === 1 ? '' : 's'}`} link="View Properties" bg={D.blue} bd="#C9DBF3" to="/user/properties" />
@@ -221,7 +222,7 @@ const MyProfile = () => {
               {bbLoading ? <CircularProgress size={18} sx={{ color: D.gold }} /> : (
                 <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
                   {markets.map((m) => <Chip2 key={m}>{m}</Chip2>)}
-                  <Box component={Link} to="/user/buy-box" sx={{ textDecoration: 'none', color: D.goldDark, fontWeight: 600, fontSize: '0.8rem', border: `1px dashed ${D.gold}`, borderRadius: '8px', px: 1.25, py: 0.4 }}>+ {buybox ? 'Edit Buy Box' : 'Add Buy Box'}</Box>
+                  {buybox && <Box component={Link} to="/user/buy-box" sx={{ textDecoration: 'none', color: D.goldDark, fontWeight: 600, fontSize: '0.8rem', border: `1px dashed ${D.gold}`, borderRadius: '8px', px: 1.25, py: 0.4 }}>+ Edit Buy Box</Box>}
                 </Box>
               )}
               {!buybox && !bbLoading && (
