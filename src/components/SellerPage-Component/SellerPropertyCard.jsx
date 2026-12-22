@@ -18,7 +18,7 @@ import {
   ChevronDown,
   Target,
 } from 'lucide-react';
-import InterestGauge, { LEVEL_COLORS } from './InterestGauge';
+import { LEVEL_COLORS } from './InterestGauge';
 
 const GOLD_HIGHLIGHT = '#EFD58A';
 const GOLD_BRIGHT = '#D9B45F';

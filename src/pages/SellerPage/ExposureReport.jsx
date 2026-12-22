@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import ApiService from '../../api/api_service';
-import { SemiGauge } from '../../components/SellerPage-Component/InterestGauge';
 import USStatesMap from '../../components/SellerPage-Component/USStatesMap';
 import ExposureReportPDF from '../../components/SellerPage-Component/ExposureReportPDF';
 import { pdf } from '@react-pdf/renderer';
@@ -255,11 +254,11 @@ const INSIGHT_TONES = {
   blue:   { bg: 'linear-gradient(135deg, #D9EAFB 0%, #A4C5E8 100%)', fg: '#1B4A78', icon: '#2F6FB3', soft: 'rgba(47,111,179,0.18)' },
   purple: { bg: 'linear-gradient(135deg, #ECDDFB 0%, #C8AEE6 100%)', fg: '#4A2A75', icon: '#7E57C2', soft: 'rgba(126,87,194,0.18)' },
 };
-const InsightCard = ({ tone = 'blue', icon: Ic, title, text }) => {
+const InsightCard = ({ tone = 'blue', icon: Ic, title, text, footer }) => {
   const t = INSIGHT_TONES[tone] || INSIGHT_TONES.blue;
   return (
     <Box sx={{
-      position: 'relative', p: 1.75, borderRadius: '14px',
+      position: 'relative', p: 1.75, borderRadius: '14px', height: '100%', display: 'flex', flexDirection: 'column',
       background: t.bg, border: `1px solid ${t.soft}`,
       boxShadow: '0 4px 12px -8px rgba(20,18,10,0.12), inset 0 1px 0 rgba(255,255,255,0.45)',
       transition: 'transform 0.22s ease, box-shadow 0.22s ease',
@@ -271,7 +270,8 @@ const InsightCard = ({ tone = 'blue', icon: Ic, title, text }) => {
         </Box>
         <Typography sx={{ fontSize: '0.82rem', fontWeight: 800, color: t.fg, letterSpacing: '0.01em' }}>{title}</Typography>
       </Box>
-      <Typography sx={{ fontSize: '0.78rem', fontWeight: 600, color: t.fg, lineHeight: 1.45 }}>{text}</Typography>
+      <Typography sx={{ fontSize: '0.78rem', fontWeight: 600, color: t.fg, lineHeight: 1.45, flex: 1 }}>{text}</Typography>
+      {footer && <Box sx={{ mt: 1.25 }}>{footer}</Box>}
     </Box>
   );
 };
@@ -611,8 +611,6 @@ const ExposureReport = ({ previewData }) => {
   const goUpgrade = () => navigate('/user/subscription');
 
   const { property, kpis, badges = [], buyerMatch, topCampaigns, buyerActivity, buyerQuality, trafficSources, insights, topLocations = [], heatmap = [], thisPropertyMetrics, portfolioComparison } = report;
-  const interestRaw = Math.max(0, Math.min(100, Number(kpis?.interestScore?.value || 0)));
-  const interestTone = SCORE_TONE[kpis?.interestScore?.level] || SCORE_TONE.Low;
   const maxHeat = Math.max(1, ...heatmap.flat());
   const hasHeatmap = heatmap.length > 0 && heatmap.flat().some((v) => v > 0);
   const maxLoc = Math.max(1, ...topLocations.map((l) => l.count));
@@ -700,7 +698,7 @@ const ExposureReport = ({ previewData }) => {
                 { icon: Send,       label: 'Email Delivery Tracking' },
                 { icon: MailOpen,   label: 'Open & Click Analytics' },
                 { icon: ActivityIcon, label: 'Buyer Activity Timeline' },
-                { icon: Brain,      label: 'Interest Score & AI Read' },
+                { icon: Brain,      label: 'AI Insights & Smart Reads' },
                 { icon: Target,     label: 'Send to Matched Buyers' },
                 { icon: Wand2,      label: 'Smart Insights' },
               ].map((f) => {
@@ -848,14 +846,15 @@ const ExposureReport = ({ previewData }) => {
 
       {/* ===== 3 INSIGHT CARDS (Hot Activity / Buyer Match / AI Tip) ===== */}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 1.5, mb: { xs: 2, md: 2.5 } }}>
-        {reportInsights.filter((it) => it.title !== 'Top Performing').map((it, i) => (
-          <Box key={i} sx={{ display: 'flex', flexDirection: 'column', gap: 0.75, height: '100%' }}>
-            <InsightCard tone={it.tone} icon={it.icon} title={it.title} text={it.text} />
-            {it.tone === 'red' && <Button onClick={() => navigate('/user/buyer-activity')} sx={{ alignSelf: 'flex-start', textTransform: 'none', fontWeight: 700, fontSize: '0.78rem', color: GOLD_DEEP, p: 0.5 }}>View Activity Log →</Button>}
-            {it.tone === 'blue' && (buyerMatch?.matchedCount || 0) > 0 && <Button onClick={handleMessageMatched} disabled={messaging} sx={{ textTransform: 'none', fontWeight: 800, fontSize: '0.82rem', color: '#1B1408', background: goldButtonShine, borderRadius: '9px', py: 0.9 }}>{messaging ? 'Sending…' : `Message ${buyerMatch.matchedCount} Buyer${buyerMatch.matchedCount === 1 ? '' : 's'}`}</Button>}
-            {it.tone === 'purple' && <Button onClick={() => navigate(`/user/post-property?edit=${property._id}`)} sx={{ alignSelf: 'flex-start', textTransform: 'none', fontWeight: 700, fontSize: '0.78rem', color: GOLD_DEEP, p: 0.5 }}>Upload Photos →</Button>}
-          </Box>
-        ))}
+        {reportInsights.filter((it) => it.title !== 'Top Performing').map((it, i) => {
+          const nMatched = buyerMatch?.matchedCount || 0;
+          const footer = it.tone === 'red'
+            ? <Button onClick={() => navigate('/user/buyer-activity')} sx={{ textTransform: 'none', fontWeight: 700, fontSize: '0.78rem', color: GOLD_DEEP, p: 0 }}>View Activity Log →</Button>
+            : it.tone === 'blue'
+              ? <Button fullWidth onClick={handleMessageMatched} disabled={messaging || nMatched === 0} sx={{ textTransform: 'none', fontWeight: 800, fontSize: '0.82rem', color: '#1B1408', background: goldButtonShine, borderRadius: '9px', py: 0.9, '&.Mui-disabled': { opacity: 0.55, color: '#1B1408' } }}>{messaging ? 'Sending…' : `Message ${nMatched} Buyer${nMatched === 1 ? '' : 's'}`}</Button>
+              : <Button onClick={() => navigate(`/user/post-property?edit=${property._id}`)} sx={{ textTransform: 'none', fontWeight: 700, fontSize: '0.78rem', color: GOLD_DEEP, p: 0 }}>Upload Photos →</Button>;
+          return <InsightCard key={i} tone={it.tone} icon={it.icon} title={it.title} text={it.text} footer={footer} />;
+        })}
       </Box>
 
       {/* ===== ACTIVITY + QUALITY + LOCATIONS (with US map) ===== */}
@@ -1016,7 +1015,6 @@ const ExposureReport = ({ previewData }) => {
               <CompareBar label="Views" value={thisPropertyMetrics?.views || 0} max={Math.max(thisPropertyMetrics?.views || 0, portfolioComparison.portfolioAvg.views, 1)} accent="#2F6FB3" />
               <CompareBar label="Email Open Rate" value={thisPropertyMetrics?.openRate || 0} max={100} accent={GREEN} format={(v) => `${v}%`} />
               <CompareBar label="Click Through Rate" value={thisPropertyMetrics?.clickRate || 0} max={100} accent="#C77D3A" format={(v) => `${v}%`} />
-              <CompareBar label="Interest Score" value={thisPropertyMetrics?.interestScore || 0} max={100} accent={GOLD_BASE} />
               <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1, pt: 1, borderTop: '1px solid rgba(0,0,0,0.06)' }}>
                 <Typography sx={{ fontSize: '0.74rem', color: INK_MUTED, fontWeight: 600 }}>
                   Portfolio avg.{' '}

@@ -72,7 +72,7 @@ const Card = ({ p, liked, onLike, list, onOpen }) => {
         <Typography sx={{ fontSize: '0.8rem', color: D.muted, mt: 0.25 }}>{[a.city, p.propertyTypeName].filter(Boolean).join(' • ')}</Typography>
         <Typography sx={{ fontSize: '0.8rem', color: D.muted, mt: 0.25 }}>{specs}{specs ? ' • ' : ''}Posted {timeAgo(p.createdAt).replace(' ago', '')} ago</Typography>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 'auto', pt: 1.5, gap: 1 }}>
-          <Typography sx={{ fontSize: '0.78rem', color: D.muted }}>{p.totalViews || 0} Views</Typography>
+          <Typography sx={{ fontSize: '0.78rem', color: D.muted }}>{p.totalViews || 0} {p.totalViews === 1 ? 'View' : 'Views'}</Typography>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
             <Typography sx={{ fontWeight: 800, fontSize: '1.05rem' }}>{money(p.price)}</Typography>
             <Box sx={{ px: 1.25, py: 0.5, borderRadius: '6px', bgcolor: D.gold, color: '#1B1408', fontSize: '0.78rem', fontWeight: 700 }}>View Deal</Box>

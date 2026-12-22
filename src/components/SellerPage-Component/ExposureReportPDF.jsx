@@ -72,7 +72,6 @@ const ExposureReportPDF = ({ report, rangeLabel = '' }) => {
           <KPI v={`${fmt(kpis.clicks?.value)}${arrow(kpis.clicks?.deltaPct)}`} l="Clicks" />
           <KPI v={fmt(kpis.buyersMatched?.value)} l="Buyers Matched" />
           <KPI v={fmt(kpis.conversations?.value)} l="Conversations" />
-          <KPI v={`${kpis.interestScore?.value ?? 0} ${kpis.interestScore?.level || ''}`} l="Interest Score" />
           <KPI v={wg === null || wg === undefined ? '—' : `${wg}%`} l="Weekly Growth" />
         </View>
 

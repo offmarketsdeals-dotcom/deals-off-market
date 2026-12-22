@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Box, Typography, Divider, IconButton, Popover } from '@mui/material';
 import { Eye, Send, MailOpen, Users, MessageSquare, Flame, TrendingUp, MapPin, Wand2, HelpCircle } from 'lucide-react';
-import { SemiGauge } from './InterestGauge';
 
 // Seller-focused explanation for the Portfolio Interest Score (client
 // direction 2026-05-24). The dots mirror Traffic Sources styling — colored
