@@ -194,9 +194,9 @@ const SearchPage = () => {
   return (
     <Box sx={{ bgcolor: D.bg, minHeight: localStorage.getItem('token') ? 0 : '100vh' }}>
       {!localStorage.getItem('token') && <Navbar />}
-      <Box sx={{ maxWidth: 1260, mx: 'auto', px: { xs: 2, md: 3 }, pt: { xs: 4, md: 5 }, pb: 8 }}>
+      <Box sx={{ maxWidth: 1680, mx: 'auto', px: { xs: 2, md: 3 }, pt: { xs: 4, md: 5 }, pb: 8 }}>
         <Typography sx={{ fontSize: '0.74rem', fontWeight: 700, letterSpacing: '0.1em', color: D.muted, textTransform: 'uppercase' }}>Discover Off-Market Deals</Typography>
-        <Typography component="h1" sx={{ fontSize: { xs: '1.9rem', md: '2.4rem' }, fontWeight: 800, color: D.ink, lineHeight: 1.15 }}>Browse Off-Market Deals</Typography>
+        <Typography component="h1" sx={{ fontSize: { xs: '1.5rem', md: '1.75rem' }, fontWeight: 700, color: D.ink, lineHeight: 1.15 }}>Browse Off-Market Deals</Typography>
         <Typography sx={{ color: D.muted, mb: 2.5 }}>Explore exclusive properties direct from off-market sellers</Typography>
 
         <Box sx={{ ...cardSx, p: 1.75, display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: { xs: 'wrap', sm: 'nowrap' }, mb: 2.5 }}>
@@ -226,7 +226,7 @@ const SearchPage = () => {
           </Box>
         </Box>
 
-        <Box sx={{ display: 'grid', gridTemplateColumns: mobile ? '1fr' : '260px 1fr', gap: 3, alignItems: 'start' }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: mobile ? '1fr' : '320px 1fr', gap: 3, alignItems: 'start' }}>
           {!mobile && <Box sx={{ position: 'sticky', top: 100 }}>{filters}</Box>}
           <Box sx={{ minWidth: 0 }}>
             {isError ? <Typography sx={{ color: 'error.main', py: 6, textAlign: 'center' }}>Failed to load properties.</Typography>

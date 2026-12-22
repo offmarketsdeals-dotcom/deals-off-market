@@ -132,7 +132,7 @@ const Watchlist = () => {
       </Typography>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2.5, gap: 2 }}>
         <Box>
-          <Typography sx={{ fontSize: '1.9rem', fontWeight: 800, lineHeight: 1.15 }}>My Watchlist</Typography>
+          <Typography sx={{ fontSize: '1.65rem', fontWeight: 700, lineHeight: 1.15 }}>My Watchlist</Typography>
           <Typography sx={{ color: D.muted, fontSize: '0.9rem', mt: 0.5 }}>
             Track and manage saved off-market deals in your target areas ({items.length} {items.length === 1 ? 'deal' : 'deals'} total)
           </Typography>
