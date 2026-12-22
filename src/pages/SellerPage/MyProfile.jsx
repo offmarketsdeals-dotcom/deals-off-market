@@ -38,7 +38,7 @@ const Field = ({ icon, value, onChange, placeholder, type = 'text', end, multili
   </Box>
 );
 const Shortcut = ({ label, value, link, bg, bd, to }) => (
-  <Box component={Link} to={to} sx={{ textDecoration: 'none', color: D.ink, bgcolor: bg, border: `1px solid ${bd}`, borderRadius: '10px', px: 2, py: 1.25, minWidth: 140, display: 'block' }}>
+  <Box component={Link} to={to} sx={{ textDecoration: 'none', color: D.ink, bgcolor: bg, border: `1px solid ${bd}`, borderRadius: '10px', px: 2, py: 1.25, display: 'block' }}>
     <Typography sx={{ fontSize: '0.75rem', color: D.muted }}>{label}</Typography>
     <Typography sx={{ fontWeight: 700, fontSize: '0.95rem' }}>{value}</Typography>
     <Typography sx={{ fontSize: '0.75rem', color: D.goldDark, fontWeight: 600 }}>{link} →</Typography>
@@ -185,7 +185,7 @@ const MyProfile = () => {
             </Box>
           </Box>
         </Box>
-        <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', flex: '0 0 auto', ml: 'auto' }}>
+        <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', flex: { xs: '1 1 100%', md: '0 0 auto' }, ml: { md: 'auto' }, minWidth: 0, '& > a': { flex: { xs: '1 1 0', md: '0 0 auto' }, minWidth: { xs: 0, md: 140 } } }}>
           {seller ? (
             <>
               <Shortcut label="My Properties" value={`${propCount} Listing${propCount === 1 ? '' : 's'}`} link="View Properties" bg={D.blue} bd="#C9DBF3" to="/user/properties" />

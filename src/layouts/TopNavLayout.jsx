@@ -46,7 +46,7 @@ export const useIsSeller = () => {
 const FOOT = ['Help Center', 'Privacy Policy', 'Terms of Service', 'Contact Support'];
 const FOOT_TO = { 'Help Center': '/contact', 'Privacy Policy': '/privacy-policy', 'Terms of Service': '/terms-of-use', 'Contact Support': '/contact' };
 
-const TopNavLayout = () => {
+const TopNavLayout = ({ children }) => {
   const { user, logout } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
@@ -121,7 +121,7 @@ const TopNavLayout = () => {
           </Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, md: 1.5 }, flexShrink: 0 }}>
             <ViewToggle mode={mode} onChange={onToggle} />
-            {mode === 'seller' && !isMobile && <Box onClick={() => navigate('/user/post-property')} role="button" sx={{ px: 1.75, py: 0.7, bgcolor: D.gold, color: '#fff', borderRadius: '8px', fontWeight: 700, fontSize: '0.84rem', cursor: 'pointer', whiteSpace: 'nowrap', '&:hover': { bgcolor: D.goldDark } }}>+ Post a Deal</Box>}
+            {!isMobile && <Box onClick={() => navigate('/user/post-property')} role="button" sx={{ px: 1.75, py: 0.7, bgcolor: D.gold, color: '#fff', borderRadius: '8px', fontWeight: 700, fontSize: '0.84rem', cursor: 'pointer', whiteSpace: 'nowrap', '&:hover': { bgcolor: D.goldDark } }}>+ Post a Deal</Box>}
             <IconButton onClick={() => navigate('/user/notifications')} aria-label="notifications">
               <Badge variant="dot" invisible={!unread} color="warning"><NotificationsNoneIcon /></Badge>
             </IconButton>
@@ -139,7 +139,7 @@ const TopNavLayout = () => {
       </Menu>
 
       <Box component="main" sx={{ flex: 1, width: '100%', maxWidth: 1344, mx: 'auto', px: { xs: 2, md: 4 }, py: 3 }}>
-        <Outlet />
+        {children ?? <Outlet />}
       </Box>
 
       <Box sx={{ borderTop: `1px solid ${D.line}` }}>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box, Typography, IconButton, Badge, Button, useMediaQuery, Drawer } from '@mui/material';
-import { Outlet, NavLink, Link, useNavigate } from 'react-router-dom';
+import { Outlet, NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import LogoutIcon from '@mui/icons-material/Logout';
@@ -71,18 +71,25 @@ const DashboardLayout = () => {
     { t: 'Settings', to: '/user/profile', i: SettingsOutlinedIcon },
   ];
   const nav = mode === 'seller' ? sellerNav : buyerNav;
+  const { pathname } = useLocation();
 
+  // Property Report uses the dark app shell from the design (gold accent instead of the design's burgundy).
+  const dark = /\/properties\/[^/]+\/report$/.test(pathname);
+  const sideBg = dark ? '#17171A' : '#fff';
+  const sideInk = dark ? '#E9E5DA' : D.ink;
+  const sideLine = dark ? '#2B2B30' : D.line;
+  const sideMuted = dark ? '#9A9588' : D.muted;
   const side = (
-    <Box sx={{ width: 236, height: '100%', bgcolor: '#fff', borderRight: `1px solid ${D.line}`, display: 'flex', flexDirection: 'column' }}>
+    <Box sx={{ width: 236, height: '100%', bgcolor: sideBg, color: sideInk, borderRight: `1px solid ${sideLine}`, display: 'flex', flexDirection: 'column' }}>
       <Link to="/" style={{ textDecoration: 'none', color: 'inherit' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 2, height: 76 }}>
           <HomeWorkOutlinedIcon sx={{ color: D.gold }} />
           <Typography noWrap sx={{ fontWeight: 800, fontSize: '0.98rem' }}>OffMarket Deals</Typography>
         </Box>
       </Link>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 2.5, py: 1.75, borderBottom: `1px solid ${D.line}` }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 2.5, py: 1.75, borderBottom: `1px solid ${sideLine}` }}>
         <Box sx={{ width: 34, height: 34, borderRadius: '50%', bgcolor: D.goldSoft, color: D.goldDark, display: 'grid', placeItems: 'center', fontWeight: 700 }}>{initial(user?.name)}</Box>
-        <Box><Typography sx={{ fontSize: '0.88rem', fontWeight: 600, lineHeight: 1.2 }}>{user?.name}</Typography><Typography sx={{ fontSize: '0.72rem', color: D.muted }}>{mode === 'seller' ? 'Seller' : 'Buyer'}</Typography></Box>
+        <Box><Typography sx={{ fontSize: '0.88rem', fontWeight: 600, lineHeight: 1.2 }}>{user?.name}</Typography><Typography sx={{ fontSize: '0.72rem', color: sideMuted }}>{mode === 'seller' ? 'Seller' : 'Buyer'}</Typography></Box>
       </Box>
       {mode === 'seller' && (
         <Box sx={{ px: 1.5, pt: 2 }}>
@@ -95,7 +102,7 @@ const DashboardLayout = () => {
             {({ isActive }) => {
               const active = isActive && (n.end || !['offers', 'live'].includes(n.key)) && n.key !== 'saved';
               return (
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 2, py: 1.15, mx: 0, fontSize: '0.85rem', whiteSpace: 'nowrap', color: active ? D.goldDark : D.ink, fontWeight: active ? 700 : 500, bgcolor: active ? '#FBF1E1' : 'transparent', borderLeft: `3px solid ${active ? D.gold : 'transparent'}` }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 2, py: 1.15, mx: 0, fontSize: '0.85rem', whiteSpace: 'nowrap', color: dark ? (active ? '#1B1408' : sideInk) : (active ? D.goldDark : D.ink), fontWeight: active ? 700 : 500, bgcolor: active ? (dark ? D.gold : '#FBF1E1') : 'transparent', borderLeft: `3px solid ${active ? D.gold : 'transparent'}`, ...(dark && active ? { borderRadius: '8px', mx: 1, width: 'auto' } : {}) }}>
                   <n.i sx={{ fontSize: 19 }} />
                   <Box sx={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{n.t}</Box>
                   {n.tag && <Box sx={{ fontSize: '0.55rem', px: 0.6, py: 0.1, bgcolor: D.amber, color: D.amberInk, borderRadius: '4px', fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>{n.tag}</Box>}
@@ -107,7 +114,7 @@ const DashboardLayout = () => {
           </NavLink>
         ))}
       </Box>
-      <Box onClick={() => { logout(); navigate('/login'); }} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 2.5, py: 2, borderTop: `1px solid ${D.line}`, cursor: 'pointer', fontSize: '0.88rem' }}>
+      <Box onClick={() => { logout(); navigate('/login'); }} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 2.5, py: 2, borderTop: `1px solid ${sideLine}`, cursor: 'pointer', fontSize: '0.88rem' }}>
         <LogoutIcon sx={{ fontSize: 19 }} /> Log Out
       </Box>
     </Box>

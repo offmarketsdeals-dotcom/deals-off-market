@@ -192,8 +192,8 @@ const SearchPage = () => {
   const goPage = (n) => { set({ page: String(n) }, false); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
   return (
-    <Box sx={{ bgcolor: D.bg, minHeight: '100vh' }}>
-      <Navbar />
+    <Box sx={{ bgcolor: D.bg, minHeight: localStorage.getItem('token') ? 0 : '100vh' }}>
+      {!localStorage.getItem('token') && <Navbar />}
       <Box sx={{ maxWidth: 1260, mx: 'auto', px: { xs: 2, md: 3 }, pt: { xs: 4, md: 5 }, pb: 8 }}>
         <Typography sx={{ fontSize: '0.74rem', fontWeight: 700, letterSpacing: '0.1em', color: D.muted, textTransform: 'uppercase' }}>Discover Off-Market Deals</Typography>
         <Typography component="h1" sx={{ fontSize: { xs: '1.9rem', md: '2.4rem' }, fontWeight: 800, color: D.ink, lineHeight: 1.15 }}>Browse Off-Market Deals</Typography>
