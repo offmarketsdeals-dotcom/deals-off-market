@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Box, Typography, Button, Select, MenuItem, CircularProgress, useMediaQuery } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { toast } from 'react-hot-toast';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
 import LocalOfferOutlinedIcon from '@mui/icons-material/LocalOfferOutlined';
@@ -70,8 +71,26 @@ const ActivityHub = () => {
   const d = data?.data || {};
   const pages = Math.max(1, Math.ceil((d.total || 0) / LIMIT));
 
-  const exportCsv = () => {
-    const rows = [['Type', 'When', 'Activity', 'Status'], ...(d.feed || []).map((f) => [f.label, new Date(f.at).toISOString(), f.text, f.status])];
+  const [exporting, setExporting] = useState(false);
+  // Export every event in the chosen range and type, not just the visible page.
+  const exportCsv = async () => {
+    setExporting(true);
+    let feed = [];
+    try {
+      for (let p = 1, total = 1; feed.length < total; p += 1) {
+        const r = (await ApiService.getActivityHub({ mode, range, type, page: p, limit: 50 }))?.data || {};
+        total = r.total || 0;
+        if (!r.feed?.length) break;
+        feed = feed.concat(r.feed);
+      }
+    } catch (e) {
+      toast.error(e?.message || 'Could not export activity');
+      return;
+    } finally {
+      setExporting(false);
+    }
+    if (!feed.length) { toast.error('No activity to export for this period'); return; }
+    const rows = [['Type', 'When', 'Activity', 'Status'], ...feed.map((f) => [f.label, new Date(f.at).toISOString(), f.text, f.status])];
     const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
@@ -107,7 +126,7 @@ const ActivityHub = () => {
         <Typography sx={{ fontSize: '0.82rem', color: D.muted }}>Showing {d.total ? (page - 1) * LIMIT + 1 : 0}–{Math.min(page * LIMIT, d.total || 0)} of {d.total || 0} events</Typography>
         <Box sx={{ display: 'flex', gap: 0.75, alignItems: 'center' }}>
           <Button size="small" disabled={page <= 1} onClick={() => setPage(page - 1)} sx={{ textTransform: 'none', color: D.ink }}>← Previous</Button>
-          {Array.from({ length: Math.min(pages, 5) }, (_, i) => i + 1).map((n) => <Box key={n} onClick={() => setPage(n)} sx={{ width: 30, height: 30, display: 'grid', placeItems: 'center', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem', bgcolor: n === page ? D.goldSoft : 'transparent', border: n === page ? `1px solid ${D.gold}` : '1px solid transparent' }}>{n}</Box>)}
+          {Array.from({ length: Math.min(pages, 5) }, (_, i) => i + Math.max(1, Math.min(page - 2, pages - 4))).map((n) => <Box key={n} onClick={() => setPage(n)} sx={{ width: 30, height: 30, display: 'grid', placeItems: 'center', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem', bgcolor: n === page ? D.goldSoft : 'transparent', border: n === page ? `1px solid ${D.gold}` : '1px solid transparent' }}>{n}</Box>)}
           <Button size="small" disabled={page >= pages} onClick={() => setPage(page + 1)} sx={{ textTransform: 'none', color: D.ink }}>Next →</Button>
         </Box>
       </Box>
@@ -129,7 +148,7 @@ const ActivityHub = () => {
           <Box sx={{ display: 'flex', p: 0.5, bgcolor: '#fff', border: `1px solid ${D.line}`, borderRadius: '10px' }}>
             {RANGES.map(([k, l]) => <Box key={k} onClick={() => { setRange(k); setPage(1); }} sx={{ px: 1.75, py: 0.7, borderRadius: '8px', cursor: 'pointer', fontSize: '0.85rem', fontWeight: range === k ? 700 : 500, bgcolor: range === k ? D.goldSoft : 'transparent' }}>{l}</Box>)}
           </Box>
-          <Button endIcon={<FileDownloadOutlinedIcon sx={{ fontSize: 17 }} />} onClick={exportCsv} sx={{ ...outlineBtnSx, borderColor: D.gold, color: D.goldDark, height: 42 }}>Export Activity Report</Button>
+          <Button endIcon={<FileDownloadOutlinedIcon sx={{ fontSize: 17 }} />} onClick={exportCsv} disabled={exporting} sx={{ ...outlineBtnSx, borderColor: D.gold, color: D.goldDark, height: 42 }}>Export Activity Report</Button>
         </Box>
       </Box>
 
