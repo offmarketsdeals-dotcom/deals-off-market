@@ -651,71 +651,75 @@ const ImageGalleryModal = ({
                 Seller navigates to /user/inbox); leaving Save open is fine
                 but we close it too so the toast lands on the page below. */}
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-              <Button
-                fullWidth
-                disabled={contactLoading}
-                onClick={() => {
-                  onClose();
-                  onContactSeller?.();
-                }}
-                startIcon={
-                  contactLoading
-                    ? <CircularProgress size={14} sx={{ color: '#1B1408' }} />
-                    : <MessageCircle size={16} strokeWidth={2.2} />
-                }
-                sx={{
-                  py: 1.2,
-                  fontSize: '0.86rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.04em',
-                  textTransform: 'none',
-                  color: '#1B1408',
-                  background: goldButtonShine,
-                  borderRadius: '10px',
-                  border: '1px solid rgba(255, 235, 165, 0.55)',
-                  boxShadow:
-                    '0 8px 18px -6px rgba(143, 100, 30, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55)',
-                  '&:hover': {
-                    transform: 'translateY(-1px)',
-                  },
-                  '&.Mui-disabled': { opacity: 0.7, color: '#1B1408' },
-                }}
-              >
-                Contact Seller
-              </Button>
-              <Button
-                fullWidth
-                disabled={saveLoading}
-                onClick={() => onSave?.()}
-                startIcon={
-                  saveLoading
-                    ? <CircularProgress size={13} sx={{ color: GOLD_DEEP }} />
-                    : <Heart
-                        size={15}
-                        strokeWidth={2.2}
-                        fill={isSaved ? GOLD_DEEP : 'none'}
-                      />
-                }
-                sx={{
-                  py: 1.05,
-                  fontSize: '0.82rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.04em',
-                  textTransform: 'none',
-                  color: GOLD_DEEP,
-                  bgcolor: isSaved ? 'rgba(182, 138, 55, 0.1)' : 'transparent',
-                  border: '1.5px solid rgba(182, 138, 55, 0.4)',
-                  borderRadius: '10px',
-                  '&:hover': {
-                    bgcolor: 'rgba(182, 138, 55, 0.12)',
-                    borderColor: GOLD,
-                    color: GOLD,
-                  },
-                  '&.Mui-disabled': { opacity: 0.7 },
-                }}
-              >
-                {isSaved ? 'Saved' : 'Save Property'}
-              </Button>
+              {onContactSeller && (
+                <Button
+                  fullWidth
+                  disabled={contactLoading}
+                  onClick={() => {
+                    onClose();
+                    onContactSeller?.();
+                  }}
+                  startIcon={
+                    contactLoading
+                      ? <CircularProgress size={14} sx={{ color: '#1B1408' }} />
+                      : <MessageCircle size={16} strokeWidth={2.2} />
+                  }
+                  sx={{
+                    py: 1.2,
+                    fontSize: '0.86rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.04em',
+                    textTransform: 'none',
+                    color: '#1B1408',
+                    background: goldButtonShine,
+                    borderRadius: '10px',
+                    border: '1px solid rgba(255, 235, 165, 0.55)',
+                    boxShadow:
+                      '0 8px 18px -6px rgba(143, 100, 30, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55)',
+                    '&:hover': {
+                      transform: 'translateY(-1px)',
+                    },
+                    '&.Mui-disabled': { opacity: 0.7, color: '#1B1408' },
+                  }}
+                >
+                  Contact Seller
+                </Button>
+              )}
+              {onSave && (
+                <Button
+                  fullWidth
+                  disabled={saveLoading}
+                  onClick={() => onSave?.()}
+                  startIcon={
+                    saveLoading
+                      ? <CircularProgress size={13} sx={{ color: GOLD_DEEP }} />
+                      : <Heart
+                          size={15}
+                          strokeWidth={2.2}
+                          fill={isSaved ? GOLD_DEEP : 'none'}
+                        />
+                  }
+                  sx={{
+                    py: 1.05,
+                    fontSize: '0.82rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.04em',
+                    textTransform: 'none',
+                    color: GOLD_DEEP,
+                    bgcolor: isSaved ? 'rgba(182, 138, 55, 0.1)' : 'transparent',
+                    border: '1.5px solid rgba(182, 138, 55, 0.4)',
+                    borderRadius: '10px',
+                    '&:hover': {
+                      bgcolor: 'rgba(182, 138, 55, 0.12)',
+                      borderColor: GOLD,
+                      color: GOLD,
+                    },
+                    '&.Mui-disabled': { opacity: 0.7 },
+                  }}
+                >
+                  {isSaved ? 'Saved' : 'Save Property'}
+                </Button>
+              )}
             </Box>
           </Box>
         </Box>

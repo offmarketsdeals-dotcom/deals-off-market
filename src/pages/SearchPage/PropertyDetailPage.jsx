@@ -1644,10 +1644,10 @@ const PropertyDetailPage = () => {
             <ImageSlider
               images={property.images}
               property={property}
-              onSave={handleToggleSave}
+              onSave={isOwnListing ? undefined : handleToggleSave}
               isSaved={isSaved}
               saveLoading={watchlistMutation.isPending}
-              onContactSeller={handleSendMessage}
+              onContactSeller={isOwnListing ? undefined : handleSendMessage}
               contactLoading={chatMutation.isPending}
             />
           </Box>
@@ -2427,9 +2427,9 @@ const PropertyDetailPage = () => {
               >
                 <PropertySummaryCard
                   property={property}
-                  onMakeOffer={() => setOfferDialogOpen(true)}
-                  onSendMessage={handleSendMessage}
-                  onRequestShowing={handleRequestShowing}
+                  onMakeOffer={isOwnListing ? undefined : () => setOfferDialogOpen(true)}
+                  onSendMessage={isOwnListing ? undefined : handleSendMessage}
+                  onRequestShowing={isOwnListing ? undefined : handleRequestShowing}
                   requestingShowing={showingMutation.isPending}
                   viewCount={viewCount}
                 />
@@ -2724,33 +2724,35 @@ const PropertyDetailPage = () => {
 
                     {/* CTAs — primary message + secondary view-listings */}
                     <Stack spacing={1}>
-                      <Button
-                        fullWidth
-                        onClick={handleSendMessage}
-                        startIcon={<MessageCircle size={16} strokeWidth={2.2} />}
-                        sx={{
-                          py: 1.25,
-                          fontSize: '0.88rem',
-                          fontWeight: 700,
-                          letterSpacing: '0.04em',
-                          textTransform: 'none',
-                          color: '#1B1408',
-                          background:
-                            'linear-gradient(90deg, #B68A37 0%, #F5DC9A 50%, #B68A37 100%)',
-                          borderRadius: '10px',
-                          border: '1px solid rgba(255, 235, 165, 0.55)',
-                          boxShadow:
-                            '0 8px 18px -6px rgba(143, 100, 30, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55)',
-                          transition: 'all 0.2s ease',
-                          '&:hover': {
-                            transform: 'translateY(-1px)',
+                      {!isOwnListing && (
+                        <Button
+                          fullWidth
+                          onClick={handleSendMessage}
+                          startIcon={<MessageCircle size={16} strokeWidth={2.2} />}
+                          sx={{
+                            py: 1.25,
+                            fontSize: '0.88rem',
+                            fontWeight: 700,
+                            letterSpacing: '0.04em',
+                            textTransform: 'none',
+                            color: '#1B1408',
+                            background:
+                              'linear-gradient(90deg, #B68A37 0%, #F5DC9A 50%, #B68A37 100%)',
+                            borderRadius: '10px',
+                            border: '1px solid rgba(255, 235, 165, 0.55)',
                             boxShadow:
-                              '0 12px 22px -6px rgba(143, 100, 30, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.6)',
-                          },
-                        }}
-                      >
-                        Send a Message
-                      </Button>
+                              '0 8px 18px -6px rgba(143, 100, 30, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55)',
+                            transition: 'all 0.2s ease',
+                            '&:hover': {
+                              transform: 'translateY(-1px)',
+                              boxShadow:
+                                '0 12px 22px -6px rgba(143, 100, 30, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.6)',
+                            },
+                          }}
+                        >
+                          Send a Message
+                        </Button>
+                      )}
                       <Button
                         fullWidth
                         onClick={() => navigate(`/user-properties/${owner._id}`)}
@@ -2920,10 +2922,12 @@ const PropertyDetailPage = () => {
       </Box>
 
       {/* Mobile fixed price bar */}
-      <MobilePriceBar
-        price={property.price}
-        onMakeOffer={() => setOfferDialogOpen(true)}
-      />
+      {!isOwnListing && (
+        <MobilePriceBar
+          price={property.price}
+          onMakeOffer={() => setOfferDialogOpen(true)}
+        />
+      )}
 
       {/* Offer Dialog */}
       <OfferDialog

@@ -225,73 +225,77 @@ const PropertySummaryCard = ({
       </Stack>
 
       {/* Primary CTA — Submit Offer Now */}
-      <Button
-        fullWidth
-        onClick={onMakeOffer}
-        sx={{
-          position: 'relative',
-          overflow: 'hidden',
-          py: 1.7,
-          fontSize: '0.98rem',
-          fontWeight: 700,
-          letterSpacing: '0.05em',
-          textTransform: 'none',
-          color: '#1B1408',
-          background: goldButtonShine,
-          borderRadius: '8px',
-          border: '1px solid rgba(255, 235, 165, 0.55)',
-          boxShadow:
-            '0 12px 24px -8px rgba(143, 100, 30, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.55)',
-          transition: 'all 0.25s ease',
-          mb: 1.5,
-          '&::after': {
-            content: '""',
-            position: 'absolute',
-            top: 0,
-            left: '-50%',
-            width: '40%',
-            height: '100%',
-            background:
-              'linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.35) 50%, transparent 100%)',
-            transform: 'skewX(-20deg)',
-            transition: 'left 0.7s ease',
-          },
-          '&:hover': {
+      {onMakeOffer && (
+        <Button
+          fullWidth
+          onClick={onMakeOffer}
+          sx={{
+            position: 'relative',
+            overflow: 'hidden',
+            py: 1.7,
+            fontSize: '0.98rem',
+            fontWeight: 700,
+            letterSpacing: '0.05em',
+            textTransform: 'none',
+            color: '#1B1408',
             background: goldButtonShine,
-            transform: 'translateY(-1px)',
+            borderRadius: '8px',
+            border: '1px solid rgba(255, 235, 165, 0.55)',
             boxShadow:
-              '0 16px 30px -8px rgba(143, 100, 30, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.65)',
-            '&::after': { left: '120%' },
-          },
-        }}
-      >
-        Submit Offer Now
-      </Button>
+              '0 12px 24px -8px rgba(143, 100, 30, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.55)',
+            transition: 'all 0.25s ease',
+            mb: 1.5,
+            '&::after': {
+              content: '""',
+              position: 'absolute',
+              top: 0,
+              left: '-50%',
+              width: '40%',
+              height: '100%',
+              background:
+                'linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.35) 50%, transparent 100%)',
+              transform: 'skewX(-20deg)',
+              transition: 'left 0.7s ease',
+            },
+            '&:hover': {
+              background: goldButtonShine,
+              transform: 'translateY(-1px)',
+              boxShadow:
+                '0 16px 30px -8px rgba(143, 100, 30, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.65)',
+              '&::after': { left: '120%' },
+            },
+          }}
+        >
+          Submit Offer Now
+        </Button>
+      )}
 
       {/* Secondary CTA — Send a message */}
-      <Button
-        fullWidth
-        onClick={onSendMessage}
-        startIcon={<MessageCircle size={18} strokeWidth={1.8} />}
-        sx={{
-          py: 1.3,
-          fontSize: '0.86rem',
-          fontWeight: 600,
-          textTransform: 'none',
-          color: GOLD_HIGHLIGHT,
-          bgcolor: 'transparent',
-          border: '1px solid rgba(239, 213, 138, 0.3)',
-          borderRadius: '8px',
-          transition: 'all 0.25s ease',
-          '&:hover': {
-            bgcolor: 'rgba(239, 213, 138, 0.06)',
-            borderColor: 'rgba(239, 213, 138, 0.55)',
-            color: '#fff',
-          },
-        }}
-      >
-        Questions? Send a message
-      </Button>
+      {onSendMessage && (
+        <Button
+          fullWidth
+          onClick={onSendMessage}
+          startIcon={<MessageCircle size={18} strokeWidth={1.8} />}
+          sx={{
+            py: 1.3,
+            fontSize: '0.86rem',
+            fontWeight: 600,
+            textTransform: 'none',
+            color: GOLD_HIGHLIGHT,
+            bgcolor: 'transparent',
+            border: '1px solid rgba(239, 213, 138, 0.3)',
+            borderRadius: '8px',
+            transition: 'all 0.25s ease',
+            '&:hover': {
+              bgcolor: 'rgba(239, 213, 138, 0.06)',
+              borderColor: 'rgba(239, 213, 138, 0.55)',
+              color: '#fff',
+            },
+          }}
+        >
+          Questions? Send a message
+        </Button>
+      )}
 
       {/* Secondary CTA — Request a Showing */}
       {onRequestShowing && (
