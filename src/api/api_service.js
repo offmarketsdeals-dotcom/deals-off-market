@@ -159,9 +159,13 @@ class ApiService {
         const response = await this.client.post('/auth/visit');
         return response;
     }
-    async getMyWatchlist(limit = 200) {
-        const response = await this.client.get(`/watchlist/my?page=1&limit=${limit}`);
-        return response;
+    // The server caps a page at 100, so read every page: counts and export need the full list.
+    async getMyWatchlist() {
+        const first = await this.client.get('/watchlist/my?page=1&limit=100');
+        const pages = first?.meta?.pages || 1;
+        if (pages <= 1) return first;
+        const rest = await Promise.all(Array.from({ length: pages - 1 }, (_, i) => this.client.get(`/watchlist/my?page=${i + 2}&limit=100`)));
+        return { ...first, data: [...first.data, ...rest.flatMap((r) => r.data || [])] };
     }
 
     // Home Types
