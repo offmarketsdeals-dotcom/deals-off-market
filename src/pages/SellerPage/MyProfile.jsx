@@ -176,7 +176,7 @@ const MyProfile = () => {
           <Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
               <Typography sx={{ fontWeight: 700, fontSize: '1.3rem' }}>{user?.name}</Typography>
-              {vip && <Box component="span" sx={{ px: 1, py: 0.2, borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, bgcolor: D.green, color: D.greenInk }}>✓ VIP</Box>}
+              {vip && <Box component="span" sx={{ px: 1, py: 0.2, borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, bgcolor: D.green, color: D.greenInk }}>✓ VIP Verified</Box>}
               <Box component="span" sx={{ px: 1, py: 0.2, borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, bgcolor: seller ? D.amber : D.blue, color: seller ? D.amberInk : D.blueInk }}>{seller ? 'Seller & Wholesaler' : 'Buyer Profile'}</Box>
             </Box>
             <Typography sx={{ color: D.muted, fontSize: '0.88rem', mb: 0.5 }}>{seller ? 'Off-Market Seller & Wholesaler' : 'Active Off-Market Buyer • Investor'}</Typography>
