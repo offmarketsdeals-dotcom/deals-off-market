@@ -31,8 +31,8 @@ const TAG_TONE = {
 const tagTone = (t) => TAG_TONE[t] || { bg: '#F2F4F7', color: '#475467', icon: null };
 
 // Uniform dark avatars (brand charcoal) with gold initials — per client direction.
-const AVATAR_BG = '#23262E';
-const AVATAR_GOLD = '#EFD58A';
+const AVATAR_BG = '#F6E9D2';
+const AVATAR_GOLD = '#A67C2E';
 const initials = (name) =>
   (name || 'A').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || 'A';
 
@@ -196,7 +196,7 @@ const RecentChatsSidebar = () => {
         <TextField
           fullWidth size="small" placeholder="Search buyers..."
           value={search} onChange={(e) => setSearch(e.target.value)}
-          sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5, bgcolor: '#F7F8FA', '& fieldset': { borderColor: 'transparent' }, '&:hover fieldset': { borderColor: '#E4E7EC' }, '&.Mui-focused fieldset': { borderColor: GOLD } } }}
+          sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', bgcolor: '#fff', '& fieldset': { borderColor: '#E4E5E2' }, '&:hover fieldset': { borderColor: '#D5D3CC' }, '&.Mui-focused fieldset': { borderColor: GOLD } } }}
           InputProps={{ startAdornment: (<InputAdornment position="start"><Search size={17} color="#98A2B3" /></InputAdornment>) }}
         />
       </Box>

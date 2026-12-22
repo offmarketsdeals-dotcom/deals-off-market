@@ -24,7 +24,7 @@ const cityLabel = (c) => { if (!c) return ''; if (typeof c === 'string') return 
 
 const ActionBtn = ({ icon: Ic, children, onClick, disabled, primary, full }) => (
   <Button onClick={onClick} disabled={disabled} fullWidth={full} startIcon={Ic ? <Ic sx={{ fontSize: 17 }} /> : null}
-    sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.86rem', borderRadius: '8px', py: 0.9, gridColumn: full ? '1 / -1' : 'auto',
+    sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.86rem', borderRadius: '8px', py: 0.9, px: 1, whiteSpace: 'nowrap', minWidth: 0, gridColumn: full ? '1 / -1' : 'auto',
       ...(primary ? { bgcolor: D.gold, color: '#fff', '&:hover': { bgcolor: D.goldDark } } : { bgcolor: '#fff', color: D.ink, border: `1px solid ${D.line}`, '&:hover': { bgcolor: D.goldSoft } }) }}>
     {children}
   </Button>

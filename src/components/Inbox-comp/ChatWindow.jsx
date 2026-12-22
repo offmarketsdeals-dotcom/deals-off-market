@@ -36,8 +36,8 @@ const SCROLL_THRESHOLD = 80;
 const GOLD = '#C49A00';
 
 // Uniform dark avatars with gold initials — brand-consistent, no rainbow tones.
-const AVATAR_BG = '#23262E';
-const AVATAR_GOLD = '#EFD58A';
+const AVATAR_BG = '#F6E9D2';
+const AVATAR_GOLD = '#A67C2E';
 const initials = (name) =>
   (name || 'A').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || 'A';
 
@@ -539,8 +539,8 @@ const ChatWindow = () => {
 
   // Centered date separator chip (Today / Yesterday / date).
   const renderDateChip = (ts, key) => (
-    <Box key={key} sx={{ display: 'flex', justifyContent: 'center', my: 1.5 }}>
-      <Typography sx={{ px: 1.5, py: 0.4, bgcolor: '#EEF0F3', borderRadius: 999, color: '#667085', fontSize: 11, fontWeight: 700 }}>
+    <Box key={key} sx={{ display: 'flex', justifyContent: 'center', my: 1.5, flexShrink: 0 }}>
+      <Typography sx={{ px: 1.75, py: 0.5, bgcolor: '#F6EAD0', borderRadius: 999, color: '#8A6A22', fontSize: 12, fontWeight: 600 }}>
         {dayLabel(ts)}
       </Typography>
     </Box>
@@ -1099,20 +1099,20 @@ const ChatWindow = () => {
               sendMessageClick();
             }
           }}
-          sx={{ '& .MuiOutlinedInput-root': { borderRadius: 999, bgcolor: '#F4F5F7', px: 0.5, '& fieldset': { borderColor: 'transparent' }, '&:hover fieldset': { borderColor: '#E4E7EC' }, '&.Mui-focused fieldset': { borderColor: GOLD } } }}
+          sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', bgcolor: '#fff', px: 0.5, '& fieldset': { borderColor: '#E4E5E2' }, '&:hover fieldset': { borderColor: '#D5D3CC' }, '&.Mui-focused fieldset': { borderColor: GOLD } } }}
         />
-        <IconButton
+        <Button
           onClick={sendMessageClick}
           disabled={message.trim() === ''}
+          endIcon={<SendIcon sx={{ fontSize: 17 }} />}
           sx={{
-            bgcolor: GOLD, color: '#fff', width: 44, height: 44, flexShrink: 0,
-            boxShadow: '0 6px 14px -6px rgba(196,154,0,0.6)',
+            bgcolor: GOLD, color: '#fff', height: 40, px: 2.25, flexShrink: 0, borderRadius: '10px', textTransform: 'none', fontWeight: 700, fontSize: '0.9rem',
             '&:hover': { bgcolor: '#A68200' },
-            '&.Mui-disabled': { bgcolor: '#E4E7EC', color: '#fff', boxShadow: 'none' },
+            '&.Mui-disabled': { bgcolor: '#E1CA9D', color: '#fff' },
           }}
         >
-          <SendIcon sx={{ fontSize: 19 }} />
-        </IconButton>
+          Send
+        </Button>
       </Box>
     </Box>
   );

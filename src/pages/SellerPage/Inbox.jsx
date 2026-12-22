@@ -14,7 +14,7 @@ import apiService from '../../api/api_service';
 const Inbox = () => {
   document.title = "Inbox";
   const [searchParams] = useSearchParams();
-  const chatId = searchParams.get('chatId');
+  const chatId = searchParams.get('chatId') || searchParams.get('chatid');
 
   const { chatSocket } = useSocket();
   const authState = useApp();

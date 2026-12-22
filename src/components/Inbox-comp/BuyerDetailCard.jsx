@@ -24,8 +24,8 @@ const TAG_TONE = {
 const tagTone = (t) => TAG_TONE[t] || { bg: '#F2F4F7', color: '#475467', icon: null };
 
 // Uniform dark avatar with gold initials — brand-consistent, no rainbow.
-const AVATAR_BG = '#23262E';
-const AVATAR_GOLD = '#EFD58A';
+const AVATAR_BG = '#F6E9D2';
+const AVATAR_GOLD = '#A67C2E';
 const initials = (name) =>
   (name || 'A').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || 'A';
 

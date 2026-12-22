@@ -52,7 +52,7 @@ const TopNavLayout = ({ children }) => {
   const location = useLocation();
   const isSeller = useIsSeller();
   const [mode, setMode] = useViewMode(isSeller ? 'seller' : 'buyer');
-  const isMobile = useMediaQuery('(max-width:1340px)');
+  const isMobile = useMediaQuery('(max-width:1400px)');
   const [anchor, setAnchor] = React.useState(null);
 
   const { data: notif } = useQuery({
