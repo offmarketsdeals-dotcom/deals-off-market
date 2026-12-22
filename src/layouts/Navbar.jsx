@@ -180,7 +180,7 @@ const Navbar = () => {
     refetchIntervalInBackground: true,
     retry: false,
   });
-  const inboxCount = (chatsData?.data || []).reduce(
+  const inboxCount = chatsData?.meta?.unread ?? (chatsData?.data || []).reduce(
     (sum, chat) => sum + (chat?.unreadCount || 0),
     0,
   );
