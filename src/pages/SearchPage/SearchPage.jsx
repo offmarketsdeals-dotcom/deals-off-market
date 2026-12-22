@@ -18,6 +18,7 @@ import Navbar from '../../layouts/Navbar';
 import ApiService from '../../api/api_service';
 import timeAgo from '../../utils/time-ago';
 import { D, cardSx } from '../../theme/design';
+import { placeToQuery } from '../../utils/placeQuery';
 
 const GOOGLE_API_KEY = 'AIzaSyCkIXrDkjM4CXGPTzOqG6NK_omT2htLMxM';
 const libraries = ['places'];
@@ -89,23 +90,26 @@ const SearchPage = () => {
   const navigate = useNavigate();
   const mobile = useMediaQuery('(max-width:900px)');
   const search = sp.get('search') || '';
+  const place = sp.get('place') || ''; // label of a picked Google place
+  const lng = sp.get('lng') || '';
+  const lat = sp.get('lat') || '';
   const sort = sp.get('sort') || 'most_recent';
   const page = parseInt(sp.get('page') || '1', 10);
   const [view, setView] = useState(() => localStorage.getItem('dom_browse_view') || 'grid');
-  const [input, setInput] = useState(search);
+  const [input, setInput] = useState(search || place);
   const [sortAnchor, setSortAnchor] = useState(null);
   const [drawer, setDrawer] = useState(false);
   const readFilters = () => Object.fromEntries(KEYS.map((k) => [k, sp.get(k) || '']));
   const [f, setF] = useState(readFilters);
-  useEffect(() => { setF(readFilters()); setInput(sp.get('search') || ''); /* eslint-disable-next-line */ }, [sp]);
+  useEffect(() => { setF(readFilters()); setInput(sp.get('search') || sp.get('place') || ''); /* eslint-disable-next-line */ }, [sp]);
 
   const params = useMemo(() => {
     const p = { sort, limit: PAGE_SIZE, page };
     KEYS.forEach((k) => { if (sp.get(k)) p[k] = sp.get(k); });
     if (search) p.search = search;
-    // longitude/latitude stay in the URL (shareable) but, as before, the text search drives results.
+    if (lng && lat) { p.lng = lng; p.lat = lat; }
     return p;
-  }, [sp, sort, page, search]);
+  }, [sp, sort, page, search, lng, lat]);
 
   const { data, isLoading, isError } = useQuery({ queryKey: ['browse', params], queryFn: () => ApiService.searchProperties(params), staleTime: 15000 });
   const rows = data?.data || [];
@@ -121,9 +125,13 @@ const SearchPage = () => {
     if (resetPage) delete next.page;
     setSp(next);
   };
-  const submitSearch = () => set({ search: input.trim() });
+  const NO_PLACE = { place: '', lng: '', lat: '', longitude: '', latitude: '' };
+  const submitSearch = () => {
+    if (place && input.trim() === place.trim()) return; // box unchanged: the place search is already applied
+    set({ ...NO_PLACE, search: input.trim() });
+  };
   const apply = () => { set(Object.fromEntries(KEYS.map((k) => [k, f[k]]))); setDrawer(false); };
-  const reset = () => { const n = {}; if (search) n.search = search; if (sort !== 'most_recent') n.sort = sort; setSp(n); setDrawer(false); };
+  const reset = () => { const n = {}; if (search) n.search = search; if (lng && lat) Object.assign(n, { place, lng, lat }); if (sort !== 'most_recent') n.sort = sort; setSp(n); setDrawer(false); };
   const like = async (id) => {
     if (!localStorage.getItem('token')) { navigate('/login'); return; }
     try { await ApiService.updateWatchlist(id); toast.success(liked.has(String(id)) ? 'Removed from watchlist' : 'Added to watchlist'); refetch(); } catch { toast.error('Failed to update watchlist'); }
@@ -134,9 +142,11 @@ const SearchPage = () => {
   const [ac, setAc] = useState(null);
   const onPlace = () => {
     if (!ac) return;
-    const pl = ac.getPlace(); const loc = pl.geometry?.location; const addr = pl.formatted_address || '';
-    setInput(addr);
-    set({ search: addr, longitude: loc ? loc.lng() : '', latitude: loc ? loc.lat() : '' });
+    const pl = ac.getPlace();
+    const q = placeToQuery(pl);
+    if (!q) return;
+    setInput(pl.formatted_address || q.search || '');
+    set({ ...NO_PLACE, search: '', ...q });
   };
 
   const dealSet = new Set((f.dealStatus || '').split(',').filter(Boolean));

@@ -37,7 +37,7 @@ const DashboardLayout = () => {
   const [open, setOpen] = React.useState(false);
 
   const { data: chats } = useQuery({ queryKey: ['nav-chats-unread'], queryFn: () => ApiService.getChats(), staleTime: 5000, refetchInterval: 10000, retry: false });
-  const unread = (chats?.data || []).reduce((s, c) => s + (c?.unreadCount || 0), 0);
+  const unread = chats?.meta?.unread ?? (chats?.data || []).reduce((s, c) => s + (c?.unreadCount || 0), 0);
   const { data: stats } = useQuery({ queryKey: ['property-stats'], queryFn: () => ApiService.getPropertyStats(), staleTime: 60000, retry: false });
   const { data: notif } = useQuery({ queryKey: ['sidebar-notifications'], queryFn: () => ApiService.getNotifications({ page: 1, limit: 20 }), staleTime: 30000, refetchInterval: 30000, retry: false });
   const hasUnreadNotif = (notif?.data || []).some((n) => !n.isRead);
@@ -60,8 +60,8 @@ const DashboardLayout = () => {
   const sellerNav = [
     { t: 'Dashboard', to: '/user', i: GridViewOutlinedIcon, end: true },
     { t: 'My Properties', to: '/user/properties', i: HomeWorkOutlinedIcon, badge: props || null },
-    { t: 'Offers Received', to: '/user/inbox', i: LocalOfferOutlinedIcon, badge: sd.summary?.offersAwaiting || null, key: 'offers' },
-    { t: 'Live Inquiries', to: '/user/inbox', i: ChatBubbleOutlineIcon, badge: sd.summary?.newInquiries || null, key: 'live' },
+    { t: 'Offers Received', to: '/user/buyer-activity?type=offer&range=all', i: LocalOfferOutlinedIcon, badge: sd.summary?.offersAwaiting || null, key: 'offers' },
+    { t: 'Live Inquiries', to: '/user/buyer-activity?type=message&range=all', i: ChatBubbleOutlineIcon, badge: sd.summary?.newInquiries || null, key: 'live' },
     { t: 'Inbox', to: '/user/inbox', i: MailOutlineIcon, badge: unread || null },
     { t: 'Activity Hub', to: '/user/buyer-activity', i: ShowChartIcon },
     { t: 'My Buyers', to: '/user/my-buyers', i: PeopleAltOutlinedIcon },
@@ -71,7 +71,8 @@ const DashboardLayout = () => {
     { t: 'Settings', to: '/user/profile', i: SettingsOutlinedIcon },
   ];
   const nav = mode === 'seller' ? sellerNav : buyerNav;
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const activityType = pathname === '/user/buyer-activity' ? new URLSearchParams(search).get('type') : null;
 
   // Property Report uses the dark app shell from the design (gold accent instead of the design's burgundy).
   const dark = /\/properties\/[^/]+\/report$/.test(pathname);
@@ -100,7 +101,10 @@ const DashboardLayout = () => {
         {nav.map((n) => (
           <NavLink key={n.key || n.t} to={n.to} end={n.end} style={{ textDecoration: 'none' }} onClick={() => setOpen(false)}>
             {({ isActive }) => {
-              const active = isActive && (n.end || !['offers', 'live'].includes(n.key)) && n.key !== 'saved';
+              // Offers Received / Live Inquiries are filtered views of the Activity Hub.
+              const type = n.to.split('?')[1] && new URLSearchParams(n.to.split('?')[1]).get('type');
+              const active = type ? activityType === type
+                : isActive && n.key !== 'saved' && !(n.to === '/user/buyer-activity' && mode === 'seller' && ['offer', 'message'].includes(activityType));
               return (
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 2, py: 1.15, mx: 0, fontSize: '0.85rem', whiteSpace: 'nowrap', color: dark ? (active ? '#1B1408' : sideInk) : (active ? D.goldDark : D.ink), fontWeight: active ? 700 : 500, bgcolor: active ? (dark ? D.gold : '#FBF1E1') : 'transparent', borderLeft: `3px solid ${active ? D.gold : 'transparent'}`, ...(dark && active ? { borderRadius: '8px', mx: 1, width: 'auto' } : {}) }}>
                   <n.i sx={{ fontSize: 19 }} />

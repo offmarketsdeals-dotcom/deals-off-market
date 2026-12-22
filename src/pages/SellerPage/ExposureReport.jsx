@@ -896,7 +896,7 @@ const ExposureReport = ({ previewData }) => {
                   </Box>
                 );
               })}
-              <Box onClick={() => navigate('/user/inbox')} sx={{ cursor: 'pointer', mt: 1, textAlign: 'center', fontSize: '0.74rem', fontWeight: 700, color: GOLD_DEEP, '&:hover': { color: GOLD_BASE } }}>View All Activity →</Box>
+              <Box onClick={() => navigate('/user/buyer-activity')} sx={{ cursor: 'pointer', mt: 1, textAlign: 'center', fontSize: '0.74rem', fontWeight: 700, color: GOLD_DEEP, '&:hover': { color: GOLD_BASE } }}>View All Activity →</Box>
             </Box>
           ) : <Collecting icon={ActivityIcon} title="No buyer activity yet" note="Buyer views, photo clicks and offers will appear here as buyers engage with this listing." />}
         </Panel>

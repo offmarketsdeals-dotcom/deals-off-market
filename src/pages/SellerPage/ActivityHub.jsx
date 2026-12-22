@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Box, Typography, Button, Select, MenuItem, CircularProgress, useMediaQuery } from '@mui/material';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
@@ -58,9 +58,13 @@ const ActivityHub = () => {
   const [mode] = useViewMode(isSeller ? 'seller' : 'buyer');
   const seller = mode === 'seller';
   const narrow = useMediaQuery('(max-width:1000px)');
-  const [range, setRange] = useState('30');
-  const [type, setType] = useState('all');
+  // Range and type live in the URL so the sidebar can link straight to a filtered view.
+  const [params, setParams] = useSearchParams();
+  const range = RANGES.some(([k]) => k === params.get('range')) ? params.get('range') : '30';
+  const type = ['offer', 'message', 'showing', 'saved'].includes(params.get('type')) ? params.get('type') : 'all';
+  const setFilters = (next) => { setParams({ range, type, ...next }, { replace: true }); setPage(1); };
   const [page, setPage] = useState(1);
+  useEffect(() => { setPage(1); }, [range, type]);
   const LIMIT = 5;
 
   const { data, isLoading } = useQuery({
@@ -102,7 +106,7 @@ const ActivityHub = () => {
     <Box sx={{ ...cardSx, overflow: 'hidden' }}>
       <Box sx={{ p: 2.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
         <Box><Typography sx={{ fontWeight: 700, fontSize: '1.1rem' }}>{seller ? 'Seller Activity Feed' : 'My Buyer Activity Feed'}</Typography><Typography sx={{ color: D.muted, fontSize: '0.85rem' }}>{seller ? 'Timeline of buyer offers, inquiries, saves and showing requests on your listings' : 'Timeline of your offers, inquiries, and interactions'}</Typography></Box>
-        <Select size="small" value={type} onChange={(e) => { setType(e.target.value); setPage(1); }} sx={{ minWidth: 170, fontSize: '0.88rem', '& fieldset': { borderColor: D.line } }}>
+        <Select size="small" value={type} onChange={(e) => setFilters({ type: e.target.value })} sx={{ minWidth: 170, fontSize: '0.88rem', '& fieldset': { borderColor: D.line } }}>
           <MenuItem value="all">All Activity Type</MenuItem><MenuItem value="offer">Offers</MenuItem><MenuItem value="message">Messages</MenuItem><MenuItem value="showing">Showings</MenuItem><MenuItem value="saved">Saved</MenuItem>
         </Select>
       </Box>
@@ -146,7 +150,7 @@ const ActivityHub = () => {
         </Box>
         <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
           <Box sx={{ display: 'flex', p: 0.5, bgcolor: '#fff', border: `1px solid ${D.line}`, borderRadius: '10px' }}>
-            {RANGES.map(([k, l]) => <Box key={k} onClick={() => { setRange(k); setPage(1); }} sx={{ px: 1.75, py: 0.7, borderRadius: '8px', cursor: 'pointer', fontSize: '0.85rem', fontWeight: range === k ? 700 : 500, bgcolor: range === k ? D.goldSoft : 'transparent' }}>{l}</Box>)}
+            {RANGES.map(([k, l]) => <Box key={k} onClick={() => setFilters({ range: k })} sx={{ px: 1.75, py: 0.7, borderRadius: '8px', cursor: 'pointer', fontSize: '0.85rem', fontWeight: range === k ? 700 : 500, bgcolor: range === k ? D.goldSoft : 'transparent' }}>{l}</Box>)}
           </Box>
           <Button endIcon={<FileDownloadOutlinedIcon sx={{ fontSize: 17 }} />} onClick={exportCsv} disabled={exporting} sx={{ ...outlineBtnSx, borderColor: D.gold, color: D.goldDark, height: 42 }}>Export Activity Report</Button>
         </Box>

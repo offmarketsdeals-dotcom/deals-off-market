@@ -3,6 +3,8 @@ import { Box, Typography, Button, Pagination, CircularProgress } from '@mui/mate
 import DoneAllIcon from '@mui/icons-material/DoneAll';
 import NotificationsNoneOutlinedIcon from '@mui/icons-material/NotificationsNoneOutlined';
 import { useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
 import apiService from '../../api/api_service';
 import timeAgo from '../../utils/time-ago';
 import { D, cardSx } from '../../theme/design';
@@ -28,6 +30,9 @@ const timeText = (d) => {
 const Notifications = () => {
   document.title = 'Notifications | DealsOffMarket';
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  // The header bell and sidebar dot read this query.
+  const refreshBell = () => queryClient.invalidateQueries({ queryKey: ['sidebar-notifications'] });
   const [filter, setFilter] = useState('all');
   const [page, setPage] = useState(1);
   const [items, setItems] = useState([]);
@@ -37,11 +42,11 @@ const Notifications = () => {
   const load = useCallback(() => {
     setLoading(true);
     // "Messages" and "All" both show every stored notification (all of them are chat messages today).
-    const server = filter === 'unread' ? 'unread' : ['buyer_activity', 'property_alerts', 'system'].includes(filter) ? filter : undefined;
+    const server = ['all', 'messages'].includes(filter) ? undefined : filter;
     const q = new URLSearchParams({ page, limit: PAGE, ...(server ? { filter: server } : {}) });
     return apiService.client.get(`/chat/getNotifications?${q}`)
       .then((res) => { setItems(res.data || []); setMeta({ count: 0, pages: 1, unread: 0, all: 0, ...(res.meta || {}) }); })
-      .catch(() => setItems([]))
+      .catch((err) => { setItems([]); setMeta({ count: 0, pages: 1, unread: 0, all: 0 }); toast.error(err?.message || 'Could not load notifications'); })
       .finally(() => setLoading(false));
   }, [filter, page]);
 
@@ -49,19 +54,20 @@ const Notifications = () => {
 
   const open = async (n) => {
     if (!n.isRead) {
-      try { await apiService.markNotificationRead(n._id); window.dispatchEvent(new Event('refreshNotifications')); } catch { /* ignore */ }
+      try { await apiService.markNotificationRead(n._id); refreshBell(); } catch { /* still open the chat */ }
     }
     if (n.chatId) navigate(`/user/inbox?chatId=${n.chatId}`);
   };
   const clear = async (e, id) => {
     e.stopPropagation();
-    try { await apiService.clearNotification(id); window.dispatchEvent(new Event('refreshNotifications')); load(); } catch { /* ignore */ }
+    try { await apiService.clearNotification(id); refreshBell(); load(); } catch (err) { toast.error(err?.message || 'Could not clear the notification'); }
   };
   const markAll = async () => {
-    try { await apiService.client.patch('/chat/notifications/markAllRead'); window.dispatchEvent(new Event('refreshNotifications')); load(); } catch { /* ignore */ }
+    try { await apiService.client.patch('/chat/notifications/markAllRead'); refreshBell(); load(); } catch (err) { toast.error(err?.message || 'Could not mark notifications as read'); }
   };
   const clearAll = async () => {
-    try { await apiService.clearAllNotifications(); window.dispatchEvent(new Event('refreshNotifications')); setPage(1); load(); } catch { /* ignore */ }
+    if (!window.confirm('Clear all notifications? They will be removed from this list.')) return;
+    try { await apiService.clearAllNotifications(); refreshBell(); setPage(1); load(); } catch (err) { toast.error(err?.message || 'Could not clear notifications'); }
   };
 
   const from = meta.count === 0 ? 0 : (page - 1) * PAGE + 1;

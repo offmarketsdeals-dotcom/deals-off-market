@@ -9,6 +9,7 @@ import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import LocalOfferOutlinedIcon from '@mui/icons-material/LocalOfferOutlined';
 import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
+import FavoriteIcon from '@mui/icons-material/Favorite';
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
@@ -129,9 +130,18 @@ export const BuyerDash = () => {
   const narrow = useMediaQuery('(max-width:1100px)');
   const [skipped, setSkipped] = useState(() => localStorage.getItem('dom_skip_buybox') === '1');
   const { data, isLoading, refetch } = useQuery({ queryKey: ['dash-buyer'], queryFn: () => ApiService.getBuyerDashboard(), staleTime: 15000 });
+  const { data: wl, refetch: refetchSaved } = useQuery({ queryKey: ['my-watchlist'], queryFn: () => ApiService.getMyWatchlist(), staleTime: 15000 });
   if (isLoading) return <Spinner />;
   const d = data?.data || {};
-  const save = async (id) => { try { await ApiService.updateWatchlist(id); toast.success('Watchlist updated'); refetch(); } catch { toast.error('Could not update watchlist'); } };
+  const savedIds = new Set((wl?.data || []).map((i) => i.property?._id).filter(Boolean));
+  const save = async (id) => {
+    const wasSaved = savedIds.has(id);
+    try { await ApiService.updateWatchlist(id); toast.success(wasSaved ? 'Removed from watchlist' : 'Saved to watchlist'); refetchSaved(); refetch(); } catch { toast.error('Could not update watchlist'); }
+  };
+  const saveBtn = (id) => {
+    const on = savedIds.has(id);
+    return <Button size="small" aria-pressed={on} startIcon={on ? <FavoriteIcon sx={{ fontSize: 14 }} /> : <FavoriteBorderIcon sx={{ fontSize: 14 }} />} onClick={() => save(id)} sx={outlineBtnSx}>{on ? 'Saved' : 'Save'}</Button>;
+  };
   const contact = async (p) => {
     try {
       const own = await ApiService.getPropertyById(p._id);
@@ -180,7 +190,7 @@ export const BuyerDash = () => {
                 <Box sx={{ textAlign: 'right' }}>
                   <Typography sx={{ fontSize: '0.7rem', color: D.muted, mb: 0.5 }}>Posted {timeAgo(p.createdAt)}</Typography>
                   <Box sx={{ display: 'flex', gap: 0.75 }}>
-                    <Button size="small" startIcon={<FavoriteBorderIcon sx={{ fontSize: 14 }} />} onClick={() => save(p._id)} sx={outlineBtnSx}>Save</Button>
+                    {saveBtn(p._id)}
                     <Button size="small" startIcon={<ChatBubbleOutlineIcon sx={{ fontSize: 14 }} />} onClick={() => contact(p)} sx={outlineBtnSx}>Contact Seller</Button>
                     <Button size="small" onClick={() => navigate(`/property/${p._id}`)} sx={goldBtnSx}>View Deal</Button>
                   </Box>
@@ -235,7 +245,7 @@ export const BuyerDash = () => {
                 <Pill>Posted {timeAgo(p.createdAt)}</Pill>
               </Box>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, width: 96 }}>
-                <Button size="small" startIcon={<FavoriteBorderIcon sx={{ fontSize: 14 }} />} onClick={() => save(p._id)} sx={outlineBtnSx}>Save</Button>
+                {saveBtn(p._id)}
                 <Button size="small" startIcon={<ChatBubbleOutlineIcon sx={{ fontSize: 14 }} />} onClick={() => contact(p)} sx={outlineBtnSx}>Contact</Button>
                 <Button size="small" onClick={() => navigate(`/property/${p._id}`)} sx={goldBtnSx}>View Deal</Button>
               </Box>
@@ -365,7 +375,7 @@ export const SellerDash = () => {
   const send = async (m) => {
     if (!window.confirm('Send this property to matching buyers through the platform? Buyers’ contact details stay private.')) return;
     try { setSending(m.propertyId); await ApiService.sendToMatchedBuyers(m.propertyId); toast.success('Property sent to matching buyers'); refetch(); }
-    catch (e) { toast.error(e?.response?.data?.message || 'Could not send property'); } finally { setSending(null); }
+    catch (e) { toast.error(e?.message || 'Could not send property'); if (e?.upgrade) navigate('/user/subscription'); } finally { setSending(null); }
   };
   const tone = { offer: [D.amber, D.amberInk], message: [D.purple, D.purpleInk], task: [D.bg, D.muted] };
   const pct = sm.viewsChange != null ? `${sm.viewsChange >= 0 ? '+' : ''}${sm.viewsChange}%` : null;
@@ -411,7 +421,7 @@ export const SellerDash = () => {
                   <Box component="span" sx={{ display: 'inline-block', fontSize: '0.68rem', fontWeight: 600, px: 0.9, py: 0.15, borderRadius: '6px', mb: 0.5, bgcolor: l.status === 'Active' ? D.green : '#F1EEE7', color: l.status === 'Active' ? D.greenInk : D.muted }}>{l.status}</Box>
                   <Box sx={{ display: 'flex', gap: 0.75 }}>
                     <Button size="small" startIcon={<StarBorderIcon sx={{ fontSize: 14 }} />} onClick={() => navigate('/user/subscription')} sx={outlineBtnSx}>Promote Listing</Button>
-                    <Button size="small" onClick={() => navigate('/user/properties')} sx={goldBtnSx}>Manage Listing</Button>
+                    <Button size="small" onClick={() => navigate(`/user/post-property?edit=${l._id}`)} sx={goldBtnSx}>Manage Listing</Button>
                   </Box>
                 </Box>
               </Box>
@@ -419,7 +429,7 @@ export const SellerDash = () => {
             {(d.listings || []).some((l) => l.incomplete) && (
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mt: 1, px: 1.5, py: 1, bgcolor: '#FCF5E4', border: `1px solid #EBD9A8`, borderRadius: '8px', fontSize: '0.78rem' }}>
                 <Box>Tip: Add more interior photos to increase buyer engagement.</Box>
-                <Box role="button" onClick={() => navigate('/user/properties')} sx={{ color: D.goldDark, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>Add Photos →</Box>
+                <Box role="button" onClick={() => navigate(`/user/post-property?edit=${d.listings.find((l) => l.incomplete)._id}`)} sx={{ color: D.goldDark, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>Add Photos →</Box>
               </Box>
             )}
           </Box>

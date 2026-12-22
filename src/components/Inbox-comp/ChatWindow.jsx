@@ -628,13 +628,17 @@ const ChatWindow = () => {
       );
     }
 
-    const unreadTotal = recentChats.reduce((s, c) => s + (c.unreadCount || 0), 0);
+    // Server totals cover every conversation; recentChats is only the first page.
+    const chatTotals = recentChatsData?.meta;
+    const conversationCount = chatTotals?.total ?? recentChats.length;
+    const unreadTotal = chatTotals?.unread ?? recentChats.reduce((s, c) => s + (c.unreadCount || 0), 0);
+    const waitingCount = chatTotals?.unreadChats ?? recentChats.filter((c) => c.unreadCount > 0).length;
     const todayViews = dStats.dailyViews?.totalViews ?? 0;
     // Subtitles only ever show REAL figures — no fabricated trend percentages.
     const statCards = [
       { label: 'Total Views', value: dStats.totalViews ?? 0, icon: <VisibilityIcon />, color: '#2563EB', bg: '#E7EEFE', sub: todayViews > 0 ? `+${todayViews} today` : null },
       { label: 'Active Listings', value: dStats.totalProperties ?? 0, icon: <HomeWorkIcon />, color: '#059669', bg: '#D6F5E6' },
-      { label: 'Conversations', value: recentChats.length, icon: <ChatBubbleOutlineIcon />, color: '#7C3AED', bg: '#F1E8FF', sub: unreadTotal > 0 ? `${unreadTotal} unread` : null },
+      { label: 'Conversations', value: conversationCount, icon: <ChatBubbleOutlineIcon />, color: '#7C3AED', bg: '#F1E8FF', sub: unreadTotal > 0 ? `${unreadTotal} unread` : null },
       { label: "Today's Views", value: todayViews, icon: <TrendingUpIcon />, color: '#D97706', bg: '#FEF1CF' },
     ];
     const topDeals = dStats.topViewedProperties || [];
@@ -695,7 +699,7 @@ const ChatWindow = () => {
             </Typography>
             <Typography sx={{ fontSize: 14, color: '#475467', mt: 0.75, maxWidth: 420 }}>
               {recentChats.length > 0
-                ? `You have ${recentChats.length} active conversation${recentChats.length === 1 ? '' : 's'}${unreadTotal > 0 ? ` and ${unreadTotal} buyer${unreadTotal === 1 ? '' : 's'} waiting for a response.` : '.'}`
+                ? `You have ${conversationCount} active conversation${conversationCount === 1 ? '' : 's'}${waitingCount > 0 ? ` and ${waitingCount} buyer${waitingCount === 1 ? '' : 's'} waiting for a response.` : '.'}`
                 : 'Select a conversation on the left to reply to your buyers.'}
             </Typography>
             {recentChats.length > 0 && (

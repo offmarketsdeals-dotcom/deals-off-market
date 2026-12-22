@@ -74,7 +74,7 @@ const RecentChatsSidebar = () => {
   }, [chatSocket]);
 
   const {
-    data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage,
+    data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError,
   } = useInfiniteQuery({
     queryKey: ['chats'],
     queryFn: ({ pageParam = 1 }) => apiService.getChats(pageParam, LIMIT),
@@ -141,7 +141,14 @@ const RecentChatsSidebar = () => {
     return list;
   }, [chats, search, filter]);
 
-  const totalUnread = chats.reduce((s, c) => s + (c.unreadCount || 0), 0);
+  const totalUnread = data?.pages?.[0]?.meta?.unread ?? chats.reduce((s, c) => s + (c.unreadCount || 0), 0);
+  const totalChats = data?.pages?.[0]?.meta?.total ?? chats.length;
+
+  // Search and the Unread/Hot filters must cover every conversation, not just loaded pages.
+  const narrowing = !!search.trim() || filter !== 'All';
+  useEffect(() => {
+    if (narrowing && hasNextPage && !isFetchingNextPage && !isFetchNextPageError) fetchNextPage();
+  }, [narrowing, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage]);
 
   return (
     <Box sx={{
@@ -170,7 +177,7 @@ const RecentChatsSidebar = () => {
               '&:hover': { bgcolor: '#F9FAFB', borderColor: '#D0D5DD' },
             }}
           >
-            {filter} ({filter === 'All' ? chats.length : filteredChats.length})
+            {filter} ({filter === 'All' ? totalChats : filteredChats.length})
             <ChevronDown size={14} color="#667085" />
           </Box>
           <Menu
@@ -207,14 +214,21 @@ const RecentChatsSidebar = () => {
           <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}><CircularProgress size={24} sx={{ color: GOLD }} /></Box>
         )}
 
-        {!isLoading && filteredChats.length === 0 && (
+        {isError && chats.length === 0 && (
+          <Box sx={{ textAlign: 'center', py: 6, px: 2 }}>
+            <Typography sx={{ fontSize: 13.5, color: '#667085', fontWeight: 600 }}>Could not load conversations</Typography>
+            <Typography role="button" onClick={() => refetch()} sx={{ fontSize: 12.5, color: GOLD, fontWeight: 700, mt: 0.75, cursor: 'pointer' }}>Try again</Typography>
+          </Box>
+        )}
+
+        {!isLoading && !(isError && chats.length === 0) && filteredChats.length === 0 && (
           <Box sx={{ textAlign: 'center', py: 6, px: 2 }}>
             <MessageSquare size={38} color="#E0E0E0" style={{ marginBottom: 8 }} />
             <Typography sx={{ fontSize: 13.5, color: '#667085', fontWeight: 600 }}>
-              {filter !== 'All' ? `No ${filter.toLowerCase()} conversations` : 'No conversations yet'}
+              {search.trim() ? 'No matching conversations' : filter !== 'All' ? `No ${filter.toLowerCase()} conversations` : 'No conversations yet'}
             </Typography>
             <Typography sx={{ fontSize: 11.5, color: '#98A2B3', mt: 0.5 }}>
-              {filter !== 'All' ? 'Try a different filter.' : "When buyers message you, they'll appear here."}
+              {search.trim() ? 'Try a different name.' : filter !== 'All' ? 'Try a different filter.' : "When buyers message you, they'll appear here."}
             </Typography>
           </Box>
         )}
