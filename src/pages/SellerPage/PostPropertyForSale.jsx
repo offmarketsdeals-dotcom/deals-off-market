@@ -292,6 +292,8 @@ const PostPropertyForSale = () => {
       } else {
         toast.success('Property posted successfully!');
       }
+      // The server says when the listing was saved but private buyers were not emailed.
+      if (response?.message?.includes('not emailed')) toast.error(response.message);
       setForm(initialFormState);
       isSubmitting.current = false;
       // Navigate to property detail page
