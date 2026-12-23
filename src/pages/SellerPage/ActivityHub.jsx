@@ -109,7 +109,7 @@ const ActivityHub = () => {
 
   const s = d.stats || {};
   const Feed = (
-    <Box sx={{ ...cardSx, overflow: 'hidden' }}>
+    <Box sx={{ ...cardSx, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
       <Box sx={{ p: 2.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
         <Box><Typography sx={{ fontWeight: 700, fontSize: '1.1rem' }}>{seller ? 'Seller Activity Feed' : 'My Buyer Activity Feed'}</Typography><Typography sx={{ color: D.muted, fontSize: '0.85rem' }}>{seller ? 'Timeline of buyer offers, inquiries, saves and showing requests on your listings' : 'Timeline of your offers, inquiries, and interactions'}</Typography></Box>
         <Select size="small" value={type} onChange={(e) => setFilters({ type: e.target.value })} sx={{ minWidth: 170, fontSize: '0.88rem', '& fieldset': { borderColor: D.line } }}>
@@ -132,7 +132,7 @@ const ActivityHub = () => {
             </Box>
           );
         })}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', px: 2.5, py: 1.5, borderTop: `1px solid ${D.line}`, flexWrap: 'wrap', gap: 1 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', px: 2.5, py: 1.5, mt: 'auto', borderTop: `1px solid ${D.line}`, flexWrap: 'wrap', gap: 1 }}>
         <Typography sx={{ fontSize: '0.82rem', color: D.muted }}>Showing {d.total ? (page - 1) * LIMIT + 1 : 0}–{Math.min(page * LIMIT, d.total || 0)} of {d.total || 0} events</Typography>
         <Box sx={{ display: 'flex', gap: 0.75, alignItems: 'center' }}>
           <Button size="small" disabled={page <= 1} onClick={() => setPage(page - 1)} sx={{ textTransform: 'none', color: D.ink }}>← Previous</Button>
@@ -176,8 +176,8 @@ const ActivityHub = () => {
             <Stat title="Messages" value={s.messages ?? 0} sub="New buyer conversations" icon={ChatBubbleOutlineIcon} bg={D.amber} bd="#EBD9A8" color={D.amberInk} />
             <Stat title="Active Buyers" value={s.buyers ?? 0} sub="Buyers in active conversations" icon={PeopleAltOutlinedIcon} bg={D.purple} bd="#D8CFF1" color={D.purpleInk} />
           </Box>
-          <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? 'minmax(0,1fr)' : 'minmax(0,1fr) 380px', gap: 2.5, alignItems: 'start' }}>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? 'minmax(0,1fr)' : 'minmax(0,1fr) 380px', gap: 2.5, alignItems: 'stretch' }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, '& > :last-child': { flex: 1 } }}>
               <Box sx={{ ...cardSx, p: 2.5 }}>
                 <Typography sx={{ fontWeight: 700, fontSize: '1.1rem' }}>Engagement Trend</Typography>
                 <Typography sx={{ color: D.muted, fontSize: '0.85rem', mb: 1.5 }}>Daily views across your listings</Typography>
@@ -185,7 +185,7 @@ const ActivityHub = () => {
               </Box>
               {Feed}
             </Box>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, '& > :last-child': { flex: 1 } }}>
               <Box sx={{ ...cardSx, p: 2.5 }}>
                 <Typography sx={{ fontWeight: 700, fontSize: '1.1rem', mb: 1 }}>Top Properties</Typography>
                 {(d.top || []).map((p, i) => (
@@ -215,9 +215,9 @@ const ActivityHub = () => {
             <Stat title="Watchlist Price Drops" value={s.priceDrops ?? 0} sub={`↓ Total savings ${money(s.savings)}`} icon={LocalOfferOutlinedIcon} bg={D.amber} bd="#EBD9A8" color={D.amberInk} />
             <Stat title="Showings Requested" value={s.showings ?? 0} sub={s.showings ? 'Requested through listings' : 'No showings requested'} icon={EventAvailableOutlinedIcon} bg={D.purple} bd="#D8CFF1" color={D.purpleInk} />
           </Box>
-          <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? 'minmax(0,1fr)' : 'minmax(0,2.1fr) minmax(0,1fr)', gap: 2.5, alignItems: 'start' }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? 'minmax(0,1fr)' : 'minmax(0,2.1fr) minmax(0,1fr)', gap: 2.5, alignItems: 'stretch' }}>
             {Feed}
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, '& > :last-child': { flex: 1 } }}>
               <Box sx={{ ...cardSx, p: 2.5 }}>
                 <Typography sx={{ fontWeight: 700, fontSize: '1.1rem', mb: 1.5 }}>Offers & Inquiries Summary</Typography>
                 {[['Awaiting Seller Reply', `${d.summary?.awaiting ?? 0} offer${d.summary?.awaiting === 1 ? '' : 's'}`], ['In Conversation', `${d.summary?.inProgress ?? 0} offer${d.summary?.inProgress === 1 ? '' : 's'}`], ['Total Conversations', `${d.summary?.conversations ?? 0}`]].map(([a, b]) => (

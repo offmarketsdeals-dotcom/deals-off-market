@@ -175,7 +175,7 @@ export const BuyerDash = () => {
           <Stat label="Inquiries Sent" value={s.inquiriesSent || 0} sub="Contact sellers directly" icon={ChatBubbleOutlineIcon} color={D.purpleInk} bg={D.purple} />
           <Stat label="Deals Viewed" value={s.dealsViewed || 0} sub={`${s.dealsViewed || 0} properties inspected`} icon={VisibilityOutlinedIcon} color={D.amberInk} bg={D.amber} />
         </Box>
-        <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? 'minmax(0,1fr)' : 'minmax(0,1fr) 300px', gap: 2.5, alignItems: 'start' }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? 'minmax(0,1fr)' : 'minmax(0,1fr) 300px', gap: 2.5, alignItems: 'stretch' }}>
           <Box sx={{ ...cardSx, p: 2.5 }}>
             <Title>Featured Off-Market Properties Available Now</Title>
             <Typography sx={{ color: D.muted, fontSize: '0.82rem', mb: 1.5 }}>Explore active inventory, save favorites, or contact sellers directly</Typography>
@@ -230,7 +230,7 @@ export const BuyerDash = () => {
         <Card3 icon={LocalOfferOutlinedIcon} title={`${sm.priceDrops || 0} Price ${sm.priceDrops === 1 ? 'Drop' : 'Drops'}`} sub="In your watched locations" bg={D.green} bd="#BFE0CF" color={D.greenInk} />
         <Card3 icon={ChatBubbleOutlineIcon} title={`${sm.newReplies || 0} New ${sm.newReplies === 1 ? 'Reply' : 'Replies'}`} sub={sm.replyFrom ? `From seller on ${sm.replyFrom}` : 'From sellers'} bg={D.purple} bd="#D8CFF1" color={D.purpleInk} />
       </Box>
-      <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? 'minmax(0,1fr)' : 'minmax(0,3fr) minmax(0,2fr)', gap: 2.5, alignItems: 'start' }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? 'minmax(0,1fr)' : 'minmax(0,3fr) minmax(0,2fr)', gap: 2.5, alignItems: 'stretch' }}>
         <Box sx={{ ...cardSx, p: 2.5 }}>
           <Title>New Since Your Last Visit</Title>
           <Typography sx={{ color: D.muted, fontSize: '0.8rem', mb: 1.5 }}>{d.previousVisitAt ? `Properties posted since your last visit (${timeLabel(d.previousVisitAt)})` : 'This is your first visit — properties posted from now on will show here.'}</Typography>
@@ -344,7 +344,7 @@ export const SellerDash = () => {
           <Stat label="Offers Received" value={0} sub="Pending buyer offers" icon={LocalOfferOutlinedIcon} color={D.purpleInk} bg={D.purple} />
           <Stat label="Live Inquiries" value={0} sub="Buyer conversations" icon={ChatBubbleOutlineIcon} color={D.amberInk} bg={D.amber} />
         </Box>
-        <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? 'minmax(0,1fr)' : 'minmax(0,1fr) 300px', gap: 2.5, alignItems: 'start' }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? 'minmax(0,1fr)' : 'minmax(0,1fr) 300px', gap: 2.5, alignItems: 'stretch' }}>
           <Box sx={{ ...cardSx, p: 2.5 }}>
             <Title right={<Button size="small" onClick={() => navigate('/user/post-property')} sx={goldBtnSx}>+ Post New Deal</Button>}>My Properties</Title>
             <Typography sx={{ color: D.muted, fontSize: '0.8rem' }}>Active Listings & Performance</Typography>
@@ -390,8 +390,8 @@ export const SellerDash = () => {
         <Card3 icon={DescriptionOutlinedIcon} title={`${sm.offersAwaiting || 0} Offers Awaiting Reply`} big={sm.offersAwaiting || 0} sub="Requires your response" bg={D.purple} bd="#D8CFF1" color={D.purpleInk} />
         <Card3 icon={VisibilityOutlinedIcon} title={`Listing Views${pct ? ` ${pct}` : ''}`} big={pct || sm.views7 || 0} sub={`${sm.views7 || 0} views (${sm.unique7 || 0} unique visitors) this week`} bg={D.green} bd="#BFE0CF" color={D.greenInk} />
       </Box>
-      <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? 'minmax(0,1fr)' : 'minmax(0,1.35fr) minmax(0,1fr)', gap: 2.5, alignItems: 'start' }}>
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? 'minmax(0,1fr)' : 'minmax(0,1.35fr) minmax(0,1fr)', gap: 2.5, alignItems: 'stretch' }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, '& > :last-child': { flex: 1 } }}>
           <Box sx={{ ...cardSx, p: 2.5 }}>
             <Title>Needs Your Attention</Title>
             <Typography sx={{ color: D.muted, fontSize: '0.8rem', mb: 1 }}>Inquiries, offers, and listing tasks requiring response</Typography>
@@ -407,7 +407,7 @@ export const SellerDash = () => {
               </Box>
             ))}
           </Box>
-          <Box sx={{ ...cardSx, p: 2.5 }}>
+          <Box sx={{ ...cardSx, p: 2.5, display: 'flex', flexDirection: 'column' }}>
             <Title right={<Button size="small" onClick={() => navigate('/user/post-property')} sx={outlineBtnSx}>+ Post New Deal</Button>}>My Listings & Performance</Title>
             {(d.listings || []).slice(0, 5).map((l) => (
               <Box key={l._id} sx={{ display: 'flex', gap: 1.5, py: 1.25, borderTop: `1px solid ${D.line}`, alignItems: 'center', flexWrap: 'wrap', mt: 1 }}>
@@ -426,6 +426,7 @@ export const SellerDash = () => {
                 </Box>
               </Box>
             ))}
+            <Box sx={{ flex: 1 }} />
             {(d.listings || []).some((l) => l.incomplete) && (
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mt: 1, px: 1.5, py: 1, bgcolor: '#FCF5E4', border: `1px solid #EBD9A8`, borderRadius: '8px', fontSize: '0.78rem' }}>
                 <Box>Tip: Add more interior photos to increase buyer engagement.</Box>
@@ -434,7 +435,7 @@ export const SellerDash = () => {
             )}
           </Box>
         </Box>
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, '& > :last-child': { flex: 1 } }}>
           <Box sx={{ ...cardSx, p: 2.5 }}>
             <Title>Matching Buyers</Title>
             <Typography sx={{ color: D.muted, fontSize: '0.8rem', mb: 1 }}>Buyers with criteria fitting your properties{d.matchingTotal ? ` (${d.matchingTotal} matches)` : ''}</Typography>

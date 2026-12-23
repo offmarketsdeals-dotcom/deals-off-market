@@ -139,7 +139,7 @@ const BuyerDashboard = () => {
       <ProfileCompletionCard sx={{ mb: 3 }} />
 
       {/* Two columns: Buy Box + Watchlist */}
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1.25fr' }, gap: 2.5, mb: 3, alignItems: 'start' }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1.25fr' }, gap: 2.5, mb: 3, alignItems: 'stretch' }}>
         {/* Buy Box summary */}
         <Card sx={{ p: 2.5 }}>
           <SectionHead
