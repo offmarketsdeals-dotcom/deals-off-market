@@ -280,7 +280,8 @@ const BuyerFormDialog = ({ open, onClose, initial, onSubmit, isPending }) => {
       email: email.trim().toLowerCase(),
       phone: phone.trim(),
       notes: notes.trim(),
-      tags,
+      // Keep a tag that was typed but not yet added with Add or Enter.
+      tags: [...new Set([...tags, tagInput.trim()].filter(Boolean))],
     });
   };
 
