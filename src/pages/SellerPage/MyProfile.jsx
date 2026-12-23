@@ -44,6 +44,12 @@ const Shortcut = ({ label, value, link, bg, bd, to }) => (
     <Typography sx={{ fontSize: '0.75rem', color: D.goldDark, fontWeight: 600 }}>{link} →</Typography>
   </Box>
 );
+const SellerShortcut = ({ title, link, bg, bd, color, to }) => (
+  <Box component={Link} to={to} sx={{ textDecoration: 'none', bgcolor: bg, border: `1px solid ${bd}`, borderRadius: '8px', px: 1.75, py: 1, display: 'block' }}>
+    <Typography sx={{ fontWeight: 700, fontSize: '0.88rem', color }}>{title} →</Typography>
+    <Typography sx={{ fontSize: '0.74rem', color: D.muted }}>{link}</Typography>
+  </Box>
+);
 const Chip2 = ({ children, onDelete }) => (
   <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, px: 1.25, py: 0.4, border: `1px solid ${D.line}`, borderRadius: '8px', bgcolor: D.bg, fontSize: '0.8rem' }}>
     {children}{onDelete && <Box component="span" onClick={onDelete} sx={{ cursor: 'pointer', color: D.muted, ml: 0.5 }}>×</Box>}
@@ -130,7 +136,7 @@ const MyProfile = () => {
   );
 
   const personal = (
-    <Card title="Personal Details" sub="Your name, phone, and login email">
+    <Card title="Personal Details" sub="Your name, phone, and login email address">
       <Box sx={{ display: 'grid', gridTemplateColumns: seller ? '1fr' : { xs: '1fr', sm: '1fr 1fr' }, columnGap: 2 }}>
         <Box><Label req>Full Name</Label><Field value={name} onChange={setName} /></Box>
         <Box><Label req>Phone Number</Label><Field icon={<PhoneOutlinedIcon sx={{ fontSize: 18 }} />} value={phone} onChange={setPhone} /></Box>
@@ -140,7 +146,7 @@ const MyProfile = () => {
     </Card>
   );
   const security = (
-    <Card title="Security & Password" sub="Update your account login password">
+    <Card title="Security & Password" sub="Update your login password and security settings">
       <Box sx={{ display: 'grid', gridTemplateColumns: seller ? '1fr' : { xs: '1fr', sm: '1fr 1fr' }, gap: seller ? 0 : 2 }}>
         <Box><Label>Current Password</Label><Field type={show.o ? 'text' : 'password'} value={oldPw} onChange={setOldPw} end={pwEye('o')} /></Box>
         <Box><Label>New Password</Label><Field type={show.n ? 'text' : 'password'} value={newPw} onChange={setNewPw} end={pwEye('n')} /></Box>
@@ -148,12 +154,8 @@ const MyProfile = () => {
       <Box sx={{ textAlign: 'right', mt: 2 }}><Button onClick={savePw} disabled={pwSaving} sx={{ ...outlineBtnSx, borderColor: D.gold, color: D.goldDark }}>{pwSaving ? 'Updating…' : 'Update Password'}</Button></Box>
     </Card>
   );
-  const social = (
-    <>
-      <Box><Label>Facebook</Label><Field icon={<FacebookIcon sx={{ fontSize: 18 }} />} value={facebook} onChange={setFacebook} placeholder="facebook.com/yourpage" /></Box>
-      <Box><Label>LinkedIn</Label><Field icon={<LinkedInIcon sx={{ fontSize: 18 }} />} value={linkedin} onChange={setLinkedin} placeholder="linkedin.com/in/yourname" /></Box>
-    </>
-  );
+  const facebookField = <Box><Label>Facebook</Label><Field icon={<FacebookIcon sx={{ fontSize: 18 }} />} value={facebook} onChange={setFacebook} placeholder="facebook.com/yourpage" /></Box>;
+  const linkedinField = <Box><Label>LinkedIn</Label><Field icon={<LinkedInIcon sx={{ fontSize: 18 }} />} value={linkedin} onChange={setLinkedin} placeholder="linkedin.com/in/yourname" /></Box>;
 
   return (
     <Box sx={{ maxWidth: 1300, mx: 'auto' }}>
@@ -179,7 +181,7 @@ const MyProfile = () => {
               {vip && <Box component="span" sx={{ px: 1, py: 0.2, borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, bgcolor: D.green, color: D.greenInk }}>✓ VIP Verified</Box>}
               <Box component="span" sx={{ px: 1, py: 0.2, borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, bgcolor: seller ? D.amber : D.blue, color: seller ? D.amberInk : D.blueInk }}>{seller ? 'Seller & Wholesaler' : 'Buyer Profile'}</Box>
             </Box>
-            <Typography sx={{ color: D.muted, fontSize: '0.88rem', mb: 0.5 }}>{seller ? 'Off-Market Seller & Wholesaler' : 'Active Off-Market Buyer • Investor'}</Typography>
+            {!seller && <Typography sx={{ color: D.muted, fontSize: '0.88rem', mb: 0.5 }}>Active Off-Market Buyer • Investor</Typography>}
             <Box sx={{ display: 'flex', gap: 2.5, flexWrap: 'wrap', color: D.muted, fontSize: '0.82rem' }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}><MailOutlineIcon sx={{ fontSize: 16 }} />{user?.email}</Box>
               {user?.phone && <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}><PhoneOutlinedIcon sx={{ fontSize: 16 }} />{user.phone}</Box>}
@@ -190,9 +192,9 @@ const MyProfile = () => {
         <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', flex: { xs: '1 1 100%', md: '0 0 auto' }, ml: { md: 'auto' }, minWidth: 0, '& > a': { flex: { xs: '1 1 0', md: '0 0 auto' }, minWidth: { xs: 0, md: 140 } } }}>
           {seller ? (
             <>
-              <Shortcut label="My Properties" value={`${propCount} Listing${propCount === 1 ? '' : 's'}`} link="View Properties" bg={D.blue} bd="#C9DBF3" to="/user/properties" />
-              <Shortcut label="Private Buyers" value={`${buyers} Buyer${buyers === 1 ? '' : 's'}`} link="Manage Buyers" bg={D.green} bd="#BFE0CF" to="/user/my-buyers" />
-              <Shortcut label="VIP Plan" value={vip ? 'Active' : 'Not active'} link="Manage Subscription" bg={D.amber} bd="#EBD9A8" to="/user/subscription" />
+              <SellerShortcut title={`My Properties: ${propCount}`} link={`View ${propCount} listing${propCount === 1 ? '' : 's'}`} bg={D.blue} bd="#C9DBF3" color={D.blueInk} to="/user/properties" />
+              <SellerShortcut title={`Private Buyers: ${buyers}`} link={`Manage ${buyers} private buyer${buyers === 1 ? '' : 's'}`} bg={D.green} bd="#BFE0CF" color={D.greenInk} to="/user/my-buyers" />
+              <SellerShortcut title={`VIP Plan: ${vip ? 'Active' : 'Not active'}`} link="Manage subscription" bg={D.amber} bd="#EBD9A8" color={D.amberInk} to="/user/subscription" />
             </>
           ) : (
             <>
@@ -212,10 +214,19 @@ const MyProfile = () => {
               <Card title="Seller & Wholesaler Bio" sub="Public details visible to verified buyers on the platform">
                 <Label>About Me / Bio</Label>
                 <Field multiline rows={3} value={bio} onChange={setBio} placeholder="Tell buyers who you are and what you sell." />
+                {[['Primary Markets', markets.join(' • ')], ['Investment Focus', [].concat(buyboxRaw?.propertyType || []).join(', ')]].map(([k, v]) => (
+                  <Box key={k}>
+                    <Label>{k}</Label>
+                    <Typography sx={{ fontSize: '0.85rem', color: D.muted }}>
+                      {v || <Box component={Link} to="/user/buy-box" sx={{ color: D.goldDark, fontWeight: 600, textDecoration: 'none' }}>Add in your Buy Box</Box>}
+                    </Typography>
+                  </Box>
+                ))}
               </Card>
               <Card title="Contact & Social Links" sub="Connect with buyers across external platforms">
                 <Label>Website / Portfolio</Label><Field icon={<LanguageIcon sx={{ fontSize: 18 }} />} value={website} onChange={setWebsite} placeholder="https://" />
-                {social}
+                {linkedinField}
+                {facebookField}
               </Card>
             </>
           ) : (
@@ -235,7 +246,7 @@ const MyProfile = () => {
               )}
               <Label>About Me / Bio</Label>
               <Field multiline rows={4} value={bio} onChange={setBio} placeholder="Describe what you buy and how you close." />
-              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, columnGap: 2 }}>{social}</Box>
+              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, columnGap: 2 }}>{facebookField}{linkedinField}</Box>
             </Card>
           )}
           <Box sx={{ textAlign: 'right' }}><Button endIcon={<ArrowForwardIcon sx={{ fontSize: 16 }} />} onClick={saveProfile} disabled={saving} sx={goldBtnSx}>{saving ? 'Saving…' : 'Save Profile Changes'}</Button></Box>
