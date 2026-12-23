@@ -17,6 +17,7 @@ import useViewMode from '../../hooks/useViewMode';
 import { useIsSeller } from '../../layouts/TopNavLayout';
 import timeAgo from '../../utils/time-ago';
 import { D, cardSx, goldBtnSx, outlineBtnSx } from '../../theme/design';
+import HomeWorkOutlinedIcon from '@mui/icons-material/HomeWorkOutlined';
 
 const RANGES = [['7', '7 Days'], ['30', '30 Days'], ['90', '90 Days'], ['all', 'All-Time']];
 const money = (n) => `$${Number(n || 0).toLocaleString('en-US')}`;
@@ -224,7 +225,10 @@ const ActivityHub = () => {
                 {(d.recent || []).length === 0 && <Typography sx={{ color: D.muted, fontSize: '0.85rem', py: 1 }}>Nothing viewed or saved yet.</Typography>}
                 {(d.recent || []).map((p) => (
                   <Box key={p._id} onClick={() => navigate(`/property/${p._id}`)} sx={{ display: 'flex', gap: 1.25, py: 1, cursor: 'pointer', alignItems: 'center' }}>
-                    <Box component="img" src={p.image} sx={{ width: 52, height: 40, objectFit: 'cover', borderRadius: '6px' }} />
+                    <Box sx={{ position: 'relative', width: 52, height: 40, flexShrink: 0, borderRadius: '6px', overflow: 'hidden', bgcolor: '#EFE9DC', display: 'grid', placeItems: 'center' }}>
+                      <HomeWorkOutlinedIcon sx={{ fontSize: 20, color: D.muted, opacity: 0.45 }} />
+                      {p.image && <Box component="img" src={p.image} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />}
+                    </Box>
                     <Box sx={{ flex: 1, minWidth: 0 }}><Typography noWrap sx={{ fontWeight: 700, fontSize: '0.85rem' }}>{p.location?.address?.streetAddress || p.title}</Typography><Typography sx={{ fontSize: '0.74rem', color: D.muted }}>{money(p.price)}{p.bedrooms != null ? ` • ${p.bedrooms} bd` : ''}{p.bathrooms != null ? ` • ${p.bathrooms} ba` : ''}</Typography></Box>
                     <Box component="span" sx={{ px: 1, py: 0.2, borderRadius: '6px', fontSize: '0.7rem', fontWeight: 600, bgcolor: p.tag === 'Price dropped' ? D.green : D.bg, color: p.tag === 'Price dropped' ? D.greenInk : D.muted, border: `1px solid ${D.line}` }}>{p.tag}</Box>
                   </Box>
