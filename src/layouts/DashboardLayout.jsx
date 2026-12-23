@@ -14,7 +14,7 @@ import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import ShowChartIcon from '@mui/icons-material/ShowChart';
-import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
+import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import LocalOfferOutlinedIcon from '@mui/icons-material/LocalOfferOutlined';
 import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
 import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
@@ -55,7 +55,7 @@ const DashboardLayout = () => {
     { t: 'Activity Hub', to: '/user/buyer-activity', i: ShowChartIcon },
     { t: 'Subscription', to: '/user/subscription', i: WorkspacePremiumOutlinedIcon },
     { t: 'Notifications', to: '/user/notifications', i: NotificationsNoneIcon, dot: hasUnreadNotif },
-    { t: 'Settings', to: '/user/profile', i: SettingsOutlinedIcon },
+    { t: 'My Profile', to: '/user/profile', i: PersonOutlineIcon },
   ];
   const sellerNav = [
     { t: 'Dashboard', to: '/user', i: GridViewOutlinedIcon, end: true },
@@ -65,10 +65,11 @@ const DashboardLayout = () => {
     { t: 'Inbox', to: '/user/inbox', i: MailOutlineIcon, badge: unread || null },
     { t: 'Activity Hub', to: '/user/buyer-activity', i: ShowChartIcon },
     { t: 'My Buyers', to: '/user/my-buyers', i: PeopleAltOutlinedIcon },
+    { t: 'My Watchlist', to: '/user/watchlist', i: VisibilityOutlinedIcon },
     { t: 'My Buy Box', to: '/user/buy-box', i: Inventory2OutlinedIcon },
     { t: 'Subscription', to: '/user/subscription', i: WorkspacePremiumOutlinedIcon },
     { t: 'Notifications', to: '/user/notifications', i: NotificationsNoneIcon, dot: hasUnreadNotif },
-    { t: 'Settings', to: '/user/profile', i: SettingsOutlinedIcon },
+    { t: 'My Profile', to: '/user/profile', i: PersonOutlineIcon },
   ];
   const nav = mode === 'seller' ? sellerNav : buyerNav;
   const { pathname, search } = useLocation();
@@ -97,7 +98,7 @@ const DashboardLayout = () => {
           <Button fullWidth startIcon={<AddIcon />} onClick={() => navigate('/user/post-property')} sx={{ ...goldBtnSx, py: 1.1 }}>Post a Deal</Button>
         </Box>
       )}
-      <Box sx={{ flex: 1, pt: 1.5 }}>
+      <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', pt: 1.5 }}>
         {nav.map((n) => (
           <NavLink key={n.key || n.t} to={n.to} end={n.end} style={{ textDecoration: 'none' }} onClick={() => setOpen(false)}>
             {({ isActive }) => {
@@ -106,7 +107,7 @@ const DashboardLayout = () => {
               const active = type ? activityType === type
                 : isActive && n.key !== 'saved' && !(n.to === '/user/buyer-activity' && mode === 'seller' && ['offer', 'message'].includes(activityType));
               return (
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 2, py: 1.15, mx: 0, fontSize: '0.85rem', whiteSpace: 'nowrap', color: dark ? (active ? '#1B1408' : sideInk) : (active ? D.goldDark : D.ink), fontWeight: active ? 700 : 500, bgcolor: active ? (dark ? D.gold : '#FBF1E1') : 'transparent', borderLeft: `3px solid ${active ? D.gold : 'transparent'}`, ...(dark && active ? { borderRadius: '8px', mx: 1, width: 'auto' } : {}) }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 1.5, py: 1.15, fontSize: '0.85rem', whiteSpace: 'nowrap', color: active ? '#1B1408' : sideInk, fontWeight: active ? 700 : 500, bgcolor: active ? D.gold : 'transparent', borderRadius: '8px', mx: 1 }}>
                   <n.i sx={{ fontSize: 19 }} />
                   <Box sx={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{n.t}</Box>
                   {n.tag && <Box sx={{ fontSize: '0.55rem', px: 0.6, py: 0.1, bgcolor: D.amber, color: D.amberInk, borderRadius: '4px', fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>{n.tag}</Box>}
