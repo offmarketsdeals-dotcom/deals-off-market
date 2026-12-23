@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
 import MainLayout from '../layouts/MainLayout';
 import ActivityHub from '../pages/SellerPage/ActivityHub';
-import TopNavLayout from '../layouts/TopNavLayout';
 import DashboardLayout from '../layouts/DashboardLayout';
 import AuthLayout from '../pages/auth/AuthLayout';
 import NotFound from '../pages/NotFound';
@@ -104,14 +103,6 @@ const generateRoutes = (getAuth) => createBrowserRouter([
     loader: ({ request }) => { const { isAuthenticated, user } = getAuth(); return dashboardLoader(isAuthenticated, user, new URL(request.url).pathname); },
     children: [
       {index: true, element: <SellerDashboard />},
-    ],
-  },
-  // Pages that use the new top-navigation shell (Buyer View / Seller View toggle)
-  {
-    path: '/user',
-    element: <TopNavLayout />,
-    loader: ({ request }) => { const { isAuthenticated, user } = getAuth(); return dashboardLoader(isAuthenticated, user, new URL(request.url).pathname); },
-    children: [
       {path: 'watchlist', element: <Watchlist />},
       {path: 'inbox', element: <Inbox />},
       {path: 'profile', element: <MyProfile />},

@@ -20,9 +20,8 @@ const goldGradient =
 const cityData = [
   { name: 'Chicago', coords: { lng: -87.6298, lat: 41.8781 } },
   { name: 'Los Angeles', coords: { lng: -118.2437, lat: 34.0522 } },
-  { name: 'New Jersey', coords: { lng: -74.4057, lat: 40.0583 } },
   { name: 'New York', coords: { lng: -74.006, lat: 40.7128 } },
-  { name: 'California', coords: { lng: -119.4179, lat: 36.7783 } },
+  { name: 'Cleveland', coords: { lng: -81.6944, lat: 41.4993 } },
 ];
 
 const ColumnHeader = ({ children }) => (
@@ -154,7 +153,7 @@ const Footer = () => {
           mx: 'auto',
           display: 'grid',
           gridTemplateColumns: {
-            xs: '1fr',
+            xs: '1fr 1fr',
             sm: '1fr 1fr 1fr',
             md: '1.3fr 0.85fr 0.95fr 0.95fr 0.95fr 1.1fr',
           },
@@ -165,7 +164,7 @@ const Footer = () => {
         <Stack
           spacing={1.75}
           alignItems="flex-start"
-          sx={{ textAlign: 'left' }}
+          sx={{ textAlign: 'left', gridColumn: { xs: '1 / -1', sm: 'auto' } }}
         >
           <Box
             component="img"
@@ -245,7 +244,7 @@ const Footer = () => {
         </Box>
 
         {/* Total Free Customer Care (email) */}
-        <Box>
+        <Box sx={{ gridColumn: { xs: '1 / -1', sm: 'auto' } }}>
           <ColumnHeader>Customer Care</ColumnHeader>
           <Stack spacing={1.5}>
             <Box>
@@ -262,7 +261,7 @@ const Footer = () => {
                   textDecoration: 'none',
                   borderBottom: `1px solid ${GOLD_BRIGHT}`,
                   pb: '2px',
-                  wordBreak: 'break-all',
+                  overflowWrap: 'anywhere',
                   transition: 'color 0.2s ease',
                   '&:hover': { color: '#fff' },
                 }}

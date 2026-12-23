@@ -40,7 +40,7 @@ const Chip = ({ bg, fg, children }) => (
 const Watchlist = () => {
   document.title = 'My Watchlist | DealsOffMarket';
   const navigate = useNavigate();
-  const narrow = useMediaQuery('(max-width:760px)');
+  const narrow = useMediaQuery('(max-width:760px), (min-width:901px) and (max-width:1060px)');
   const { previousVisit } = usePreviousVisit();
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState('all');

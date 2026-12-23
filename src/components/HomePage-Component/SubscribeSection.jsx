@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   Box,
-  Container,
   TextField,
   Button,
   Snackbar,
@@ -15,49 +14,25 @@ import { useNavigate, Link as RouterLink } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 
 import ExpertCard from './ExpertCard';
-import SectionHeader from './SectionHeader';
+import { C, Wrap, SectionHead, goldShine } from './homeUi';
 import ApiService from '../../api/api_service';
 import { useApp } from '../../context/AppContext';
 import { formatNameField } from '../../utils/formatName';
 
-const PAGE_BG = '#F7F3E9';
-const GOLD_HIGHLIGHT = '#EFD58A';
-const GOLD_BRIGHT = '#D9B45F';
-const FORM_DARK_1 = '#2A2B2D';
-const FORM_DARK_2 = '#171819';
-const FORM_DARK_3 = '#0B0C0D';
-
-const formGradient = `linear-gradient(180deg, ${FORM_DARK_1} 0%, ${FORM_DARK_2} 60%, ${FORM_DARK_3} 100%)`;
-const goldButtonShine = `linear-gradient(
-  90deg,
-  #8C6920 0%,
-  #F5DC9A 25%,
-  #B68A37 50%,
-  #F5DC9A 75%,
-  #8C6920 100%
-)`;
+const GOLD_HIGHLIGHT = C.goldLight;
+const GOLD_BRIGHT = C.gold;
 
 const formFieldSx = {
   '& .MuiOutlinedInput-root': {
-    bgcolor: 'rgba(255, 255, 255, 0.04)',
-    color: '#fff',
+    bgcolor: C.darkRaised,
+    color: C.onDark,
     borderRadius: '8px',
-    fontSize: '0.95rem',
-    transition: 'all 0.25s ease',
-    '& fieldset': { borderColor: 'rgba(201, 161, 78, 0.32)' },
-    '&:hover fieldset': { borderColor: 'rgba(232, 199, 122, 0.55)' },
-    '&.Mui-focused fieldset': {
-      borderColor: GOLD_BRIGHT,
-      borderWidth: '1.5px',
-      boxShadow: '0 0 0 4px rgba(201, 161, 78, 0.14)',
-    },
+    fontSize: '15px',
+    '& fieldset': { borderColor: C.darkLine },
+    '&.Mui-focused fieldset': { borderColor: C.gold, borderWidth: '1px' },
   },
-  '& .MuiInputBase-input': { py: 1.5, px: 1.75 },
-  '& .MuiInputBase-input::placeholder': {
-    color: 'rgba(255, 255, 255, 0.42)',
-    opacity: 1,
-    fontStyle: 'italic',
-  },
+  '& .MuiInputBase-input': { py: 1, px: 2 },
+  '& .MuiInputBase-input::placeholder': { color: C.onDarkMuted, opacity: 1 },
 };
 
 const FieldLabel = ({ children, required }) => (
@@ -65,7 +40,7 @@ const FieldLabel = ({ children, required }) => (
     component="label"
     sx={{
       display: 'block',
-      color: '#F0E9D6',
+      color: C.onDark,
       fontSize: '0.78rem',
       fontWeight: 600,
       letterSpacing: '0.04em',
@@ -97,19 +72,19 @@ const SmsConsentRow = ({ checked, onToggle, label }) => (
       sx={{
         p: 0,
         mt: 0.1,
-        color: 'rgba(239, 213, 138, 0.55)',
+        color: C.onDarkMuted,
         '&.Mui-checked': { color: GOLD_BRIGHT },
         '& .MuiSvgIcon-root': { fontSize: 20 },
       }}
     />
     <Box sx={{ flex: 1, cursor: 'pointer' }} onClick={() => onToggle(!checked)}>
-      <Typography sx={{ fontSize: '0.82rem', color: '#F0E9D6', lineHeight: 1.45 }}>
+      <Typography sx={{ fontSize: '0.82rem', color: C.onDark, lineHeight: 1.45 }}>
         {label}
       </Typography>
       <Typography
         sx={{
           fontSize: '0.72rem',
-          color: 'rgba(240, 233, 214, 0.5)',
+          color: C.onDarkMuted,
           lineHeight: 1.5,
           mt: 0.3,
           fontStyle: 'italic',
@@ -229,39 +204,16 @@ const SubscribeSection = () => {
   };
 
   return (
-    <Box
-      id="subscribe"
-      sx={{
-        py: { xs: 6, md: 9 },
-        background:
-          'linear-gradient(180deg, #F7F3E9 0%, #FBF7EC 100%)',
-        position: 'relative',
-        '&::before': {
-          content: '""',
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          height: '1px',
-          background:
-            'linear-gradient(90deg, transparent 0%, rgba(182, 138, 55, 0.4) 50%, transparent 100%)',
-        },
-      }}
-    >
-      <Container maxWidth="lg">
-        <SectionHeader
+    <Box id="subscribe" component="section" sx={{ bgcolor: C.surface, py: 8 }}>
+      <Wrap sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+        <SectionHead
+          center
           eyebrow="Join the VIP List"
           title="Get Off-Market Deals Before Everyone Else"
-          subtitle="Real investment opportunities sent directly to your inbox."
+          text="Real investment opportunities sent directly to your inbox."
         />
 
-        <Box
-          sx={{
-            maxWidth: 760,
-            mx: 'auto',
-            mb: { xs: 4, md: 6 },
-          }}
-        >
+        <Box sx={{ width: '100%', maxWidth: 672 }}>
           {redirecting ? (
             <Box
               sx={{
@@ -303,28 +255,7 @@ const SubscribeSection = () => {
               onSubmit={handleSubmit}
               noValidate
               autoComplete="off"
-              sx={{
-                position: 'relative',
-                p: { xs: 3, sm: 4, md: 4.5 },
-                borderRadius: '14px',
-                background: formGradient,
-                boxShadow:
-                  '0 30px 60px -20px rgba(20, 18, 10, 0.5), 0 12px 30px -10px rgba(20, 18, 10, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.04)',
-                '&::before': {
-                  content: '""',
-                  position: 'absolute',
-                  inset: 0,
-                  borderRadius: 'inherit',
-                  padding: '1px',
-                  background:
-                    'linear-gradient(160deg, rgba(239, 213, 138, 0.55) 0%, rgba(201, 161, 78, 0.18) 25%, transparent 55%, rgba(201, 161, 78, 0.1) 80%, rgba(239, 213, 138, 0.4) 100%)',
-                  WebkitMask:
-                    'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)',
-                  WebkitMaskComposite: 'xor',
-                  maskComposite: 'exclude',
-                  pointerEvents: 'none',
-                },
-              }}
+              sx={{ bgcolor: C.dark, border: `1px solid ${C.darkLine}`, borderRadius: '24px', p: { xs: 3, md: 4 } }}
             >
               <Box
                 sx={{
@@ -375,7 +306,7 @@ const SubscribeSection = () => {
                     startAdornment: (
                       <Box
                         sx={{
-                          color: 'rgba(239, 213, 138, 0.55)',
+                          color: C.onDarkMuted,
                           display: 'flex',
                           mr: 1,
                         }}
@@ -402,7 +333,7 @@ const SubscribeSection = () => {
                     startAdornment: (
                       <Box
                         sx={{
-                          color: 'rgba(239, 213, 138, 0.55)',
+                          color: C.onDarkMuted,
                           display: 'flex',
                           mr: 1,
                         }}
@@ -430,7 +361,7 @@ const SubscribeSection = () => {
                 <Typography
                   sx={{
                     fontSize: '0.72rem',
-                    color: 'rgba(240, 233, 214, 0.55)',
+                    color: C.onDarkMuted,
                     lineHeight: 1.5,
                     pl: 3.5,
                   }}
@@ -446,38 +377,15 @@ const SubscribeSection = () => {
                 disabled={loading}
                 endIcon={<ArrowRight size={18} strokeWidth={2.2} />}
                 sx={{
-                  position: 'relative',
-                  overflow: 'hidden',
-                  py: 1.7,
-                  fontSize: '1rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.05em',
+                  py: 1.5,
+                  fontSize: '14px',
+                  fontWeight: 600,
                   textTransform: 'none',
-                  color: '#1B1408',
-                  background: goldButtonShine,
-                  borderRadius: '8px',
-                  border: '1px solid rgba(255, 235, 165, 0.55)',
-                  boxShadow:
-                    '0 12px 24px -8px rgba(143, 100, 30, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.55)',
-                  transition: 'all 0.25s ease',
-                  '&::after': {
-                    content: '""',
-                    position: 'absolute',
-                    top: 0,
-                    left: '-50%',
-                    width: '40%',
-                    height: '100%',
-                    background:
-                      'linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.35) 50%, transparent 100%)',
-                    transform: 'skewX(-20deg)',
-                    transition: 'left 0.7s ease',
-                  },
-                  '&:hover': {
-                    background: goldButtonShine,
-                    transform: 'translateY(-1px)',
-                    '&::after': { left: '120%' },
-                  },
-                  '&.Mui-disabled': { opacity: 0.7, color: '#1B1408' },
+                  color: C.ink,
+                  background: goldShine,
+                  borderRadius: '12px',
+                  '&:hover': { background: goldShine, filter: 'brightness(1.06)' },
+                  '&.Mui-disabled': { opacity: 0.7, color: C.ink },
                 }}
               >
                 {loading ? 'Submitting...' : 'Get VIP Access'}
@@ -491,7 +399,7 @@ const SubscribeSection = () => {
                   mt: 2,
                   textAlign: 'center',
                   fontSize: '0.8rem',
-                  color: 'rgba(240, 233, 214, 0.7)',
+                  color: C.onDarkMuted,
                 }}
               >
                 <Box
@@ -534,7 +442,7 @@ const SubscribeSection = () => {
         </Snackbar>
 
         <ExpertCard />
-      </Container>
+      </Wrap>
     </Box>
   );
 };

@@ -220,7 +220,7 @@ export const BuyerDash = () => {
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
         <Box>
-          <Typography sx={{ fontSize: '1.45rem', fontWeight: 700 }}>{greet()}, {first(user?.name)}! Here&apos;s what&apos;s new</Typography>
+          <Typography sx={{ fontSize: '1.45rem', fontWeight: 700 }}>{greet()}, {first(user?.name)}! Here&apos;s what&apos;s new.</Typography>
           <Typography sx={{ color: D.muted, fontSize: '0.9rem' }}>Your latest off-market opportunities • Updated today</Typography>
         </Box>
         <Box sx={{ flex: 1, minWidth: 320, maxWidth: 640 }}><SearchRow /></Box>
@@ -230,7 +230,7 @@ export const BuyerDash = () => {
         <Card3 icon={LocalOfferOutlinedIcon} title={`${sm.priceDrops || 0} Price ${sm.priceDrops === 1 ? 'Drop' : 'Drops'}`} sub="In your watched locations" bg={D.green} bd="#BFE0CF" color={D.greenInk} />
         <Card3 icon={ChatBubbleOutlineIcon} title={`${sm.newReplies || 0} New ${sm.newReplies === 1 ? 'Reply' : 'Replies'}`} sub={sm.replyFrom ? `From seller on ${sm.replyFrom}` : 'From sellers'} bg={D.purple} bd="#D8CFF1" color={D.purpleInk} />
       </Box>
-      <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? 'minmax(0,1fr)' : 'minmax(0,1fr) 450px', gap: 2.5, alignItems: 'start' }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? 'minmax(0,1fr)' : 'minmax(0,3fr) minmax(0,2fr)', gap: 2.5, alignItems: 'start' }}>
         <Box sx={{ ...cardSx, p: 2.5 }}>
           <Title>New Since Your Last Visit</Title>
           <Typography sx={{ color: D.muted, fontSize: '0.8rem', mb: 1.5 }}>{d.previousVisitAt ? `Properties posted since your last visit (${timeLabel(d.previousVisitAt)})` : 'This is your first visit — properties posted from now on will show here.'}</Typography>
@@ -292,16 +292,16 @@ export const BuyerDash = () => {
           <Box sx={{ bgcolor: '#FCF5E4', borderTop: `1px solid ${D.line}`, p: 2 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}><NotificationsNoneIcon sx={{ fontSize: 18 }} /><Typography sx={{ fontWeight: 700, fontSize: '0.88rem' }}>Alert Preferences</Typography></Box>
             <Typography sx={{ fontSize: '0.75rem', color: D.muted, mb: 1 }}>Choose how you&apos;d like to receive alerts:</Typography>
-            <Box sx={{ display: 'flex', gap: 4, flexWrap: 'nowrap' }}>
+            <Box sx={{ display: 'flex', columnGap: 2, rowGap: 1, flexWrap: 'wrap' }}>
               <Box>
                 <Typography sx={{ fontSize: '0.7rem', fontWeight: 700 }}>Event Types</Typography>
-                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap' }}>
                   {['New Listings', 'Price Drops', 'Messages'].map((l) => <Box key={l} sx={{ display: 'flex', alignItems: 'center', fontSize: '0.72rem', mr: 1 }}><Checkbox size="small" checked disabled sx={{ p: 0.4, '&.Mui-checked': { color: D.gold } }} />{l}</Box>)}
                 </Box>
               </Box>
-              <Box>
+              <Box sx={{ borderLeft: `1px solid ${D.line}`, pl: 2 }}>
                 <Typography sx={{ fontSize: '0.7rem', fontWeight: 700 }}>Delivery Channels</Typography>
-                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap' }}>
                   {[['Email', prefs.email], ['SMS', prefs.sms]].map(([l, v]) => <Box key={l} sx={{ display: 'flex', alignItems: 'center', fontSize: '0.72rem', mr: 1 }}><Checkbox size="small" checked={!!v} disabled sx={{ p: 0.4, '&.Mui-checked': { color: D.gold } }} />{l}</Box>)}
                 </Box>
               </Box>

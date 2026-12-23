@@ -58,8 +58,8 @@ const SearchPage = () => {
   // ----- URL-driven state -----
   const search = searchParams.get('search') || '';
   const place = searchParams.get('place') || ''; // label of a picked Google place
-  const lng = searchParams.get('lng') || '';
-  const lat = searchParams.get('lat') || '';
+  const lng = searchParams.get('lng') || searchParams.get('longitude') || '';
+  const lat = searchParams.get('lat') || searchParams.get('latitude') || '';
   // Set by dashboard links (new listings / price drops).
   const dealStatus = searchParams.get('dealStatus') || '';
   const sort = searchParams.get('sort') || 'most_recent';

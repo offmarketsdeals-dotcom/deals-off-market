@@ -1,64 +1,42 @@
 import React, { useState, useEffect } from 'react';
-import { Box, Button, MenuItem, TextField, Divider } from '@mui/material';
+import { Box, Button } from '@mui/material';
 import { Search, MapPin } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useJsApiLoader, Autocomplete } from '@react-google-maps/api';
 import ApiService from '../../api/api_service';
+import { placeToQuery } from '../../utils/placeQuery';
+import { C, goldButtonSx } from './homeUi';
 
 const GOOGLE_API_KEY = 'AIzaSyCkIXrDkjM4CXGPTzOqG6NK_omT2htLMxM';
 const libraries = ['places'];
 
-const GOLD_HIGHLIGHT = '#EFD58A';
-const GOLD_BRIGHT = '#D9B45F';
-const GOLD = '#B68A37';
-const GOLD_DEEP = '#7B5A1F';
-
-const goldButtonShine = `linear-gradient(
-  90deg,
-  #B68A37 0%,
-  #F5DC9A 50%,
-  #B68A37 100%
-)`;
-
-// Cell-style field (no individual border, dividers separate them)
-const cellFieldSx = {
-  flex: 1,
-  minWidth: 0,
-  '& .MuiOutlinedInput-root': {
-    bgcolor: 'transparent',
-    fontSize: '0.9rem',
-    height: 52,
-    transition: 'all 0.2s ease',
-    '& fieldset': { border: 'none' },
-    '&:hover': { bgcolor: 'rgba(182, 138, 55, 0.04)' },
-    '&.Mui-focused': { bgcolor: 'rgba(182, 138, 55, 0.06)' },
-  },
-  '& .MuiInputBase-input': {
-    py: 0,
-    px: 1.5,
-    color: '#161616',
-    fontWeight: 500,
-    textAlign: 'center',
-  },
-  '& .MuiInputBase-input::placeholder': {
-    color: 'rgba(60, 50, 30, 0.55)',
-    opacity: 1,
-    fontWeight: 500,
-    textAlign: 'center',
-  },
-  '& .MuiSelect-select': { textAlign: 'center !important' },
+const fieldSx = {
+  width: '100%',
+  border: 0,
+  outline: 'none',
+  p: 0,
+  bgcolor: 'transparent',
+  fontFamily: 'inherit',
+  fontSize: '13px',
+  color: C.ink,
+  cursor: 'pointer',
 };
 
-const FieldDivider = () => (
-  <Divider
-    orientation="vertical"
-    flexItem
+// One column of the search bar; a divider sits above it on phones, beside it on wider screens.
+const Cell = ({ children }) => (
+  <Box
     sx={{
-      borderColor: 'rgba(182, 138, 55, 0.18)',
-      my: 1.25,
-      display: { xs: 'none', md: 'block' },
+      gridColumn: { xs: 'span 6', md: 'auto' },
+      px: { xs: 1.5, md: 2 },
+      py: 1.25,
+      minWidth: 0,
+      borderTop: { xs: `1px solid ${C.line}`, md: 'none' },
+      borderLeft: { md: `1px solid ${C.line}` },
+      '&:focus-within': { bgcolor: C.goldSubtle },
     }}
-  />
+  >
+    {children}
+  </Box>
 );
 
 const HeroSearchForm = () => {
@@ -66,11 +44,11 @@ const HeroSearchForm = () => {
 
   const [location, setLocation] = useState('');
   const [propertyType, setPropertyType] = useState('');
-  const [minPrice, setMinPrice] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
   const [bedrooms, setBedrooms] = useState('');
   const [bathrooms, setBathrooms] = useState('');
   const [propertyTypes, setPropertyTypes] = useState([]);
-  const [coordinates, setCoordinates] = useState(null);
+  const [picked, setPicked] = useState(null);
   const [autocomplete, setAutocomplete] = useState(null);
 
   const { isLoaded } = useJsApiLoader({
@@ -85,244 +63,90 @@ const HeroSearchForm = () => {
   }, []);
 
   const onPlaceChanged = () => {
-    if (autocomplete) {
-      const place = autocomplete.getPlace();
-      const address = place.formatted_address || '';
-      const locationObj = place.geometry?.location;
-      let coords = null;
-      if (locationObj) {
-        coords = [locationObj.lng(), locationObj.lat()];
-      }
-      setLocation(address);
-      setCoordinates(coords);
-    }
+    const place = autocomplete?.getPlace();
+    if (!place) return;
+    setLocation(place.formatted_address || place.name || '');
+    setPicked(placeToQuery(place));
   };
 
-  const handleSearch = () => {
-    const params = new URLSearchParams();
-    if (location) params.append('search', location);
+  const handleSearch = (e) => {
+    e.preventDefault();
+    const params = new URLSearchParams(picked || (location ? { search: location } : {}));
     if (propertyType) params.append('propertyType', propertyType);
-    if (minPrice) params.append('minPrice', minPrice);
+    if (maxPrice) params.append('maxPrice', maxPrice);
     if (bedrooms) params.append('bedrooms', bedrooms);
     if (bathrooms) params.append('bathrooms', bathrooms);
-    if (coordinates) {
-      params.append('longitude', coordinates[0]);
-      params.append('latitude', coordinates[1]);
-    }
-    params.append('page', 1);
-    params.append('limit', 10);
     navigate(`/search?${params.toString()}`);
   };
 
-  // Centered location field with icon
-  const LocationField = (
+  const locationInput = (
     <Box
-      sx={{
-        flex: { xs: '1 1 100%', md: 2 },
-        minWidth: 0,
-        display: 'flex',
-        alignItems: 'center',
-        gap: 1,
-        px: 1.5,
-        height: 52,
+      component="input"
+      type="text"
+      aria-label="Location, city, or zip"
+      placeholder="Any location, city, or zip"
+      value={location}
+      onChange={(e) => {
+        setLocation(e.target.value);
+        setPicked(null);
       }}
-    >
-      <Box sx={{ color: GOLD_DEEP, flexShrink: 0, display: 'flex' }}>
-        <MapPin size={17} strokeWidth={2.2} />
-      </Box>
-      {isLoaded ? (
-        <Autocomplete
-          onLoad={(ac) => setAutocomplete(ac)}
-          onPlaceChanged={onPlaceChanged}
-        >
-          <TextField
-            placeholder="Any location, city, or zip"
-            value={location}
-            onChange={(e) => {
-              setLocation(e.target.value);
-              setCoordinates(null);
-            }}
-            fullWidth
-            sx={{
-              ...cellFieldSx,
-              flex: 1,
-              '& .MuiInputBase-input': {
-                py: 0,
-                px: 0,
-                color: '#161616',
-                fontWeight: 500,
-              },
-              '& .MuiInputBase-input::placeholder': {
-                color: 'rgba(60, 50, 30, 0.55)',
-                opacity: 1,
-                fontWeight: 500,
-              },
-            }}
-          />
-        </Autocomplete>
-      ) : (
-        <TextField
-          placeholder="Any location, city, or zip"
-          value={location}
-          onChange={(e) => {
-            setLocation(e.target.value);
-            setCoordinates(null);
-          }}
-          fullWidth
-          sx={{
-            ...cellFieldSx,
-            flex: 1,
-            '& .MuiInputBase-input': {
-              py: 0,
-              px: 0,
-              color: '#161616',
-              fontWeight: 500,
-            },
-            '& .MuiInputBase-input::placeholder': {
-              color: 'rgba(60, 50, 30, 0.55)',
-              opacity: 1,
-              fontWeight: 500,
-            },
-          }}
-        />
-      )}
+      sx={{ ...fieldSx, cursor: 'text', fontSize: '15px' }}
+    />
+  );
+
+  const select = (label, value, onChange, options) => (
+    <Box component="select" aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} sx={fieldSx}>
+      {options.map(([v, text]) => (
+        <option key={v} value={v}>{text}</option>
+      ))}
     </Box>
   );
 
   return (
     <Box
+      component="form"
+      onSubmit={handleSearch}
       sx={{
-        maxWidth: 980,
-        mx: 'auto',
-        bgcolor: '#fff',
-        borderRadius: '18px',
-        p: { xs: 1.25, md: 0.85 },
-        boxShadow:
-          '0 25px 60px -20px rgba(20, 18, 10, 0.4), 0 10px 25px -8px rgba(20, 18, 10, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.8)',
-        border: '1px solid rgba(239, 213, 138, 0.45)',
-        position: 'relative',
-        '&::before': {
-          content: '""',
-          position: 'absolute',
-          inset: -2,
-          borderRadius: 'inherit',
-          background:
-            'linear-gradient(135deg, rgba(239, 213, 138, 0.4) 0%, transparent 50%, rgba(201, 161, 78, 0.25) 100%)',
-          zIndex: -1,
-          filter: 'blur(10px)',
-        },
+        bgcolor: C.surface,
+        border: `1px solid ${C.line}`,
+        borderRadius: { xs: '24px', md: '9999px' },
+        p: 1,
+        display: 'grid',
+        gridTemplateColumns: { xs: 'repeat(12, 1fr)', md: 'minmax(0,3.6fr) minmax(0,2fr) minmax(0,1.8fr) minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,2fr)' },
+        alignItems: 'center',
+        textAlign: 'left',
       }}
     >
-      <Box
-        sx={{
-          display: 'flex',
-          flexWrap: { xs: 'wrap', md: 'nowrap' },
-          alignItems: 'stretch',
-          justifyContent: 'center',
-          gap: { xs: 1, md: 0 },
-        }}
-      >
-        {LocationField}
-        <FieldDivider />
+      <Box sx={{ gridColumn: { xs: '1 / -1', md: 'auto' }, display: 'flex', alignItems: 'center', gap: 1, px: { xs: 1.5, md: 2 }, py: 1.25, minWidth: 0 }}>
+        <Box sx={{ display: 'flex', color: C.goldText }}>
+          <MapPin size={20} />
+        </Box>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          {isLoaded ? (
+            <Autocomplete onLoad={setAutocomplete} onPlaceChanged={onPlaceChanged}>
+              {locationInput}
+            </Autocomplete>
+          ) : (
+            locationInput
+          )}
+        </Box>
+      </Box>
 
-        <TextField
-          select
-          value={propertyType}
-          onChange={(e) => setPropertyType(e.target.value)}
-          SelectProps={{ displayEmpty: true }}
-          sx={{
-            ...cellFieldSx,
-            flex: { xs: '1 1 47%', md: 1 },
-            maxWidth: { md: 130 },
-          }}
-        >
-          <MenuItem value="">Any type</MenuItem>
-          {propertyTypes.map((type) => (
-            <MenuItem key={type._id} value={type._id}>
-              {type.name}
-            </MenuItem>
-          ))}
-        </TextField>
-        <FieldDivider />
+      <Cell>
+        {select('Property type', propertyType, setPropertyType, [['', 'Any type'], ...propertyTypes.map((t) => [t._id, t.name])])}
+      </Cell>
+      <Cell>
+        {select('Maximum price', maxPrice, setMaxPrice, [['', 'Max $'], ['150000', '$150,000'], ['250000', '$250,000'], ['500000', '$500,000'], ['1000000', '$1,000,000']])}
+      </Cell>
+      <Cell>
+        {select('Bedrooms', bedrooms, setBedrooms, [['', 'Beds'], ...[1, 2, 3, 4, 5].map((n) => [String(n), `${n}+`])])}
+      </Cell>
+      <Cell>
+        {select('Bathrooms', bathrooms, setBathrooms, [['', 'Baths'], ...[1, 2, 3, 4].map((n) => [String(n), `${n}+`])])}
+      </Cell>
 
-        <TextField
-          type="number"
-          placeholder="Max $"
-          value={minPrice}
-          onChange={(e) => setMinPrice(e.target.value)}
-          sx={{
-            ...cellFieldSx,
-            flex: { xs: '1 1 47%', md: 1 },
-            maxWidth: { md: 110 },
-          }}
-        />
-        <FieldDivider />
-
-        <TextField
-          select
-          value={bedrooms}
-          onChange={(e) => setBedrooms(e.target.value)}
-          SelectProps={{ displayEmpty: true }}
-          sx={{
-            ...cellFieldSx,
-            flex: { xs: '1 1 47%', md: 1 },
-            maxWidth: { md: 95 },
-          }}
-        >
-          <MenuItem value="">Beds</MenuItem>
-          {[1, 2, 3, 4, 5, 6].map((n) => (
-            <MenuItem key={n} value={n}>{`${n}+`}</MenuItem>
-          ))}
-        </TextField>
-        <FieldDivider />
-
-        <TextField
-          select
-          value={bathrooms}
-          onChange={(e) => setBathrooms(e.target.value)}
-          SelectProps={{ displayEmpty: true }}
-          sx={{
-            ...cellFieldSx,
-            flex: { xs: '1 1 47%', md: 1 },
-            maxWidth: { md: 95 },
-          }}
-        >
-          <MenuItem value="">Baths</MenuItem>
-          {[1, 2, 3, 4, 5, 6].map((n) => (
-            <MenuItem key={n} value={n}>{`${n}+`}</MenuItem>
-          ))}
-        </TextField>
-
-        <Button
-          onClick={handleSearch}
-          startIcon={<Search size={18} strokeWidth={2.2} />}
-          sx={{
-            height: 52,
-            minWidth: { xs: '100%', md: 140 },
-            ml: { md: 1 },
-            mt: { xs: 0.5, md: 0 },
-            py: 0,
-            px: { xs: 2.5, md: 3 },
-            fontSize: '0.95rem',
-            fontWeight: 700,
-            letterSpacing: '0.04em',
-            textTransform: 'none',
-            color: '#1B1408',
-            background: goldButtonShine,
-            borderRadius: '14px',
-            border: '1px solid rgba(255, 235, 165, 0.55)',
-            boxShadow:
-              '0 10px 22px -8px rgba(143, 100, 30, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.55)',
-            transition: 'all 0.25s ease',
-            flexShrink: 0,
-            '&:hover': {
-              background: goldButtonShine,
-              transform: 'translateY(-1px)',
-              boxShadow:
-                '0 14px 28px -8px rgba(143, 100, 30, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.65)',
-            },
-          }}
-        >
+      <Box sx={{ gridColumn: { xs: '1 / -1', md: 'auto' }, pt: { xs: 1, md: 0 } }}>
+        <Button type="submit" startIcon={<Search size={18} />} sx={{ ...goldButtonSx, width: '100%' }}>
           Search
         </Button>
       </Box>

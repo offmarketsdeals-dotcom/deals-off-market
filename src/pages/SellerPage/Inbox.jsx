@@ -21,7 +21,7 @@ const Inbox = () => {
 
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-  const isWide = useMediaQuery(theme.breakpoints.up('lg'));
+  const isWide = useMediaQuery('(min-width:1280px)');
 
   // The right-side Buyer Profile panel is a seller tool — it shows the other
   // party's buyer activity. Buyers shouldn't see it; it appears only after the

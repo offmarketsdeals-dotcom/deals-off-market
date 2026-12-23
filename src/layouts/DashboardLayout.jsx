@@ -60,6 +60,7 @@ const DashboardLayout = () => {
   const sellerNav = [
     { t: 'Dashboard', to: '/user', i: GridViewOutlinedIcon, end: true },
     { t: 'My Properties', to: '/user/properties', i: HomeWorkOutlinedIcon, badge: props || null },
+    { t: 'Browse Deals', to: '/search', i: SearchIcon },
     { t: 'Offers Received', to: '/user/buyer-activity?type=offer&range=all', i: LocalOfferOutlinedIcon, badge: sd.summary?.offersAwaiting || null, key: 'offers' },
     { t: 'Live Inquiries', to: '/user/buyer-activity?type=message&range=all', i: ChatBubbleOutlineIcon, badge: sd.summary?.newInquiries || null, key: 'live' },
     { t: 'Inbox', to: '/user/inbox', i: MailOutlineIcon, badge: unread || null },

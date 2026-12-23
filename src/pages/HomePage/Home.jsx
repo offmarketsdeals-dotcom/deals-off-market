@@ -6,7 +6,6 @@ import Navbar from '../../layouts/Navbar';
 import HeroSection from '../../components/HomePage-Component/HeroSection';
 import DualAudienceSection from '../../components/HomePage-Component/DualAudienceSection';
 import SellerSocialProof from '../../components/HomePage-Component/SellerSocialProof';
-import SellerCTABand from '../../components/HomePage-Component/SellerCTABand';
 
 import ResidenceTypesSection from '../../components/HomePage-Component/ResidenceTypesSection';
 import PopularSocietySection from '../../components/HomePage-Component/PopularSocietySection';
@@ -17,7 +16,7 @@ import ServiceAreaMap from '../../components/HomePage-Component/ServiceAreaMap';
 import ClientTestimonialSection from '../../components/HomePage-Component/ClientTestimonialSection';
 import SubscribeSection from '../../components/HomePage-Component/SubscribeSection';
 
-const PAGE_BG = '#F7F3E9';
+const PAGE_BG = '#FFFFFF';
 
 const Home = () => {
   document.title = 'Deals Off Market — Buy & Sell Off-Market Investment Deals';
@@ -68,19 +67,12 @@ const Home = () => {
       <DualAudienceSection />
       <SellerSocialProof />
 
-      {/* Existing listing-style sections (kept; will be restyled in later milestones) */}
       <ResidenceTypesSection />
       <PopularSocietySection />
       <LuxuryHomeSection />
       <PremiumOfficeSection />
       <BrowseOffMarketSection />
-
-      {/* Seller CTA below listings */}
-      <SellerCTABand />
-
-      {/* Embedded Google Map — service area */}
       <ServiceAreaMap />
-
       <ClientTestimonialSection />
       <div ref={subscribeSectionRef}>
         <SubscribeSection />

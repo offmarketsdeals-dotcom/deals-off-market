@@ -326,11 +326,11 @@ const Navbar = () => {
         elevation={0}
         sx={{
           top: 0,
-          bgcolor: 'rgba(247, 243, 233, 0.92)',
+          bgcolor: isHomePage ? '#FFFFFF' : 'rgba(247, 243, 233, 0.92)',
           backdropFilter: 'blur(14px)',
           WebkitBackdropFilter: 'blur(14px)',
           color: INK_HEADING,
-          borderBottom: '1px solid rgba(182, 138, 55, 0.18)',
+          borderBottom: isHomePage ? '1px solid #E2E5EB' : '1px solid rgba(182, 138, 55, 0.18)',
           zIndex: 1100,
         }}
       >
