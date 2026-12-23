@@ -10,7 +10,7 @@ import EmailIcon from '@mui/icons-material/Email';
 import apiService from '../api/api_service';
 import { useApp } from '../context/AppContext';
 
-const GOLD = '#C49A00';
+const GOLD = '#B68A37';
 const GOLD_LIGHT = '#EFD58A';
 const STORAGE_KEY = 'vip_popup_dismissed';
 const TRIGGER_DELAY = 35000; // 35 seconds
@@ -133,7 +133,7 @@ const VipPopup = () => {
         {/* Lock icon */}
         <Box sx={{
           width: 56, height: 56, borderRadius: '50%', mx: 'auto', mb: 2,
-          background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`,
+          background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           boxShadow: '0 4px 20px rgba(196,154,0,0.3)',
         }}>
@@ -247,7 +247,7 @@ const VipPopup = () => {
               variant="contained"
               disabled={loading}
               sx={{
-                background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`,
+                background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)',
                 color: '#1A1A1A', fontWeight: 700, fontSize: 15, py: 1.2,
                 borderRadius: 2, textTransform: 'none',
                 boxShadow: '0 4px 16px rgba(196,154,0,0.3)',

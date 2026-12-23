@@ -25,7 +25,7 @@ const cityLabel = (c) => { if (!c) return ''; if (typeof c === 'string') return 
 const ActionBtn = ({ icon: Ic, children, onClick, disabled, primary, full }) => (
   <Button onClick={onClick} disabled={disabled} fullWidth={full} startIcon={Ic ? <Ic sx={{ fontSize: 17 }} /> : null}
     sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.86rem', borderRadius: '8px', py: 0.9, px: 1, whiteSpace: 'nowrap', minWidth: 0, gridColumn: full ? '1 / -1' : 'auto',
-      ...(primary ? { bgcolor: D.gold, color: '#fff', '&:hover': { bgcolor: D.goldDark } } : { bgcolor: '#fff', color: D.ink, border: `1px solid ${D.line}`, '&:hover': { bgcolor: D.goldSoft } }) }}>
+      ...(primary ? { background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)', color: '#161616', '&:hover': { bgcolor: D.goldDark } } : { bgcolor: '#fff', color: D.ink, border: `1px solid ${D.line}`, '&:hover': { bgcolor: D.goldSoft } }) }}>
     {children}
   </Button>
 );
@@ -123,7 +123,7 @@ const QuickActionsPanel = ({ chatId }) => {
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
           <Button onClick={() => setDlg(null)} sx={{ textTransform: 'none', color: D.muted }}>Cancel</Button>
-          <Button disabled={busy || (dlg === 'deal' ? !dealId : dlg !== 'note' && !text.trim())} onClick={() => (dlg === 'note' ? saveNote() : dlg === 'deal' ? sendDeal() : contact(dlg))} sx={{ textTransform: 'none', fontWeight: 700, bgcolor: D.gold, color: '#fff', '&:hover': { bgcolor: D.goldDark } }}>{dlg === 'note' ? 'Save Note' : 'Send'}</Button>
+          <Button disabled={busy || (dlg === 'deal' ? !dealId : dlg !== 'note' && !text.trim())} onClick={() => (dlg === 'note' ? saveNote() : dlg === 'deal' ? sendDeal() : contact(dlg))} sx={{ textTransform: 'none', fontWeight: 700, background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)', color: '#161616', '&:hover': { bgcolor: D.goldDark } }}>{dlg === 'note' ? 'Save Note' : 'Send'}</Button>
         </DialogActions>
       </Dialog>
     </Box>

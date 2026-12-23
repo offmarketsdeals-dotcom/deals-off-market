@@ -4,9 +4,10 @@ export const D = {
   card: '#FFFFFF',
   ink: '#1E1E1E',
   muted: '#6B6B6B',
-  gold: '#C9A24D',
-  goldDark: '#B58A2F',
-  goldSoft: '#F6EFDC',
+  gold: '#B68A37',
+  goldDark: '#8C6920',
+  goldSoft: '#FAF6EB',
+  shine: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)',
   line: '#ECE7DD',
   green: '#E8F4EE',
   greenInk: '#2E7D5B',
@@ -14,8 +15,8 @@ export const D = {
   blueInk: '#2F5FA7',
   purple: '#F5F3FF',
   purpleInk: '#6B4FBB',
-  amber: '#FBF1DA',
-  amberInk: '#9A6B10',
+  amber: '#FAF6EB',
+  amberInk: '#8C6920',
   red: '#FDECEC',
   redInk: '#B3382C',
 };
@@ -26,10 +27,10 @@ export const cardSx = {
   boxShadow: '0 1px 3px rgba(30,30,30,0.04)',
 };
 export const goldBtnSx = {
-  bgcolor: D.gold, color: '#fff', fontWeight: 700, textTransform: 'none',
-  borderRadius: '8px', boxShadow: 'none', px: 2, '&:hover': { bgcolor: D.goldDark, boxShadow: 'none' },
+  background: D.shine, color: '#161616', fontWeight: 700, textTransform: 'none',
+  borderRadius: '8px', border: 'none', boxShadow: 'none', px: 2,
+  '&:hover': { background: D.shine, filter: 'brightness(1.06)', boxShadow: 'none' },
+  '&.Mui-disabled': { color: '#161616', opacity: 0.55 },
 };
-export const outlineBtnSx = {
-  color: D.ink, border: `1px solid ${D.line}`, bgcolor: '#fff', fontWeight: 600,
-  textTransform: 'none', borderRadius: '8px', '&:hover': { bgcolor: D.bg, borderColor: D.gold },
-};
+// The client wants every button in the same gold, so secondary buttons share it.
+export const outlineBtnSx = goldBtnSx;

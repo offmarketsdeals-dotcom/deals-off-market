@@ -91,7 +91,7 @@ const Notifications = () => {
           {FILTERS.map((f) => {
             const active = filter === f.key;
             return (
-              <Box key={f.key} onClick={() => { setFilter(f.key); setPage(1); }} sx={{ px: 1.75, py: 0.8, borderRadius: '8px', cursor: 'pointer', fontSize: '0.86rem', fontWeight: active ? 700 : 500, bgcolor: active ? D.gold : 'transparent', color: active ? '#1B1408' : D.ink, '&:hover': { bgcolor: active ? D.gold : D.goldSoft } }}>
+              <Box key={f.key} onClick={() => { setFilter(f.key); setPage(1); }} sx={{ px: 1.75, py: 0.8, borderRadius: '8px', cursor: 'pointer', fontSize: '0.86rem', fontWeight: active ? 700 : 500, background: active ? 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)' : 'transparent', color: active ? '#1B1408' : D.ink, '&:hover': { bgcolor: active ? D.gold : D.goldSoft } }}>
                 {f.label}{f.key === 'all' ? ` ${meta.all || ''}` : f.key === 'unread' && meta.unread ? ` ${meta.unread}` : ''}
               </Box>
             );
@@ -136,7 +136,7 @@ const Notifications = () => {
 
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2 }}>
         <Typography sx={{ fontSize: '0.8rem', color: D.muted, fontFamily: 'monospace' }}>Page {page} of {meta.pages || 1}</Typography>
-        <Pagination count={meta.pages || 1} page={page} onChange={(_, v) => setPage(v)} shape="rounded" showFirstButton showLastButton sx={{ '& .Mui-selected': { bgcolor: `${D.gold} !important`, color: '#1B1408' } }} />
+        <Pagination count={meta.pages || 1} page={page} onChange={(_, v) => setPage(v)} shape="rounded" showFirstButton showLastButton sx={{ '& .Mui-selected': { background: `${D.shine} !important`, color: '#1B1408' } }} />
       </Box>
     </Box>
   );

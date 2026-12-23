@@ -36,7 +36,7 @@ const OurServices = () => {
             <Paper elevation={2} sx={{ p: { xs: 2, sm: 4 }, borderRadius: 2 }}>
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={3} alignItems="flex-start">
                 <Box sx={{ 
-                  bgcolor: '#C49A00', 
+                  background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)', 
                   borderRadius: '50%', 
                   p: 2, 
                   display: 'flex', 
@@ -68,7 +68,7 @@ const OurServices = () => {
             <Paper elevation={2} sx={{ p: { xs: 2, sm: 4 }, borderRadius: 2 }}>
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={3} alignItems="flex-start">
                 <Box sx={{ 
-                  bgcolor: '#C49A00', 
+                  background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)', 
                   borderRadius: '50%', 
                   p: 2, 
                   display: 'flex', 
@@ -100,7 +100,7 @@ const OurServices = () => {
             <Paper elevation={2} sx={{ p: { xs: 2, sm: 4 }, borderRadius: 2 }}>
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={3} alignItems="flex-start">
                 <Box sx={{ 
-                  bgcolor: '#C49A00', 
+                  background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)', 
                   borderRadius: '50%', 
                   p: 2, 
                   display: 'flex', 
@@ -142,8 +142,8 @@ const OurServices = () => {
                 size="large"
                 onClick={handleJoinInvestorList}
                 sx={{ 
-                  bgcolor: '#C49A00', 
-                  '&:hover': { bgcolor: '#a17d00' },
+                  background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)', 
+                  '&:hover': { filter: 'brightness(1.06)' },
                   px: 4,
                   py: 1.5
                 }}
@@ -155,8 +155,8 @@ const OurServices = () => {
                 size="large"
                 onClick={handleRequestCashOffer}
                 sx={{ 
-                  borderColor: '#C49A00', 
-                  color: '#C49A00',
+                  borderColor: '#B68A37', 
+                  color: '#B68A37',
                   '&:hover': { 
                     borderColor: '#a17d00', 
                     bgcolor: 'rgba(196, 154, 0, 0.04)' 

@@ -24,14 +24,7 @@ const FORM_DARK_3 = '#0B0C0D';
 
 const formGradient = `linear-gradient(180deg, ${FORM_DARK_1} 0%, ${FORM_DARK_2} 60%, ${FORM_DARK_3} 100%)`;
 
-const goldButtonShine = `linear-gradient(
-  90deg,
-  #8C6920 0%,
-  #F5DC9A 25%,
-  #B68A37 50%,
-  #F5DC9A 75%,
-  #8C6920 100%
-)`;
+const goldButtonShine = `linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)`;
 
 const goldText =
   'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';

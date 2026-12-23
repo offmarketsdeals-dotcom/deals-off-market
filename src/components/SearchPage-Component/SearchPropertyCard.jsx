@@ -239,7 +239,7 @@ const SearchPropertyCard = ({ property, isSellerPage, liked, onLike, onMarkAsSol
                 <Button
                   variant="contained"
                   color="secondary"
-                  sx={{ textTransform: 'none', bgcolor: '#C49A00', color: '#fff', '&:hover': { bgcolor: '#a17d00' } }}
+                  sx={{ textTransform: 'none', background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)', color: '#161616', '&:hover': { filter: 'brightness(1.06)' } }}
                   onClick={e => { e.stopPropagation(); if (onMarkAsSold) onMarkAsSold(); }}
                 >
                   Mark as Sold
@@ -271,7 +271,7 @@ const SearchPropertyCard = ({ property, isSellerPage, liked, onLike, onMarkAsSol
                 <Button
                   variant="outlined"
                   color="primary"
-                  sx={{ textTransform: 'none', borderColor: '#C49A00', color: '#C49A00', '&:hover': { borderColor: '#a17d00', color: '#a17d00' } }}
+                  sx={{ textTransform: 'none', borderColor: '#B68A37', color: '#B68A37', '&:hover': { borderColor: '#a17d00', color: '#a17d00' } }}
                   startIcon={<EditOutlinedIcon />}
                   onClick={e => { e.stopPropagation(); navigate(`/user/post-property?edit=${property.id}`); }}
                 >
@@ -290,7 +290,7 @@ const SearchPropertyCard = ({ property, isSellerPage, liked, onLike, onMarkAsSol
                 mt:{xs:2,sm:0}, 
                 textTransform: 'none',
                 mx:{xs:"auto", sm:0}, 
-                '&:hover': { bgcolor: '#b87a00' }
+                '&:hover': { background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)' }
               }}>
               View listing
             </Button>

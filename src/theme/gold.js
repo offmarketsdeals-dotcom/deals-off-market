@@ -16,14 +16,7 @@ export const INK_MUTED = '#7C786E';
 export const goldText =
   'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';
 
-export const goldButtonShine = `linear-gradient(
-  90deg,
-  #8C6920 0%,
-  #F5DC9A 25%,
-  #B68A37 50%,
-  #F5DC9A 75%,
-  #8C6920 100%
-)`;
+export const goldButtonShine = 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)';
 
 export const goldRing = 'linear-gradient(135deg, #7B5A1F 0%, #EFD58A 50%, #B68A37 100%)';
 export const goldBar = 'linear-gradient(90deg, #7B5A1F 0%, #EFD58A 50%, #7B5A1F 100%)';
@@ -62,17 +55,7 @@ export const goldButtonSx = {
   },
 };
 
-export const goldOutlineButtonSx = {
-  color: GOLD,
-  borderColor: 'rgba(182, 138, 55, 0.45)',
-  fontWeight: 700,
-  textTransform: 'none',
-  borderRadius: 999,
-  '&:hover': {
-    borderColor: GOLD,
-    bgcolor: 'rgba(182, 138, 55, 0.08)',
-  },
-};
+export const goldOutlineButtonSx = goldButtonSx;
 
 export const sectionEyebrowSx = {
   fontSize: '0.72rem',

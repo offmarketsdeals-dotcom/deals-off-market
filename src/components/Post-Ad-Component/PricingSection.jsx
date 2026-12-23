@@ -37,7 +37,7 @@ const StatusToggleButton = ({ icon: Icon, label, sublabel, active, onClick }) =>
         width: 30,
         height: 30,
         borderRadius: '7px',
-        bgcolor: active ? '#7B5A1F' : 'rgba(182, 138, 55, 0.1)',
+        background: active ? 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)' : 'rgba(182, 138, 55, 0.1)',
         color: active ? '#fff' : '#7B5A1F',
         display: 'inline-flex',
         alignItems: 'center',

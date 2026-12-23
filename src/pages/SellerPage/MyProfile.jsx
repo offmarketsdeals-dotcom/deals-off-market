@@ -151,7 +151,7 @@ const MyProfile = () => {
         <Box><Label>Current Password</Label><Field type={show.o ? 'text' : 'password'} value={oldPw} onChange={setOldPw} end={pwEye('o')} /></Box>
         <Box><Label>New Password</Label><Field type={show.n ? 'text' : 'password'} value={newPw} onChange={setNewPw} end={pwEye('n')} /></Box>
       </Box>
-      <Box sx={{ textAlign: 'right', mt: 2 }}><Button onClick={savePw} disabled={pwSaving} sx={{ ...outlineBtnSx, borderColor: D.gold, color: D.goldDark }}>{pwSaving ? 'Updating…' : 'Update Password'}</Button></Box>
+      <Box sx={{ textAlign: 'right', mt: 2 }}><Button onClick={savePw} disabled={pwSaving} sx={{ ...outlineBtnSx }}>{pwSaving ? 'Updating…' : 'Update Password'}</Button></Box>
     </Card>
   );
   const websiteField = <Box><Label>Website / Portfolio</Label><Field icon={<LanguageIcon sx={{ fontSize: 18 }} />} value={website} onChange={setWebsite} placeholder="https://" /></Box>;

@@ -12,12 +12,7 @@ const GOLD_HIGHLIGHT = '#EFD58A';
 const INK_HEADING = '#161616';
 const INK_MUTED = '#7C786E';
 
-const goldButtonShine = `linear-gradient(
-  90deg,
-  #B68A37 0%,
-  #F5DC9A 50%,
-  #B68A37 100%
-)`;
+const goldButtonShine = `linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)`;
 
 const PhotosSection = ({ form, onPhotosChange, onMainPhotoChange }) => {
   const [uploading, setUploading] = useState(false);

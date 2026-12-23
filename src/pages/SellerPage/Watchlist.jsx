@@ -247,7 +247,7 @@ const Watchlist = () => {
           <span>•</span>
           <Box role="button" onClick={() => setPage(Math.max(1, cur - 1))} sx={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 0.5 }}><ArrowBackIcon sx={{ fontSize: 15 }} />Previous</Box>
           {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
-            <Box key={n} role="button" onClick={() => setPage(n)} sx={{ cursor: 'pointer', px: 1, py: 0.25, borderRadius: '6px', bgcolor: n === cur ? D.goldSoft : 'transparent', color: n === cur ? D.ink : D.muted, fontWeight: n === cur ? 700 : 500 }}>{n}</Box>
+            <Box key={n} role="button" onClick={() => setPage(n)} sx={{ cursor: 'pointer', px: 1, py: 0.25, borderRadius: '6px', background: n === cur ? D.shine : 'transparent', color: n === cur ? D.ink : D.muted, fontWeight: n === cur ? 700 : 500 }}>{n}</Box>
           ))}
           <Box role="button" onClick={() => setPage(Math.min(pages, cur + 1))} sx={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 0.5 }}>Next<ArrowForwardIcon sx={{ fontSize: 15 }} /></Box>
         </Box>

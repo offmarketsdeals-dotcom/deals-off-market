@@ -137,8 +137,8 @@ const ProductDetails = ({ property, onMakeOffer }) => {
               opacity: chatMutation.isPending ? 0.6 : 1,
               '&:hover': {
                 bgcolor: '#fffbe6',
-                borderColor: '#b87a00',
-                color: '#b87a00',
+                borderColor: '#B68A37',
+                color: '#B68A37',
               },
             }}
           >
@@ -147,14 +147,14 @@ const ProductDetails = ({ property, onMakeOffer }) => {
           <Button
             variant="contained"
             sx={{
-              bgcolor: '#C49A00',
-              color: '#fff',
+              background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)',
+              color: '#161616',
               fontWeight: 600,
               borderRadius: 2,
               textTransform: 'none',
               boxShadow: 'none',
               fontSize: 12,
-              '&:hover': { bgcolor: '#a17d00' }
+              '&:hover': { filter: 'brightness(1.06)' }
             }}
             onClick={onMakeOffer}
           >

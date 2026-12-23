@@ -91,11 +91,6 @@ const DashboardLayout = () => {
         <Box sx={{ width: 34, height: 34, borderRadius: '50%', bgcolor: D.goldSoft, color: D.goldDark, display: 'grid', placeItems: 'center', fontWeight: 700 }}>{initial(user?.name)}</Box>
         <Box><Typography sx={{ fontSize: '0.88rem', fontWeight: 600, lineHeight: 1.2 }}>{user?.name}</Typography><Typography sx={{ fontSize: '0.72rem', color: sideMuted }}>{mode === 'seller' ? 'Seller' : 'Buyer'}</Typography></Box>
       </Box>
-      {mode === 'seller' && (
-        <Box sx={{ px: 1.5, pt: 2 }}>
-          <Button fullWidth startIcon={<AddIcon />} onClick={() => navigate('/user/post-property')} sx={{ ...goldBtnSx, py: 1.1 }}>Post a Deal</Button>
-        </Box>
-      )}
       <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', pt: 1.5 }}>
         {nav.map((n) => (
           <NavLink key={n.key || n.t} to={n.to} end={n.end} style={{ textDecoration: 'none' }} onClick={() => setOpen(false)}>
@@ -105,7 +100,7 @@ const DashboardLayout = () => {
               const active = type ? activityType === type
                 : isActive && !(n.to === '/user/buyer-activity' && mode === 'seller' && ['offer', 'message'].includes(activityType));
               return (
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 1.5, py: 1.15, fontSize: '0.85rem', whiteSpace: 'nowrap', color: active ? '#1B1408' : sideInk, fontWeight: active ? 700 : 500, background: active ? 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)' : 'transparent', borderRadius: '8px', mx: 1, '&:hover': active ? {} : { bgcolor: 'rgba(255,255,255,0.08)' } }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 1.5, py: 1.15, fontSize: '0.85rem', whiteSpace: 'nowrap', color: active ? '#1B1408' : sideInk, fontWeight: active ? 700 : 500, background: active ? 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)' : 'transparent', borderRadius: '8px', mx: 1, '&:hover': active ? {} : { bgcolor: 'rgba(255,255,255,0.08)' } }}>
                   <n.i sx={{ fontSize: 19 }} />
                   <Box sx={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{n.t}</Box>
                   {n.tag && <Box sx={{ fontSize: '0.55rem', px: 0.6, py: 0.1, bgcolor: D.amber, color: D.amberInk, borderRadius: '4px', fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>{n.tag}</Box>}
@@ -117,6 +112,11 @@ const DashboardLayout = () => {
           </NavLink>
         ))}
       </Box>
+      {mode === 'seller' && (
+        <Box sx={{ px: 1.5, py: 1.5 }}>
+          <Button fullWidth startIcon={<AddIcon />} onClick={() => navigate('/user/post-property')} sx={{ ...goldBtnSx, py: 1.1 }}>Post a Deal</Button>
+        </Box>
+      )}
       <Box onClick={() => { logout(); navigate('/login'); }} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 2.5, py: 2, borderTop: `1px solid ${sideLine}`, cursor: 'pointer', fontSize: '0.88rem' }}>
         <LogoutIcon sx={{ fontSize: 19 }} /> Log Out
       </Box>

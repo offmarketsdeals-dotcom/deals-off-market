@@ -254,7 +254,7 @@ export const BuyerDash = () => {
           <Box sx={{ borderTop: `1px solid ${D.line}`, mt: 1.5, pt: 1.5 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
               <Typography sx={{ fontWeight: 700, fontSize: '0.9rem' }}>Recently Viewed Properties</Typography>
-              <Button size="small" endIcon={<ArrowForwardIcon sx={{ fontSize: 14 }} />} onClick={() => navigate('/search')} sx={{ ...outlineBtnSx, color: D.goldDark, borderColor: D.gold }}>Continue Browsing</Button>
+              <Button size="small" endIcon={<ArrowForwardIcon sx={{ fontSize: 14 }} />} onClick={() => navigate('/search')} sx={{ ...outlineBtnSx }}>Continue Browsing</Button>
             </Box>
             {(d.recentlyViewed || []).length === 0 && <Typography sx={{ color: D.muted, fontSize: '0.82rem' }}>You haven&apos;t viewed any properties yet.</Typography>}
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 1.25 }}>

@@ -444,8 +444,8 @@ const HeroSection = () => {
                 fullWidth
                 sx={{
                   mt: 0.5,
-                  backgroundColor: GOLD,
-                  color: '#fff',
+                  background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)',
+                  color: '#161616',
                   fontWeight: 800,
                   fontSize: '1rem',
                   py: 1.5,

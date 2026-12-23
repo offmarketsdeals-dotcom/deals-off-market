@@ -8,14 +8,7 @@ const GOLD_DEEP = '#7B5A1F';
 const GREEN_BG = '#1B5E20';
 const GREEN_DEEP = '#0A3E1C';
 
-const goldSurface = `linear-gradient(
-  90deg,
-  #8C6920 0%,
-  #EFD58A 25%,
-  #B68A37 50%,
-  #F2DC92 75%,
-  #6B4F1B 100%
-)`;
+const goldSurface = `linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)`;
 
 const formatMoney = (val) => {
   if (val === undefined || val === null || val === '') return null;

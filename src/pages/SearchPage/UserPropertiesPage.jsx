@@ -129,7 +129,7 @@ const UserPropertiesPage = () => {
                     textTransform: 'none',
                     color: '#da9500',
                     borderColor: '#da9500',
-                    '&:hover': { borderColor: '#b87a00' }
+                    '&:hover': { borderColor: '#B68A37' }
                   }}
                 >
                   Back
@@ -162,11 +162,11 @@ const UserPropertiesPage = () => {
               onClick={() => handleStatusChange('active')}
               sx={{
                 textTransform: 'none',
-                color: status === 'active' ? 'white' : 'text.primary',
+                color: status === 'active' ? '#161616' : 'text.primary',
                 borderColor: '#888',
-                bgcolor: status === 'active' ? '#da9500' : 'transparent',
+                background: status === 'active' ? 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)' : 'transparent',
                 '&:hover': {
-                  bgcolor: status === 'active' ? '#b87a00' : 'transparent',
+                  background: status === 'active' ? 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)' : 'transparent',
                 }
               }}
             >
@@ -178,11 +178,11 @@ const UserPropertiesPage = () => {
               onClick={() => handleStatusChange('sold')}
               sx={{
                 textTransform: 'none',
-                color: status === 'sold' ? 'white' : 'text.primary',
+                color: status === 'sold' ? '#161616' : 'text.primary',
                 borderColor: '#888',
-                bgcolor: status === 'sold' ? '#da9500' : 'transparent',
+                background: status === 'sold' ? 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)' : 'transparent',
                 '&:hover': {
-                  bgcolor: status === 'sold' ? '#b87a00' : 'transparent',
+                  background: status === 'sold' ? 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)' : 'transparent',
                 }
               }}
             >

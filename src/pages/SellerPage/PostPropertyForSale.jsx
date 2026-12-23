@@ -521,7 +521,7 @@ const PostPropertyForSale = () => {
   const INK_MUTED = '#7C786E';
   const PAGE_BG = '#F7F3E9';
   const goldButtonShine =
-    'linear-gradient(90deg, #B68A37 0%, #F5DC9A 50%, #B68A37 100%)';
+    'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)';
 
   const goNext = () => {
     const err = stepDef.validate();

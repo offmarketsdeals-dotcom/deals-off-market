@@ -23,7 +23,7 @@ import { useUnreadSound } from '../utils/messageSound';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 const drawerWidth = 240;
-const GOLD = '#C49A00';
+const GOLD = '#B68A37';
 const GOLD_LIGHT = '#EFD58A';
 
 const SellerSidebar = ({ mobileOpen, onDrawerToggle }) => {
@@ -105,7 +105,7 @@ const SellerSidebar = ({ mobileOpen, onDrawerToggle }) => {
     if (item.key === 'inbox' && inboxUnread > 0) {
       return (
         <Box sx={{
-          bgcolor: GOLD, color: '#fff', fontSize: '0.6rem', fontWeight: 700,
+          background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)', color: '#161616', fontSize: '0.6rem', fontWeight: 700,
           borderRadius: 3, px: 0.7, py: 0.15, lineHeight: 1.5, minWidth: 18,
           textAlign: 'center',
         }}>
@@ -176,7 +176,7 @@ const SellerSidebar = ({ mobileOpen, onDrawerToggle }) => {
             <Box
               sx={{
                 width: 55, height: 55, borderRadius: '50%', mb: 1,
-                bgcolor: '#7B5A1F', color: GOLD_LIGHT,
+                background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)', color: GOLD_LIGHT,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 fontWeight: 700, fontSize: '1.4rem',
                 border: '2px solid rgba(239, 213, 138, 0.35)',

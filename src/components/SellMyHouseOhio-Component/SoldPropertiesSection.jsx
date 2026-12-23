@@ -245,8 +245,8 @@ const SoldPropertiesSection = () => {
                         px: 1.6,
                         py: 0.5,
                         borderRadius: '8px',
-                        backgroundColor: GOLD,
-                        color: '#fff',
+                        background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)',
+                        color: '#161616',
                         fontSize: '0.72rem',
                         fontWeight: 800,
                         letterSpacing: '0.08em',
@@ -335,8 +335,8 @@ const SoldPropertiesSection = () => {
               onClick={scrollToForm}
               fullWidth
               sx={{
-                backgroundColor: GOLD,
-                color: '#fff',
+                background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)',
+                color: '#161616',
                 fontWeight: 800,
                 fontSize: '0.92rem',
                 py: 1.4,

@@ -5,12 +5,7 @@ const GOLD_HIGHLIGHT = '#EFD58A';
 const FORM_DARK_1 = '#2A2B2D';
 const FORM_DARK_2 = '#171819';
 
-const goldButtonShine = `linear-gradient(
-  90deg,
-  #B68A37 0%,
-  #F5DC9A 50%,
-  #B68A37 100%
-)`;
+const goldButtonShine = `linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)`;
 
 const formatMoney = (val) => {
   if (val === undefined || val === null || val === '') return '—';

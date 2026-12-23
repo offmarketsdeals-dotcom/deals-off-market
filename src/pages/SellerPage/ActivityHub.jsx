@@ -22,7 +22,7 @@ import HomeWorkOutlinedIcon from '@mui/icons-material/HomeWorkOutlined';
 const RANGES = [['7', '7 Days'], ['30', '30 Days'], ['90', '90 Days'], ['all', 'All-Time']];
 const money = (n) => `$${Number(n || 0).toLocaleString('en-US')}`;
 const TYPE_ICON = { offer: [DescriptionOutlinedIcon, D.green, D.greenInk], message: [ChatBubbleOutlineIcon, D.purple, D.purpleInk], showing: [EventAvailableOutlinedIcon, D.purple, D.purpleInk], saved: [FavoriteBorderIcon, D.amber, D.amberInk] };
-const TAG_BG = { offer: [D.green, D.greenInk], message: [D.blue, D.blueInk], showing: [D.purple, D.purpleInk], saved: [D.amber, D.amberInk] };
+const TAG_BG = { offer: [D.green, D.greenInk], message: [D.blue, D.blueInk], showing: [D.purple, D.purpleInk], saved: [D.shine, '#161616'] };
 
 const Stat = ({ title, value, sub, icon: Ic, bg, bd, color }) => (
   <Box sx={{ bgcolor: bg, border: `1px solid ${bd}`, borderRadius: '12px', p: 2.25, position: 'relative' }}>
@@ -41,9 +41,14 @@ const Trend = ({ data }) => {
   return (
     <Box>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} preserveAspectRatio="none" role="img" aria-label="Daily property views">
+        <defs>
+          <linearGradient id="goldLine" x1="0" x2={W} y1="0" y2="0" gradientUnits="userSpaceOnUse">
+            {['#B68A37', '#E3C27A', '#C9A14E', '#E3C27A', '#B68A37'].map((c, i) => <stop key={i} offset={i / 4} stopColor={c} />)}
+          </linearGradient>
+        </defs>
         {[0.25, 0.5, 0.75].map((f) => <line key={f} x1="0" x2={W} y1={H - 10 - f * (H - 30)} y2={H - 10 - f * (H - 30)} stroke={D.line} strokeDasharray="4 4" />)}
-        <path d={`${line} L${W},${H - 10} L0,${H - 10} Z`} fill={D.goldSoft} opacity="0.9" />
-        <path d={line} fill="none" stroke={D.gold} strokeWidth="2.5" />
+        <path d={`${line} L${W},${H - 10} L0,${H - 10} Z`} fill="url(#goldLine)" opacity="0.18" />
+        <path d={line} fill="none" stroke="url(#goldLine)" strokeWidth="2.5" />
       </svg>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', color: D.muted }}>
         <span>{data[0]?.date}</span><span>Peak: {max} views/day</span><span>{data[data.length - 1]?.date}</span>
@@ -119,11 +124,11 @@ const ActivityHub = () => {
             <Box key={`${f.type}-${f.at}-${f.link}`} sx={{ display: 'flex', gap: 1.5, px: 2.5, py: 1.6, borderTop: `1px solid ${D.line}`, alignItems: 'center', flexWrap: 'wrap' }}>
               <Box sx={{ width: 36, height: 36, borderRadius: '50%', bgcolor: bg, color: c, display: 'grid', placeItems: 'center', flexShrink: 0 }}><Ic sx={{ fontSize: 18 }} /></Box>
               <Box sx={{ flex: 1, minWidth: 220 }}>
-                <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}><Box component="span" sx={{ px: 0.9, py: 0.1, borderRadius: '5px', fontSize: '0.7rem', fontWeight: 600, bgcolor: tb, color: tc }}>{f.label}</Box><Typography sx={{ fontSize: '0.75rem', color: D.muted }}>{timeAgo(f.at)}</Typography></Box>
+                <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}><Box component="span" sx={{ px: 0.9, py: 0.1, borderRadius: '5px', fontSize: '0.7rem', fontWeight: 600, background: tb, color: tc }}>{f.label}</Box><Typography sx={{ fontSize: '0.75rem', color: D.muted }}>{timeAgo(f.at)}</Typography></Box>
                 <Typography sx={{ fontSize: '0.88rem', mt: 0.3 }}>{f.text}</Typography>
               </Box>
               <Box component="span" sx={{ px: 1, py: 0.25, borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, bgcolor: D.bg, color: D.muted, border: `1px solid ${D.line}` }}>{f.status}</Box>
-              <Button size="small" endIcon={<ArrowForwardIcon sx={{ fontSize: 14 }} />} onClick={() => navigate(f.link)} sx={{ ...outlineBtnSx, borderColor: D.gold, color: D.goldDark }}>{f.action}</Button>
+              <Button size="small" endIcon={<ArrowForwardIcon sx={{ fontSize: 14 }} />} onClick={() => navigate(f.link)} sx={{ ...outlineBtnSx }}>{f.action}</Button>
             </Box>
           );
         })}
@@ -131,7 +136,7 @@ const ActivityHub = () => {
         <Typography sx={{ fontSize: '0.82rem', color: D.muted }}>Showing {d.total ? (page - 1) * LIMIT + 1 : 0}–{Math.min(page * LIMIT, d.total || 0)} of {d.total || 0} events</Typography>
         <Box sx={{ display: 'flex', gap: 0.75, alignItems: 'center' }}>
           <Button size="small" disabled={page <= 1} onClick={() => setPage(page - 1)} sx={{ textTransform: 'none', color: D.ink }}>← Previous</Button>
-          {Array.from({ length: Math.min(pages, 5) }, (_, i) => i + Math.max(1, Math.min(page - 2, pages - 4))).map((n) => <Box key={n} onClick={() => setPage(n)} sx={{ width: 30, height: 30, display: 'grid', placeItems: 'center', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem', bgcolor: n === page ? D.goldSoft : 'transparent', border: n === page ? `1px solid ${D.gold}` : '1px solid transparent' }}>{n}</Box>)}
+          {Array.from({ length: Math.min(pages, 5) }, (_, i) => i + Math.max(1, Math.min(page - 2, pages - 4))).map((n) => <Box key={n} onClick={() => setPage(n)} sx={{ width: 30, height: 30, display: 'grid', placeItems: 'center', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem', background: n === page ? D.shine : 'transparent', border: n === page ? `1px solid ${D.gold}` : '1px solid transparent' }}>{n}</Box>)}
           <Button size="small" disabled={page >= pages} onClick={() => setPage(page + 1)} sx={{ textTransform: 'none', color: D.ink }}>Next →</Button>
         </Box>
       </Box>
@@ -151,9 +156,9 @@ const ActivityHub = () => {
         </Box>
         <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
           <Box sx={{ display: 'flex', p: 0.5, bgcolor: '#fff', border: `1px solid ${D.line}`, borderRadius: '10px' }}>
-            {RANGES.map(([k, l]) => <Box key={k} onClick={() => setFilters({ range: k })} sx={{ px: 1.75, py: 0.7, borderRadius: '8px', cursor: 'pointer', fontSize: '0.85rem', fontWeight: range === k ? 700 : 500, bgcolor: range === k ? D.goldSoft : 'transparent' }}>{l}</Box>)}
+            {RANGES.map(([k, l]) => <Box key={k} onClick={() => setFilters({ range: k })} sx={{ px: 1.75, py: 0.7, borderRadius: '8px', cursor: 'pointer', fontSize: '0.85rem', fontWeight: range === k ? 700 : 500, background: range === k ? D.shine : 'transparent' }}>{l}</Box>)}
           </Box>
-          <Button endIcon={<FileDownloadOutlinedIcon sx={{ fontSize: 17 }} />} onClick={exportCsv} disabled={exporting} sx={{ ...outlineBtnSx, borderColor: D.gold, color: D.goldDark, height: 42 }}>Export Activity Report</Button>
+          <Button endIcon={<FileDownloadOutlinedIcon sx={{ fontSize: 17 }} />} onClick={exportCsv} disabled={exporting} sx={{ ...outlineBtnSx, height: 42 }}>Export Activity Report</Button>
         </Box>
       </Box>
 
@@ -218,7 +223,7 @@ const ActivityHub = () => {
                 {[['Awaiting Seller Reply', `${d.summary?.awaiting ?? 0} offer${d.summary?.awaiting === 1 ? '' : 's'}`], ['In Conversation', `${d.summary?.inProgress ?? 0} offer${d.summary?.inProgress === 1 ? '' : 's'}`], ['Total Conversations', `${d.summary?.conversations ?? 0}`]].map(([a, b]) => (
                   <Box key={a} sx={{ display: 'flex', justifyContent: 'space-between', py: 1, fontSize: '0.88rem' }}><span style={{ fontWeight: 600 }}>{a}</span><b>{b}</b></Box>
                 ))}
-                <Button fullWidth onClick={() => navigate('/user/inbox')} endIcon={<ArrowForwardIcon sx={{ fontSize: 15 }} />} sx={{ ...outlineBtnSx, borderColor: D.gold, color: D.goldDark, mt: 1 }}>View All Active Offers</Button>
+                <Button fullWidth onClick={() => navigate('/user/inbox')} endIcon={<ArrowForwardIcon sx={{ fontSize: 15 }} />} sx={{ ...outlineBtnSx, mt: 1 }}>View All Active Offers</Button>
               </Box>
               <Box sx={{ ...cardSx, p: 2.5 }}>
                 <Typography sx={{ fontWeight: 700, fontSize: '1.1rem', mb: 1 }}>Recently Viewed & Saved Deals</Typography>
@@ -233,7 +238,7 @@ const ActivityHub = () => {
                     <Box component="span" sx={{ px: 1, py: 0.2, borderRadius: '6px', fontSize: '0.7rem', fontWeight: 600, bgcolor: p.tag === 'Price dropped' ? D.green : D.bg, color: p.tag === 'Price dropped' ? D.greenInk : D.muted, border: `1px solid ${D.line}` }}>{p.tag}</Box>
                   </Box>
                 ))}
-                <Button fullWidth onClick={() => navigate('/user/watchlist')} endIcon={<ArrowForwardIcon sx={{ fontSize: 15 }} />} sx={{ ...outlineBtnSx, borderColor: D.gold, color: D.goldDark, mt: 1 }}>Go to Watchlist</Button>
+                <Button fullWidth onClick={() => navigate('/user/watchlist')} endIcon={<ArrowForwardIcon sx={{ fontSize: 15 }} />} sx={{ ...outlineBtnSx, mt: 1 }}>Go to Watchlist</Button>
               </Box>
             </Box>
           </Box>

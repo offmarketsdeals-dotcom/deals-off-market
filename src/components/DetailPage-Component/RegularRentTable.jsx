@@ -62,7 +62,7 @@ function RegularRentTable({ propertyId }) {
                     <TableRow key={idx} sx={{ '&:nth-of-type(odd)': { backgroundColor: '#faf9f6' }, '&:last-child td, &:last-child th': { borderBottom: 0 } }}>
                       <TableCell sx={{ fontWeight: 500, fontSize: 14 }}>
                         <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                          <LocationOnIcon sx={{ fontSize: 16, mr: 0.5, color: '#b87a00' }} />
+                          <LocationOnIcon sx={{ fontSize: 16, mr: 0.5, color: '#B68A37' }} />
                           <span>{row.address}</span>
                         </Box>
                       </TableCell>

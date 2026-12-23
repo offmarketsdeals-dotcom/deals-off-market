@@ -107,7 +107,7 @@ const RefundPolicy = () => {
           </Typography>
           <Typography paragraph>
             For billing, cancellation, or refund inquiries, please contact:{' '}
-            <Box component="a" href="mailto:support@dealsoffmarket.com" sx={{ color: '#C49A00', fontWeight: 600 }}>
+            <Box component="a" href="mailto:support@dealsoffmarket.com" sx={{ color: '#B68A37', fontWeight: 600 }}>
               support@dealsoffmarket.com
             </Box>
           </Typography>

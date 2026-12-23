@@ -11,7 +11,7 @@ import apiService from '../../api/api_service';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 
-const GOLD = '#C49A00';
+const GOLD = '#B68A37';
 const GOLD_DARK = '#a17d00';
 
 const TAG_TONE = {
@@ -414,7 +414,7 @@ const BuyerDetailCard = ({ chatId }) => {
             <Typography sx={{ fontWeight: 800, fontSize: 10.5, letterSpacing: '0.06em', color: GOLD_DARK, mb: 0.85 }}>BUYER INTEREST SUMMARY</Typography>
             {interestLines.map((l, i) => (
               <Box key={i} sx={{ display: 'flex', gap: 0.85, mb: i < interestLines.length - 1 ? 0.55 : 0 }}>
-                <Box sx={{ width: 5, height: 5, borderRadius: '50%', bgcolor: GOLD, mt: 0.7, flexShrink: 0 }} />
+                <Box sx={{ width: 5, height: 5, borderRadius: '50%', background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)', mt: 0.7, flexShrink: 0 }} />
                 <Typography sx={{ fontSize: 12, color: '#475467', lineHeight: 1.45 }}>{l}</Typography>
               </Box>
             ))}
@@ -427,7 +427,7 @@ const BuyerDetailCard = ({ chatId }) => {
             <TextField fullWidth multiline minRows={2} size="small" placeholder="Private note about this buyer..."
               value={noteText} onChange={(e) => setNoteText(e.target.value)}
               sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2, bgcolor: '#fff', fontSize: 13 } }} />
-            <Button onClick={handleSaveNote} size="small" sx={{ mt: 1, textTransform: 'none', fontWeight: 700, color: '#fff', bgcolor: GOLD, borderRadius: 2, '&:hover': { bgcolor: GOLD_DARK } }}>
+            <Button onClick={handleSaveNote} size="small" sx={{ mt: 1, textTransform: 'none', fontWeight: 700, color: '#161616', background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)', borderRadius: 2, '&:hover': { bgcolor: GOLD_DARK } }}>
               Save Note
             </Button>
           </Box>
@@ -445,7 +445,7 @@ const BuyerDetailCard = ({ chatId }) => {
         <Typography sx={{ fontSize: 10.5, fontWeight: 800, color: '#98A2B3', letterSpacing: '0.06em', mb: 1 }}>ACTIONS</Typography>
         <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
           <Button onClick={handleSendDeal} startIcon={<Send size={15} />}
-            sx={{ textTransform: 'none', fontWeight: 700, fontSize: 12.5, color: '#fff', bgcolor: GOLD, borderRadius: 2, py: 0.95, boxShadow: '0 6px 14px -8px rgba(196,154,0,0.6)', '&:hover': { bgcolor: GOLD_DARK } }}>
+            sx={{ textTransform: 'none', fontWeight: 700, fontSize: 12.5, color: '#161616', background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)', borderRadius: 2, py: 0.95, boxShadow: '0 6px 14px -8px rgba(196,154,0,0.6)', '&:hover': { bgcolor: GOLD_DARK } }}>
             Send Deal
           </Button>
           <Button onClick={handleMarkHot} disabled={marking} startIcon={<Flame size={15} />}
