@@ -224,6 +224,7 @@ const Navbar = () => {
           objectFit: 'contain',
           objectPosition: 'left center',
           transition: 'transform 0.2s ease',
+          borderRadius: '10px',
         }}
       />
       <Box

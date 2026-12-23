@@ -285,20 +285,20 @@ const SellerPropertyCard = ({
       </Box>
 
       {/* actions */}
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.6, flexShrink: 0, order: { xs: 6, md: 0 }, ml: { xs: 'auto', md: 0 }, width: { xs: '100%', md: 172, xl: 190 } }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, flexShrink: 0, order: { xs: 6, md: 0 }, ml: { xs: 'auto', md: 0 }, width: { xs: '100%', md: 172, xl: 190 } }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <Button
             onClick={onViewReport}
             startIcon={<BarChart3 size={16} strokeWidth={2.3} />}
             sx={{
               flex: 1, textTransform: 'none', fontWeight: 700, fontSize: '0.82rem', color: '#1B1408', background: goldButtonShine,
-              borderRadius: '9px', py: 0.85, whiteSpace: 'nowrap', border: '1px solid rgba(184,139,56,0.7)',
+              borderRadius: '9px', height: 40, whiteSpace: 'nowrap', border: '1px solid rgba(184,139,56,0.7)',
               boxShadow: '0 6px 14px -7px rgba(143,100,30,0.45)', '&:hover': { background: goldButtonShine, transform: 'translateY(-1px)' },
             }}
           >
             View Report
           </Button>
-          <IconButton size="small" onClick={(e) => setAnchorEl(e.currentTarget)} sx={{ color: INK_MUTED, border: '1px solid rgba(0,0,0,0.1)', borderRadius: '8px' }}>
+          <IconButton size="small" onClick={(e) => setAnchorEl(e.currentTarget)} sx={{ color: INK_MUTED, width: 40, height: 40, flexShrink: 0, bgcolor: '#fff', border: '1px solid rgba(182,138,55,0.5)', borderRadius: '9px' }}>
             {deleteLoading ? <CircularProgress size={16} /> : <MoreVertical size={16} />}
           </IconButton>
         </Box>
@@ -313,8 +313,8 @@ const SellerPropertyCard = ({
           endIcon={<ChevronDown size={14} strokeWidth={2.4} />}
           title="Choose who to send this deal to"
           sx={{
-            textTransform: 'none', fontWeight: 700, fontSize: '0.78rem', borderRadius: '9px', py: 0.75, px: 1.25, whiteSpace: 'nowrap', justifyContent: 'center',
-            color: GOLD_DEEP, border: '1.5px solid rgba(182,138,55,0.5)', bgcolor: '#fff',
+            textTransform: 'none', fontWeight: 700, fontSize: '0.78rem', borderRadius: '9px', height: 40, px: 1.25, whiteSpace: 'nowrap', justifyContent: 'center',
+            color: GOLD_DEEP, border: '1px solid rgba(182,138,55,0.5)', bgcolor: '#fff',
             '& .MuiButton-startIcon': { mr: 0.6 }, '& .MuiButton-endIcon': { ml: 0.5 },
             '&:hover': { bgcolor: 'rgba(217,180,95,0.1)', borderColor: GOLD_BRIGHT, color: '#1B1408' },
             '&.Mui-disabled': { opacity: 0.7 },

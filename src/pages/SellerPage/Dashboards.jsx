@@ -413,16 +413,16 @@ export const SellerDash = () => {
               <Box key={l._id} sx={{ display: 'flex', gap: 1.5, py: 1.25, borderTop: `1px solid ${D.line}`, alignItems: 'center', flexWrap: 'wrap', mt: 1 }}>
                 <Box sx={{ position: 'relative', width: 76, height: 56, borderRadius: '6px', overflow: 'hidden', bgcolor: '#EFE9DC', flexShrink: 0, display: 'grid', placeItems: 'center' }}><HomeWorkOutlinedIcon sx={{ color: D.muted, opacity: 0.45 }} />{l.image && <Box component="img" src={l.image} onError={(e) => { e.currentTarget.style.display = 'none'; }} alt="" sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />}</Box>
                 <Box sx={{ flex: 1, minWidth: 200 }}>
-                  <Typography sx={{ fontWeight: 700, fontSize: '0.88rem' }}>{addr(l)}</Typography>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                    <Typography sx={{ fontWeight: 700, fontSize: '0.88rem' }}>{addr(l)}</Typography>
+                    <Box component="span" sx={{ fontSize: '0.68rem', fontWeight: 600, px: 0.9, py: 0.15, borderRadius: '6px', bgcolor: l.status === 'Active' ? D.green : '#F1EEE7', color: l.status === 'Active' ? D.greenInk : D.muted }}>{l.status}</Box>
+                  </Box>
                   <Typography sx={{ fontSize: '0.74rem', color: D.muted }}>{money(l.price)} • {specs(l)}</Typography>
                   <Typography sx={{ fontSize: '0.72rem', color: D.muted }}>{l.views14} Views (14d) • {l.uniqueVisitors} Unique Visitors • {l.saves} {l.saves === 1 ? 'Save' : 'Saves'} • {l.inquiries} {l.inquiries === 1 ? 'Inquiry' : 'Inquiries'} • {l.offers} {l.offers === 1 ? 'Offer' : 'Offers'}</Typography>
                 </Box>
-                <Box sx={{ textAlign: 'right' }}>
-                  <Box component="span" sx={{ display: 'inline-block', fontSize: '0.68rem', fontWeight: 600, px: 0.9, py: 0.15, borderRadius: '6px', mb: 0.5, bgcolor: l.status === 'Active' ? D.green : '#F1EEE7', color: l.status === 'Active' ? D.greenInk : D.muted }}>{l.status}</Box>
-                  <Box sx={{ display: 'flex', gap: 0.75 }}>
-                    <Button size="small" startIcon={<StarBorderIcon sx={{ fontSize: 14 }} />} onClick={() => navigate('/user/subscription')} sx={outlineBtnSx}>Promote Listing</Button>
-                    <Button size="small" onClick={() => navigate(`/user/post-property?edit=${l._id}`)} sx={goldBtnSx}>Manage Listing</Button>
-                  </Box>
+                <Box sx={{ display: 'flex', gap: 1, flexShrink: 0, ml: 'auto', '& .MuiButton-root': { height: 34, px: 1.5, whiteSpace: 'nowrap' } }}>
+                  <Button size="small" startIcon={<StarBorderIcon sx={{ fontSize: 14 }} />} onClick={() => navigate('/user/subscription')} sx={outlineBtnSx}>Promote Listing</Button>
+                  <Button size="small" onClick={() => navigate(`/user/post-property?edit=${l._id}`)} sx={goldBtnSx}>Manage Listing</Button>
                 </Box>
               </Box>
             ))}

@@ -177,6 +177,7 @@ const Footer = () => {
               objectFit: 'contain',
               alignSelf: 'flex-start',
               marginLeft: 0,
+              borderRadius: '10px',
             }}
           />
 
