@@ -1,7 +1,8 @@
 // Shared pieces of the homepage, taken from the client's homepage mockup.
-import { Box, Typography, Button, Skeleton } from '@mui/material';
+import { useRef, useState } from 'react';
+import { Box, Typography, Button, IconButton, Skeleton } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import cardImg from '../../assets/cardimg.png';
 
 export const C = {
@@ -45,7 +46,7 @@ export const eyebrowSx = {
 };
 
 export const Wrap = ({ children, sx }) => (
-  <Box sx={{ maxWidth: 1280, mx: 'auto', px: 3, ...sx }}>{children}</Box>
+  <Box sx={{ maxWidth: 1280, mx: 'auto', px: { xs: 2, sm: 3 }, ...sx }}>{children}</Box>
 );
 
 export const SectionHead = ({ eyebrow, title, text, dark, center }) => (
@@ -112,13 +113,108 @@ const addressLine = (location) => {
 const gridSx = {
   display: 'grid',
   gridAutoFlow: { xs: 'column', sm: 'row' },
-  gridAutoColumns: { xs: '82%', sm: 'auto' },
+  gridAutoColumns: { xs: '100%', sm: 'auto' },
   gridTemplateColumns: { xs: 'none', sm: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' },
   gap: { xs: 2, sm: 3 },
   overflowX: { xs: 'auto', sm: 'visible' },
   scrollSnapType: { xs: 'x mandatory', sm: 'none' },
   scrollbarWidth: 'none',
+  cursor: { xs: 'grab', sm: 'auto' },
+  userSelect: { xs: 'none', sm: 'auto' },
   '& > *': { scrollSnapAlign: 'start' },
+};
+
+// Phones: one card at a time with drag/swipe, arrows and dots. Wider screens: a plain grid.
+const Carousel = ({ count, dark, children }) => {
+  const row = useRef(null);
+  const drag = useRef(null);
+  const [active, setActive] = useState(0);
+
+  const offset = (i) => row.current.children[i].offsetLeft - row.current.children[0].offsetLeft;
+  const goTo = (i) => row.current.scrollTo({ left: offset(Math.max(0, Math.min(count - 1, i))), behavior: 'smooth' });
+  const nearest = () => {
+    const el = row.current;
+    if (el.scrollLeft >= el.scrollWidth - el.clientWidth - 2) return count - 1;
+    const gaps = Array.from({ length: count }, (_, i) => Math.abs(offset(i) - el.scrollLeft));
+    return gaps.indexOf(Math.min(...gaps));
+  };
+
+  // Touch screens swipe natively; this adds click-and-drag for a mouse.
+  const down = (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    drag.current = { x: e.clientX, left: row.current.scrollLeft, from: nearest(), moved: 0 };
+  };
+  const move = (e) => {
+    const d = drag.current;
+    if (!d || d.done) return;
+    d.moved = e.clientX - d.x;
+    if (Math.abs(d.moved) < 6) return;
+    row.current.style.scrollSnapType = 'none';
+    row.current.scrollLeft = d.left - d.moved;
+  };
+  const up = () => {
+    const d = drag.current;
+    if (!d || d.done) return;
+    d.done = true;
+    if (Math.abs(d.moved) < 6) return;
+    row.current.style.scrollSnapType = '';
+    goTo(Math.abs(d.moved) > 40 ? d.from + (d.moved < 0 ? 1 : -1) : d.from);
+  };
+  // A drag must not open the listing under the pointer.
+  const click = (e) => {
+    if (Math.abs(drag.current?.moved || 0) >= 6) { e.preventDefault(); e.stopPropagation(); }
+    drag.current = null;
+  };
+
+  const arrowSx = {
+    width: 40, height: 40,
+    border: `1px solid ${dark ? C.darkLine : C.line}`,
+    color: dark ? C.onDark : C.ink,
+    '&.Mui-disabled': { color: dark ? C.onDark : C.ink, opacity: 0.3 },
+  };
+
+  return (
+    <Box>
+      <Box
+        ref={row}
+        sx={gridSx}
+        onScroll={() => setActive(nearest())}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerLeave={up}
+        onClickCapture={click}
+        onDragStart={(e) => e.preventDefault()}
+      >
+        {children}
+      </Box>
+      {count > 1 && (
+        <Box sx={{ display: { xs: 'flex', sm: 'none' }, alignItems: 'center', justifyContent: 'center', gap: 2, mt: 2 }}>
+          <IconButton aria-label="Previous listing" disabled={active === 0} onClick={() => goTo(active - 1)} sx={arrowSx}>
+            <ChevronLeft size={20} />
+          </IconButton>
+          <Box sx={{ display: 'flex', alignItems: 'center' }}>
+            {Array.from({ length: count }, (_, i) => (
+              <Box
+                key={i}
+                component="button"
+                type="button"
+                aria-label={`Show listing ${i + 1}`}
+                aria-current={i === active}
+                onClick={() => goTo(i)}
+                sx={{ border: 0, bgcolor: 'transparent', p: '6px 4px', cursor: 'pointer', display: 'flex' }}
+              >
+                <Box sx={{ width: i === active ? 20 : 8, height: 8, borderRadius: 4, bgcolor: i === active ? C.gold : dark ? C.darkLine : C.line, transition: 'width 0.2s ease' }} />
+              </Box>
+            ))}
+          </Box>
+          <IconButton aria-label="Next listing" disabled={active === count - 1} onClick={() => goTo(active + 1)} sx={arrowSx}>
+            <ChevronRight size={20} />
+          </IconButton>
+        </Box>
+      )}
+    </Box>
+  );
 };
 
 // Four listing cards in a row. `label` and `detail` pick what each section shows.
@@ -139,7 +235,7 @@ export const DealGrid = ({ query, label, detail, outlined, dark, imageHeight = 1
   if (!items.length) return <Typography sx={note}>No properties yet.</Typography>;
 
   return (
-    <Box sx={gridSx}>
+    <Carousel count={items.length} dark={dark}>
       {items.map((p) => (
         <Box
           key={p._id}
@@ -173,7 +269,7 @@ export const DealGrid = ({ query, label, detail, outlined, dark, imageHeight = 1
           </Box>
         </Box>
       ))}
-    </Box>
+    </Carousel>
   );
 };
 

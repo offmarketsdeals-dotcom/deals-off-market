@@ -10,7 +10,7 @@ const PremiumOfficeSection = () => {
   });
 
   return (
-    <Box component="section" sx={{ bgcolor: C.dark, py: 8 }}>
+    <Box component="section" sx={{ bgcolor: C.dark, py: { xs: 5, md: 8 } }}>
       <Wrap sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <SectionHead
           dark

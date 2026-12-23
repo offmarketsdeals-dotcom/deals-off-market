@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Box, Button } from '@mui/material';
+import { Box, Button, Select, MenuItem } from '@mui/material';
 import { Search, MapPin } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useJsApiLoader, Autocomplete } from '@react-google-maps/api';
@@ -19,7 +19,6 @@ const fieldSx = {
   fontFamily: 'inherit',
   fontSize: '13px',
   color: C.ink,
-  cursor: 'pointer',
 };
 
 // One column of the search bar; a divider sits above it on phones, beside it on wider screens.
@@ -90,16 +89,26 @@ const HeroSearchForm = () => {
         setLocation(e.target.value);
         setPicked(null);
       }}
-      sx={{ ...fieldSx, cursor: 'text', fontSize: '15px' }}
+      sx={{ ...fieldSx, fontSize: '15px' }}
     />
   );
 
+  // Same MUI Select the dashboard search row uses, without its own border inside the bar.
   const select = (label, value, onChange, options) => (
-    <Box component="select" aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} sx={fieldSx}>
+    <Select
+      variant="standard"
+      disableUnderline
+      displayEmpty
+      fullWidth
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      SelectDisplayProps={{ 'aria-label': label }}
+      sx={{ fontSize: '0.88rem', color: C.ink, '& .MuiSelect-select:focus': { bgcolor: 'transparent' } }}
+    >
       {options.map(([v, text]) => (
-        <option key={v} value={v}>{text}</option>
+        <MenuItem key={v} value={v}>{text}</MenuItem>
       ))}
-    </Box>
+    </Select>
   );
 
   return (

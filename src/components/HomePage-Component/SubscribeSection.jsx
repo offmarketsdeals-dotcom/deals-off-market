@@ -204,7 +204,7 @@ const SubscribeSection = () => {
   };
 
   return (
-    <Box id="subscribe" component="section" sx={{ bgcolor: C.surface, py: 8 }}>
+    <Box id="subscribe" component="section" sx={{ bgcolor: C.surface, py: { xs: 5, md: 8 } }}>
       <Wrap sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
         <SectionHead
           center
@@ -217,7 +217,7 @@ const SubscribeSection = () => {
           {redirecting ? (
             <Box
               sx={{
-                p: { xs: 3, md: 3.5 },
+                p: { xs: 2.5, md: 3.5 },
                 borderRadius: '14px',
                 background:
                   'linear-gradient(135deg, #1B5E20 0%, #0F3F18 100%)',
@@ -255,7 +255,7 @@ const SubscribeSection = () => {
               onSubmit={handleSubmit}
               noValidate
               autoComplete="off"
-              sx={{ bgcolor: C.dark, border: `1px solid ${C.darkLine}`, borderRadius: '24px', p: { xs: 3, md: 4 } }}
+              sx={{ bgcolor: C.dark, border: `1px solid ${C.darkLine}`, borderRadius: '24px', p: { xs: 2.5, md: 4 } }}
             >
               <Box
                 sx={{

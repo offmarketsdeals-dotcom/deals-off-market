@@ -3,7 +3,7 @@ import { Mail } from 'lucide-react';
 import { C, GoldButton, h3Sx, eyebrowSx } from './homeUi';
 
 const ExpertCard = () => (
-  <Box sx={{ width: '100%', bgcolor: C.dark, borderRadius: '24px', p: { xs: 3, md: 4 }, display: 'flex', flexDirection: { xs: 'column', md: 'row' }, alignItems: { md: 'center' }, justifyContent: 'space-between', gap: 3 }}>
+  <Box sx={{ width: '100%', bgcolor: C.dark, borderRadius: '24px', p: { xs: 2.5, md: 4 }, display: 'flex', flexDirection: { xs: 'column', md: 'row' }, alignItems: { md: 'center' }, justifyContent: 'space-between', gap: 3 }}>
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
       <Typography sx={{ ...eyebrowSx, color: C.goldLight }}>One-On-One Help</Typography>
       <Typography component="h3" sx={{ ...h3Sx, color: C.onDark }}>Need Help? Talk to an Expert.</Typography>

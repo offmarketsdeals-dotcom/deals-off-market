@@ -21,7 +21,7 @@ const testimonials = [
 ];
 
 const ClientTestimonialSection = () => (
-  <Box component="section" sx={{ bgcolor: C.dark, py: 8 }}>
+  <Box component="section" sx={{ bgcolor: C.dark, py: { xs: 5, md: 8 } }}>
     <Wrap sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       <SectionHead
         dark
@@ -35,7 +35,7 @@ const ClientTestimonialSection = () => (
           <Box
             key={t.name}
             component="article"
-            sx={{ bgcolor: C.darkRaised, border: `1px solid ${C.darkLine}`, borderRadius: '16px', p: 3, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 3 }}
+            sx={{ bgcolor: C.darkRaised, border: `1px solid ${C.darkLine}`, borderRadius: '16px', p: { xs: 2.5, md: 3 }, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 3 }}
           >
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               <Box aria-label="5 out of 5 stars" sx={{ display: 'flex', gap: 0.5, color: C.goldLight }}>

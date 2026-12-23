@@ -8,7 +8,7 @@ const paths = [
 ];
 
 const BrowseOffMarketSection = () => (
-  <Box id="got-a-deal" component="section" sx={{ bgcolor: C.surface, py: 8 }}>
+  <Box id="got-a-deal" component="section" sx={{ bgcolor: C.surface, py: { xs: 5, md: 8 } }}>
     <Wrap sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       <SectionHead
         eyebrow="Pick Your Side"
@@ -22,7 +22,7 @@ const BrowseOffMarketSection = () => (
             sx={{
               border: `1px solid ${C.line}`,
               borderRadius: '24px',
-              p: 3,
+              p: { xs: 2.5, md: 3 },
               display: 'flex',
               flexDirection: { xs: 'column', sm: 'row' },
               alignItems: { sm: 'center' },
@@ -44,7 +44,7 @@ const BrowseOffMarketSection = () => (
         ))}
       </Box>
 
-      <Box sx={{ bgcolor: C.dark, borderRadius: '24px', p: { xs: 3, md: 4 }, display: 'flex', flexDirection: { xs: 'column', md: 'row' }, alignItems: { md: 'center' }, justifyContent: 'space-between', gap: 3 }}>
+      <Box sx={{ bgcolor: C.dark, borderRadius: '24px', p: { xs: 2.5, md: 4 }, display: 'flex', flexDirection: { xs: 'column', md: 'row' }, alignItems: { md: 'center' }, justifyContent: 'space-between', gap: 3 }}>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
           <Typography sx={{ ...eyebrowSx, color: C.goldLight }}>Got a Deal?</Typography>
           <Typography component="h3" sx={{ ...h3Sx, color: C.onDark }}>Reach Thousands of Active Investors in Minutes</Typography>

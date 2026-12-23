@@ -32,7 +32,7 @@ const ResidenceTypesSection = () => {
   const types = data?.data || [];
 
   return (
-    <Box component="section" sx={{ bgcolor: C.surface, pb: 8 }}>
+    <Box component="section" sx={{ bgcolor: C.surface, pb: { xs: 5, md: 8 } }}>
       <Wrap sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <SectionHead
           eyebrow="Find Your Type"
@@ -60,7 +60,7 @@ const ResidenceTypesSection = () => {
                     bgcolor: C.surface,
                     border: `1px solid ${C.line}`,
                     borderRadius: '16px',
-                    p: 3,
+                    p: { xs: 2, md: 3 },
                     display: 'flex',
                     flexDirection: 'column',
                     gap: 1,

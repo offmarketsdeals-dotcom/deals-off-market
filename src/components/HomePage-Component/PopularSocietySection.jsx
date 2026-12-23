@@ -15,7 +15,7 @@ const PopularSocietySection = () => {
   const typeName = (id) => (typeData?.data || []).find((t) => t._id === (id?._id || id))?.name;
 
   return (
-    <Box id="recently-added" component="section" sx={{ bgcolor: C.dark, py: 8 }}>
+    <Box id="recently-added" component="section" sx={{ bgcolor: C.dark, py: { xs: 5, md: 8 } }}>
       <Wrap sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <SectionHead
           dark

@@ -26,7 +26,7 @@ const cards = [
 ];
 
 const DualAudienceSection = () => (
-  <Box component="section" sx={{ bgcolor: C.surface, py: 8 }}>
+  <Box component="section" sx={{ bgcolor: C.surface, py: { xs: 5, md: 8 } }}>
     <Wrap sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       <SectionHead
         center
@@ -43,7 +43,7 @@ const DualAudienceSection = () => (
               bgcolor: dark ? C.dark : C.surface,
               border: `1px solid ${dark ? C.darkLine : C.line}`,
               borderRadius: '24px',
-              p: { xs: 3, md: 4 },
+              p: { xs: 2.5, md: 4 },
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',

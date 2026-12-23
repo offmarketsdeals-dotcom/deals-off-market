@@ -21,7 +21,7 @@ const SellerSocialProof = () => {
   ];
 
   return (
-    <Box component="section" sx={{ bgcolor: C.surface, pb: 8 }}>
+    <Box component="section" sx={{ bgcolor: C.surface, pb: { xs: 5, md: 8 } }}>
       <Wrap sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <SectionHead
           center

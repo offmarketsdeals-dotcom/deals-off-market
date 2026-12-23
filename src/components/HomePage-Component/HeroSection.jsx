@@ -2,6 +2,7 @@ import { Box, Typography, Button } from '@mui/material';
 import { Building, Tag } from 'lucide-react';
 import { Link as RouterLink } from 'react-router-dom';
 import herovideo from '../../assets/offmarket-video.mp4';
+import heroPoster from '../../assets/offmarket-video-poster.jpg';
 import HeroSearchForm from './HeroSearchForm';
 import { C, Wrap, GoldButton, goldButtonSx, goldGradient, headFont, eyebrowSx } from './homeUi';
 
@@ -15,6 +16,7 @@ const HeroSection = () => (
       playsInline
       preload="auto"
       src={herovideo}
+      poster={heroPoster}
       sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.3 }}
     />
     <Wrap sx={{ position: 'relative', py: { xs: 6, md: 8 }, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 3 }}>

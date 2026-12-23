@@ -10,9 +10,9 @@ const LuxuryHomeSection = () => {
   });
 
   return (
-    <Box component="section" sx={{ bgcolor: C.band, py: 8 }}>
+    <Box component="section" sx={{ bgcolor: C.band, py: { xs: 5, md: 8 } }}>
       <Wrap>
-        <Box sx={{ bgcolor: C.surface, border: `1px solid ${C.line}`, borderRadius: '24px', p: { xs: 2.5, md: 4 }, display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <Box sx={{ bgcolor: C.surface, border: `1px solid ${C.line}`, borderRadius: { xs: '20px', md: '24px' }, p: { xs: 2, md: 4 }, display: 'flex', flexDirection: 'column', gap: 4 }}>
           <SectionHead
             eyebrow="Buyer Favorites"
             title="Most Saved Deals This Week"
