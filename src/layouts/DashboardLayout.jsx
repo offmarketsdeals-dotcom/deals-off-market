@@ -1,23 +1,23 @@
 import React from 'react';
-import { Box, Typography, IconButton, Badge, Button, useMediaQuery, Drawer } from '@mui/material';
+import { Box, Typography, IconButton, Badge, Button, Avatar, useMediaQuery, Drawer } from '@mui/material';
 import { Outlet, NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import LogoutIcon from '@mui/icons-material/Logout';
 import MenuIcon from '@mui/icons-material/Menu';
 import AddIcon from '@mui/icons-material/Add';
-import HomeWorkOutlinedIcon from '@mui/icons-material/HomeWorkOutlined';
-import GridViewOutlinedIcon from '@mui/icons-material/GridViewOutlined';
+import HomeIcon from '@mui/icons-material/Home';
+import DashboardIcon from '@mui/icons-material/Dashboard';
 import SearchIcon from '@mui/icons-material/Search';
-import MailOutlineIcon from '@mui/icons-material/MailOutline';
-import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
-import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
-import ShowChartIcon from '@mui/icons-material/ShowChart';
-import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
-import LocalOfferOutlinedIcon from '@mui/icons-material/LocalOfferOutlined';
-import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
-import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
-import WorkspacePremiumOutlinedIcon from '@mui/icons-material/WorkspacePremiumOutlined';
+import InboxIcon from '@mui/icons-material/Inbox';
+import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
+import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
+import TrendingUpIcon from '@mui/icons-material/TrendingUp';
+import PersonIcon from '@mui/icons-material/Person';
+import LocalOfferIcon from '@mui/icons-material/LocalOffer';
+import ChatBubbleIcon from '@mui/icons-material/ChatBubble';
+import GroupsIcon from '@mui/icons-material/Groups';
+import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
 import { useApp } from '../context/AppContext';
 import ApiService from '../api/api_service';
 import useViewMode from '../hooks/useViewMode';
@@ -45,52 +45,48 @@ const DashboardLayout = () => {
   const props = stats?.data?.totalProperties || 0;
 
   const buyerNav = [
-    { t: 'Dashboard', to: '/user', i: GridViewOutlinedIcon, end: true },
+    { t: 'Dashboard', to: '/user', i: DashboardIcon, end: true },
     { t: 'Browse Deals', to: '/search', i: SearchIcon },
-    { t: 'Inbox', to: '/user/inbox', i: MailOutlineIcon, badge: unread || null },
-    { t: 'My Buy Box', to: '/user/buy-box', i: Inventory2OutlinedIcon, tag: user?.buyBoxCompleted ? null : 'Setup required' },
-    { t: 'My Watchlist', to: '/user/watchlist', i: VisibilityOutlinedIcon },
-    { t: 'Activity Hub', to: '/user/buyer-activity', i: ShowChartIcon },
-    { t: 'Subscription', to: '/user/subscription', i: WorkspacePremiumOutlinedIcon },
+    { t: 'Inbox', to: '/user/inbox', i: InboxIcon, badge: unread || null },
+    { t: 'My Buy Box', to: '/user/buy-box', i: ShoppingCartIcon, tag: user?.buyBoxCompleted ? null : 'Setup required' },
+    { t: 'My Watchlist', to: '/user/watchlist', i: FavoriteBorderIcon },
+    { t: 'Activity Hub', to: '/user/buyer-activity', i: TrendingUpIcon },
+    { t: 'Subscription', to: '/user/subscription', i: WorkspacePremiumIcon },
     { t: 'Notifications', to: '/user/notifications', i: NotificationsNoneIcon, dot: hasUnreadNotif },
-    { t: 'My Profile', to: '/user/profile', i: PersonOutlineIcon },
+    { t: 'My Profile', to: '/user/profile', i: PersonIcon },
   ];
   const sellerNav = [
-    { t: 'Dashboard', to: '/user', i: GridViewOutlinedIcon, end: true },
-    { t: 'My Properties', to: '/user/properties', i: HomeWorkOutlinedIcon, badge: props || null },
+    { t: 'Dashboard', to: '/user', i: DashboardIcon, end: true },
+    { t: 'My Properties', to: '/user/properties', i: HomeIcon, badge: props || null },
     { t: 'Browse Deals', to: '/search', i: SearchIcon },
-    { t: 'Offers Received', to: '/user/buyer-activity?type=offer&range=all', i: LocalOfferOutlinedIcon, badge: sd.summary?.offersAwaiting || null, key: 'offers' },
-    { t: 'Live Inquiries', to: '/user/buyer-activity?type=message&range=all', i: ChatBubbleOutlineIcon, badge: sd.summary?.newInquiries || null, key: 'live' },
-    { t: 'Inbox', to: '/user/inbox', i: MailOutlineIcon, badge: unread || null },
-    { t: 'Activity Hub', to: '/user/buyer-activity', i: ShowChartIcon },
-    { t: 'My Buyers', to: '/user/my-buyers', i: PeopleAltOutlinedIcon },
-    { t: 'My Watchlist', to: '/user/watchlist', i: VisibilityOutlinedIcon },
-    { t: 'My Buy Box', to: '/user/buy-box', i: Inventory2OutlinedIcon },
-    { t: 'Subscription', to: '/user/subscription', i: WorkspacePremiumOutlinedIcon },
+    { t: 'Offers Received', to: '/user/buyer-activity?type=offer&range=all', i: LocalOfferIcon, badge: sd.summary?.offersAwaiting || null, key: 'offers' },
+    { t: 'Live Inquiries', to: '/user/buyer-activity?type=message&range=all', i: ChatBubbleIcon, badge: sd.summary?.newInquiries || null, key: 'live' },
+    { t: 'Inbox', to: '/user/inbox', i: InboxIcon, badge: unread || null },
+    { t: 'Activity Hub', to: '/user/buyer-activity', i: TrendingUpIcon },
+    { t: 'My Buyers', to: '/user/my-buyers', i: GroupsIcon },
+    { t: 'My Watchlist', to: '/user/watchlist', i: FavoriteBorderIcon },
+    { t: 'My Buy Box', to: '/user/buy-box', i: ShoppingCartIcon },
+    { t: 'Subscription', to: '/user/subscription', i: WorkspacePremiumIcon },
     { t: 'Notifications', to: '/user/notifications', i: NotificationsNoneIcon, dot: hasUnreadNotif },
-    { t: 'My Profile', to: '/user/profile', i: PersonOutlineIcon },
+    { t: 'My Profile', to: '/user/profile', i: PersonIcon },
   ];
   const nav = mode === 'seller' ? sellerNav : buyerNav;
   const { pathname, search } = useLocation();
   const activityType = pathname === '/user/buyer-activity' ? new URLSearchParams(search).get('type') : null;
 
-  // Black sidebar on every signed-in page (client's choice), gold gradient on the selected item.
-  const sideBg = '#17171A';
-  const sideInk = '#E9E5DA';
-  const sideLine = '#2B2B30';
-  const sideMuted = '#9A9588';
+  // The client's original blue-grey sidebar, with a gold gradient on the selected item.
+  const sideBg = '#2F4050';
+  const sideHover = '#415A70';
+  const sideInk = '#fff';
+  const sideLine = 'rgba(255,255,255,0.1)';
   const side = (
     <Box sx={{ width: 236, height: '100%', bgcolor: sideBg, color: sideInk, borderRight: `1px solid ${sideLine}`, display: 'flex', flexDirection: 'column' }}>
       <Link to="/" style={{ textDecoration: 'none', color: 'inherit' }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 2, height: 76 }}>
-          <HomeWorkOutlinedIcon sx={{ color: D.gold }} />
-          <Typography noWrap sx={{ fontWeight: 800, fontSize: '0.98rem' }}>OffMarket Deals</Typography>
+        <Box sx={{ p: 2, pt: 2.5, borderBottom: `1px solid ${sideLine}` }}>
+          <Avatar src={user?.imgUrl || undefined} imgProps={{ referrerPolicy: 'no-referrer' }} sx={{ width: 55, height: 55, mb: 1, bgcolor: '#7B5A1F', color: '#EFD58A', fontWeight: 700, fontSize: '1.4rem', border: '2px solid rgba(239,213,138,0.35)' }}>{initial(user?.name)}</Avatar>
+          <Typography sx={{ fontSize: '0.88rem' }}>{user?.name || 'User'}</Typography>
         </Box>
       </Link>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 2.5, py: 1.75, borderBottom: `1px solid ${sideLine}` }}>
-        <Box sx={{ width: 34, height: 34, borderRadius: '50%', bgcolor: D.goldSoft, color: D.goldDark, display: 'grid', placeItems: 'center', fontWeight: 700 }}>{initial(user?.name)}</Box>
-        <Box><Typography sx={{ fontSize: '0.88rem', fontWeight: 600, lineHeight: 1.2 }}>{user?.name}</Typography><Typography sx={{ fontSize: '0.72rem', color: sideMuted }}>{mode === 'seller' ? 'Seller' : 'Buyer'}</Typography></Box>
-      </Box>
       <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', pt: 1.5 }}>
         {nav.map((n) => (
           <NavLink key={n.key || n.t} to={n.to} end={n.end} style={{ textDecoration: 'none' }} onClick={() => setOpen(false)}>
@@ -100,7 +96,7 @@ const DashboardLayout = () => {
               const active = type ? activityType === type
                 : isActive && !(n.to === '/user/buyer-activity' && mode === 'seller' && ['offer', 'message'].includes(activityType));
               return (
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 1.5, py: 1.15, fontSize: '0.85rem', whiteSpace: 'nowrap', color: active ? '#1B1408' : sideInk, fontWeight: active ? 700 : 500, background: active ? 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)' : 'transparent', borderRadius: '8px', mx: 1, '&:hover': active ? {} : { bgcolor: 'rgba(255,255,255,0.08)' } }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 1.5, py: 1.15, fontSize: '0.85rem', whiteSpace: 'nowrap', color: active ? '#1B1408' : sideInk, fontWeight: active ? 700 : 400, background: active ? 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)' : 'transparent', borderRadius: '8px', mx: 1, '&:hover': active ? {} : { bgcolor: sideHover } }}>
                   <n.i sx={{ fontSize: 19 }} />
                   <Box sx={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{n.t}</Box>
                   {n.tag && <Box sx={{ fontSize: '0.55rem', px: 0.6, py: 0.1, bgcolor: D.amber, color: D.amberInk, borderRadius: '4px', fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>{n.tag}</Box>}
