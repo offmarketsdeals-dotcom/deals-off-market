@@ -20,6 +20,8 @@ import { useIsSeller } from '../../layouts/TopNavLayout';
 import { uploadImage } from '../../utils/upload';
 import { D, cardSx, goldBtnSx, outlineBtnSx } from '../../theme/design';
 
+// Fills the rest of its column, so the two columns share one bottom edge.
+const lastCardSx = { flex: 1, display: 'flex', flexDirection: 'column' };
 const Card = ({ title, sub, children, sx }) => (
   <Box sx={{ ...cardSx, p: 3, ...sx }}>
     <Typography sx={{ fontWeight: 700, fontSize: '1.05rem' }}>{title}</Typography>
@@ -146,17 +148,19 @@ const MyProfile = () => {
     </Card>
   );
   const security = (
-    <Card title="Security & Password" sub="Update your login password and security settings">
+    <Card title="Security & Password" sub="Update your login password and security settings" sx={lastCardSx}>
       <Box>
         <Box><Label>Current Password</Label><Field type={show.o ? 'text' : 'password'} value={oldPw} onChange={setOldPw} end={pwEye('o')} /></Box>
         <Box><Label>New Password</Label><Field type={show.n ? 'text' : 'password'} value={newPw} onChange={setNewPw} end={pwEye('n')} /></Box>
       </Box>
-      <Box sx={{ textAlign: 'right', mt: 2 }}><Button onClick={savePw} disabled={pwSaving} sx={{ ...outlineBtnSx }}>{pwSaving ? 'Updating…' : 'Update Password'}</Button></Box>
+      <Box sx={{ textAlign: 'right', mt: 'auto', pt: 2 }}><Button onClick={savePw} disabled={pwSaving} sx={{ ...outlineBtnSx }}>{pwSaving ? 'Updating…' : 'Update Password'}</Button></Box>
     </Card>
   );
   const websiteField = <Box><Label>Website / Portfolio</Label><Field icon={<LanguageIcon sx={{ fontSize: 18 }} />} value={website} onChange={setWebsite} placeholder="https://" /></Box>;
   const facebookField = <Box><Label>Facebook</Label><Field icon={<FacebookIcon sx={{ fontSize: 18 }} />} value={facebook} onChange={setFacebook} placeholder="facebook.com/yourpage" /></Box>;
   const linkedinField = <Box><Label>LinkedIn</Label><Field icon={<LinkedInIcon sx={{ fontSize: 18 }} />} value={linkedin} onChange={setLinkedin} placeholder="linkedin.com/in/yourname" /></Box>;
+
+  const saveRow = <Box sx={{ textAlign: 'right', mt: 'auto', pt: 2 }}><Button endIcon={<ArrowForwardIcon sx={{ fontSize: 16 }} />} onClick={saveProfile} disabled={saving} sx={goldBtnSx}>{saving ? 'Saving…' : 'Save Profile Changes'}</Button></Box>;
 
   return (
     <Box sx={{ maxWidth: 1300, mx: 'auto' }}>
@@ -207,7 +211,7 @@ const MyProfile = () => {
         </Box>
       </Box>
 
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2.5, alignItems: 'start' }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2.5, alignItems: 'stretch' }}>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>{personal}{security}</Box>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
           {seller ? (
@@ -224,14 +228,15 @@ const MyProfile = () => {
                   </Box>
                 ))}
               </Card>
-              <Card title="Contact & Social Links" sub="Connect with buyers across external platforms">
+              <Card title="Contact & Social Links" sub="Connect with buyers across external platforms" sx={lastCardSx}>
                 {websiteField}
                 {linkedinField}
                 {facebookField}
+                {saveRow}
               </Card>
             </>
           ) : (
-            <Card title="Buyer Preferences & Bio" sub="How sellers and matching partners see you">
+            <Card title="Buyer Preferences & Bio" sub="How sellers and matching partners see you" sx={lastCardSx}>
               <Label>Target Markets</Label>
               {bbLoading ? <CircularProgress size={18} sx={{ color: D.gold }} /> : (
                 <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -250,9 +255,9 @@ const MyProfile = () => {
               {websiteField}
               {linkedinField}
               {facebookField}
+              {saveRow}
             </Card>
           )}
-          <Box sx={{ textAlign: 'right' }}><Button endIcon={<ArrowForwardIcon sx={{ fontSize: 16 }} />} onClick={saveProfile} disabled={saving} sx={goldBtnSx}>{saving ? 'Saving…' : 'Save Profile Changes'}</Button></Box>
         </Box>
       </Box>
     </Box>
