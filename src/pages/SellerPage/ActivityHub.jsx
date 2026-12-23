@@ -24,8 +24,8 @@ const money = (n) => `$${Number(n || 0).toLocaleString('en-US')}`;
 const TYPE_ICON = { offer: [DescriptionOutlinedIcon, D.green, D.greenInk], message: [ChatBubbleOutlineIcon, D.purple, D.purpleInk], showing: [EventAvailableOutlinedIcon, D.purple, D.purpleInk], saved: [FavoriteBorderIcon, D.amber, D.amberInk] };
 const TAG_BG = { offer: [D.green, D.greenInk], message: [D.blue, D.blueInk], showing: [D.purple, D.purpleInk], saved: [D.shine, '#161616'] };
 
-const Stat = ({ title, value, sub, icon: Ic, bg, bd, color }) => (
-  <Box sx={{ bgcolor: bg, border: `1px solid ${bd}`, borderRadius: '12px', p: 2.25, position: 'relative' }}>
+const Stat = ({ title, value, sub, icon: Ic, color }) => (
+  <Box sx={{ ...cardSx, p: 2.25, position: 'relative' }}>
     <Typography sx={{ fontSize: '0.92rem', fontWeight: 600, color }}>{title}</Typography>
     <Typography sx={{ fontSize: '2rem', fontWeight: 800, lineHeight: 1.25 }}>{value}</Typography>
     <Typography sx={{ fontSize: '0.78rem', color: D.muted }}>{sub}</Typography>
