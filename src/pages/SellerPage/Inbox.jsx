@@ -64,11 +64,13 @@ const Inbox = () => {
     );
   }
 
+  const showPanel = Boolean(chatId) && isWide && isSeller;
+
   return (
     <Box sx={{ display: 'flex', gap: 2.5, ...H }}>
       <Box sx={{ ...card, flexShrink: 0 }}><RecentChatsSidebar /></Box>
-      <Box sx={{ ...card, flex: 1, minWidth: 0 }}><ChatWindow /></Box>
-      {chatId && isWide && isSeller && <QuickActionsPanel chatId={chatId} />}
+      <Box sx={{ ...card, flex: 1, minWidth: 0 }}><ChatWindow hasSidePanel={showPanel} /></Box>
+      {showPanel && <QuickActionsPanel chatId={chatId} />}
     </Box>
   );
 };

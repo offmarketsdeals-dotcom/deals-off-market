@@ -26,6 +26,7 @@ const money = (n) => `$${Number(n || 0).toLocaleString('en-US')}`;
 // Live status of a saved property. Sold / inactive properties stay on the
 // watchlist with their new status until the buyer removes them (client rule).
 const statusOf = (p) => {
+  if (p.offMarket) return { key: 'off_market', label: 'Off Market', bg: '#EEE', fg: '#555' };
   if (p.propertyStatus === 'sold') return { key: 'sold', label: 'Sold', bg: D.red, fg: D.redInk };
   if (p.adminStatus && p.adminStatus !== 'ok') return { key: 'inactive', label: 'Inactive', bg: '#EEE', fg: '#555' };
   if (p.propertyStatus === 'under_contract') return { key: 'under_contract', label: 'Under Contract', bg: D.purple, fg: D.purpleInk };
@@ -203,9 +204,11 @@ const Watchlist = () => {
               : ([street, a.city, [a.state, a.zipCode].filter(Boolean).join(' ')].filter(Boolean).join(', ') || p.title);
             const saved = prev ? prev - p.price : 0;
             const meta = [p.propertyTypeName, p.bedrooms != null && `${p.bedrooms} bd`, p.bathrooms != null && `${p.bathrooms} ba`, p.area && `${Number(p.area).toLocaleString()} sq ft`, p.year && `Built ${p.year}`].filter(Boolean).join(' · ');
+            // A deleted listing has no page to open any more.
+            const open = () => { if (!p.offMarket) navigate(`/property/${id}`); };
             return (
               <Box key={id} sx={{ ...cardSx, display: 'flex', flexDirection: narrow ? 'column' : 'row', overflow: 'hidden' }}>
-                <Box onClick={() => navigate(`/property/${id}`)} sx={{ position: 'relative', width: narrow ? '100%' : 184, height: narrow ? 180 : 'auto', minHeight: 140, alignSelf: 'stretch', flexShrink: 0, cursor: 'pointer', bgcolor: '#EFE9DC', display: 'grid', placeItems: 'center', color: D.muted, fontSize: '0.75rem', overflow: 'hidden' }}>
+                <Box onClick={open} sx={{ position: 'relative', width: narrow ? '100%' : 280, height: narrow ? 180 : 'auto', minHeight: 158, alignSelf: 'stretch', flexShrink: 0, cursor: p.offMarket ? 'default' : 'pointer', bgcolor: '#EFE9DC', display: 'grid', placeItems: 'center', color: D.muted, fontSize: '0.75rem', overflow: 'hidden' }}>
                   <HomeWorkOutlinedIcon sx={{ fontSize: 34, opacity: 0.45 }} />
                   {img && <Box component="img" src={img} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />}
                 </Box>
@@ -215,7 +218,7 @@ const Watchlist = () => {
                       {dropped && <Chip bg={D.amber} fg={D.amberInk}>New Price Drop</Chip>}
                       <Chip bg={st.bg} fg={st.fg}>{st.label}</Chip>
                     </Box>
-                    <Typography sx={{ fontWeight: 700, fontSize: '1.05rem', cursor: 'pointer' }} onClick={() => navigate(`/property/${id}`)}>{addr}</Typography>
+                    <Typography sx={{ fontWeight: 700, fontSize: '1.05rem', cursor: p.offMarket ? 'default' : 'pointer' }} onClick={open}>{addr}</Typography>
                     {meta && <Typography sx={{ color: D.muted, fontSize: '0.85rem', mt: 0.25 }}>{meta}</Typography>}
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5, flexWrap: 'wrap' }}>
                       <Typography sx={{ fontWeight: 700 }}>{money(p.price)}</Typography>
@@ -227,8 +230,8 @@ const Watchlist = () => {
                     </Typography>
                   </Box>
                   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75, width: narrow ? '100%' : 148, flexShrink: 0 }}>
-                    <Button endIcon={<ArrowForwardIcon sx={{ fontSize: 16 }} />} onClick={() => navigate(`/property/${id}`)} sx={goldBtnSx}>View Deal</Button>
-                    <Button startIcon={<ChatBubbleOutlineIcon sx={{ fontSize: 16 }} />} onClick={() => contact(p)} sx={outlineBtnSx}>Contact Seller</Button>
+                    {!p.offMarket && <Button endIcon={<ArrowForwardIcon sx={{ fontSize: 16 }} />} onClick={open} sx={goldBtnSx}>View Deal</Button>}
+                    {!p.offMarket && <Button startIcon={<ChatBubbleOutlineIcon sx={{ fontSize: 16 }} />} onClick={() => contact(p)} sx={outlineBtnSx}>Contact Seller</Button>}
                     <Button startIcon={<CloseIcon sx={{ fontSize: 16 }} />} onClick={() => remove(id)} sx={outlineBtnSx}>Remove</Button>
                   </Box>
                 </Box>

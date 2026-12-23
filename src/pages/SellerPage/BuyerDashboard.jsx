@@ -74,7 +74,7 @@ const BuyerDashboard = () => {
   });
 
   const buyBox = buyBoxData?.data || null;
-  const watchlist = watchData?.data || [];
+  const watchlist = (watchData?.data || []).filter((i) => !i.property?.offMarket);
 
   const propertyTypes = buyBox
     ? (Array.isArray(buyBox.propertyType) ? buyBox.propertyType : buyBox.propertyType ? [buyBox.propertyType] : [])

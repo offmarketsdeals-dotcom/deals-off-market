@@ -88,7 +88,7 @@ const renderWithLinks = (text, color = '#B68A37') => {
   return nodes;
 };
 
-const ChatWindow = () => {
+const ChatWindow = ({ hasSidePanel = false }) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const chatId = searchParams.get('chatId');
   const queryClient = useQueryClient();
@@ -923,7 +923,8 @@ const ChatWindow = () => {
 
   return (
     <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', bgcolor: '#fff', height: isMobile ? '100%' : 'auto', overflow: 'hidden', minWidth: 0 }}>
-      {/* Header */}
+      {/* Header: not needed when the side profile panel already shows this person */}
+      {!hasSidePanel && (
       <Box sx={{ px: 2.25, py: 1.5, borderBottom: '1px solid #ECEEF2', display: 'flex', alignItems: 'center', gap: 1.25 }}>
         {isMobile && (
           <IconButton onClick={() => setSearchParams({})} sx={{ ml: -1 }}>
@@ -962,6 +963,7 @@ const ChatWindow = () => {
           </MenuItem>
         </Menu>
       </Box>
+      )}
 
       {/* Pinned property card — clean white card with View Property action */}
       {property && typeof property === 'object' && (
