@@ -373,7 +373,7 @@ const Navbar = () => {
                   {link.label}
                 </NavLink>
               ))}
-              {isAuthenticated && <ViewToggle mode={viewMode} onChange={(m) => { setViewMode(m); if (window.location.pathname === '/search') navigate('/user'); }} />}
+              {isAuthenticated && !isHomePage && <ViewToggle mode={viewMode} onChange={(m) => { setViewMode(m); if (window.location.pathname === '/search') navigate('/user'); }} />}
 
               {/* Home-only: once the user scrolls past the hero (its own
                   search bar is no longer in view), a compact Search pill
