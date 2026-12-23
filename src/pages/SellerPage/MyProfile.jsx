@@ -147,13 +147,14 @@ const MyProfile = () => {
   );
   const security = (
     <Card title="Security & Password" sub="Update your login password and security settings">
-      <Box sx={{ display: 'grid', gridTemplateColumns: seller ? '1fr' : { xs: '1fr', sm: '1fr 1fr' }, gap: seller ? 0 : 2 }}>
+      <Box>
         <Box><Label>Current Password</Label><Field type={show.o ? 'text' : 'password'} value={oldPw} onChange={setOldPw} end={pwEye('o')} /></Box>
         <Box><Label>New Password</Label><Field type={show.n ? 'text' : 'password'} value={newPw} onChange={setNewPw} end={pwEye('n')} /></Box>
       </Box>
       <Box sx={{ textAlign: 'right', mt: 2 }}><Button onClick={savePw} disabled={pwSaving} sx={{ ...outlineBtnSx, borderColor: D.gold, color: D.goldDark }}>{pwSaving ? 'Updating…' : 'Update Password'}</Button></Box>
     </Card>
   );
+  const websiteField = <Box><Label>Website / Portfolio</Label><Field icon={<LanguageIcon sx={{ fontSize: 18 }} />} value={website} onChange={setWebsite} placeholder="https://" /></Box>;
   const facebookField = <Box><Label>Facebook</Label><Field icon={<FacebookIcon sx={{ fontSize: 18 }} />} value={facebook} onChange={setFacebook} placeholder="facebook.com/yourpage" /></Box>;
   const linkedinField = <Box><Label>LinkedIn</Label><Field icon={<LinkedInIcon sx={{ fontSize: 18 }} />} value={linkedin} onChange={setLinkedin} placeholder="linkedin.com/in/yourname" /></Box>;
 
@@ -224,7 +225,7 @@ const MyProfile = () => {
                 ))}
               </Card>
               <Card title="Contact & Social Links" sub="Connect with buyers across external platforms">
-                <Label>Website / Portfolio</Label><Field icon={<LanguageIcon sx={{ fontSize: 18 }} />} value={website} onChange={setWebsite} placeholder="https://" />
+                {websiteField}
                 {linkedinField}
                 {facebookField}
               </Card>
@@ -246,7 +247,9 @@ const MyProfile = () => {
               )}
               <Label>About Me / Bio</Label>
               <Field multiline rows={4} value={bio} onChange={setBio} placeholder="Describe what you buy and how you close." />
-              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, columnGap: 2 }}>{facebookField}{linkedinField}</Box>
+              {websiteField}
+              {linkedinField}
+              {facebookField}
             </Card>
           )}
           <Box sx={{ textAlign: 'right' }}><Button endIcon={<ArrowForwardIcon sx={{ fontSize: 16 }} />} onClick={saveProfile} disabled={saving} sx={goldBtnSx}>{saving ? 'Saving…' : 'Save Profile Changes'}</Button></Box>
