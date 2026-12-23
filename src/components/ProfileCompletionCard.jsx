@@ -150,7 +150,7 @@ const ProfileCompletionCard = ({ sx }) => {
             borderRadius: 999,
             bgcolor: 'rgba(182,138,55,0.12)',
             '& .MuiLinearProgress-bar': {
-              background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)',
+              background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
               borderRadius: 999,
             },
           }}

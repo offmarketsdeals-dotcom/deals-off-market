@@ -46,7 +46,7 @@ const GOLD_DEEP = '#7B5A1F';
 
 const goldText =
   'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';
-const goldButtonShine = `linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)`;
+const goldButtonShine = `linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)`;
 
 const NAV_HEIGHT = 88;
 
@@ -507,7 +507,7 @@ const Navbar = () => {
                         sx={{
                           width: 40,
                           height: 40,
-                          background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)',
+                          background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
                           fontSize: '1rem',
                           fontWeight: 700,
                           boxShadow: '0 0 0 2px rgba(182, 138, 55, 0.3)',
@@ -721,7 +721,7 @@ const Navbar = () => {
                   width: 44,
                   height: 44,
                   border: '2px solid rgba(182, 138, 55, 0.4)',
-                  background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)',
+                  background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
                   fontSize: '1rem',
                   fontWeight: 700,
                 }}

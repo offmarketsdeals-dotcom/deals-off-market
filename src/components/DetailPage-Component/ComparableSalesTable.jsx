@@ -224,7 +224,7 @@ const ComparableSalesTable = ({ propertyId, property }) => {
                   ...(active
                     ? {
                         background:
-                          'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)',
+                          'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
                         color: '#1B1408',
                         boxShadow:
                           '0 8px 18px -6px rgba(143, 100, 30, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5)',

@@ -105,7 +105,7 @@ const SellerSidebar = ({ mobileOpen, onDrawerToggle }) => {
     if (item.key === 'inbox' && inboxUnread > 0) {
       return (
         <Box sx={{
-          background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)', color: '#161616', fontSize: '0.6rem', fontWeight: 700,
+          background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)', color: '#161616', fontSize: '0.6rem', fontWeight: 700,
           borderRadius: 3, px: 0.7, py: 0.15, lineHeight: 1.5, minWidth: 18,
           textAlign: 'center',
         }}>
@@ -176,7 +176,7 @@ const SellerSidebar = ({ mobileOpen, onDrawerToggle }) => {
             <Box
               sx={{
                 width: 55, height: 55, borderRadius: '50%', mb: 1,
-                background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)', color: GOLD_LIGHT,
+                background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)', color: GOLD_LIGHT,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 fontWeight: 700, fontSize: '1.4rem',
                 border: '2px solid rgba(239, 213, 138, 0.35)',

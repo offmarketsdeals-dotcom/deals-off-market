@@ -164,9 +164,9 @@ const UserPropertiesPage = () => {
                 textTransform: 'none',
                 color: status === 'active' ? '#161616' : 'text.primary',
                 borderColor: '#888',
-                background: status === 'active' ? 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)' : 'transparent',
+                background: status === 'active' ? 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)' : 'transparent',
                 '&:hover': {
-                  background: status === 'active' ? 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)' : 'transparent',
+                  background: status === 'active' ? 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)' : 'transparent',
                 }
               }}
             >
@@ -180,9 +180,9 @@ const UserPropertiesPage = () => {
                 textTransform: 'none',
                 color: status === 'sold' ? '#161616' : 'text.primary',
                 borderColor: '#888',
-                background: status === 'sold' ? 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)' : 'transparent',
+                background: status === 'sold' ? 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)' : 'transparent',
                 '&:hover': {
-                  background: status === 'sold' ? 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)' : 'transparent',
+                  background: status === 'sold' ? 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)' : 'transparent',
                 }
               }}
             >

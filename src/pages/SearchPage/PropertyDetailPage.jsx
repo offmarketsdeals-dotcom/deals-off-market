@@ -1535,7 +1535,7 @@ const PropertyDetailPage = () => {
                       fontSize: '0.86rem',
                       letterSpacing: '0.02em',
                       color: '#1B1408',
-                      background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)',
+                      background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
                       borderRadius: '10px',
                       border: '1px solid rgba(255, 235, 165, 0.55)',
                       px: 2.25,
@@ -1544,7 +1544,7 @@ const PropertyDetailPage = () => {
                         '0 10px 22px -8px rgba(143, 100, 30, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.55)',
                       '&:hover': {
                         background:
-                          'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)',
+                          'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
                         transform: 'translateY(-1px)',
                       },
                     }}
@@ -1728,7 +1728,7 @@ const PropertyDetailPage = () => {
                     alignItems: 'center',
                     gap: 1.25,
                     background:
-                      'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)',
+                      'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
                     borderBottom: '1px solid rgba(182, 138, 55, 0.22)',
                     boxShadow:
                       'inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.08)',
@@ -1910,7 +1910,7 @@ const PropertyDetailPage = () => {
                       alignItems: 'center',
                       gap: 1.25,
                       background:
-                        'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)',
+                        'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
                       borderBottom: '1px solid rgba(182, 138, 55, 0.22)',
                       boxShadow:
                         'inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.08)',
@@ -2072,7 +2072,7 @@ const PropertyDetailPage = () => {
                       alignItems: 'center',
                       gap: 1.25,
                       background:
-                        'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)',
+                        'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
                       borderBottom: '1px solid rgba(182, 138, 55, 0.22)',
                       boxShadow:
                         'inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.08)',
@@ -2217,7 +2217,7 @@ const PropertyDetailPage = () => {
                       alignItems: 'center',
                       gap: 1.25,
                       background:
-                        'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)',
+                        'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
                       borderBottom: '1px solid rgba(182, 138, 55, 0.22)',
                       boxShadow:
                         'inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.08)',
@@ -2523,7 +2523,7 @@ const PropertyDetailPage = () => {
                           sx={{
                             width: 88,
                             height: 88,
-                            background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)',
+                            background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
                             fontSize: '1.85rem',
                             fontWeight: 700,
                             border: '3px solid #fff',
@@ -2544,7 +2544,7 @@ const PropertyDetailPage = () => {
                               height: 28,
                               borderRadius: '50%',
                               background:
-                                'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)',
+                                'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
@@ -2737,7 +2737,7 @@ const PropertyDetailPage = () => {
                             textTransform: 'none',
                             color: '#1B1408',
                             background:
-                              'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)',
+                              'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
                             borderRadius: '10px',
                             border: '1px solid rgba(255, 235, 165, 0.55)',
                             boxShadow:
@@ -2977,7 +2977,7 @@ const PropertyDetailPage = () => {
               fontWeight: 700,
               color: '#1B1408',
               background:
-                'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)',
+                'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
               px: 3,
               py: 1,
               borderRadius: '8px',

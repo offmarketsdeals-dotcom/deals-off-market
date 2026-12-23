@@ -389,7 +389,7 @@ const SearchPage = () => {
           <Button
             onClick={submitSearch}
             endIcon={<ArrowRight size={16} />}
-            sx={{ background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)', color: '#1B1408', textTransform: 'none', fontWeight: 700, height: 44, px: 3, borderRadius: '8px', whiteSpace: 'nowrap', '&:hover': { bgcolor: D.goldDark } }}
+            sx={{ background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)', color: '#1B1408', textTransform: 'none', fontWeight: 700, height: 44, px: 3, borderRadius: '8px', whiteSpace: 'nowrap', '&:hover': { bgcolor: D.goldDark } }}
           >
             Search Deals
           </Button>

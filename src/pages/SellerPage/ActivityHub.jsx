@@ -128,7 +128,7 @@ const ActivityHub = () => {
                 <Typography sx={{ fontSize: '0.88rem', mt: 0.3 }}>{f.text}</Typography>
               </Box>
               <Box component="span" sx={{ px: 1, py: 0.25, borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, bgcolor: D.bg, color: D.muted, border: `1px solid ${D.line}` }}>{f.status}</Box>
-              <Button size="small" endIcon={<ArrowForwardIcon sx={{ fontSize: 14 }} />} onClick={() => navigate(f.link)} sx={{ ...outlineBtnSx }}>{f.action}</Button>
+              <Button size="small" endIcon={<ArrowForwardIcon sx={{ fontSize: 14 }} />} onClick={() => navigate(f.link)} sx={goldBtnSx}>{f.action}</Button>
             </Box>
           );
         })}

@@ -714,7 +714,7 @@ const ChatWindow = ({ hasSidePanel = false }) => {
                   color: '#1B1408', borderRadius: 999, px: 2.5, py: 1,
                   background: 'linear-gradient(135deg, #EFD58A 0%, #B68A37 100%)',
                   boxShadow: '0 10px 24px -10px rgba(182,138,55,0.6)',
-                  '&:hover': { background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)' },
+                  '&:hover': { background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)' },
                 }}
               >
                 View Conversations
@@ -764,10 +764,10 @@ const ChatWindow = ({ hasSidePanel = false }) => {
                 onClick={() => navigate('/user/subscription')}
                 sx={{
                   textTransform: 'none', fontWeight: 800, fontSize: 13.5, color: '#1B1408',
-                  background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)',
+                  background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
                   borderRadius: '10px', px: 3, py: 1, border: '1px solid rgba(184,139,56,0.7)',
                   boxShadow: '0 10px 22px -10px rgba(143,100,30,0.55)',
-                  '&:hover': { background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)', transform: 'translateY(-1px)' },
+                  '&:hover': { background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)', transform: 'translateY(-1px)' },
                 }}
               >
                 Upgrade to Premium
@@ -822,7 +822,7 @@ const ChatWindow = ({ hasSidePanel = false }) => {
                       <Typography sx={{ fontSize: 12.5, color: '#667085', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{preview}</Typography>
                     </Box>
                     {c.unreadCount > 0 && (
-                      <Box sx={{ minWidth: 20, height: 20, px: 0.5, borderRadius: 999, background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)', color: '#161616', fontSize: 11, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{c.unreadCount}</Box>
+                      <Box sx={{ minWidth: 20, height: 20, px: 0.5, borderRadius: 999, background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)', color: '#161616', fontSize: 11, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{c.unreadCount}</Box>
                     )}
                   </Box>
                 );
@@ -906,7 +906,7 @@ const ChatWindow = ({ hasSidePanel = false }) => {
               color: '#1B1408', borderRadius: 999, px: 2.5, py: 1, flexShrink: 0,
               background: 'linear-gradient(135deg, #EFD58A 0%, #B68A37 100%)',
               boxShadow: '0 10px 24px -10px rgba(182,138,55,0.6)',
-              '&:hover': { background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)' },
+              '&:hover': { background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)' },
             }}
           >
             Post a Property
@@ -1112,7 +1112,7 @@ const ChatWindow = ({ hasSidePanel = false }) => {
           disabled={message.trim() === ''}
           endIcon={<SendIcon sx={{ fontSize: 17 }} />}
           sx={{
-            background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)', color: '#161616', height: 40, px: 2.25, flexShrink: 0, borderRadius: '10px', textTransform: 'none', fontWeight: 700, fontSize: '0.9rem',
+            background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)', color: '#161616', height: 40, px: 2.25, flexShrink: 0, borderRadius: '10px', textTransform: 'none', fontWeight: 700, fontSize: '0.9rem',
             '&:hover': { bgcolor: '#A68200' },
             '&.Mui-disabled': { bgcolor: '#E1CA9D', color: '#fff' },
           }}

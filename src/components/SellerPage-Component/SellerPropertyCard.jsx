@@ -25,7 +25,7 @@ const GOLD_BRIGHT = '#D9B45F';
 const GOLD_DEEP = '#7B5A1F';
 const INK = '#161616';
 const INK_MUTED = '#7C786E';
-const goldButtonShine = 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)';
+const goldButtonShine = 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)';
 
 const fmt = (n) => (n ?? 0).toLocaleString('en-US');
 const fmtPrice = (n) =>

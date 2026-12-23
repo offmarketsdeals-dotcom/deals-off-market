@@ -50,8 +50,8 @@ const GREEN_DEEP = '#0A3E1C';
 
 const goldText =
   'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';
-const goldButtonShine = `linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)`;
-const goldSurface = `linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)`;
+const goldButtonShine = `linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)`;
+const goldSurface = `linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)`;
 
 const GOOGLE_API_KEY = 'AIzaSyCkIXrDkjM4CXGPTzOqG6NK_omT2htLMxM';
 const libraries = ['places'];
@@ -111,7 +111,7 @@ const Pill = ({ active, onClick, children, fullWidth }) => (
       // Inactive = white pill with gold border + soft hover lift.
       // Gives the chip a clearly tactile, "alive" feel.
       background: active
-        ? 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)'
+        ? 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)'
         : '#fff',
       color: active ? '#1B1408' : INK_BODY,
       border: active

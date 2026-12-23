@@ -34,7 +34,7 @@ const CARD_BORDER = '1px solid rgba(182,138,55,0.16)';
 const CARD_SHADOW = '0 2px 4px rgba(20,18,10,0.04), 0 14px 30px -22px rgba(123,90,31,0.32)';
 const formGradient = 'linear-gradient(155deg, #2A2B2D 0%, #18191A 55%, #0B0C0D 100%)';
 const goldText = 'linear-gradient(135deg, #F6E4A8 0%, #D9B45F 45%, #B68A37 100%)';
-const goldButtonShine = 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)';
+const goldButtonShine = 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)';
 
 const DONUT_COLORS = ['#B68A37', '#E0BE6C', '#7FA876', '#C77D3A', '#5B8DB8', '#9A6FB0', '#9A8050'];
 const RANGES = [{ key: '7d', label: '7D' }, { key: '30d', label: '30D' }, { key: '90d', label: '90D' }, { key: 'all', label: 'All' }];
@@ -409,7 +409,7 @@ const SEV_TONE = {
 
 const ctrTone = (ctr) => {
   if (ctr >= 25) return { bar: 'linear-gradient(90deg, #67BD7E 0%, #2E9E5B 100%)', chip: '#1F5A30', soft: 'rgba(46,158,91,0.14)' };
-  if (ctr >= 10) return { bar: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)', chip: '#7B5A1F', soft: 'rgba(217,180,95,0.18)' };
+  if (ctr >= 10) return { bar: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)', chip: '#7B5A1F', soft: 'rgba(217,180,95,0.18)' };
   return { bar: 'linear-gradient(90deg, #F0B7A4 0%, #D8593E 100%)', chip: '#9B2A14', soft: 'rgba(216,89,62,0.14)' };
 };
 

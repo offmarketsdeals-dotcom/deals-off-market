@@ -162,7 +162,7 @@ const RecentChatsSidebar = () => {
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <Typography sx={{ fontWeight: 700, fontSize: 18.5, color: '#0F172A', letterSpacing: '-0.01em' }}>Messages</Typography>
             {totalUnread > 0 && (
-              <Box sx={{ minWidth: 20, height: 20, px: 0.7, borderRadius: 999, background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)', color: '#161616', fontSize: 11, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Box sx={{ minWidth: 20, height: 20, px: 0.7, borderRadius: 999, background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)', color: '#161616', fontSize: 11, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 {totalUnread}
               </Box>
             )}
@@ -253,7 +253,7 @@ const RecentChatsSidebar = () => {
                 transition: 'background-color 0.12s',
                 '&::before': isSelected ? {
                   content: '""', position: 'absolute', left: 3, top: 10, bottom: 10,
-                  width: 3, borderRadius: 3, background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)',
+                  width: 3, borderRadius: 3, background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
                 } : {},
               }}
             >
@@ -301,7 +301,7 @@ const RecentChatsSidebar = () => {
                     </Box>
                   )}
                   {unread > 0 && (
-                    <Box sx={{ ml: 'auto', minWidth: 18, height: 18, px: 0.45, borderRadius: 999, background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)', color: '#161616', fontSize: 10, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <Box sx={{ ml: 'auto', minWidth: 18, height: 18, px: 0.45, borderRadius: 999, background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)', color: '#161616', fontSize: 10, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                       {unread}
                     </Box>
                   )}

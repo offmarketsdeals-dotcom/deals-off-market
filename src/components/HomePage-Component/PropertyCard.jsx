@@ -28,7 +28,7 @@ const GOLD_HIGHLIGHT = '#EFD58A';
 const GOLD = '#B68A37';
 const GOLD_DEEP = '#7B5A1F';
 
-const goldButtonShine = `linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)`;
+const goldButtonShine = `linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)`;
 
 const formatPrice = (price) => {
   if (price === 0 || price === '0') return '$0';

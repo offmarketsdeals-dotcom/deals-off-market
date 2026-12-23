@@ -19,7 +19,7 @@ const INK_MUTED = '#7C786E';
 const GOLD_DEEP = '#7B5A1F';
 // Single clean gold sheen (dark-light-dark) — no repeated bands.
 const goldButtonShine =
-  'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)';
+  'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)';
 
 const MyProperties = () => {
   document.title = 'My Properties';
@@ -389,7 +389,7 @@ const MyProperties = () => {
       <Tabs
         value={tab}
         onChange={(_, v) => { setTab(v); setPage(1); }}
-        sx={{ mb: 3, '& .MuiTab-root': { textTransform: 'none', fontWeight: 700 }, '& .Mui-selected': { color: `${GOLD_DEEP} !important` }, '& .MuiTabs-indicator': { background: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)' } }}
+        sx={{ mb: 3, '& .MuiTab-root': { textTransform: 'none', fontWeight: 700 }, '& .Mui-selected': { color: `${GOLD_DEEP} !important` }, '& .MuiTabs-indicator': { background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)' } }}
       >
         <Tab label="Active Properties" value="active" />
         <Tab label="Sold Properties" value="sold" />

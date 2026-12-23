@@ -7,7 +7,7 @@ export const D = {
   gold: '#B68A37',
   goldDark: '#8C6920',
   goldSoft: '#FAF6EB',
-  shine: 'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)',
+  shine: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
   line: '#ECE7DD',
   green: '#E8F4EE',
   greenInk: '#2E7D5B',
@@ -32,5 +32,9 @@ export const goldBtnSx = {
   '&:hover': { background: D.shine, filter: 'brightness(1.06)', boxShadow: 'none' },
   '&.Mui-disabled': { color: '#161616', opacity: 0.55 },
 };
-// The client wants every button in the same gold, so secondary buttons share it.
-export const outlineBtnSx = goldBtnSx;
+// Secondary buttons: white with a gold outline, so the main action in each row stands out.
+export const outlineBtnSx = {
+  color: D.goldDark, bgcolor: '#fff', border: `1px solid ${D.gold}`, fontWeight: 700,
+  textTransform: 'none', borderRadius: '8px', boxShadow: 'none', px: 2,
+  '&:hover': { bgcolor: D.goldSoft, borderColor: D.gold },
+};
