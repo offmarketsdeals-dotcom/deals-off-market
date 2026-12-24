@@ -24,6 +24,8 @@ import {
   Tooltip,
 } from '@mui/material';
 import { useParams, useNavigate , Link } from 'react-router-dom';
+import ReplyTimeNote from '../../components/DetailPage-Component/ReplyTimeNote';
+import SellerProfileDialog from '../../components/DetailPage-Component/SellerProfileDialog';
 import ShareOutlinedIcon from '@mui/icons-material/ShareOutlined';
 import PictureAsPdfOutlinedIcon from '@mui/icons-material/PictureAsPdfOutlined';
 import OpenInFullIcon from '@mui/icons-material/OpenInFull';
@@ -1052,6 +1054,7 @@ const ListedByCard = ({ owner, onMessage, onViewListings }) => {
   const date = owner.createdAt ? new Date(owner.createdAt) : null;
   const since = date && !isNaN(date) ? date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : null;
   const initials = name.trim().split(/\s+/).filter(Boolean).map((w) => w[0]).filter((_, i, all) => i === 0 || i === all.length - 1).join('').toUpperCase();
+  const [showProfile, setShowProfile] = useState(false);
   return (
     <Box sx={{ ...panelSx, p: 3 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
@@ -1062,11 +1065,12 @@ const ListedByCard = ({ owner, onMessage, onViewListings }) => {
         <Avatar src={owner.imgUrl || owner.avatar} alt={name} sx={{ width: 52, height: 52, bgcolor: '#1B1408', color: '#D9B65E', border: '1.5px solid #B88932', fontWeight: 600, fontSize: '1.05rem' }}>
           {initials}
         </Avatar>
-        <Box sx={{ minWidth: 0 }}>
+        <Box sx={{ minWidth: 0, flex: 1 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
             <Typography sx={{ ...sectionTitleSx, overflowWrap: 'anywhere' }}>{name}</Typography>
           </Box>
           <Typography sx={{ fontSize: '0.8rem', color: INK_MUTED }}>Active Investor{since ? ` · Member since ${since}` : ''}</Typography>
+          <Button onClick={() => setShowProfile(true)} sx={{ ...goldBtnSx, mt: 1, height: 30, minHeight: 0, px: 1.75, py: 0, fontSize: '0.76rem' }}>View Profile</Button>
         </Box>
       </Box>
       <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.5, mb: 2, textAlign: 'center' }}>
@@ -1077,12 +1081,14 @@ const ListedByCard = ({ owner, onMessage, onViewListings }) => {
           </Box>
         ))}
       </Box>
+      <ReplyTimeNote hours={stats.replyWithinHours} sx={{ mb: 2 }} />
       <Stack spacing={1}>
         {onMessage && (
           <Button fullWidth onClick={onMessage} startIcon={<Mail size={16} />} sx={goldBtnSx}>Send a Message</Button>
         )}
         <Button fullWidth onClick={onViewListings} sx={actionBtnSx}>View All Listings →</Button>
       </Stack>
+      <SellerProfileDialog open={showProfile} onClose={() => setShowProfile(false)} owner={owner} initials={initials} since={since} onMessage={onMessage} onViewListings={onViewListings} />
     </Box>
   );
 };
