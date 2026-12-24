@@ -205,26 +205,25 @@ const ComparableSalesTable = ({ propertyId, property, overview }) => {
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: '5px',
-                  height: 36,
-                  px: 'clamp(6px, 1cqi, 14px)',
+                  height: { xs: 32, sm: 30 },
+                  px: 'clamp(6px, 1cqi, 12px)',
                   cursor: 'pointer',
                   fontFamily: 'inherit',
-                  fontSize: 'clamp(10.5px, 1.55cqi, 13px)',
-                  fontWeight: 600,
+                  fontSize: 'clamp(10.5px, 1.5cqi, 11.5px)',
+                  fontWeight: active ? 600 : 500,
                   lineHeight: 1,
                   whiteSpace: 'nowrap',
-                  borderRadius: '8px',
+                  borderRadius: '6px',
                   border: '1px solid',
-                  borderBottomWidth: '2px',
                   transition: 'background-color 0.2s ease, border-color 0.2s ease',
                   '&:focus-visible': { outline: '2px solid #B88932', outlineOffset: '-2px' },
                   '@container (max-width: 679px)': { fontSize: '12px', px: '10px' },
                   ...(active
-                    ? { bgcolor: '#FBF3E0', color: '#161616', borderColor: '#EBD6A2', borderBottomColor: '#B88932' }
-                    : { bgcolor: '#fff', color: '#3A3A3A', borderColor: '#ECEAEA', '&:hover': { bgcolor: '#FDF9EF', borderColor: '#EBD6A2' } }),
+                    ? { background: 'linear-gradient(180deg, #FEFAEF 0%, #F9F0D8 100%)', color: '#2A2418', borderColor: '#EDE0BC', borderBottomColor: '#CDAD66' }
+                    : { bgcolor: '#fff', color: '#4A4740', borderColor: '#EFEDED', '&:hover': { bgcolor: '#FEFBF3', borderColor: '#EDE0BC' } }),
                 }}
               >
-                <Icon sx={{ fontSize: 15 }} />
+                <Icon sx={{ fontSize: 13 }} />
                 {/* Full label on desktop, short label on mobile to fit */}
                 <Box component="span" sx={{ display: 'inline', '@container (max-width: 679px)': { display: 'none' } }}>
                   {t.label}
