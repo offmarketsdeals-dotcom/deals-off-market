@@ -97,10 +97,10 @@ const BasicInfoSection = ({ form, onChange, onAddressFromGoogle }) => {
             variant="outlined"
             size="small"
             value={form.city}
+            onChange={e => onChange('city', e.target.value)}
             InputLabelProps={{ sx: { fontSize: 13 } }}
             inputProps={{ sx: { fontSize: 13 } }}
             sx={{ flex: '1 1 30%' }}
-            InputProps={{ readOnly: true }}
           />
           <TextField
             label="State"
@@ -117,8 +117,9 @@ const BasicInfoSection = ({ form, onChange, onAddressFromGoogle }) => {
             variant="outlined"
             size="small"
             value={form.country}
+            onChange={e => onChange('country', e.target.value)}
             InputLabelProps={{ sx: { fontSize: 13 } }}
-            inputProps={{ sx: { fontSize: 13 }, readOnly: true }}
+            inputProps={{ sx: { fontSize: 13 } }}
             sx={{ flex: '1 1 30%' }}
           />
         </Box>
