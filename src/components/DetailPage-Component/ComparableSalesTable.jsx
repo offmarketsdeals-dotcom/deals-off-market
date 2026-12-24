@@ -78,7 +78,7 @@ const ComparableSalesTable = ({ propertyId, property, overview }) => {
       {/* Custom pill-tab strip — replaces MUI Tabs to give a clearer
           clickable button feel per client feedback. Mobile-friendly with
           horizontal scroll + chevron hint buttons. */}
-      <Box sx={{ position: 'relative', mb: 2.5 }}>
+      <Box sx={{ position: 'relative', mb: 2.5, containerType: 'inline-size' }}>
         {/* Edge fades */}
         {canScrollLeft && (
           <Box
@@ -175,14 +175,12 @@ const ComparableSalesTable = ({ propertyId, property, overview }) => {
           ref={tabsRef}
           sx={{
             display: 'flex',
-            gap: 1,
+            gap: 0.75,
             // overflow-x: auto forces vertical clipping too, which was
             // chopping the hover lift (top) and the active pill's drop
             // shadow (bottom). Pad the container vertically so both have
             // room to breathe; negative margin keeps outer layout aligned.
-            // One row on desktop: six equal tabs with the icon above the name.
-            '@media (min-width: 900px)': { display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))' },
-            overflowX: { xs: 'auto', md: 'visible' },
+            overflowX: 'auto',
             overflowY: 'visible',
             scrollSnapType: 'x proximity',
             pt: 1.5,
@@ -204,27 +202,28 @@ const ComparableSalesTable = ({ propertyId, property, overview }) => {
                 component="button"
                 onClick={() => setTab(idx)}
                 sx={{
-                  flexShrink: 0,
+                  // One row: each tab is as wide as its name needs and shares any spare room.
+                  flex: '1 0 auto',
                   scrollSnapAlign: 'start',
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 0.85,
-                  px: { xs: 1.75, md: 0.5 },
-                  flexDirection: { xs: 'row', md: 'column' },
+                  px: { xs: 1.75, sm: 0.75 },
+                  flexDirection: { xs: 'row', sm: 'column' },
                   justifyContent: 'center',
                   py: 1.1,
                   border: 'none',
                   cursor: 'pointer',
                   fontFamily: 'inherit',
-                  fontSize: { xs: '0.78rem', md: '0.82rem' },
+                  fontSize: '0.75rem',
                   fontWeight: 700,
-                  letterSpacing: '0.04em',
+                  letterSpacing: 0,
                   textTransform: 'none',
-                  borderRadius: { xs: '999px', md: '12px' },
+                  borderRadius: { xs: '999px', sm: '12px' },
                   lineHeight: 1.2,
                   textAlign: 'center',
                   transition: 'all 0.22s ease',
-                  whiteSpace: { xs: 'nowrap', md: 'normal' },
+                  whiteSpace: 'nowrap',
                   ...(active
                     ? {
                         background:
@@ -251,10 +250,10 @@ const ComparableSalesTable = ({ propertyId, property, overview }) => {
               >
                 <Icon size={14} strokeWidth={2.2} />
                 {/* Full label on desktop, short label on mobile to fit */}
-                <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+                <Box component="span" sx={{ display: 'inline', '@container (max-width: 639px)': { display: 'none' } }}>
                   {t.label}
                 </Box>
-                <Box component="span" sx={{ display: { xs: 'inline', sm: 'none' } }}>
+                <Box component="span" sx={{ display: 'none', '@container (max-width: 639px)': { display: 'inline' } }}>
                   {t.short}
                 </Box>
               </Box>
