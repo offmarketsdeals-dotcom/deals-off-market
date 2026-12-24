@@ -100,7 +100,7 @@ const GoldCTA = ({ to, onClick, children, endIcon }) => (
       textTransform: 'uppercase',
       color: '#1B1408',
       background: goldButtonShine,
-      borderRadius: '999px',
+      borderRadius: '10px',
       border: '1px solid rgba(255, 235, 165, 0.55)',
       boxShadow:
         '0 8px 18px -6px rgba(143, 100, 30, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.55)',
@@ -389,7 +389,7 @@ const Navbar = () => {
                     color: GOLD_DEEP,
                     bgcolor: '#fff',
                     border: '1px solid rgba(182, 138, 55, 0.4)',
-                    borderRadius: '999px',
+                    borderRadius: '10px',
                     boxShadow: '0 4px 10px -4px rgba(123, 90, 31, 0.18)',
                     transition: 'all 0.2s ease',
                     '&:hover': {
