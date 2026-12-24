@@ -18,7 +18,7 @@ const cards = [
     icon: Zap,
     badge: 'For Sellers',
     title: 'Sell faster — straight to motivated buyers.',
-    text: 'Skip the agents. Submit your deal and our network takes it from there.',
+    text: 'Skip the agents. Submit your deal and our network of active buyers takes it from there.',
     bullets: ['Get real buyers instantly', 'Receive inquiries within hours', 'Sell faster — no agents, no fees'],
     cta: 'Submit Your Deal',
     to: '/user/post-property',
