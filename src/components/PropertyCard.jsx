@@ -5,7 +5,7 @@ import { toast } from 'react-hot-toast';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import ApiService from '../api/api_service';
-import { D, goldBtnSx, outlineBtnSx } from '../theme/design';
+import { D, outlineBtnSx, viewDealBtnSx } from '../theme/design';
 import noPhoto from '../assets/no-photo.svg';
 
 const hoursSince = (date) => {
@@ -158,7 +158,7 @@ const PropertyCard = ({ property: p, liked = false, onLike, label, suppressBadge
                 <MessageCircle size={16} />
               </Button>
             )}
-            <Button sx={{ ...goldBtnSx, height: 34, px: 1.5, whiteSpace: 'nowrap' }}>View Deal</Button>
+            <Button sx={viewDealBtnSx}>View Deal</Button>
           </Box>
         </Box>
       </Box>

@@ -21,7 +21,7 @@ import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
 import ApiService from '../../api/api_service';
 import { useApp } from '../../context/AppContext';
 import timeAgo from '../../utils/time-ago';
-import { D, cardSx, goldBtnSx, outlineBtnSx } from '../../theme/design';
+import { D, cardSx, goldBtnSx, outlineBtnSx, viewDealBtnSx } from '../../theme/design';
 
 const money = (n) => `$${Number(n || 0).toLocaleString('en-US')}`;
 const short = (n) => (n >= 1000 ? `$${Math.round(n / 1000)}k` : `$${n}`);
@@ -199,7 +199,7 @@ export const BuyerDash = () => {
                   <Box sx={{ display: 'flex', gap: 0.75 }}>
                     {saveBtn(p._id)}
                     <Button size="small" startIcon={<ChatBubbleOutlineIcon sx={{ fontSize: 14 }} />} onClick={() => contact(p)} sx={outlineBtnSx}>Contact Seller</Button>
-                    <Button size="small" onClick={() => navigate(`/property/${p._id}`)} sx={goldBtnSx}>View Deal</Button>
+                    <Button size="small" onClick={() => navigate(`/property/${p._id}`)} sx={viewDealBtnSx}>View Deal</Button>
                   </Box>
                 </Box>
               </Box>
@@ -260,7 +260,7 @@ export const BuyerDash = () => {
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, width: 96 }}>
                 {saveBtn(p._id)}
                 <Button size="small" startIcon={<ChatBubbleOutlineIcon sx={{ fontSize: 14 }} />} onClick={() => contact(p)} sx={outlineBtnSx}>Contact</Button>
-                <Button size="small" onClick={() => navigate(`/property/${p._id}`)} sx={goldBtnSx}>View Deal</Button>
+                <Button size="small" onClick={() => navigate(`/property/${p._id}`)} sx={viewDealBtnSx}>View Deal</Button>
               </Box>
             </Box>
           ))}

@@ -32,6 +32,12 @@ export const goldBtnSx = {
   '&:hover': { background: D.shine, filter: 'brightness(1.06)', boxShadow: 'none' },
   '&.Mui-disabled': { color: '#161616', opacity: 0.55 },
 };
+// Client direction: every "View Deal" is a small black rectangle with white text.
+export const viewDealBtnSx = {
+  bgcolor: '#111113', color: '#fff', fontWeight: 700, fontSize: '0.8125rem', textTransform: 'none',
+  borderRadius: '6px', boxShadow: 'none', minWidth: 96, height: 34, px: 1.5, py: 0, whiteSpace: 'nowrap',
+  '&:hover': { bgcolor: '#2E2E35', boxShadow: 'none' },
+};
 // Secondary buttons: white with a gold outline, so the main action in each row stands out.
 export const outlineBtnSx = {
   color: D.goldDark, bgcolor: '#fff', border: `1px solid ${D.gold}`, fontWeight: 700,

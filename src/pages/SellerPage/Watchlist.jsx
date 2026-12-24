@@ -17,7 +17,7 @@ import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import ApiService from '../../api/api_service';
 import usePreviousVisit from '../../hooks/usePreviousVisit';
 import timeAgo from '../../utils/time-ago';
-import { D, cardSx, goldBtnSx, outlineBtnSx } from '../../theme/design';
+import { D, cardSx, goldBtnSx, outlineBtnSx, viewDealBtnSx } from '../../theme/design';
 import Home2Svg from '../../assets/SVG/home2.svg';
 
 const PAGE_SIZE = 3;
@@ -230,7 +230,7 @@ const Watchlist = () => {
                     </Typography>
                   </Box>
                   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75, width: narrow ? '100%' : 168, flexShrink: 0, '& .MuiButton-root': { height: 33, minHeight: 33, py: 0, whiteSpace: 'nowrap' } }}>
-                    {!p.offMarket && <Button endIcon={<ArrowForwardIcon sx={{ fontSize: 16 }} />} onClick={open} sx={goldBtnSx}>View Deal</Button>}
+                    {!p.offMarket && <Button endIcon={<ArrowForwardIcon sx={{ fontSize: 16 }} />} onClick={open} sx={viewDealBtnSx}>View Deal</Button>}
                     {!p.offMarket && <Button startIcon={<ChatBubbleOutlineIcon sx={{ fontSize: 16 }} />} onClick={() => contact(p)} sx={outlineBtnSx}>Contact Seller</Button>}
                     <Button startIcon={<CloseIcon sx={{ fontSize: 16 }} />} onClick={() => remove(id)} sx={outlineBtnSx}>Remove</Button>
                   </Box>
