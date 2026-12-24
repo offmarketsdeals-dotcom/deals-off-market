@@ -61,7 +61,7 @@ const ActivityHub = () => {
   document.title = 'Activity Hub | DealsOffMarket';
   const navigate = useNavigate();
   const isSeller = useIsSeller();
-  const [mode] = useViewMode(isSeller ? 'seller' : 'buyer');
+  const [mode] = useViewMode(isSeller || user?.signupRole === 'seller' ? 'seller' : 'buyer');
   const seller = mode === 'seller';
   const narrow = useMediaQuery('(max-width:1000px)');
   // Range and type live in the URL so the sidebar can link straight to a filtered view.

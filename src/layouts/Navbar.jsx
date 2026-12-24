@@ -139,7 +139,7 @@ const Navbar = () => {
 
   const { isAuthenticated, user, logout } = useApp();
   const sellerAccount = useIsSeller();
-  const [viewMode, setViewMode] = useViewMode(sellerAccount ? 'seller' : 'buyer');
+  const [viewMode, setViewMode] = useViewMode(sellerAccount || user?.signupRole === 'seller' ? 'seller' : 'buyer');
 
   // The compact in-nav Search action is ONLY for the home page — it appears
   // after the user scrolls past the hero (whose own large search bar is no

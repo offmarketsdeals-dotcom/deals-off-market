@@ -30,8 +30,8 @@ class ApiService {
         return response;
     }
 
-    async googleLogin(token) {
-        const response = await this.client.post('/auth/google', {token});
+    async googleLogin(token, role) {
+        const response = await this.client.post('/auth/google', {token, role});
         this.client.setAuthToken(response.data.token);
         return response;
     }

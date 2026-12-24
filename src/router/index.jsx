@@ -64,6 +64,12 @@ const generateRoutes = (getAuth) => createBrowserRouter([
       {path: 'buy-box', element: <PublicBuyBox />},
     ],
   },
+  // Sign-up has its own two-panel design, so it sits outside the shared auth layout.
+  {
+    path: '/signup',
+    element: <Signup />,
+    loader: () => { const { isAuthenticated, user } = getAuth(); return authLoader(isAuthenticated, user); },
+  },
   //Authentication Stack
   {
     path: '/',
@@ -71,7 +77,6 @@ const generateRoutes = (getAuth) => createBrowserRouter([
     loader: () => { const { isAuthenticated, user } = getAuth(); return authLoader(isAuthenticated, user); },
     children: [
       {path: 'login', element: <Login />},
-      {path: 'signup', element: <Signup />},
       {path: 'reset', element: <ForgotPassword />},
       {path: 'reset/confirm', element: <EnterOtp />},
     ],

@@ -63,7 +63,7 @@ const MyProfile = () => {
   const navigate = useNavigate();
   const { user, dispatch } = useApp();
   const isSeller = useIsSeller();
-  const [mode] = useViewMode(isSeller ? 'seller' : 'buyer');
+  const [mode] = useViewMode(isSeller || user?.signupRole === 'seller' ? 'seller' : 'buyer');
   const seller = mode === 'seller';
 
   const [name, setName] = useState(user?.name || '');

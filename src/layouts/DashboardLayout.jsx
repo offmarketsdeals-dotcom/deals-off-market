@@ -33,7 +33,7 @@ const DashboardLayout = () => {
   const { user, logout } = useApp();
   const navigate = useNavigate();
   const isSeller = useIsSeller();
-  const [mode, setMode] = useViewMode(isSeller ? 'seller' : 'buyer');
+  const [mode, setMode] = useViewMode(isSeller || user?.signupRole === 'seller' ? 'seller' : 'buyer');
   const mobile = useMediaQuery('(max-width:900px)');
   const [open, setOpen] = React.useState(false);
 
