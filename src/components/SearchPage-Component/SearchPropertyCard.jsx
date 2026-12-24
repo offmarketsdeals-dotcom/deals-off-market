@@ -14,6 +14,7 @@ import BathroomSvg from '../../assets/SVG/bathroom.svg';
 import RulerSvg from '../../assets/SVG/icon_Ruler.svg';
 import RentSvg from '../../assets/SVG/rent.svg';
 import TentSvg from '../../assets/SVG/tent.svg';
+import { goldBtnSx } from '../../theme/design';
 import cardimg from "../../assets/cardimg.png"
 
 const SearchPropertyCard = ({ property, isSellerPage, liked, onLike, onMarkAsSold, showMarkAsSold, onMarkAsActive, showMarkAsActive, onDelete, deleteLoading }) => {
@@ -280,18 +281,10 @@ const SearchPropertyCard = ({ property, isSellerPage, liked, onLike, onMarkAsSol
               )}
             </Box>
           ) : (
-            <Button 
-              variant="contained" 
+            <Button
               component={Link}
               to={`/property/${property.id}`}
-              sx={{ 
-                bgcolor: 'primary.main', 
-                color: 'white',
-                mt:{xs:2,sm:0}, 
-                textTransform: 'none',
-                mx:{xs:"auto", sm:0}, 
-                '&:hover': { background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)' }
-              }}>
+              sx={{ ...goldBtnSx, height: 40, minWidth: 140, whiteSpace: 'nowrap', flexShrink: 0, mt: { xs: 2, sm: 0 }, mx: { xs: 'auto', sm: 0 } }}>
               View listing
             </Button>
           )}
