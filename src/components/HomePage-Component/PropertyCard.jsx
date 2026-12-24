@@ -19,7 +19,7 @@ import { toast } from 'react-hot-toast';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import ApiService from '../../api/api_service';
-import cardImg from '../../assets/cardimg.png';
+import cardImg from '../../assets/no-photo.svg';
 
 const INK_HEADING = '#161616';
 const INK_BODY = '#3A3A3A';

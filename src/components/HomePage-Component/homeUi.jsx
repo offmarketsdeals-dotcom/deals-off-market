@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { Box, Typography, Button, IconButton, Skeleton } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
-import cardImg from '../../assets/cardimg.png';
+import cardImg from '../../assets/no-photo.svg';
 
 export const C = {
   ink: '#111315',

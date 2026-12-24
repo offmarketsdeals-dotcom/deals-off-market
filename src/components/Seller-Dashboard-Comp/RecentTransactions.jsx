@@ -2,7 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { Box, Typography, Paper, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Avatar, Chip, ButtonGroup, useMediaQuery } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
-import cardImg from '../../assets/cardimg.png';
+import cardImg from '../../assets/no-photo.svg';
 import Home2Svg from '../../assets/SVG/home2.svg';
 
 const RecentTransactions = ({ properties = [] }) => {

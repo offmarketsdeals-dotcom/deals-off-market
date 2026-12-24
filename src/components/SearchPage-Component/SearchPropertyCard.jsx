@@ -15,7 +15,7 @@ import RulerSvg from '../../assets/SVG/icon_Ruler.svg';
 import RentSvg from '../../assets/SVG/rent.svg';
 import TentSvg from '../../assets/SVG/tent.svg';
 import { goldBtnSx } from '../../theme/design';
-import cardimg from "../../assets/cardimg.png"
+import cardimg from "../../assets/no-photo.svg"
 
 const SearchPropertyCard = ({ property, isSellerPage, liked, onLike, onMarkAsSold, showMarkAsSold, onMarkAsActive, showMarkAsActive, onDelete, deleteLoading }) => {
   
