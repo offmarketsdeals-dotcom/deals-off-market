@@ -206,6 +206,10 @@ class ApiService {
      * @param {string} propertyId
      * @returns {Promise}
      */
+    async updateAlertPrefs(payload) {
+        const response = await this.client.patch('/property/buybox/alerts', payload);
+        return response;
+    }
     async updateWatchlist(propertyId) {
         const response = await this.client.post('/watchlist/update', { propertyId });
         return response;

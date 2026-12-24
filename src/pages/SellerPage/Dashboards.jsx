@@ -214,8 +214,14 @@ export const BuyerDash = () => {
   }
 
   const sm = d.summary || {};
-  const iconFor = { new_property: [AutoAwesomeIcon, D.goldSoft, D.gold], message: [ChatBubbleOutlineIcon, D.purple, D.purpleInk], price_drop: [LocalOfferOutlinedIcon, D.green, D.greenInk] };
-  const prefs = d.prefs || {};
+  const iconFor = { new_property: [AutoAwesomeIcon, D.goldSoft, D.gold], message: [ChatBubbleOutlineIcon, D.purple, D.purpleInk], price_drop: [LocalOfferOutlinedIcon, D.green, D.greenInk], offer: [LocalOfferOutlinedIcon, D.goldSoft, D.gold], saved: [FavoriteIcon, D.goldSoft, D.gold], showing: [ChatBubbleOutlineIcon, D.green, D.greenInk] };
+  // Email and the event types are on unless switched off; SMS is opt-in.
+  const alertOn = (k) => !!d.prefs && (k === 'sms' ? !!d.prefs.sms : d.prefs[k] !== false);
+  const setAlert = async (k, on) => {
+    if (!d.prefs) { toast.info('Create your Buy Box first, then choose your alerts'); navigate('/user/buy-box'); return; }
+    try { await ApiService.updateAlertPrefs({ [k]: on }); await refetch(); toast.success('Alert preferences saved'); } catch { toast.error('Could not save your alert preferences'); }
+  };
+  const alertBox = ([k, l]) => <Box component="label" key={k} sx={{ display: 'flex', alignItems: 'center', fontSize: '0.72rem', mr: 1, cursor: 'pointer' }}><Checkbox size="small" checked={alertOn(k)} onChange={(e) => setAlert(k, e.target.checked)} sx={{ p: 0.4, '&.Mui-checked': { color: D.gold } }} />{l}</Box>;
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -296,18 +302,18 @@ export const BuyerDash = () => {
               <Box>
                 <Typography sx={{ fontSize: '0.7rem', fontWeight: 700 }}>Event Types</Typography>
                 <Box sx={{ display: 'flex', flexWrap: 'wrap' }}>
-                  {['New Listings', 'Price Drops', 'Messages'].map((l) => <Box key={l} sx={{ display: 'flex', alignItems: 'center', fontSize: '0.72rem', mr: 1 }}><Checkbox size="small" checked disabled sx={{ p: 0.4, '&.Mui-checked': { color: D.gold } }} />{l}</Box>)}
+                  {[['newListings', 'New Listings'], ['priceDrops', 'Price Drops'], ['messages', 'Messages']].map(alertBox)}
                 </Box>
               </Box>
               <Box sx={{ borderLeft: `1px solid ${D.line}`, pl: 2 }}>
                 <Typography sx={{ fontSize: '0.7rem', fontWeight: 700 }}>Delivery Channels</Typography>
                 <Box sx={{ display: 'flex', flexWrap: 'wrap' }}>
-                  {[['Email', prefs.email], ['SMS', prefs.sms]].map(([l, v]) => <Box key={l} sx={{ display: 'flex', alignItems: 'center', fontSize: '0.72rem', mr: 1 }}><Checkbox size="small" checked={!!v} disabled sx={{ p: 0.4, '&.Mui-checked': { color: D.gold } }} />{l}</Box>)}
+                  {[['email', 'Email'], ['sms', 'SMS']].map(alertBox)}
                 </Box>
               </Box>
             </Box>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 1, fontSize: '0.7rem', color: D.muted, flexWrap: 'wrap', gap: 1 }}>
-              <span>Opt-in required • Choose how you&apos;d like to receive alerts</span>
+              <span>Ticking SMS agrees to text alerts. Message and data rates may apply; reply STOP to opt out.</span>
               <Box onClick={() => navigate('/user/buy-box')} sx={{ color: D.goldDark, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 0.5 }}>Manage Notification Settings <SettingsOutlinedIcon sx={{ fontSize: 14 }} /></Box>
             </Box>
           </Box>
