@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { cleanPhone } from '../../utils/contactValidation';
 import {
   Box,
   Typography,
@@ -1331,7 +1332,7 @@ const BuyBox = ({ publicMode = false }) => {
               fullWidth
               size="small"
               value={contact.phone}
-              onChange={(e) => setContact((c) => ({ ...c, phone: e.target.value }))}
+              onChange={(e) => setContact((c) => ({ ...c, phone: cleanPhone(e.target.value) }))}
             />
           </Stack>
         </DialogContent>

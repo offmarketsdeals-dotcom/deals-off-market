@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { cleanPhone } from '../../utils/contactValidation';
 import {
   Box,
   Typography,
@@ -257,7 +258,7 @@ const LeadFormSection = () => {
                 size="small"
                 placeholder="(555) 555-5555"
                 value={formData.phone}
-                onChange={(e) => handleInputChange('phone', e.target.value)}
+                onChange={(e) => handleInputChange('phone', cleanPhone(e.target.value))}
                 sx={fieldSx}
               />
             </Box>

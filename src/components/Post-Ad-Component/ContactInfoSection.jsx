@@ -1,11 +1,6 @@
 import React, { useState } from 'react';
 import { Box, Typography, TextField } from '@mui/material';
-import { isValidPhone, isValidEmail } from '../../utils/contactValidation';
-
-// Phone input only accepts digit-friendly characters so users can't
-// paste random text. Digits, spaces, +, (, ), - are permitted; everything
-// else is silently stripped on change.
-const sanitizePhoneInput = (raw) => String(raw || '').replace(/[^\d\s+()\-]/g, '');
+import { isValidPhone, isValidEmail, cleanPhone } from '../../utils/contactValidation';
 
 const ContactInfoSection = ({ form, onChange }) => {
   const [touched, setTouched] = useState({ phone: false, email: false });
@@ -32,7 +27,7 @@ const ContactInfoSection = ({ form, onChange }) => {
           size="small"
           type="tel"
           value={form.phone}
-          onChange={(e) => onChange('phone', sanitizePhoneInput(e.target.value))}
+          onChange={(e) => onChange('phone', cleanPhone(e.target.value))}
           onBlur={() => setTouched((t) => ({ ...t, phone: true }))}
           error={Boolean(phoneError)}
           helperText={phoneError || ' '}

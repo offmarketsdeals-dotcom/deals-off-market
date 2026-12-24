@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { cleanPhone } from '../../utils/contactValidation';
 import {
   Box,
   Container,
@@ -420,7 +421,7 @@ const HeroSection = () => {
                   size="small"
                   placeholder="Your phone number"
                   value={form.phone}
-                  onChange={(e) => handleChange('phone', e.target.value)}
+                  onChange={(e) => handleChange('phone', cleanPhone(e.target.value))}
                   sx={fieldSx}
                 />
               </Box>

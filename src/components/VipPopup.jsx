@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { cleanPhone } from '../utils/contactValidation';
 import {
   Dialog, Box, Typography, TextField, Button, IconButton, Slide,
   InputAdornment, CircularProgress,
@@ -189,7 +190,7 @@ const VipPopup = () => {
               fullWidth
               placeholder="Phone number *"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) => setPhone(cleanPhone(e.target.value))}
               size="small"
               InputProps={{
                 startAdornment: (

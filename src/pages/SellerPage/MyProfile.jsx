@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { cleanPhone } from '../../utils/contactValidation';
 import { Box, Typography, Button, InputBase, CircularProgress, IconButton, Avatar, Switch } from '@mui/material';
 import { useNavigate, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -158,7 +159,7 @@ const MyProfile = () => {
     <Card title="Personal Details" sub="Your name, phone, and login email address">
       <Box sx={{ display: 'grid', gridTemplateColumns: seller ? '1fr' : { xs: '1fr', sm: '1fr 1fr' }, columnGap: 2 }}>
         <Box><Label req>Full Name</Label><Field value={name} onChange={setName} /></Box>
-        <Box><Label req>Phone Number</Label><Field icon={<PhoneOutlinedIcon sx={{ fontSize: 18 }} />} value={phone} onChange={setPhone} /></Box>
+        <Box><Label req>Phone Number</Label><Field icon={<PhoneOutlinedIcon sx={{ fontSize: 18 }} />} value={phone} onChange={(v) => setPhone(cleanPhone(v))} type="tel" /></Box>
       </Box>
       <Label req>Email Address</Label><Field icon={<MailOutlineIcon sx={{ fontSize: 18 }} />} value={user?.email || ''} readOnly />
       {seller && (<><Label>Company / Business Name</Label><Field value={company} onChange={setCompany} placeholder="Your company or business name" /></>)}

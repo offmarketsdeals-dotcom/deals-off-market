@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { cleanPhone } from '../../utils/contactValidation';
 import {
   Box,
   Typography,
@@ -329,7 +330,7 @@ const BuyerFormDialog = ({ open, onClose, initial, onSubmit, isPending }) => {
           <TextField
             label="Phone"
             value={phone}
-            onChange={(e) => setPhone(e.target.value)}
+            onChange={(e) => setPhone(cleanPhone(e.target.value))}
             size="small"
             fullWidth
           />
