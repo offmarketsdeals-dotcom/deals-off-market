@@ -30,7 +30,7 @@ import OpenInFullIcon from '@mui/icons-material/OpenInFull';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { saveAs } from 'file-saver';
 import { toast } from 'react-hot-toast';
-import {
+import { Mail,
   MapPin,
   Map as MapLucide,
   Copy,
@@ -948,6 +948,7 @@ const FOMOStrip = ({
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
         <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#15803D' }} />
         <Typography component="h2" sx={sectionTitleSx}>Live Marketplace Activity</Typography>
+        <Typography sx={{ ml: 'auto', fontSize: '0.78rem', color: INK_MUTED }}>Updated today</Typography>
       </Box>
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0,1fr))' } }}>
         {stats.map((st) => {
@@ -984,7 +985,7 @@ const FactGrid = ({ items }) => (
         <Typography sx={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: it.tone ? 'inherit' : INK_MUTED }}>
           {it.label}
         </Typography>
-        <Typography sx={{ fontFamily: DISPLAY_FONT, fontWeight: 700, fontSize: { xs: '1.05rem', sm: '1.15rem' }, mt: 0.5, color: it.tone ? 'inherit' : INK_HEADING, overflowWrap: 'anywhere' }}>
+        <Typography sx={{ fontWeight: 500, fontSize: { xs: '1.05rem', sm: '1.15rem' }, mt: 0.5, color: it.tone ? 'inherit' : INK_HEADING, overflowWrap: 'anywhere' }}>
           {it.value}
         </Typography>
       </Box>
@@ -1046,7 +1047,9 @@ const PropertyOverview = ({ property, viewCount }) => {
       )}
       {paragraphs.length > 0 && (
         <Box sx={{ ...tileSx, p: { xs: 2, md: 3 } }}>
-          <SectionHead icon={Info} title="About This Property" />
+          <Box sx={{ borderBottom: `1px solid ${LINE}`, mb: 1.5 }}>
+            <SectionHead icon={Info} title="About This Property" />
+          </Box>
           {paragraphs.map((t, i) => (
             <Typography key={i} sx={{ fontSize: '0.92rem', lineHeight: 1.75, color: INK_BODY, mt: i ? 1.25 : 0, overflowWrap: 'anywhere' }}>{t}</Typography>
           ))}
@@ -1098,9 +1101,9 @@ const ListedByCard = ({ owner, onMessage, onViewListings }) => {
       </Box>
       <Stack spacing={1}>
         {onMessage && (
-          <Button fullWidth onClick={onMessage} startIcon={<MessageCircle size={16} />} sx={goldBtnSx}>Send a Message</Button>
+          <Button fullWidth onClick={onMessage} startIcon={<Mail size={16} />} sx={goldBtnSx}>Send a Message</Button>
         )}
-        <Button fullWidth onClick={onViewListings} sx={outlineBtnSx}>View All Listings →</Button>
+        <Button fullWidth onClick={onViewListings} sx={actionBtnSx}>View All Listings →</Button>
       </Stack>
     </Box>
   );
@@ -1528,14 +1531,20 @@ const PropertyDetailPage = () => {
                     </Box>
                     <Button onClick={() => setMapDialogOpen(true)} startIcon={<OpenInFullIcon sx={{ fontSize: '15px !important' }} />} sx={{ ...actionBtnSx, height: 36, flexShrink: 0 }}>Expand</Button>
                   </Box>
-                  <Box
-                    component="iframe"
-                    src={mapSrc}
-                    title="Property location map"
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    sx={{ width: '100%', height: { xs: 300, md: 420 }, border: `1px solid ${LINE}`, borderRadius: '10px', display: 'block' }}
-                  />
+                  <Box sx={{ position: 'relative' }}>
+                    <Box
+                      component="iframe"
+                      src={mapSrc}
+                      title="Property location map"
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                      sx={{ width: '100%', height: { xs: 300, md: 420 }, border: `1px solid ${LINE}`, borderRadius: '10px', display: 'block' }}
+                    />
+                    <Box sx={{ position: 'absolute', left: 10, top: 10, maxWidth: 'calc(100% - 80px)', display: 'flex', alignItems: 'center', gap: 0.75, px: 1.5, py: 0.9, bgcolor: '#fff', borderRadius: '8px', boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)', pointerEvents: 'none' }}>
+                      <Box sx={{ color: GOLD, display: 'flex' }}><MapPin size={14} /></Box>
+                      <Typography noWrap sx={{ fontSize: '0.78rem', fontWeight: 600, color: INK_HEADING }}>{shownAddress}</Typography>
+                    </Box>
+                  </Box>
                 </Box>
               )}
             </Box>
