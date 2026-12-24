@@ -19,7 +19,7 @@ const LuxuryHomeSection = () => {
             text="Properties our buyers keep coming back to. If they're saving it, you should look."
           />
           <DealGrid
-            imageHeight={160}
+            imageHeight={188}
             query={query}
             label={(p) => `Saved ${p.watchlistCount} ${p.watchlistCount === 1 ? 'Time' : 'Times'}`}
           />

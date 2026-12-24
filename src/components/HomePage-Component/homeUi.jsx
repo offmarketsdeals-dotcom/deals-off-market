@@ -211,7 +211,7 @@ const Carousel = ({ count, dark, children }) => {
 };
 
 // Four listing cards in a row. `label` and `detail` pick what each section shows.
-export const DealGrid = ({ query, label, dark, imageHeight = 176 }) => {
+export const DealGrid = ({ query, label, dark, imageHeight = 204 }) => {
   const items = (query.data?.data || []).slice(0, 4);
   const note = { fontSize: '15px', color: dark ? C.onDarkMuted : C.inkMuted };
 

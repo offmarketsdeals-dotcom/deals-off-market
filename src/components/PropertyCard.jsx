@@ -80,7 +80,7 @@ const getMainBadge = ({
 // The one property card, used wherever a listing is shown as a card.
 // `property` is the listing as the API returns it. `liked`/`onLike` show the save button,
 // `label` is an optional line above the address (the homepage sections use it).
-const PropertyCard = ({ property: p, liked = false, onLike, label, suppressBadges, imageHeight = 176 }) => {
+const PropertyCard = ({ property: p, liked = false, onLike, label, suppressBadges, imageHeight = 204 }) => {
   const navigate = useNavigate();
   const signedIn = Boolean(localStorage.getItem('token'));
   const ownerId = typeof p.user === 'string' ? p.user : p.user?._id;
