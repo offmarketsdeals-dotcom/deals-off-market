@@ -19,6 +19,7 @@ import {
   Target,
 } from 'lucide-react';
 import { LEVEL_COLORS } from './InterestGauge';
+import ViewersTeaser from './ViewersTeaser';
 
 const GOLD_HIGHLIGHT = '#EFD58A';
 const GOLD_BRIGHT = '#D9B45F';
@@ -66,7 +67,7 @@ const StatCol = ({ icon: Icon, value, label, suffix = '', color, soft, sub, onCl
     onKeyDown={onClick ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } } : undefined}
     sx={{
       flex: '1 1 0',
-      minWidth: 64,
+      minWidth: { xs: 0, sm: 64 },
       textAlign: 'center',
       px: { xs: 0.5, md: 0.75 },
       borderRadius: '10px',
@@ -87,7 +88,7 @@ const StatCol = ({ icon: Icon, value, label, suffix = '', color, soft, sub, onCl
     <Typography sx={{ fontWeight: 800, fontSize: '1.25rem', color: INK, lineHeight: 1.05 }}>
       {fmt(value)}{suffix}
     </Typography>
-    <Typography sx={{ fontSize: '0.66rem', color: INK_MUTED, fontWeight: 600, whiteSpace: 'nowrap', mt: 0.2 }}>{label}</Typography>
+    <Typography sx={{ fontSize: '0.66rem', color: INK_MUTED, fontWeight: 600, whiteSpace: { xs: 'normal', sm: 'nowrap' }, mt: 0.2 }}>{label}</Typography>
     {sub && <Typography sx={{ fontSize: '0.62rem', color, fontWeight: 700, mt: 0.1 }}>{sub}</Typography>}
   </Box>
 );
@@ -218,21 +219,10 @@ const SellerPropertyCard = ({
         {listed && <Typography sx={{ fontSize: '0.68rem', color: INK_MUTED }}>Listed {listed}</Typography>}
       </Box>
 
-      {/* stat columns — numbers are Premium-gated: Basic sellers see them
-          blurred behind a "Premium" lock pill (client: "if he is not
-          subscribed he can't see the number — make it blur"). Matches the
-          approved ghost-behind + lock-badge upsell pattern. */}
-      <Box sx={{ position: 'relative', display: 'flex', alignItems: 'center', flex: { xs: '1 1 100%', md: '1 1 auto' }, order: { xs: 3, md: 0 }, borderLeft: { md: '1px solid rgba(0,0,0,0.06)' }, borderRight: { md: '1px solid rgba(0,0,0,0.06)' }, px: { md: 1.25 } }}>
-        <Box
-          aria-hidden={!canSend}
-          sx={{
-            display: 'flex', alignItems: 'center', width: '100%',
-            filter: canSend ? 'none' : 'blur(6px)',
-            userSelect: canSend ? 'auto' : 'none',
-            pointerEvents: canSend ? 'auto' : 'none',
-            transition: 'filter 0.2s ease',
-          }}
-        >
+      {/* stat columns: every seller sees their own numbers; who the buyers
+          are is the VIP part, offered right underneath. */}
+      <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 1, minWidth: 0, flex: { xs: '1 1 100%', md: '1 1 auto' }, order: { xs: 3, md: 0 }, borderLeft: { md: '1px solid rgba(0,0,0,0.06)' }, borderRight: { md: '1px solid rgba(0,0,0,0.06)' }, px: { md: 1.25 } }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
           <StatCol
             icon={Eye}
             value={s.views}
@@ -246,17 +236,7 @@ const SellerPropertyCard = ({
           <StatCol icon={MailOpen} value={s.opens} label="Email Opens" color="#2E9E5B" soft="rgba(46,158,91,0.12)" sub={s.emailsSent ? `${s.openRate}% rate` : null} />
           <StatCol icon={Users} value={s.buyersMatched} label="Buyers Matched" color="#7E57C2" soft="rgba(126,87,194,0.12)" />
         </Box>
-        {!canSend && (
-          <Box
-            onClick={() => navigate('/user/subscription')}
-            title="Upgrade to Premium to see buyer activity"
-            sx={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', cursor: 'pointer' }}
-          >
-            <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, px: 1.1, py: 0.5, borderRadius: '999px', bgcolor: 'rgba(27,20,8,0.92)', color: GOLD_HIGHLIGHT, fontSize: '0.66rem', fontWeight: 800, letterSpacing: '0.04em', border: '1px solid rgba(217,180,95,0.5)', boxShadow: '0 6px 16px -8px rgba(20,18,10,0.6)', whiteSpace: 'nowrap' }}>
-              <Lock size={11} strokeWidth={2.6} /> Premium
-            </Box>
-          </Box>
-        )}
+        <ViewersTeaser count={s.registeredViewers} isVip={isVip} onSee={onViewViewers ? () => onViewViewers(property) : undefined} />
       </Box>
 
       {/* last activity feed — falls back to "Listed" so a fresh property still

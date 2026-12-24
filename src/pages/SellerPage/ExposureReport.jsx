@@ -20,6 +20,7 @@ import ExposureReportPDF from '../../components/SellerPage-Component/ExposureRep
 import { pdf } from '@react-pdf/renderer';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, ArcElement, Tooltip, Filler, Legend);
+import ViewersTeaser from '../../components/SellerPage-Component/ViewersTeaser';
 
 const PAGE_BG = '#F7F3E9';
 const INK = '#161616';
@@ -111,13 +112,8 @@ const HeroKpi = ({ icon: Icon, value, suffix = '', label, delta, level, sub }) =
 // number lives top, the delta % shows next to a colored sub-line, and the
 // sparkline anchors the bottom — pulling the eye down through the tile.
 const SparkKpi = ({ icon: Icon, value, label, delta, sub, series, color = GOLD_BASE, fmtValue = fmt }) => {
-  const effectiveSeries = useMemo(() => {
-    if (series && series.length >= 2) return series;
-    const v = Number(value) || 0;
-    if (v <= 0) return [];
-    const base = Math.max(1, Math.round(v * 0.2));
-    return [base, Math.round(v * 0.3), Math.round(v * 0.35), Math.round(v * 0.5), Math.round(v * 0.6), Math.round(v * 0.75), Math.round(v * 0.85), v];
-  }, [series, value]);
+  // Only real daily figures draw a trend; without them the line stays flat.
+  const effectiveSeries = series && series.length >= 2 ? series : [];
 
   return (
     <Box sx={{ p: 1.25, borderRadius: '12px', bgcolor: '#fff', border: '1px solid rgba(0,0,0,0.06)', boxShadow: '0 1px 2px rgba(20,18,10,0.04)', display: 'flex', flexDirection: 'column', minHeight: 124 }}>
@@ -473,6 +469,10 @@ const ExposureReport = ({ previewData }) => {
   });
   const isPremium = previewData ? previewData.__premium !== false : !!subData?.data?.current?.autoEmailEnabled;
 
+  const isVip = String(subData?.data?.current?.tier || '').toLowerCase() === 'vip';
+  const { data: summaryData } = useQuery({ queryKey: ['exposure-summary'], queryFn: () => ApiService.getExposureSummary(), staleTime: 60_000, enabled: !previewData });
+  const registeredViewers = (summaryData?.data || []).find((x) => x.propertyId === propertyId)?.registeredViewers || 0;
+
   const hasEngagement = useMemo(() => (report?.engagement || []).some((e) => e.views || e.opens || e.clicks), [report]);
 
   const lineData = useMemo(() => {
@@ -624,153 +624,6 @@ const ExposureReport = ({ previewData }) => {
 
   return (
     <Box sx={{ position: 'relative', bgcolor: PAGE_BG, minHeight: '100%', p: { xs: 1.5, md: 2.5 } }}>
-      {/* Basic-tier Premium upsell overlay — anchored top, sticky so it
-          stays in view while user scrolls past the blurred ghost report
-          underneath. Matches the My Properties pattern the client loved. */}
-      {!isPremium && (
-        <Box sx={{
-          position: 'sticky', top: { xs: 8, md: 16 }, zIndex: 5,
-          mb: { xs: 2, md: 2.5 }, maxWidth: 920, mx: 'auto',
-          borderRadius: '20px', overflow: 'hidden',
-          background: 'linear-gradient(135deg, #1B1408 0%, #2A2010 55%, #1B1408 100%)',
-          border: '1px solid rgba(217,180,95,0.35)',
-          boxShadow: '0 24px 50px -22px rgba(20,18,10,0.55)',
-        }}>
-          {/* Gold radial accents */}
-          <Box sx={{ position: 'absolute', top: -80, right: -60, width: 280, height: 280, borderRadius: '50%', background: 'radial-gradient(circle, rgba(217,180,95,0.25) 0%, transparent 70%)', pointerEvents: 'none' }} />
-          <Box sx={{ position: 'absolute', bottom: -60, left: -40, width: 220, height: 220, borderRadius: '50%', background: 'radial-gradient(circle, rgba(217,180,95,0.14) 0%, transparent 70%)', pointerEvents: 'none' }} />
-
-          <Box sx={{ position: 'relative', p: { xs: 3, md: 4.5 }, textAlign: 'center' }}>
-            {/* Back link (Basic users still need to get out) */}
-            <Box sx={{ position: 'absolute', top: 12, left: 12 }}>
-              <Button
-                startIcon={<ArrowLeft size={15} />}
-                onClick={() => navigate('/user/properties')}
-                sx={{ textTransform: 'none', color: GOLD_HIGHLIGHT, fontWeight: 700, fontSize: '0.78rem', p: 0.5, '&:hover': { bgcolor: 'rgba(239,213,138,0.08)' } }}
-              >
-                My Properties
-              </Button>
-            </Box>
-
-            {/* Crown */}
-            <Box sx={{
-              width: 56, height: 56, mx: 'auto', mt: { xs: 3, md: 1 }, mb: 2,
-              borderRadius: '14px', display: 'grid', placeItems: 'center',
-              background: 'linear-gradient(135deg, #EFD58A 0%, #B68A37 100%)',
-              color: '#1B1408',
-              boxShadow: '0 14px 28px -10px rgba(143,100,30,0.55), inset 0 1px 0 rgba(255,255,255,0.55)',
-            }}>
-              <Crown size={26} strokeWidth={2.2} />
-            </Box>
-
-            <Typography sx={{
-              fontFamily: '"Sora", "Inter", sans-serif',
-              fontWeight: 700, fontSize: { xs: '1.4rem', md: '1.75rem' },
-              color: '#fff', lineHeight: 1.2, mb: 0.5,
-            }}>
-              Upgrade to Premium to Unlock
-            </Typography>
-            <Typography sx={{
-              fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
-              fontWeight: 700, fontSize: { xs: '1.5rem', md: '1.9rem' }, lineHeight: 1.1, mb: 1.5,
-              background: 'linear-gradient(135deg, #F6E4A8 0%, #D9B45F 45%, #B68A37 100%)',
-              WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
-            }}>
-              The Full Exposure Report
-            </Typography>
-            {property?.title && (
-              <Typography sx={{ fontSize: '0.86rem', color: '#C9BFA8', maxWidth: 560, mx: 'auto', mb: 0.5, fontWeight: 600 }}>
-                {property.title}{addrLine ? ` · ${addrLine}` : ''}
-              </Typography>
-            )}
-            <Typography sx={{ fontSize: { xs: '0.84rem', md: '0.9rem' }, color: '#A8A39A', maxWidth: 580, mx: 'auto', mb: 3, lineHeight: 1.55 }}>
-              See exactly who is engaging with this property — buyer activity, email performance, smart insights and more.
-            </Typography>
-
-            {/* 7 feature icons with lock badges */}
-            <Box sx={{
-              display: 'grid',
-              gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(4, 1fr)', lg: 'repeat(7, 1fr)' },
-              gap: { xs: 1.5, md: 2 }, mb: 3.5,
-            }}>
-              {[
-                { icon: Users,      label: 'Buyer Match Distribution' },
-                { icon: Send,       label: 'Email Delivery Tracking' },
-                { icon: MailOpen,   label: 'Open & Click Analytics' },
-                { icon: ActivityIcon, label: 'Buyer Activity Timeline' },
-                { icon: Brain,      label: 'AI Insights & Smart Reads' },
-                { icon: Target,     label: 'Send to Matched Buyers' },
-                { icon: Wand2,      label: 'Smart Insights' },
-              ].map((f) => {
-                const Ic = f.icon;
-                return (
-                  <Box key={f.label} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.85 }}>
-                    <Box sx={{
-                      position: 'relative',
-                      width: 46, height: 46, borderRadius: '12px',
-                      display: 'grid', placeItems: 'center',
-                      bgcolor: 'rgba(239,213,138,0.08)',
-                      border: '1px solid rgba(239,213,138,0.22)',
-                      color: '#EFD58A',
-                    }}>
-                      <Ic size={20} strokeWidth={2.1} />
-                      <Box sx={{
-                        position: 'absolute', right: -4, bottom: -4,
-                        width: 18, height: 18, borderRadius: '50%',
-                        display: 'grid', placeItems: 'center',
-                        bgcolor: '#1B1408',
-                        border: '1.5px solid rgba(239,213,138,0.55)',
-                        color: '#EFD58A',
-                        boxShadow: '0 4px 8px -2px rgba(0,0,0,0.55)',
-                      }}>
-                        <Lock size={9} strokeWidth={2.6} />
-                      </Box>
-                    </Box>
-                    <Typography sx={{ fontSize: '0.7rem', fontWeight: 600, color: '#C9BFA8', textAlign: 'center', lineHeight: 1.3 }}>{f.label}</Typography>
-                  </Box>
-                );
-              })}
-            </Box>
-
-            <Button
-              onClick={goUpgrade}
-              startIcon={<Lock size={15} strokeWidth={2.4} />}
-              sx={{
-                textTransform: 'none', fontWeight: 800, fontSize: '0.98rem',
-                color: '#1B1408', background: goldButtonShine,
-                borderRadius: '11px', px: 3.5, py: 1.25,
-                border: '1px solid rgba(255,235,165,0.55)',
-                boxShadow: '0 14px 30px -12px rgba(143,100,30,0.65), inset 0 1px 0 rgba(255,255,255,0.55)',
-                '&:hover': { background: goldButtonShine, transform: 'translateY(-1px)' },
-              }}
-            >
-              Upgrade to Premium
-            </Button>
-
-            <Box sx={{ mt: 2, display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: { xs: 1.25, md: 2.5 }, color: '#A8A39A', fontSize: '0.78rem' }}>
-              <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
-                <ShieldCheck size={13} /> Cancel Anytime
-              </Box>
-              <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
-                <CreditCard size={13} /> Secure Payment
-              </Box>
-              <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
-                <Zap size={13} /> Instant Access
-              </Box>
-            </Box>
-          </Box>
-        </Box>
-      )}
-
-      {/* Full report — for Basic users this serves as the blurred ghost. */}
-      <Box
-        aria-hidden={!isPremium}
-        sx={!isPremium ? {
-          filter: 'blur(8px)', opacity: 0.45, pointerEvents: 'none', userSelect: 'none',
-          // Pull up so the sticky overlay above sits over the report's hero
-          mt: { xs: -10, md: -14 },
-        } : undefined}
-      >
       {/* back / range / export bar (above the hero, as in the design) */}
       <Box sx={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.5, mb: 1.5 }}>
           <Button startIcon={<ArrowLeft size={16} />} onClick={() => navigate('/user/properties')} sx={{ textTransform: 'none', color: INK_BODY, fontWeight: 600, fontSize: '0.85rem', p: 0.5, '&:hover': { bgcolor: 'rgba(0,0,0,0.04)' } }}>Back to My Properties</Button>
@@ -780,7 +633,7 @@ const ExposureReport = ({ previewData }) => {
                 <Box key={r.key} onClick={() => setRange(r.key)} sx={{ px: 1.4, py: 0.5, borderRadius: '7px', cursor: 'pointer', fontSize: '0.76rem', fontWeight: 700, color: range === r.key ? '#1B1408' : INK_MUTED, background: range === r.key ? goldButtonShine : 'transparent' }}>{r.label}</Box>
               ))}
             </Box>
-            <Button onClick={handleExport} startIcon={<Download size={15} />} sx={{ textTransform: 'none', fontWeight: 700, fontSize: '0.8rem', color: INK, bgcolor: '#fff', border: '1px solid rgba(0,0,0,0.12)', borderRadius: '9px', px: 1.5, py: 0.7, '&:hover': { bgcolor: 'rgba(217,180,95,0.1)' } }}>Export Report</Button>
+            {isPremium && <Button onClick={handleExport} startIcon={<Download size={15} />} sx={{ textTransform: 'none', fontWeight: 700, fontSize: '0.8rem', color: INK, bgcolor: '#fff', border: '1px solid rgba(0,0,0,0.12)', borderRadius: '9px', px: 1.5, py: 0.7, '&:hover': { bgcolor: 'rgba(217,180,95,0.1)' } }}>Export Report</Button>}
           </Box>
       </Box>
       {/* ===== HERO ===== */}
@@ -843,6 +696,17 @@ const ExposureReport = ({ previewData }) => {
         <SparkKpi icon={Users}    label="Buyers Matched" value={kpis.buyersMatched.value} delta={kpis.buyersMatched.deltaPct} color="#7E57C2" sub="High-intent" />
         <SparkKpi icon={MessageSquare} label="Conversations" value={kpis.conversations.value} delta={kpis.conversations.deltaPct} series={engagementSeries.messages} color="#D8593E" />
       </Box>
+
+      <ViewersTeaser count={registeredViewers} isVip={isVip} onSee={() => navigate('/user/properties')} sx={{ mb: { xs: 2, md: 2.5 }, p: 1.5, bgcolor: '#fff', borderRadius: '14px', border: CARD_BORDER }} />
+
+      {!isPremium && (
+        <Box sx={{ textAlign: 'center', mb: 2, p: 2.5, borderRadius: '16px', bgcolor: '#fff', border: CARD_BORDER, boxShadow: CARD_SHADOW }}>
+          <Typography sx={{ fontWeight: 800, color: INK, mb: 0.4 }}>Upgrade to Premium for the full report</Typography>
+          <Typography sx={{ fontSize: '0.82rem', color: INK_MUTED, mb: 1.5 }}>Buyer activity timeline, traffic sources, locations, heatmap and recommendations.</Typography>
+          <Button onClick={goUpgrade} startIcon={<Lock size={14} />} sx={{ textTransform: 'none', fontWeight: 800, color: '#1B1408', background: goldButtonShine, borderRadius: '9px', px: 2.5, '&:hover': { background: goldButtonShine } }}>Upgrade to Premium</Button>
+        </Box>
+      )}
+      <Box inert={!isPremium} sx={!isPremium ? { filter: 'blur(8px)', opacity: 0.45, pointerEvents: 'none', userSelect: 'none' } : undefined}>
 
       {/* ===== 3 INSIGHT CARDS (Hot Activity / Buyer Match / AI Tip) ===== */}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 1.5, mb: { xs: 2, md: 2.5 } }}>
