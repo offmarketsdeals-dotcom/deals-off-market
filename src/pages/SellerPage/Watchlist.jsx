@@ -229,7 +229,7 @@ const Watchlist = () => {
                       Updated {timeAgo(p.updatedAt)} • {p.totalViews || 0} {p.totalViews === 1 ? 'View' : 'Views'}
                     </Typography>
                   </Box>
-                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75, width: narrow ? '100%' : 148, flexShrink: 0 }}>
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75, width: narrow ? '100%' : 168, flexShrink: 0, '& .MuiButton-root': { height: 33, minHeight: 33, py: 0, whiteSpace: 'nowrap' } }}>
                     {!p.offMarket && <Button endIcon={<ArrowForwardIcon sx={{ fontSize: 16 }} />} onClick={open} sx={goldBtnSx}>View Deal</Button>}
                     {!p.offMarket && <Button startIcon={<ChatBubbleOutlineIcon sx={{ fontSize: 16 }} />} onClick={() => contact(p)} sx={outlineBtnSx}>Contact Seller</Button>}
                     <Button startIcon={<CloseIcon sx={{ fontSize: 16 }} />} onClick={() => remove(id)} sx={outlineBtnSx}>Remove</Button>
