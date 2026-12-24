@@ -506,6 +506,11 @@ async contactUsForm(payload) {
         const response = await this.client.post(`/property/${propertyId}/viewers/${userId}/email`, { message });
         return response;
     }
+    // Text a viewer through the platform (only buyers who opted in to SMS).
+    async textPropertyViewer(propertyId, userId, message) {
+        const response = await this.client.post(`/property/${propertyId}/viewers/${userId}/sms`, { message });
+        return response;
+    }
     // Fire-and-forget buyer-activity tracking from the public property page.
     // Never throws — tracking must not interrupt the buyer's experience.
     async trackPropertyEvent(payload) {

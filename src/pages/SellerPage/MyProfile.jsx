@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Typography, Button, InputBase, CircularProgress, IconButton, Avatar } from '@mui/material';
+import { Box, Typography, Button, InputBase, CircularProgress, IconButton, Avatar, Switch } from '@mui/material';
 import { useNavigate, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
@@ -133,6 +133,23 @@ const MyProfile = () => {
     } catch (err) { toast.error(err?.message || 'Could not update photo'); } finally { setPhotoBusy(false); }
   };
 
+  const setPrivacy = async (hideFromSellers) => {
+    try {
+      const res = await ApiService.updateProfile({ hideFromSellers });
+      if (res?.data) dispatch({ type: 'SET_USER', payload: res.data });
+      toast.success(hideFromSellers ? 'Your profile is now private' : 'Sellers can see you again');
+    } catch (e) { toast.error(e?.message || 'Could not save the privacy setting'); }
+  };
+  const privacyRow = (
+    <Box sx={{ mt: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, p: 1.5, border: `1px solid ${D.line}`, borderRadius: '10px' }}>
+      <Box>
+        <Typography sx={{ fontWeight: 700, fontSize: '0.88rem' }}>Keep my profile private</Typography>
+        <Typography sx={{ fontSize: '0.78rem', color: D.muted }}>Sellers won't see your name when you view or save their property. If you message a seller, they will see it.</Typography>
+      </Box>
+      <Switch checked={Boolean(user?.hideFromSellers)} onChange={(e) => setPrivacy(e.target.checked)} inputProps={{ 'aria-label': 'Keep my profile private' }} />
+    </Box>
+  );
+
   const pwEye = (k) => (
     <IconButton size="small" onClick={() => setShow((s) => ({ ...s, [k]: !s[k] }))}>{show[k] ? <VisibilityOffOutlinedIcon sx={{ fontSize: 18 }} /> : <VisibilityOutlinedIcon sx={{ fontSize: 18 }} />}</IconButton>
   );
@@ -255,6 +272,7 @@ const MyProfile = () => {
               {websiteField}
               {linkedinField}
               {facebookField}
+              {privacyRow}
               {saveRow}
             </Card>
           )}

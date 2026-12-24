@@ -239,8 +239,8 @@ const SellerPropertyCard = ({
             label="Views"
             color="#2F6FB3"
             soft="rgba(47,111,179,0.1)"
-            onClick={isVip && onViewViewers ? () => onViewViewers(property) : undefined}
-            clickHint={isVip ? 'See who watched this property' : 'VIP: see who watched this property'}
+            onClick={onViewViewers ? () => onViewViewers(property) : undefined}
+            clickHint={isVip ? 'See who viewed this property' : 'Upgrade to VIP to see who viewed your property'}
           />
           <StatCol icon={Send} value={s.emailsSent} label="Email Sent" color={GOLD_DEEP} soft="rgba(217,180,95,0.16)" />
           <StatCol icon={MailOpen} value={s.opens} label="Email Opens" color="#2E9E5B" soft="rgba(46,158,91,0.12)" sub={s.emailsSent ? `${s.openRate}% rate` : null} />
