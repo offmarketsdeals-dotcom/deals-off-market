@@ -237,7 +237,7 @@ const BuyerDashboard = () => {
                   <Box key={item._id} onClick={() => p._id && navigate(`/property/${p._id}`)}
                     sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1, borderRadius: 2, border: `1px solid ${LINE}`, cursor: 'pointer', '&:hover': { borderColor: GOLD, bgcolor: 'rgba(239,213,138,0.08)' } }}>
                     {img ? (
-                      <Box component="img" src={img} alt="" sx={{ width: 56, height: 56, borderRadius: 1.5, objectFit: 'cover', flexShrink: 0 }} />
+                      <Box component="img" src={img} alt="" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} sx={{ width: 56, height: 56, borderRadius: 1.5, objectFit: 'cover', flexShrink: 0 }} />
                     ) : (
                       <Box sx={{ width: 56, height: 56, borderRadius: 1.5, bgcolor: '#F4F5F7', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                         <HomeWorkIcon sx={{ color: '#CBD2DC', fontSize: 24 }} />
