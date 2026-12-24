@@ -867,9 +867,7 @@ const formatPriceDropAgo = (priceDroppedAt) => {
 const FOMOStrip = ({
   createdAt,
   viewCount,
-  viewsToday,
   viewersNow,
-  watchlistCount,
   priceDroppedAt,
   city,
 }) => {
@@ -906,30 +904,12 @@ const FOMOStrip = ({
       value: `Hot in ${city}`,
     });
   }
-  if (viewsToday > 0) {
-    stats.push({
-      icon: Eye,
-      tone: 'default',
-      label: 'Today',
-      value: `${viewsToday.toLocaleString()} viewed today`,
-    });
-  }
   if (viewCount > 0) {
     stats.push({
       icon: Eye,
       tone: 'default',
       label: 'Total views',
       value: viewCount.toLocaleString(),
-    });
-  }
-  if (watchlistCount > 0) {
-    stats.push({
-      icon: Heart,
-      tone: 'default',
-      label: 'Saves',
-      value: `${watchlistCount.toLocaleString()} ${
-        watchlistCount === 1 ? 'buyer saved' : 'buyers saved'
-      }`,
     });
   }
   if (listedAgo) {
@@ -1058,9 +1038,7 @@ const PropertyOverview = ({ property, viewCount }) => {
       <FOMOStrip
         createdAt={property.createdAt}
         viewCount={viewCount}
-        viewsToday={property.viewsToday}
         viewersNow={property.viewersNow}
-        watchlistCount={property.watchlistCount}
         priceDroppedAt={property.priceDroppedAt}
         city={property.location?.address?.city}
       />
