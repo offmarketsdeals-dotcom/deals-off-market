@@ -1059,15 +1059,16 @@ const ListedByCard = ({ owner, onMessage, onViewListings }) => {
   const stats = owner.stats || {};
   const date = owner.createdAt ? new Date(owner.createdAt) : null;
   const since = date && !isNaN(date) ? date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : null;
+  const initials = name.trim().split(/\s+/).filter(Boolean).map((w) => w[0]).filter((_, i, all) => i === 0 || i === all.length - 1).join('').toUpperCase();
   return (
     <Box sx={{ ...panelSx, p: 3 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
         <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: INK_MUTED }}>Listed By</Typography>
-        <Box sx={{ px: 1, py: 0.25, borderRadius: '999px', bgcolor: '#DCFCE7', color: '#14532D', fontSize: '0.66rem', fontWeight: 700, textTransform: 'uppercase' }}>Active</Box>
+        <Box sx={{ px: 1, py: 0.25, borderRadius: '999px', bgcolor: '#DCFCE7', color: '#15803D', fontSize: '0.66rem', fontWeight: 700, textTransform: 'uppercase' }}>Active</Box>
       </Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-        <Avatar src={owner.imgUrl || owner.avatar} alt={name} sx={{ width: 52, height: 52, background: D.shine, color: '#161616', fontWeight: 700 }}>
-          {name[0].toUpperCase()}
+        <Avatar src={owner.imgUrl || owner.avatar} alt={name} sx={{ width: 52, height: 52, bgcolor: '#1B1408', color: '#D9B65E', border: '1.5px solid #B88932', fontWeight: 600, fontSize: '1.05rem' }}>
+          {initials}
         </Avatar>
         <Box sx={{ minWidth: 0 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
@@ -1076,10 +1077,10 @@ const ListedByCard = ({ owner, onMessage, onViewListings }) => {
           <Typography sx={{ fontSize: '0.8rem', color: INK_MUTED }}>Active Investor{since ? ` · Member since ${since}` : ''}</Typography>
         </Box>
       </Box>
-      <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2, mb: 2, textAlign: 'center' }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.5, mb: 2, textAlign: 'center' }}>
         {[['Active', stats.activeListings], ['Total Deals', stats.totalListings]].map(([label, n]) => (
-          <Box key={label} sx={tileSx}>
-            <Typography sx={{ fontFamily: DISPLAY_FONT, fontWeight: 700, fontSize: '1.2rem', color: INK_HEADING }}>{n || 0}</Typography>
+          <Box key={label} sx={{ ...tileSx, border: 'none', py: 1.5 }}>
+            <Typography sx={{ fontFamily: DISPLAY_FONT, fontWeight: 700, fontSize: '1.15rem', color: INK_HEADING }}>{n || 0}</Typography>
             <Typography sx={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', color: INK_MUTED }}>{label}</Typography>
           </Box>
         ))}

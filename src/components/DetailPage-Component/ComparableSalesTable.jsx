@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Box, Typography, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Avatar, Stack, Paper, CircularProgress } from '@mui/material';
 import {
-  TrendingUp,
-  Banknote,
-  Home as HomeIcon,
-  ShieldCheck,
-  Footprints,
-  MapPin as MapPinIcon,
   ChevronRight,
   ChevronLeft,
 } from 'lucide-react';
+import MapsHomeWorkOutlinedIcon from '@mui/icons-material/MapsHomeWorkOutlined';
+import TrendingUpIcon from '@mui/icons-material/TrendingUp';
+import PaymentsOutlinedIcon from '@mui/icons-material/PaymentsOutlined';
+import GppGoodOutlinedIcon from '@mui/icons-material/GppGoodOutlined';
+import DirectionsWalkIcon from '@mui/icons-material/DirectionsWalk';
+import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import KingBedIcon from '@mui/icons-material/KingBed';
@@ -25,12 +25,12 @@ import NearbyPlaces from './NearbyPlaces';
 import CompCard from './CompCard';
 
 const TABS = [
-  { label: 'Property Overview', short: 'Overview', icon: HomeIcon },
-  { label: 'Comparable Sales', short: 'Comps', icon: TrendingUp },
-  { label: 'Regular Rent', short: 'Rent', icon: Banknote },
-  { label: 'Section 8 Rent', short: 'Sec 8', icon: ShieldCheck },
-  { label: 'Walk Score', short: 'Walk', icon: Footprints },
-  { label: 'Nearby Places', short: 'Nearby', icon: MapPinIcon },
+  { label: 'Property Overview', short: 'Overview', icon: MapsHomeWorkOutlinedIcon },
+  { label: 'Comparable Sales', short: 'Comps', icon: TrendingUpIcon },
+  { label: 'Regular Rent', short: 'Rent', icon: PaymentsOutlinedIcon },
+  { label: 'Section 8 Rent', short: 'Sec 8', icon: GppGoodOutlinedIcon },
+  { label: 'Walk Score', short: 'Walk', icon: DirectionsWalkIcon },
+  { label: 'Nearby Places', short: 'Nearby', icon: StorefrontOutlinedIcon },
 ];
 
 const ComparableSalesTable = ({ propertyId, property, overview }) => {
@@ -175,18 +175,12 @@ const ComparableSalesTable = ({ propertyId, property, overview }) => {
           ref={tabsRef}
           sx={{
             display: 'flex',
-            gap: 0.75,
-            // overflow-x: auto forces vertical clipping too, which was
-            // chopping the hover lift (top) and the active pill's drop
-            // shadow (bottom). Pad the container vertically so both have
-            // room to breathe; negative margin keeps outer layout aligned.
+            justifyContent: 'space-between',
+            gap: '4px',
             overflowX: 'auto',
-            overflowY: 'visible',
             scrollSnapType: 'x proximity',
-            pt: 1.5,
-            pb: 2.75,
-            mt: -1.5,
-            mb: -2,
+            pb: 1.5,
+            borderBottom: '1px solid #E4E2E3',
             WebkitOverflowScrolling: 'touch',
             '&::-webkit-scrollbar': { display: 'none' },
             scrollbarWidth: 'none',
@@ -201,59 +195,41 @@ const ComparableSalesTable = ({ propertyId, property, overview }) => {
                 key={t.label}
                 component="button"
                 onClick={() => setTab(idx)}
+                type="button"
+                aria-pressed={active}
                 sx={{
-                  // One row: each tab is as wide as its name needs and shares any spare room.
-                  flex: '1 0 auto',
+                  // One row: the pills scale with the panel so all six full names fit.
+                  flex: '0 0 auto',
                   scrollSnapAlign: 'start',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: 0.85,
-                  px: { xs: 1.75, sm: 0.75 },
-                  flexDirection: { xs: 'row', sm: 'column' },
                   justifyContent: 'center',
-                  py: 1.1,
-                  border: 'none',
+                  gap: '5px',
+                  height: 36,
+                  px: 'clamp(6px, 1cqi, 14px)',
                   cursor: 'pointer',
                   fontFamily: 'inherit',
-                  fontSize: '0.75rem',
-                  fontWeight: 700,
-                  letterSpacing: 0,
-                  textTransform: 'none',
-                  borderRadius: { xs: '999px', sm: '12px' },
-                  lineHeight: 1.2,
-                  textAlign: 'center',
-                  transition: 'all 0.22s ease',
+                  fontSize: 'clamp(10.5px, 1.55cqi, 13px)',
+                  fontWeight: 600,
+                  lineHeight: 1,
                   whiteSpace: 'nowrap',
+                  borderRadius: '8px',
+                  border: '1px solid',
+                  borderBottomWidth: '2px',
+                  transition: 'background-color 0.2s ease, border-color 0.2s ease',
+                  '&:focus-visible': { outline: '2px solid #B88932', outlineOffset: '-2px' },
+                  '@container (max-width: 679px)': { fontSize: '12px', px: '10px' },
                   ...(active
-                    ? {
-                        background:
-                          'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)',
-                        color: '#1B1408',
-                        boxShadow:
-                          '0 8px 18px -6px rgba(143, 100, 30, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5)',
-                        border: '1px solid rgba(255, 235, 165, 0.6)',
-                      }
-                    : {
-                        bgcolor: '#fff',
-                        color: '#3A3A3A',
-                        border: '1px solid rgba(182, 138, 55, 0.25)',
-                        boxShadow: '0 1px 0 rgba(123, 90, 31, 0.04)',
-                        '&:hover': {
-                          color: '#7B5A1F',
-                          borderColor: 'rgba(182, 138, 55, 0.5)',
-                          bgcolor: 'rgba(182, 138, 55, 0.06)',
-                          transform: 'translateY(-1px)',
-                          boxShadow: '0 4px 10px -3px rgba(123, 90, 31, 0.15)',
-                        },
-                      }),
+                    ? { bgcolor: '#FBF3E0', color: '#161616', borderColor: '#EBD6A2', borderBottomColor: '#B88932' }
+                    : { bgcolor: '#fff', color: '#3A3A3A', borderColor: '#ECEAEA', '&:hover': { bgcolor: '#FDF9EF', borderColor: '#EBD6A2' } }),
                 }}
               >
-                <Icon size={14} strokeWidth={2.2} />
+                <Icon sx={{ fontSize: 15 }} />
                 {/* Full label on desktop, short label on mobile to fit */}
-                <Box component="span" sx={{ display: 'inline', '@container (max-width: 639px)': { display: 'none' } }}>
+                <Box component="span" sx={{ display: 'inline', '@container (max-width: 679px)': { display: 'none' } }}>
                   {t.label}
                 </Box>
-                <Box component="span" sx={{ display: 'none', '@container (max-width: 639px)': { display: 'inline' } }}>
+                <Box component="span" sx={{ display: 'none', '@container (max-width: 679px)': { display: 'inline' } }}>
                   {t.short}
                 </Box>
               </Box>
