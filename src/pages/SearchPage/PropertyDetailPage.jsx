@@ -45,7 +45,6 @@ import { Mail,
   Car,
   Calendar,
   Trees,
-  Layers,
   Clock,
   Eye,
   Heart,
@@ -1021,13 +1020,7 @@ const PropertyOverview = ({ property, viewCount }) => {
           ]}
         />
       </Box>
-      {extras.length > 0 && (
-        <Box>
-          <SectionHead icon={Layers} title="Property Condition & Systems" />
-          <FactGrid items={extras} />
-        </Box>
-      )}
-      {paragraphs.length > 0 && (
+      {(paragraphs.length > 0 || extras.length > 0) && (
         <Box sx={{ ...tileSx, p: { xs: 2, md: 3 } }}>
           <Box sx={{ borderBottom: `1px solid ${LINE}`, mb: 1.5 }}>
             <SectionHead icon={Info} title="About This Property" />
@@ -1035,6 +1028,15 @@ const PropertyOverview = ({ property, viewCount }) => {
           {paragraphs.map((t, i) => (
             <Typography key={i} sx={{ fontSize: '0.92rem', lineHeight: 1.75, color: INK_BODY, mt: i ? 1.25 : 0, overflowWrap: 'anywhere' }}>{t}</Typography>
           ))}
+          {extras.length > 0 && (
+            <Box component="ul" sx={{ m: 0, mt: paragraphs.length ? 1.25 : 0, pl: 2.5, '& li::marker': { color: GOLD } }}>
+              {extras.map((it) => (
+                <Typography component="li" key={it.label} sx={{ fontSize: '0.92rem', lineHeight: 1.75, color: INK_BODY, overflowWrap: 'anywhere' }}>
+                  {it.label}: {it.value}
+                </Typography>
+              ))}
+            </Box>
+          )}
         </Box>
       )}
       <FOMOStrip
