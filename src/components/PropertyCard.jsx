@@ -151,7 +151,7 @@ const PropertyCard = ({ property: p, liked = false, onLike, label, suppressBadge
         </Box>
 
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, pt: 1.5, borderTop: '1px solid #E4E2E3' }}>
-          <Typography sx={{ fontWeight: 800, fontSize: '1.15rem', color: '#161616', whiteSpace: 'nowrap' }}>{formatPrice(p.price)}</Typography>
+          <Typography sx={{ fontWeight: 800, fontSize: '1.15rem', color: '#B88932', whiteSpace: 'nowrap' }}>{formatPrice(p.price)}</Typography>
           <Box sx={{ display: 'flex', gap: 0.75, flexShrink: 0 }}>
             {ownerId && (
               <Button aria-label="Message seller" disabled={chat.isPending} onClick={stop(() => chat.mutate(ownerId))} sx={{ ...outlineBtnSx, minWidth: 36, width: 36, height: 34, p: 0 }}>
