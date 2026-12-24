@@ -403,11 +403,11 @@ export const SellerDash = () => {
             <Typography sx={{ color: D.muted, fontSize: '0.8rem', mb: 1 }}>Inquiries, offers, and listing tasks requiring response</Typography>
             {(d.attention || []).length === 0 && <Typography sx={{ color: D.muted, fontSize: '0.85rem', py: 1 }}>You&apos;re all caught up.</Typography>}
             {(d.attention || []).map((a, i) => (
-              <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 1, flexWrap: 'wrap' }}>
-                <Box sx={{ width: 118 }}><Pill bg={tone[a.kind][0]} fg={tone[a.kind][1]}>{a.label}</Pill></Box>
-                <Box sx={{ flex: 1, minWidth: 160 }}>
-                  <Typography sx={{ fontWeight: 700, fontSize: '0.85rem' }}>{a.title}</Typography>
-                  <Typography sx={{ fontSize: '0.75rem', color: D.muted }}>{a.sub}{a.kind === 'offer' ? ` • Received ${timeAgo(a.at)}` : ''}</Typography>
+              <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 1, flexWrap: { xs: 'wrap', sm: 'nowrap' }, '& .MuiButton-root': { flexShrink: 0, whiteSpace: 'nowrap' } }}>
+                <Box sx={{ width: 138, flexShrink: 0 }}><Pill bg={tone[a.kind][0]} fg={tone[a.kind][1]}>{a.label}</Pill></Box>
+                <Box sx={{ flex: 1, minWidth: { xs: 160, sm: 0 } }}>
+                  <Typography noWrap title={a.title} sx={{ fontWeight: 700, fontSize: '0.85rem' }}>{a.title}</Typography>
+                  <Typography noWrap title={a.sub} sx={{ fontSize: '0.75rem', color: D.muted }}>{a.sub}{a.kind === 'offer' ? ` • Received ${timeAgo(a.at)}` : ''}</Typography>
                 </Box>
                 <Button size="small" onClick={() => navigate(a.link)} sx={a.kind === 'offer' ? goldBtnSx : outlineBtnSx}>{a.action}</Button>
               </Box>
@@ -449,13 +449,13 @@ export const SellerDash = () => {
             {(d.matchingBuyers || []).map((m, i) => (
               <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 1.1, borderTop: i ? `1px solid ${D.line}` : 'none' }}>
                 <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <Box sx={{ display: 'flex', gap: 0.75, alignItems: 'center', flexWrap: 'wrap' }}>
-                    <Typography sx={{ fontWeight: 700, fontSize: '0.8rem' }}>Buyer {m.buyer} • Matches {String(m.propertyTitle).slice(0, 26)}</Typography>
+                  <Box sx={{ display: 'flex', gap: 0.75, alignItems: 'center', minWidth: 0, '& > span': { flexShrink: 0, fontSize: '0.64rem', px: 0.75 } }}>
+                    <Typography noWrap title={m.propertyTitle} sx={{ fontWeight: 700, fontSize: '0.76rem', minWidth: 0 }}>Buyer {m.buyer} • Matches {m.propertyTitle}</Typography>
                     <Pill>{[m.area, m.type].filter(Boolean).join(' ')}</Pill>
                   </Box>
                   <Typography sx={{ fontSize: '0.72rem', color: D.muted }}>{m.budget ? `Budget up to ${short(m.budget)}` : 'Budget not specified'}</Typography>
                 </Box>
-                <Button size="small" disabled={sending === m.propertyId} onClick={() => send(m)} sx={goldBtnSx}>Send Property</Button>
+                <Button size="small" disabled={sending === m.propertyId} onClick={() => send(m)} sx={{ ...goldBtnSx, flexShrink: 0, whiteSpace: 'nowrap', fontSize: '0.72rem', minWidth: 0, px: 1.25 }}>Send Property</Button>
               </Box>
             ))}
           </Box>
@@ -466,7 +466,7 @@ export const SellerDash = () => {
                 <Box sx={{ width: 30, height: 30, borderRadius: '8px', bgcolor: D.goldSoft, color: D.goldDark, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
                   {a.type === 'save' ? <FavoriteBorderIcon sx={{ fontSize: 16 }} /> : a.type === 'offer' ? <LocalOfferOutlinedIcon sx={{ fontSize: 16 }} /> : <PeopleAltOutlinedIcon sx={{ fontSize: 16 }} />}
                 </Box>
-                <Box sx={{ flex: 1, minWidth: 0 }}><Typography sx={{ fontWeight: 700, fontSize: '0.82rem' }}>{a.title}</Typography><Typography noWrap sx={{ fontSize: '0.74rem', color: D.muted }}>{a.text}</Typography></Box>
+                <Box sx={{ flex: 1, minWidth: 0 }}><Typography noWrap sx={{ fontWeight: 700, fontSize: '0.82rem' }}>{a.title}</Typography><Typography noWrap sx={{ fontSize: '0.74rem', color: D.muted }}>{a.text}</Typography></Box>
                 <Typography sx={{ fontSize: '0.7rem', color: D.muted, whiteSpace: 'nowrap' }}>{timeAgo(a.at)}</Typography>
               </Box>
             ))}
