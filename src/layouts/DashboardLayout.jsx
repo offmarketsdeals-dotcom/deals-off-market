@@ -84,15 +84,34 @@ const DashboardLayout = () => {
     return query && path === to && new URLSearchParams(query).get('type') === type;
   }) || nav.find((n) => !n.to.includes('?') && (path === n.to || (!n.end && path.startsWith(`${n.to}/`))));
 
-  // Opening a seller-only page (link, Back, refresh) shows the Seller View menu,
-  // and leaving Seller View while on one goes to the dashboard. Either way the
-  // page you are on is in the menu. Keyed on the path only, so the toggle wins.
+  // Each view remembers the last menu page you had open in it (per account, in this browser).
+  const lastPageKey = (view) => `dom_last_page_${user?._id}_${view}`;
+  const rememberPage = (view, to) => {
+    try { window.localStorage.setItem(lastPageKey(view), to); } catch { /* ignore */ }
+  };
+  React.useEffect(() => {
+    if (current) rememberPage(mode, current.to);
+  }, [pathname, search, current?.to]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Opening a seller-only page (link, Back, refresh) shows the Seller View menu.
+  // Keyed on the path only, so the toggle wins.
   React.useEffect(() => {
     if (SELLER_ONLY.test(pathname) && mode !== 'seller') setMode('seller');
   }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Switching views: a page both menus have (Dashboard, Inbox...) stays open.
+  // Otherwise go to where you last were in the other view, or its dashboard.
   const changeMode = (next) => {
+    if (next === mode) return;
+    const target = next === 'seller' ? sellerNav : buyerNav;
+    let last = null;
+    try { last = window.localStorage.getItem(lastPageKey(next)); } catch { /* ignore */ }
     setMode(next);
-    if (next === 'buyer' && SELLER_ONLY.test(pathname)) navigate('/user');
+    if (current && target.some((n) => n.to === current.to)) {
+      rememberPage(next, current.to);
+      return;
+    }
+    navigate(target.some((n) => n.to === last) ? last : '/user');
   };
 
   // The client's original blue-grey sidebar, with a gold gradient on the selected item.
