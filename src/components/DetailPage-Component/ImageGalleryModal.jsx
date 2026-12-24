@@ -9,7 +9,6 @@ import {
   Bath,
   Ruler,
   Calendar,
-  BadgeCheck,
   MessageCircle,
   Heart,
 } from 'lucide-react';
@@ -94,7 +93,6 @@ const ImageGalleryModal = ({
   const owner = property?.user;
   const ownerName = owner?.name || 'Owner';
   const ownerInitial = ownerName.charAt(0).toUpperCase();
-  const isVerified = !!owner?.isAdmin || !!owner?.createdAt;
 
   return (
     <Modal
@@ -583,27 +581,6 @@ const ImageGalleryModal = ({
                     >
                       {ownerInitial}
                     </Avatar>
-                    {isVerified && (
-                      <Box
-                        sx={{
-                          position: 'absolute',
-                          right: -2,
-                          bottom: -2,
-                          width: 18,
-                          height: 18,
-                          borderRadius: '50%',
-                          background: goldButtonShine,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          color: '#1B1408',
-                          border: '1.5px solid #fff',
-                        }}
-                        title="Verified"
-                      >
-                        <BadgeCheck size={10} strokeWidth={2.6} />
-                      </Box>
-                    )}
                   </Box>
                   <Box sx={{ minWidth: 0, flex: 1 }}>
                     <Box
@@ -624,11 +601,6 @@ const ImageGalleryModal = ({
                       >
                         {ownerName}
                       </Typography>
-                      {isVerified && (
-                        <Box sx={{ color: GOLD, display: 'flex' }}>
-                          <BadgeCheck size={13} strokeWidth={2.4} />
-                        </Box>
-                      )}
                     </Box>
                     <Typography
                       sx={{

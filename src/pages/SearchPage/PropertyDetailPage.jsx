@@ -47,11 +47,9 @@ import {
   MessageCircle,
   Share2,
   Bookmark,
-  BadgeCheck,
   Briefcase,
   Award,
   Star,
-  Zap,
   Flame,
   TrendingDown,
   TrendingUp,
@@ -1074,7 +1072,6 @@ const ListedByCard = ({ owner, onMessage, onViewListings }) => {
         <Box sx={{ minWidth: 0 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
             <Typography sx={{ ...sectionTitleSx, overflowWrap: 'anywhere' }}>{name}</Typography>
-            {since && <Box sx={{ color: GOLD, display: 'flex' }} title="Verified seller"><BadgeCheck size={16} /></Box>}
           </Box>
           <Typography sx={{ fontSize: '0.8rem', color: INK_MUTED }}>Active Investor{since ? ` · Member since ${since}` : ''}</Typography>
         </Box>
@@ -1086,10 +1083,6 @@ const ListedByCard = ({ owner, onMessage, onViewListings }) => {
             <Typography sx={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', color: INK_MUTED }}>{label}</Typography>
           </Box>
         ))}
-      </Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, px: 1.5, py: 1, mb: 2, borderRadius: '10px', bgcolor: '#DCFCE7', color: '#14532D' }}>
-        <Zap size={14} />
-        <Typography sx={{ fontSize: '0.78rem', fontWeight: 700 }}>Typically responds within 1 hour</Typography>
       </Box>
       <Stack spacing={1}>
         {onMessage && (
