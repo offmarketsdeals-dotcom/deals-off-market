@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box, Typography, IconButton, Badge, Button, Avatar, useMediaQuery, Drawer } from '@mui/material';
-import { Outlet, NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
+import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import LogoutIcon from '@mui/icons-material/Logout';
@@ -24,6 +24,8 @@ import useViewMode from '../hooks/useViewMode';
 import { ViewToggle, useIsSeller } from './TopNavLayout';
 import { D, goldBtnSx } from '../theme/design';
 
+// Pages that only the Seller View menu lists.
+const SELLER_ONLY = /^\/user\/(properties|my-buyers)(\/|$)/;
 const initial = (n = '') => (n.trim()[0] || 'U').toUpperCase();
 const FOOT = [['Help Center', '/contact'], ['Privacy Policy', '/privacy-policy'], ['Terms of Service', '/terms-of-use'], ['Contact Support', '/contact']];
 
@@ -72,7 +74,26 @@ const DashboardLayout = () => {
   ];
   const nav = mode === 'seller' ? sellerNav : buyerNav;
   const { pathname, search } = useLocation();
-  const activityType = pathname === '/user/buyer-activity' ? new URLSearchParams(search).get('type') : null;
+
+  // Exactly one menu item is selected, worked out from the URL alone. A filtered
+  // view (Offers Received, Live Inquiries) wins over the plain page it filters.
+  const path = pathname.replace(/\/+$/, '');
+  const type = new URLSearchParams(search).get('type');
+  const current = nav.find((n) => {
+    const [to, query] = n.to.split('?');
+    return query && path === to && new URLSearchParams(query).get('type') === type;
+  }) || nav.find((n) => !n.to.includes('?') && (path === n.to || (!n.end && path.startsWith(`${n.to}/`))));
+
+  // Opening a seller-only page (link, Back, refresh) shows the Seller View menu,
+  // and leaving Seller View while on one goes to the dashboard. Either way the
+  // page you are on is in the menu. Keyed on the path only, so the toggle wins.
+  React.useEffect(() => {
+    if (SELLER_ONLY.test(pathname) && mode !== 'seller') setMode('seller');
+  }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+  const changeMode = (next) => {
+    setMode(next);
+    if (next === 'buyer' && SELLER_ONLY.test(pathname)) navigate('/user');
+  };
 
   // The client's original blue-grey sidebar, with a gold gradient on the selected item.
   const sideBg = '#2F4050';
@@ -88,25 +109,20 @@ const DashboardLayout = () => {
         </Box>
       </Link>
       <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', pt: 1.5 }}>
-        {nav.map((n) => (
-          <NavLink key={n.key || n.t} to={n.to} end={n.end} style={{ textDecoration: 'none' }} onClick={() => setOpen(false)}>
-            {({ isActive }) => {
-              // Offers Received / Live Inquiries are filtered views of the Activity Hub.
-              const type = n.to.split('?')[1] && new URLSearchParams(n.to.split('?')[1]).get('type');
-              const active = type ? activityType === type
-                : isActive && !(n.to === '/user/buyer-activity' && mode === 'seller' && ['offer', 'message'].includes(activityType));
-              return (
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 1.5, py: 1.15, fontSize: '0.85rem', whiteSpace: 'nowrap', color: active ? '#1B1408' : sideInk, fontWeight: active ? 700 : 400, background: active ? 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)' : 'transparent', borderRadius: '8px', mx: 1, '&:hover': active ? {} : { bgcolor: sideHover } }}>
-                  <n.i sx={{ fontSize: 19 }} />
-                  <Box sx={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{n.t}</Box>
-                  {n.tag && <Box sx={{ fontSize: '0.55rem', px: 0.6, py: 0.1, bgcolor: D.amber, color: D.amberInk, borderRadius: '4px', fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>{n.tag}</Box>}
-                  {n.badge ? <Box sx={{ minWidth: 20, height: 20, px: 0.6, borderRadius: '10px', display: 'grid', placeItems: 'center', fontSize: '0.68rem', bgcolor: D.goldSoft, color: D.goldDark, fontWeight: 700, flexShrink: 0 }}>{n.badge}</Box> : null}
-                  {n.dot ? <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: D.red || '#D9534F', flexShrink: 0 }} /> : null}
-                </Box>
-              );
-            }}
-          </NavLink>
-        ))}
+        {nav.map((n) => {
+          const active = n === current;
+          return (
+            <Link key={n.key || n.t} to={n.to} aria-current={active ? 'page' : undefined} style={{ textDecoration: 'none' }} onClick={() => setOpen(false)}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 1.5, py: 1.15, fontSize: '0.85rem', whiteSpace: 'nowrap', color: active ? '#1B1408' : sideInk, fontWeight: active ? 700 : 400, background: active ? 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)' : 'transparent', borderRadius: '8px', mx: 1, '&:hover': active ? {} : { bgcolor: sideHover } }}>
+                <n.i sx={{ fontSize: 19 }} />
+                <Box sx={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{n.t}</Box>
+                {n.tag && <Box sx={{ fontSize: '0.55rem', px: 0.6, py: 0.1, bgcolor: D.amber, color: D.amberInk, borderRadius: '4px', fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>{n.tag}</Box>}
+                {n.badge ? <Box sx={{ minWidth: 20, height: 20, px: 0.6, borderRadius: '10px', display: 'grid', placeItems: 'center', fontSize: '0.68rem', bgcolor: D.goldSoft, color: D.goldDark, fontWeight: 700, flexShrink: 0 }}>{n.badge}</Box> : null}
+                {n.dot ? <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: D.red || '#D9534F', flexShrink: 0 }} /> : null}
+              </Box>
+            </Link>
+          );
+        })}
       </Box>
       {mode === 'seller' && (
         <Box sx={{ px: 1.5, py: 1.5 }}>
@@ -125,7 +141,7 @@ const DashboardLayout = () => {
       <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
         <Box sx={{ height: 76, bgcolor: '#fff', borderBottom: `1px solid ${D.line}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: { xs: 1.5, md: 4 }, gap: 1 }}>
           <Box sx={{ width: { md: 220 } }}>{mobile && <IconButton onClick={() => setOpen(true)}><MenuIcon /></IconButton>}</Box>
-          <ViewToggle mode={mode} onChange={setMode} />
+          <ViewToggle mode={mode} onChange={changeMode} />
           <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.5, md: 2 }, width: { md: 'auto' }, justifyContent: 'flex-end' }}>
             {mode === 'seller' && !mobile && <Button startIcon={<AddIcon />} onClick={() => navigate('/user/post-property')} sx={goldBtnSx}>Post a Deal</Button>}
             <IconButton onClick={() => navigate('/user/notifications')}><Badge variant="dot" invisible={!hasUnreadNotif} color="warning"><NotificationsNoneIcon /></Badge></IconButton>
