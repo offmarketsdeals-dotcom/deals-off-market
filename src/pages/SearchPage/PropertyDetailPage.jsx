@@ -24,6 +24,9 @@ import {
   Tooltip,
 } from '@mui/material';
 import { useParams, useNavigate , Link } from 'react-router-dom';
+import ShareOutlinedIcon from '@mui/icons-material/ShareOutlined';
+import PictureAsPdfOutlinedIcon from '@mui/icons-material/PictureAsPdfOutlined';
+import OpenInFullIcon from '@mui/icons-material/OpenInFull';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { saveAs } from 'file-saver';
 import { toast } from 'react-hot-toast';
@@ -81,6 +84,14 @@ import { formatAddress } from '../../utils/address';
 
 // ------------------------- Design tokens -------------------------
 const PAGE_BG = '#FBF9FA';
+// Header and map action buttons, as in the client's design: white, grey border, gold icon.
+const actionBtnSx = {
+  height: 40, px: 2.25, borderRadius: '9px', border: '1px solid #E1DFE0', bgcolor: '#fff', color: '#161616',
+  textTransform: 'none', fontWeight: 600, fontSize: '0.82rem', whiteSpace: 'nowrap',
+  '& .MuiButton-startIcon': { color: '#D4AE55', mr: 0.75 },
+  '&:hover': { bgcolor: '#FDF9EF', borderColor: '#EBD6A2' },
+  '&.Mui-disabled': { color: '#9C9890' },
+};
 const LINE = '#E4E2E3';
 const DISPLAY_FONT = '"Sora", "Inter", -apple-system, system-ui, sans-serif';
 const panelSx = { bgcolor: '#fff', border: `1px solid ${LINE}`, borderRadius: '16px' };
@@ -1461,24 +1472,24 @@ const PropertyDetailPage = () => {
                   <Button onClick={() => navigate(`/user/post-property?edit=${property._id}`)} startIcon={<Pencil size={16} />} sx={goldBtnSx}>
                     Edit Property
                   </Button>
-                  <Button onClick={() => navigate(`/user/properties/${property._id}/report`)} startIcon={<BarChart3 size={16} />} sx={outlineBtnSx}>
+                  <Button onClick={() => navigate(`/user/properties/${property._id}/report`)} startIcon={<BarChart3 size={16} />} sx={actionBtnSx}>
                     View Full Report
                   </Button>
                 </>
               )}
-              <Button onClick={() => setMapDialogOpen(true)} startIcon={<MapLucide size={16} />} sx={outlineBtnSx}>View on Map</Button>
+              <Button onClick={() => setMapDialogOpen(true)} startIcon={<MapLucide size={16} />} sx={actionBtnSx}>View on Map</Button>
               {!isOwnListing && (
                 <Button
                   onClick={handleToggleSave}
                   disabled={watchlistMutation.isPending}
-                  startIcon={<Heart size={16} fill={isSaved ? '#DC2626' : 'none'} color={isSaved ? '#DC2626' : 'currentColor'} />}
-                  sx={outlineBtnSx}
+                  startIcon={<Heart size={16} fill={isSaved ? '#DC2626' : 'none'} color={isSaved ? '#DC2626' : '#D4AE55'} />}
+                  sx={actionBtnSx}
                 >
                   {isSaved ? 'Saved' : 'Save'}
                 </Button>
               )}
-              <Button onClick={handleCopy} startIcon={<Share2 size={16} />} sx={outlineBtnSx}>Share</Button>
-              <Button onClick={() => (isAuthenticated ? setPdfDialogOpen(true) : navigate('/login'))} startIcon={<Download size={16} />} sx={outlineBtnSx}>Download PDF</Button>
+              <Button onClick={handleCopy} startIcon={<ShareOutlinedIcon sx={{ fontSize: '17px !important' }} />} sx={actionBtnSx}>Share</Button>
+              <Button onClick={() => (isAuthenticated ? setPdfDialogOpen(true) : navigate('/login'))} startIcon={<PictureAsPdfOutlinedIcon sx={{ fontSize: '18px !important' }} />} sx={actionBtnSx}>Download PDF</Button>
             </Box>
           </Box>
 
@@ -1515,7 +1526,7 @@ const PropertyDetailPage = () => {
                         <Typography sx={{ fontSize: '0.83rem', color: INK_MUTED }}>{shownAddress}</Typography>
                       </Box>
                     </Box>
-                    <Button onClick={() => setMapDialogOpen(true)} sx={outlineBtnSx}>Expand</Button>
+                    <Button onClick={() => setMapDialogOpen(true)} startIcon={<OpenInFullIcon sx={{ fontSize: '15px !important' }} />} sx={{ ...actionBtnSx, height: 36, flexShrink: 0 }}>Expand</Button>
                   </Box>
                   <Box
                     component="iframe"
