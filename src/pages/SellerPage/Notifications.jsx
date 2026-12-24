@@ -91,7 +91,7 @@ const Notifications = () => {
           {FILTERS.map((f) => {
             const active = filter === f.key;
             return (
-              <Box key={f.key} onClick={() => { setFilter(f.key); setPage(1); }} sx={{ px: 1.75, py: 0.8, borderRadius: '8px', cursor: 'pointer', fontSize: '0.86rem', fontWeight: active ? 700 : 500, background: active ? 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)' : 'transparent', color: active ? '#1B1408' : D.ink, '&:hover': { bgcolor: active ? D.gold : D.goldSoft } }}>
+              <Box key={f.key} onClick={() => { setFilter(f.key); setPage(1); }} sx={{ px: 1.75, py: 0.8, borderRadius: '8px', cursor: 'pointer', fontSize: '0.86rem', fontWeight: active ? 700 : 500, background: active ? 'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)' : 'transparent', color: active ? '#1B1408' : D.ink, '&:hover': { bgcolor: active ? D.gold : D.goldSoft } }}>
                 {f.label}{f.key === 'all' ? ` ${meta.all || ''}` : f.key === 'unread' && meta.unread ? ` ${meta.unread}` : ''}
               </Box>
             );

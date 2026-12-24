@@ -99,7 +99,7 @@ const ForgotPassword = () => { // Renamed component
         fullWidth
         disabled={loading}
         variant="contained"
-        sx={{ mt: { xs: 2, xl: 3 }, mb: { xs: 2, xl: 3 }, background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)', '&:hover': { background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)' }, height: { xs: '45px', xl: '55px' }, color:"#161616", fontSize: { xs: '0.9rem', xl: '1.1rem' } }}
+        sx={{ mt: { xs: 2, xl: 3 }, mb: { xs: 2, xl: 3 }, background: 'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)', '&:hover': { background: 'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)' }, height: { xs: '45px', xl: '55px' }, color:"#161616", fontSize: { xs: '0.9rem', xl: '1.1rem' } }}
       >
         Send Code {/* Updated button text */}
       </Button>

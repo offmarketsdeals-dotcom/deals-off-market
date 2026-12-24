@@ -1,7 +1,7 @@
 import { Box } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import ApiService from '../../api/api_service';
-import { C, Wrap, SectionHead, DealGrid, specs } from './homeUi';
+import { C, Wrap, SectionHead, DealGrid } from './homeUi';
 
 const LuxuryHomeSection = () => {
   const query = useQuery({
@@ -19,11 +19,9 @@ const LuxuryHomeSection = () => {
             text="Properties our buyers keep coming back to. If they're saving it, you should look."
           />
           <DealGrid
-            outlined
             imageHeight={160}
             query={query}
             label={(p) => `Saved ${p.watchlistCount} ${p.watchlistCount === 1 ? 'Time' : 'Times'}`}
-            detail={specs}
           />
         </Box>
       </Wrap>

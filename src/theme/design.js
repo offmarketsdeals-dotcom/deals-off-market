@@ -7,7 +7,7 @@ export const D = {
   gold: '#B68A37',
   goldDark: '#8C6920',
   goldSoft: '#FAF6EB',
-  shine: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
+  shine: 'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)',
   line: '#ECE7DD',
   green: '#E8F4EE',
   greenInk: '#2E7D5B',

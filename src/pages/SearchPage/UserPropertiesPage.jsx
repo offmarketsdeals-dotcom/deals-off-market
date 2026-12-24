@@ -2,7 +2,7 @@ import { Box, Container, Typography, Button, Grid } from '@mui/material';
 import { useState, useEffect } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import Navbar from '../../layouts/Navbar';
-import SearchPropertyCard from '../../components/SearchPage-Component/SearchPropertyCard';
+import PropertyCard from '../../components/PropertyCard';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import ApiService from '../../api/api_service';
 import { toast } from 'react-hot-toast';
@@ -164,9 +164,9 @@ const UserPropertiesPage = () => {
                 textTransform: 'none',
                 color: status === 'active' ? '#161616' : 'text.primary',
                 borderColor: '#888',
-                background: status === 'active' ? 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)' : 'transparent',
+                background: status === 'active' ? 'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)' : 'transparent',
                 '&:hover': {
-                  background: status === 'active' ? 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)' : 'transparent',
+                  background: status === 'active' ? 'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)' : 'transparent',
                 }
               }}
             >
@@ -180,9 +180,9 @@ const UserPropertiesPage = () => {
                 textTransform: 'none',
                 color: status === 'sold' ? '#161616' : 'text.primary',
                 borderColor: '#888',
-                background: status === 'sold' ? 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)' : 'transparent',
+                background: status === 'sold' ? 'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)' : 'transparent',
                 '&:hover': {
-                  background: status === 'sold' ? 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)' : 'transparent',
+                  background: status === 'sold' ? 'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)' : 'transparent',
                 }
               }}
             >
@@ -213,32 +213,10 @@ const UserPropertiesPage = () => {
                   </Typography>
                 </Box>
               ) : (
-                <Grid container spacing={3} alignItems="center" justifyContent="center">
+                <Grid container spacing={3} alignItems="stretch">
                   {properties.map((property) => (
-                    <Grid item xs={12} key={property._id}>
-                      <SearchPropertyCard
-                        property={{
-                          id: property._id,
-                          price: property.price,
-                          year: property.year,
-                          isTurnKey: property.condition === 'Turnkey',
-                          isRehab: property.condition === 'Needs Rehabilitation',
-                          location: property.location?.address?.streetAddress || '',
-                          rooms: property.bedrooms,
-                          userId: property.user,
-                          bathrooms: property.bathrooms,
-                          area: property.area,
-                          monthlyRent: property.monthlyRent || '',
-                          tenantStatus: property.status,
-                          status: property.status,
-                          postDate: new Date(property.createdAt).toLocaleDateString(),
-                          images: property.images,
-                          title: property.title,
-                          sellerName,
-                        }}
-                        liked={likedPropertyIds.includes(property._id)}
-                        onLike={() => handleLike(property._id)}
-                      />
+                    <Grid item xs={12} sm={6} lg={4} key={property._id}>
+                      <PropertyCard property={property} liked={likedPropertyIds.includes(property._id)} onLike={() => handleLike(property._id)} />
                     </Grid>
                   ))}
                 </Grid>

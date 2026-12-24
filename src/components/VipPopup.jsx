@@ -133,7 +133,7 @@ const VipPopup = () => {
         {/* Lock icon */}
         <Box sx={{
           width: 56, height: 56, borderRadius: '50%', mx: 'auto', mb: 2,
-          background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
+          background: 'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           boxShadow: '0 4px 20px rgba(196,154,0,0.3)',
         }}>
@@ -247,7 +247,7 @@ const VipPopup = () => {
               variant="contained"
               disabled={loading}
               sx={{
-                background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
+                background: 'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)',
                 color: '#1A1A1A', fontWeight: 700, fontSize: 15, py: 1.2,
                 borderRadius: 2, textTransform: 'none',
                 boxShadow: '0 4px 16px rgba(196,154,0,0.3)',

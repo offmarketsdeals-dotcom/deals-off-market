@@ -24,7 +24,7 @@ const INK_MUTED = '#7C786E';
 const goldText =
   'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';
 const goldButtonShine =
-  'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)';
+  'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)';
 
 const formatPrice = (price) => {
   if (price === undefined || price === null || price === '') return '—';
@@ -573,7 +573,7 @@ const ImageGalleryModal = ({
                       sx={{
                         width: 52,
                         height: 52,
-                        background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
+                        background: 'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)',
                         fontSize: '1.1rem',
                         fontWeight: 700,
                         border: '2px solid #fff',

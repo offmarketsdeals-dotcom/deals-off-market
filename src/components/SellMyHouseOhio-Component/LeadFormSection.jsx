@@ -492,7 +492,7 @@ const LeadFormSection = () => {
                 borderRadius: '10px',
                 fontWeight: 800,
                 color: '#161616',
-                background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
+                background: 'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)',
                 boxShadow: '0 12px 26px -8px rgba(44,94,52,0.6)',
                 '&:hover': { backgroundColor: GOLD_DEEP, transform: 'translateY(-1px)' },
               }}

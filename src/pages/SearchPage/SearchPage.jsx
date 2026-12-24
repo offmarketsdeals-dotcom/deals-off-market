@@ -27,7 +27,7 @@ import { toast } from 'react-hot-toast';
 
 import Navbar from '../../layouts/Navbar';
 import FilterSection from '../../components/SearchPage-Component/FilterSection';
-import PropertyCard from '../../components/HomePage-Component/PropertyCard';
+import PropertyCard from '../../components/PropertyCard';
 import ApiService from '../../api/api_service';
 import { placeToQuery } from '../../utils/placeQuery';
 import { D, cardSx } from '../../theme/design';
@@ -389,7 +389,7 @@ const SearchPage = () => {
           <Button
             onClick={submitSearch}
             endIcon={<ArrowRight size={16} />}
-            sx={{ background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)', color: '#1B1408', textTransform: 'none', fontWeight: 700, height: 44, px: 3, borderRadius: '8px', whiteSpace: 'nowrap', '&:hover': { bgcolor: D.goldDark } }}
+            sx={{ background: 'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)', color: '#1B1408', textTransform: 'none', fontWeight: 700, height: 44, px: 3, borderRadius: '8px', whiteSpace: 'nowrap', '&:hover': { bgcolor: D.goldDark } }}
           >
             Search Deals
           </Button>
@@ -573,26 +573,7 @@ const SearchPage = () => {
                   {allProperties.map((p) => {
                     const liked = likedIds.includes(p._id);
                     return (
-                      <PropertyCard
-                        key={p._id}
-                        id={p._id}
-                        location={p.location?.address?.streetAddress}
-                        city={p.location?.address?.city}
-                        state={p.location?.address?.state}
-                        rooms={p.bedrooms}
-                        userId={p.user}
-                        bathrooms={p.bathrooms}
-                        area={p.area}
-                        price={p.price}
-                        image={p.images?.[p.mainPhotoIndex || 0]}
-                        liked={liked}
-                        onLike={() => handleLike(p._id, liked)}
-                        propertyStatus={p.propertyStatus}
-                        createdAt={p.createdAt}
-                        viewCount={p.totalViews}
-                        savedCount={p.watchlistCount}
-                        priceDroppedAt={p.priceDroppedAt}
-                      />
+                      <PropertyCard key={p._id} property={p} liked={liked} onLike={() => handleLike(p._id, liked)} />
                     );
                   })}
                 </Box>

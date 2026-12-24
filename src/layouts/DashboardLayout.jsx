@@ -113,7 +113,7 @@ const DashboardLayout = () => {
           const active = n === current;
           return (
             <Link key={n.key || n.t} to={n.to} aria-current={active ? 'page' : undefined} style={{ textDecoration: 'none' }} onClick={() => setOpen(false)}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 1.5, py: 1.15, fontSize: '0.85rem', whiteSpace: 'nowrap', color: active ? '#1B1408' : sideInk, fontWeight: active ? 700 : 400, background: active ? 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)' : 'transparent', borderRadius: '8px', mx: 1, '&:hover': active ? {} : { bgcolor: sideHover } }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 1.5, py: 1.15, fontSize: '0.85rem', whiteSpace: 'nowrap', color: active ? '#1B1408' : sideInk, fontWeight: active ? 700 : 400, background: active ? 'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)' : 'transparent', borderRadius: '8px', mx: 1, '&:hover': active ? {} : { bgcolor: sideHover } }}>
                 <n.i sx={{ fontSize: 19 }} />
                 <Box sx={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{n.t}</Box>
                 {n.tag && <Box sx={{ fontSize: '0.55rem', px: 0.6, py: 0.1, bgcolor: D.amber, color: D.amberInk, borderRadius: '4px', fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>{n.tag}</Box>}

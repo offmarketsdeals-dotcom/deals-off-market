@@ -3,6 +3,7 @@ import { Box, Typography, Table, TableBody, TableCell, TableContainer, TableHead
 import {
   TrendingUp,
   Banknote,
+  Home as HomeIcon,
   ShieldCheck,
   Footprints,
   MapPin as MapPinIcon,
@@ -24,6 +25,7 @@ import NearbyPlaces from './NearbyPlaces';
 import CompCard from './CompCard';
 
 const TABS = [
+  { label: 'Property Overview', short: 'Overview', icon: HomeIcon },
   { label: 'Comparable Sales', short: 'Comps', icon: TrendingUp },
   { label: 'Regular Rent', short: 'Rent', icon: Banknote },
   { label: 'Section 8 Rent', short: 'Sec 8', icon: ShieldCheck },
@@ -31,7 +33,7 @@ const TABS = [
   { label: 'Nearby Places', short: 'Nearby', icon: MapPinIcon },
 ];
 
-const ComparableSalesTable = ({ propertyId, property }) => {
+const ComparableSalesTable = ({ propertyId, property, overview }) => {
   const [tab, setTab] = useState(0);
   const tabsRef = useRef(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -66,15 +68,11 @@ const ComparableSalesTable = ({ propertyId, property }) => {
   return (
     <Box
       sx={{
-        mt: 4,
-        bgcolor: 'rgba(255, 255, 255, 0.85)',
-        backdropFilter: 'blur(6px)',
-        border: '1px solid rgba(182, 138, 55, 0.2)',
-        borderRadius: '14px',
+        minWidth: 0,
+        bgcolor: '#fff',
+        border: '1px solid #E4E2E3',
+        borderRadius: '16px',
         p: { xs: 2, md: 3 },
-        boxShadow:
-          '0 12px 28px -10px rgba(123, 90, 31, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
-        minHeight: 350,
       }}
     >
       {/* Custom pill-tab strip — replaces MUI Tabs to give a clearer
@@ -182,7 +180,9 @@ const ComparableSalesTable = ({ propertyId, property }) => {
             // chopping the hover lift (top) and the active pill's drop
             // shadow (bottom). Pad the container vertically so both have
             // room to breathe; negative margin keeps outer layout aligned.
-            overflowX: 'auto',
+            // One row on desktop: six equal tabs with the icon above the name.
+            '@media (min-width: 900px)': { display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))' },
+            overflowX: { xs: 'auto', md: 'visible' },
             overflowY: 'visible',
             scrollSnapType: 'x proximity',
             pt: 1.5,
@@ -209,7 +209,9 @@ const ComparableSalesTable = ({ propertyId, property }) => {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 0.85,
-                  px: { xs: 1.75, md: 2.25 },
+                  px: { xs: 1.75, md: 0.5 },
+                  flexDirection: { xs: 'row', md: 'column' },
+                  justifyContent: 'center',
                   py: 1.1,
                   border: 'none',
                   cursor: 'pointer',
@@ -218,13 +220,15 @@ const ComparableSalesTable = ({ propertyId, property }) => {
                   fontWeight: 700,
                   letterSpacing: '0.04em',
                   textTransform: 'none',
-                  borderRadius: '999px',
+                  borderRadius: { xs: '999px', md: '12px' },
+                  lineHeight: 1.2,
+                  textAlign: 'center',
                   transition: 'all 0.22s ease',
-                  whiteSpace: 'nowrap',
+                  whiteSpace: { xs: 'nowrap', md: 'normal' },
                   ...(active
                     ? {
                         background:
-                          'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
+                          'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)',
                         color: '#1B1408',
                         boxShadow:
                           '0 8px 18px -6px rgba(143, 100, 30, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5)',
@@ -258,13 +262,14 @@ const ComparableSalesTable = ({ propertyId, property }) => {
           })}
         </Box>
       </Box>
-      {tab === 0 && (
+      {tab === 0 && overview}
+      {tab === 1 && (
         <ComparableSalesPanel propertyId={propertyId} />
       )}
-      {tab === 1 && (
+      {tab === 2 && (
         <RegularRentTable propertyId={propertyId} />
       )}
-      {tab === 2 && (
+      {tab === 3 && (
         <Box
           sx={{
             width: '100%',
@@ -286,12 +291,12 @@ const ComparableSalesTable = ({ propertyId, property }) => {
           />
         </Box>
       )}
-      {tab === 3 && (
+      {tab === 4 && (
         <Box sx={{ width: '100%', height: 500, mt: 2, borderRadius: 2, overflow: 'hidden', boxShadow: 1 }}>
           <WalkScoreWidget property={property} />
         </Box>
       )}
-      {tab === 4 && (
+      {tab === 5 && (
         <Box sx={{ mt: 2 }}>
           <NearbyPlaces propertyId={propertyId} />
         </Box>

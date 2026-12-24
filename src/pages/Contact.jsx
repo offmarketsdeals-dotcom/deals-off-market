@@ -43,10 +43,10 @@ const goldText =
   'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';
 
 // Polished striped metallic gold — 5 stops: dark-light-dark-light-dark
-const goldButtonShine = `linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)`;
+const goldButtonShine = `linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)`;
 
 // Buy Box Matching card — same 5-stop striped metallic
-const goldSurface = `linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)`;
+const goldSurface = `linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)`;
 
 const formGradient = `linear-gradient(180deg, ${FORM_DARK_1} 0%, ${FORM_DARK_2} 60%, ${FORM_DARK_3} 100%)`;
 

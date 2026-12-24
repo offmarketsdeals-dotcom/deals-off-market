@@ -5,6 +5,7 @@ import { Link as RouterLink } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import cardImg from '../../assets/no-photo.svg';
 
+import PropertyCard from '../PropertyCard';
 export const C = {
   ink: '#111315',
   inkMuted: '#525866',
@@ -25,7 +26,7 @@ export const C = {
 export const headFont = '"Sora", "Inter", system-ui, sans-serif';
 export const goldGradient = 'linear-gradient(135deg, #EFD58A 0%, #C9A14E 45%, #8C6920 100%)';
 export const goldShine =
-  'linear-gradient(90deg, #B68A37 0%, #F5DC9A 25%, #C9A14E 50%, #F5DC9A 75%, #B68A37 100%)';
+  'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)';
 
 const headline = (mobile, desktop) => ({
   fontFamily: headFont,
@@ -101,14 +102,6 @@ export const GoldButton = ({ to, href, arrow = true, icon, children, sx, ...rest
 );
 
 const fmtPrice = (n) => (n || n === 0 ? `$${Number(n).toLocaleString()}` : 'Price on request');
-
-// Guests see only city and state, never the street address.
-const addressLine = (location) => {
-  const a = location?.address || {};
-  const cityState = [a.city, a.state].filter(Boolean).join(', ');
-  const signedIn = Boolean(localStorage.getItem('token'));
-  return [signedIn && a.streetAddress, cityState].filter(Boolean).join(' • ') || 'Off-market property';
-};
 
 const gridSx = {
   display: 'grid',
@@ -218,7 +211,7 @@ const Carousel = ({ count, dark, children }) => {
 };
 
 // Four listing cards in a row. `label` and `detail` pick what each section shows.
-export const DealGrid = ({ query, label, detail, outlined, dark, imageHeight = 176 }) => {
+export const DealGrid = ({ query, label, dark, imageHeight = 176 }) => {
   const items = (query.data?.data || []).slice(0, 4);
   const note = { fontSize: '15px', color: dark ? C.onDarkMuted : C.inkMuted };
 
@@ -237,47 +230,8 @@ export const DealGrid = ({ query, label, detail, outlined, dark, imageHeight = 1
   return (
     <Carousel count={items.length} dark={dark}>
       {items.map((p) => (
-        <Box
-          key={p._id}
-          component={RouterLink}
-          to={`/property/${p._id}`}
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            bgcolor: C.surface,
-            border: outlined ? `1px solid ${C.line}` : 'none',
-            borderRadius: '16px',
-            overflow: 'hidden',
-            textDecoration: 'none',
-            minWidth: 0,
-          }}
-        >
-          <Box
-            component="img"
-            src={p.images?.[p.mainPhotoIndex || 0] || cardImg}
-            onError={(e) => { if (e.currentTarget.dataset.fb) return; e.currentTarget.dataset.fb = '1'; e.currentTarget.src = cardImg; }}
-            alt={addressLine(p.location)}
-            sx={{ width: '100%', height: imageHeight, objectFit: 'cover', display: 'block' }}
-          />
-          <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-            <Typography sx={{ ...eyebrowSx, color: C.goldText }}>{label(p)}</Typography>
-            <Typography component="h3" sx={{ fontFamily: headFont, fontWeight: 600, fontSize: '20px', lineHeight: '28px', color: C.ink }}>
-              {fmtPrice(p.price)}
-            </Typography>
-            <Typography sx={{ fontSize: '13px', lineHeight: '20px', color: C.inkMuted }}>{addressLine(p.location)}</Typography>
-            <Typography sx={{ fontSize: '13px', lineHeight: '20px', color: C.ink, pt: 0.5 }}>{detail(p)}</Typography>
-          </Box>
-        </Box>
+        <PropertyCard key={p._id} property={p} label={label(p)} imageHeight={imageHeight} />
       ))}
     </Carousel>
   );
 };
-
-export const specs = (p) =>
-  [
-    p.bedrooms ? `${p.bedrooms} bd` : null,
-    p.bathrooms ? `${p.bathrooms} ba` : null,
-    p.area ? `${Number(p.area).toLocaleString()} sqft` : null,
-  ]
-    .filter(Boolean)
-    .join(' • ');

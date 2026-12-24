@@ -15,7 +15,7 @@ const INK_MUTED = '#7C786E';
 const PAGE_BG = '#F7F3E9';
 
 const goldButtonShine =
-  'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)';
+  'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)';
 const formGradient =
   'linear-gradient(180deg, #2A2B2D 0%, #171819 60%, #0B0C0D 100%)';
 

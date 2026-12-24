@@ -23,7 +23,7 @@ import {
   Stack,
   Tooltip,
 } from '@mui/material';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate , Link } from 'react-router-dom';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { saveAs } from 'file-saver';
 import { toast } from 'react-hot-toast';
@@ -70,7 +70,8 @@ import ApiService from '../../api/api_service';
 import Loader from '../../components/HomePage-Component/Loader';
 
 import ImageSlider from '../../components/DetailPage-Component/ImageSlider';
-import PropertyCard from '../../components/HomePage-Component/PropertyCard';
+import { D, goldBtnSx, outlineBtnSx } from '../../theme/design';
+import PropertyCard from '../../components/PropertyCard';
 import PropertyDetailItem from '../../components/DetailPage-Component/PropertyDetailItem';
 import ComparableSalesTable from '../../components/DetailPage-Component/ComparableSalesTable.jsx';
 import DealSummary from '../../components/DetailPage-Component/DealSummary';
@@ -81,7 +82,12 @@ import { track } from '../../utils/track';
 import { formatAddress } from '../../utils/address';
 
 // ------------------------- Design tokens -------------------------
-const PAGE_BG = '#F7F3E9';
+const PAGE_BG = '#FBF9FA';
+const LINE = '#E4E2E3';
+const DISPLAY_FONT = '"Sora", "Inter", -apple-system, system-ui, sans-serif';
+const panelSx = { bgcolor: '#fff', border: `1px solid ${LINE}`, borderRadius: '16px' };
+const sectionTitleSx = { fontFamily: DISPLAY_FONT, fontWeight: 700, fontSize: '1rem', color: '#161616' };
+const tileSx = { bgcolor: '#F6F4F4', border: `1px solid ${LINE}`, borderRadius: '10px', p: 2, minWidth: 0 };
 const INK_HEADING = '#161616';
 const INK_BODY = '#3A3A3A';
 const INK_MUTED = '#7C786E';
@@ -821,49 +827,6 @@ const PropertyPDFDocument = ({ property, comps = [], rentComps = [] }) => {
 // Labeled action button — sits below the gallery in a row, like the
 // competitor reference (Save / Share / Map / PDF). Active variant is
 // used by the Save button when the property is on the user's watchlist.
-const GalleryActionButton = ({ icon: Icon, label, onClick, active = false, disabled = false }) => (
-  <Box
-    component="button"
-    onClick={onClick}
-    disabled={disabled}
-    sx={{
-      display: 'inline-flex',
-      alignItems: 'center',
-      gap: 0.85,
-      px: { xs: 1.5, sm: 2 },
-      py: 1,
-      bgcolor: 'transparent',
-      border: 'none',
-      borderRadius: '10px',
-      cursor: disabled ? 'default' : 'pointer',
-      color: active ? '#DC2626' : INK_HEADING,
-      fontFamily: 'inherit',
-      fontSize: '0.9rem',
-      fontWeight: 600,
-      letterSpacing: '0.01em',
-      textDecoration: 'underline',
-      textDecorationColor: 'rgba(123, 90, 31, 0.4)',
-      textUnderlineOffset: '4px',
-      transition: 'all 0.2s ease',
-      opacity: disabled ? 0.5 : 1,
-      '&:hover': disabled
-        ? {}
-        : {
-            color: active ? '#B91C1C' : GOLD_DEEP,
-            textDecorationColor: GOLD,
-            bgcolor: 'rgba(182, 138, 55, 0.06)',
-          },
-    }}
-  >
-    <Icon
-      size={18}
-      strokeWidth={2}
-      fill={active ? '#DC2626' : 'none'}
-    />
-    {label}
-  </Box>
-);
-
 // Live FOMO activity strip — shown above the deal summary
 const formatListedAgo = (createdAt) => {
   if (!createdAt) return null;
@@ -872,7 +835,7 @@ const formatListedAgo = (createdAt) => {
   const minutes = Math.floor(diffMs / (1000 * 60));
   const hours = Math.floor(minutes / 60);
   const days = Math.floor(hours / 24);
-  if (minutes < 60) return `Listed ${minutes || 1} minute${minutes === 1 ? '' : 's'} ago`;
+  if (minutes < 60) return `Listed ${minutes || 1} minute${(minutes || 1) === 1 ? '' : 's'} ago`;
   if (hours < 24) return `Listed ${hours} hour${hours === 1 ? '' : 's'} ago`;
   if (days < 7) return `Listed ${days} day${days === 1 ? '' : 's'} ago`;
   if (days < 30) return `Listed ${Math.floor(days / 7)} week${Math.floor(days / 7) === 1 ? '' : 's'} ago`;
@@ -892,118 +855,6 @@ const formatPriceDropAgo = (priceDroppedAt) => {
   return null;
 };
 
-// Tone palette for FOMO stat tiles — different signals get different
-// accent colors so the eye groups them by meaning (urgency / engagement /
-// trust) instead of seeing one flat row.
-const STAT_TONES = {
-  default: {
-    bg: 'rgba(182, 138, 55, 0.1)',
-    border: 'rgba(182, 138, 55, 0.25)',
-    icon: GOLD_DEEP,
-  },
-  fire: {
-    bg: 'rgba(220, 38, 38, 0.1)',
-    border: 'rgba(220, 38, 38, 0.3)',
-    icon: '#B91C1C',
-  },
-  price: {
-    bg: 'rgba(217, 119, 6, 0.1)',
-    border: 'rgba(217, 119, 6, 0.3)',
-    icon: '#92400E',
-  },
-  live: {
-    bg: 'rgba(34, 197, 94, 0.1)',
-    border: 'rgba(34, 197, 94, 0.3)',
-    icon: '#15803D',
-  },
-};
-
-const FOMOStat = ({ icon: Icon, label, value, tone = 'default', pulse = false }) => {
-  const t = STAT_TONES[tone] || STAT_TONES.default;
-  return (
-    <Box
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 1.25,
-        px: { xs: 1.5, sm: 1.75 },
-        py: 1.5,
-        position: 'relative',
-        minWidth: 0,
-      }}
-    >
-      <Box
-        sx={{
-          width: 40,
-          height: 40,
-          borderRadius: '10px',
-          bgcolor: t.bg,
-          border: `1px solid ${t.border}`,
-          color: t.icon,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexShrink: 0,
-          position: 'relative',
-        }}
-      >
-        <Icon size={17} strokeWidth={2.2} />
-        {pulse && (
-          <Box
-            sx={{
-              position: 'absolute',
-              top: 4,
-              right: 4,
-              width: 8,
-              height: 8,
-              borderRadius: '50%',
-              bgcolor: '#22C55E',
-              boxShadow: '0 0 0 0 rgba(34, 197, 94, 0.6)',
-              animation: 'fomoPulse 1.6s infinite',
-              '@keyframes fomoPulse': {
-                '0%': { boxShadow: '0 0 0 0 rgba(34, 197, 94, 0.5)' },
-                '70%': { boxShadow: '0 0 0 8px rgba(34, 197, 94, 0)' },
-                '100%': { boxShadow: '0 0 0 0 rgba(34, 197, 94, 0)' },
-              },
-            }}
-          />
-        )}
-      </Box>
-      <Box sx={{ minWidth: 0, flex: 1 }}>
-        <Typography
-          sx={{
-            fontSize: { xs: '0.95rem', md: '1rem' },
-            fontWeight: 800,
-            color: INK_HEADING,
-            lineHeight: 1.15,
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {value}
-        </Typography>
-        <Typography
-          sx={{
-            fontSize: '0.66rem',
-            fontWeight: 700,
-            letterSpacing: '0.1em',
-            textTransform: 'uppercase',
-            color: INK_MUTED,
-            mt: 0.25,
-          }}
-        >
-          {label}
-        </Typography>
-      </Box>
-    </Box>
-  );
-};
-
-// Activity strip — shows real engagement signals on the property page.
-// Built dynamically from real data so different listings light up
-// different signals (no two pages identical). Hot/price/live tones add
-// urgency without faking numbers.
 const FOMOStrip = ({
   createdAt,
   viewCount,
@@ -1084,78 +935,168 @@ const FOMOStrip = ({
   if (stats.length === 0) return null;
 
   return (
-    <Box
-      sx={{
-        bgcolor: 'rgba(255, 255, 255, 0.7)',
-        backdropFilter: 'blur(6px)',
-        border: '1px solid rgba(182, 138, 55, 0.22)',
-        borderRadius: '14px',
-        boxShadow:
-          '0 6px 18px -8px rgba(123, 90, 31, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
-        p: 0,
-        overflow: 'hidden',
-      }}
-    >
-      <Box
-        sx={{
-          px: 2,
-          py: 1.25,
-          display: 'flex',
-          alignItems: 'center',
-          gap: 1,
-          borderBottom: '1px solid rgba(182, 138, 55, 0.18)',
-          bgcolor: 'rgba(182, 138, 55, 0.06)',
-        }}
-      >
-        <Box
-          sx={{
-            width: 8,
-            height: 8,
-            borderRadius: '50%',
-            bgcolor: '#22C55E',
-            boxShadow: '0 0 0 0 rgba(34, 197, 94, 0.6)',
-            animation: 'fomoPulse 1.6s infinite',
-          }}
-        />
-        <Typography
-          sx={{
-            fontSize: '0.7rem',
-            fontWeight: 700,
-            letterSpacing: '0.14em',
-            textTransform: 'uppercase',
-            color: GOLD_DEEP,
-          }}
-        >
-          Live Marketplace Activity
+    <Box sx={{ borderTop: `1px solid ${LINE}`, pt: 2 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+        <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#15803D' }} />
+        <Typography component="h2" sx={sectionTitleSx}>Live Marketplace Activity</Typography>
+      </Box>
+      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0,1fr))' } }}>
+        {stats.map((st) => {
+          const Ico = st.icon;
+          return (
+            <Box key={st.label} sx={{ ...tileSx, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+              <Box sx={{ color: GOLD, display: 'flex' }}><Ico size={18} /></Box>
+              <Box>
+                <Typography sx={{ fontWeight: 700, fontSize: '0.92rem', color: INK_HEADING }}>{st.value}</Typography>
+                <Typography sx={{ fontSize: '0.8rem', color: INK_MUTED }}>{st.label}</Typography>
+              </Box>
+            </Box>
+          );
+        })}
+      </Box>
+    </Box>
+  );
+};
+
+const SectionHead = ({ icon: Ico, title, aside }) => (
+  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mb: 1.5 }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+      <Box sx={{ color: GOLD, display: 'flex' }}><Ico size={18} /></Box>
+      <Typography component="h2" sx={sectionTitleSx}>{title}</Typography>
+    </Box>
+    {aside && <Typography sx={{ fontSize: '0.82rem', color: INK_MUTED }}>{aside}</Typography>}
+  </Box>
+);
+
+const FactGrid = ({ items }) => (
+  <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'repeat(2, minmax(0,1fr))', sm: 'repeat(4, minmax(0,1fr))' } }}>
+    {items.map((it) => (
+      <Box key={it.label} sx={{ ...tileSx, ...(it.tone === 'good' && { bgcolor: '#DCFCE7', color: '#14532D' }), ...(it.tone === 'bad' && { bgcolor: '#FEE2E2', color: '#991B1B' }) }}>
+        <Typography sx={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: it.tone ? 'inherit' : INK_MUTED }}>
+          {it.label}
+        </Typography>
+        <Typography sx={{ fontFamily: DISPLAY_FONT, fontWeight: 700, fontSize: { xs: '1.05rem', sm: '1.15rem' }, mt: 0.5, color: it.tone ? 'inherit' : INK_HEADING, overflowWrap: 'anywhere' }}>
+          {it.value}
         </Typography>
       </Box>
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: {
-            xs: 'repeat(1, 1fr)',
-            sm: 'repeat(2, 1fr)',
-            md: 'repeat(3, 1fr)',
-            lg: 'repeat(4, 1fr)',
-          },
-          '& > div': {
-            borderRight: { sm: '1px solid rgba(182, 138, 55, 0.14)' },
-            borderBottom: '1px solid rgba(182, 138, 55, 0.14)',
-          },
-          '& > div:last-child': { borderBottom: 'none' },
-        }}
-      >
-        {stats.map((s, i) => (
-          <FOMOStat
-            key={i}
-            icon={s.icon}
-            label={s.label}
-            value={s.value}
-            tone={s.tone}
-            pulse={s.pulse}
-          />
+    ))}
+  </Box>
+);
+
+// First tab: highlights, investor numbers, description and marketplace activity.
+const PropertyOverview = ({ property, viewCount }) => {
+  const price = Number(property.price) || 0;
+  const arv = Number(property.arv) || 0;
+  const rent = Number(property.rent) || 0;
+  const rehab = Number(property.rehab) || 0;
+  const gross = Number(property.grossIncome) || 0;
+  const opex = Number(property.operatingExpenses) || 0;
+  // Same profit rule as the price card: occupied = income minus expenses, else ARV minus price minus rehab.
+  const occupied = property.status === 'Tenant Occupied';
+  const computable = occupied ? gross > 0 : arv > 0 && price > 0;
+  const profit = computable ? (occupied ? gross - opex : arv - price - rehab) : 0;
+  const money = (n) => (n > 0 ? `$${Math.round(n).toLocaleString()}` : '—');
+  const extras = [['Roof Type', property.roofType], ['View', property.view], ['Year Built', property.year]]
+    .filter(([, v]) => !!v)
+    .map(([label, value]) => ({ label, value }));
+  const paragraphs = String(property.description || '').split(/\n+/).map((t) => t.trim()).filter(Boolean);
+
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+      <Box>
+        <SectionHead icon={Home} title="Property Highlights" aside={property.propertyType?.name} />
+        <FactGrid
+          items={[
+            { label: 'Bedrooms', value: property.bedrooms ?? '—' },
+            { label: 'Bathrooms', value: property.bathrooms ?? '—' },
+            { label: 'Area', value: property.area ? `${Number(property.area).toLocaleString()} m²` : '—' },
+            { label: 'Status', value: property.status || '—' },
+          ]}
+        />
+      </Box>
+      <Box>
+        <SectionHead icon={BarChart3} title="Additional Details" />
+        <FactGrid
+          items={[
+            { label: 'ARV', value: money(arv) },
+            { label: 'Est. Rent / Mo', value: money(rent) },
+            { label: 'Rehab Estimate', value: money(rehab) },
+            {
+              label: profit < 0 ? 'Est. Loss' : 'Est. Profit',
+              value: computable ? `${profit < 0 ? '-' : ''}$${Math.round(Math.abs(profit)).toLocaleString()}` : '—',
+              tone: computable ? (profit < 0 ? 'bad' : 'good') : undefined,
+            },
+          ]}
+        />
+      </Box>
+      {extras.length > 0 && (
+        <Box>
+          <SectionHead icon={Layers} title="Property Condition & Systems" />
+          <FactGrid items={extras} />
+        </Box>
+      )}
+      {paragraphs.length > 0 && (
+        <Box sx={{ ...tileSx, p: { xs: 2, md: 3 } }}>
+          <SectionHead icon={Info} title="About This Property" />
+          {paragraphs.map((t, i) => (
+            <Typography key={i} sx={{ fontSize: '0.92rem', lineHeight: 1.75, color: INK_BODY, mt: i ? 1.25 : 0, overflowWrap: 'anywhere' }}>{t}</Typography>
+          ))}
+        </Box>
+      )}
+      <FOMOStrip
+        createdAt={property.createdAt}
+        viewCount={viewCount}
+        viewsToday={property.viewsToday}
+        viewersNow={property.viewersNow}
+        watchlistCount={property.watchlistCount}
+        priceDroppedAt={property.priceDroppedAt}
+        city={property.location?.address?.city}
+      />
+    </Box>
+  );
+};
+
+const ListedByCard = ({ owner, onMessage, onViewListings }) => {
+  const name = owner.name || 'Owner';
+  const stats = owner.stats || {};
+  const date = owner.createdAt ? new Date(owner.createdAt) : null;
+  const since = date && !isNaN(date) ? date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : null;
+  return (
+    <Box sx={{ ...panelSx, p: 3 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+        <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: INK_MUTED }}>Listed By</Typography>
+        <Box sx={{ px: 1, py: 0.25, borderRadius: '999px', bgcolor: '#DCFCE7', color: '#14532D', fontSize: '0.66rem', fontWeight: 700, textTransform: 'uppercase' }}>Active</Box>
+      </Box>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
+        <Avatar src={owner.imgUrl || owner.avatar} alt={name} sx={{ width: 52, height: 52, background: D.shine, color: '#161616', fontWeight: 700 }}>
+          {name[0].toUpperCase()}
+        </Avatar>
+        <Box sx={{ minWidth: 0 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+            <Typography sx={{ ...sectionTitleSx, overflowWrap: 'anywhere' }}>{name}</Typography>
+            {since && <Box sx={{ color: GOLD, display: 'flex' }} title="Verified seller"><BadgeCheck size={16} /></Box>}
+          </Box>
+          <Typography sx={{ fontSize: '0.8rem', color: INK_MUTED }}>Active Investor{since ? ` · Member since ${since}` : ''}</Typography>
+        </Box>
+      </Box>
+      <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2, mb: 2, textAlign: 'center' }}>
+        {[['Active', stats.activeListings], ['Total Deals', stats.totalListings]].map(([label, n]) => (
+          <Box key={label} sx={tileSx}>
+            <Typography sx={{ fontFamily: DISPLAY_FONT, fontWeight: 700, fontSize: '1.2rem', color: INK_HEADING }}>{n || 0}</Typography>
+            <Typography sx={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', color: INK_MUTED }}>{label}</Typography>
+          </Box>
         ))}
       </Box>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, px: 1.5, py: 1, mb: 2, borderRadius: '10px', bgcolor: '#DCFCE7', color: '#14532D' }}>
+        <Zap size={14} />
+        <Typography sx={{ fontSize: '0.78rem', fontWeight: 700 }}>Typically responds within 1 hour</Typography>
+      </Box>
+      <Stack spacing={1}>
+        {onMessage && (
+          <Button fullWidth onClick={onMessage} startIcon={<MessageCircle size={16} />} sx={goldBtnSx}>Send a Message</Button>
+        )}
+        <Button fullWidth onClick={onViewListings} sx={outlineBtnSx}>View All Listings →</Button>
+      </Stack>
     </Box>
   );
 };
@@ -1468,6 +1409,17 @@ const PropertyDetailPage = () => {
 
   const address = property.location?.address;
   const owner = property.user;
+  // Guests see only city and state: no street, and a city-level map instead of the exact pin.
+  const cityState = [address?.city, address?.state].filter(Boolean).join(', ');
+  const hasCoords = Array.isArray(property.location?.coordinates) && property.location.coordinates.length === 2;
+  const shownAddress = isAuthenticated ? formatAddress(address) : cityState || 'Off-market property';
+  const mapSrc = isAuthenticated
+    ? hasCoords && `https://maps.google.com/maps?q=${property.location.coordinates[1]},${property.location.coordinates[0]}&z=15&output=embed`
+    : cityState && `https://maps.google.com/maps?q=${encodeURIComponent(cityState)}&z=11&output=embed`;
+  // What the photo viewer and Walk Score are given: no street or title for guests.
+  const publicProperty = isAuthenticated
+    ? property
+    : { ...property, title: shownAddress, location: { ...property.location, address: { ...address, streetAddress: '' } } };
 
   return (
     <>
@@ -1476,174 +1428,71 @@ const PropertyDetailPage = () => {
         sx={{
           bgcolor: PAGE_BG,
           minHeight: '100vh',
-          pb: { xs: 12, md: 8 }, // extra bottom space for mobile fixed bar
-          backgroundImage:
-            'radial-gradient(1200px 600px at 100% 0%, rgba(201, 161, 78, 0.05) 0%, transparent 60%)',
+          pb: { xs: 12, md: 6 }, // extra bottom space for mobile fixed bar
         }}
       >
         <Container
-          maxWidth="lg"
-          sx={{ position: 'relative', pt: { xs: 4, md: 6 } }}
+          maxWidth={false}
+          sx={{ maxWidth: 1280, px: { xs: 2, md: 4 }, pt: { xs: 3, md: 4 }, display: 'flex', flexDirection: 'column', gap: 3 }}
         >
-          {/* HEADER */}
-          <Box sx={{ mb: { xs: 3, md: 4 } }}>
-            {/* Top row: status + condition (left) and OWNER-ONLY action buttons (right).
-                Edit + View Full Report sit here per client direction so they're
-                large and immediately visible above the price band. */}
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 1.5,
-                mb: 1.5,
-                flexWrap: 'wrap',
-              }}
-            >
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 1.25,
-                  flexWrap: 'wrap',
-                  minWidth: 0,
-                }}
-              >
+          {/* HEADER: status, address, and the page actions */}
+          <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, alignItems: { md: 'flex-end' }, justifyContent: 'space-between', gap: 2 }}>
+            <Box sx={{ minWidth: 0 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: 'wrap', mb: 1 }}>
                 <StatusChip status={property.propertyStatus} />
-                <Typography
-                  sx={{
-                    fontSize: '0.72rem',
-                    fontWeight: 700,
-                    letterSpacing: '0.12em',
-                    textTransform: 'uppercase',
-                    color: INK_MUTED,
-                  }}
-                >
-                  {property.status}
-                  {property.condition ? ` · ${property.condition}` : ''}
+                <Typography sx={{ fontSize: '0.78rem', color: INK_MUTED, fontWeight: 600 }}>
+                  ID #{String(property._id || '').slice(-6).toUpperCase()}
                 </Typography>
-              </Box>
-
-              {user?._id && property?.user?._id && String(user._id) === String(property.user._id) && (
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-                  <Button
-                    onClick={() => navigate(`/user/post-property?edit=${property._id}`)}
-                    startIcon={<Pencil size={16} strokeWidth={2.3} />}
-                    sx={{
-                      textTransform: 'none',
-                      fontWeight: 700,
-                      fontSize: '0.86rem',
-                      letterSpacing: '0.02em',
-                      color: '#1B1408',
-                      background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
-                      borderRadius: '10px',
-                      border: '1px solid rgba(255, 235, 165, 0.55)',
-                      px: 2.25,
-                      py: 1,
-                      boxShadow:
-                        '0 10px 22px -8px rgba(143, 100, 30, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.55)',
-                      '&:hover': {
-                        background:
-                          'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
-                        transform: 'translateY(-1px)',
-                      },
-                    }}
-                  >
-                    Edit Property
-                  </Button>
-                  <Button
-                    onClick={() => navigate(`/user/properties/${property._id}/report`)}
-                    startIcon={<BarChart3 size={16} strokeWidth={2.3} />}
-                    sx={{
-                      textTransform: 'none',
-                      fontWeight: 700,
-                      fontSize: '0.86rem',
-                      letterSpacing: '0.02em',
-                      color: '#7B5A1F',
-                      bgcolor: '#fff',
-                      borderRadius: '10px',
-                      border: '1.5px solid rgba(182, 138, 55, 0.55)',
-                      px: 2.25,
-                      py: 1,
-                      boxShadow: '0 4px 10px -4px rgba(123, 90, 31, 0.18)',
-                      '&:hover': {
-                        bgcolor: 'rgba(182, 138, 55, 0.08)',
-                        borderColor: '#B68A37',
-                        transform: 'translateY(-1px)',
-                      },
-                    }}
-                  >
-                    View Full Report
-                  </Button>
-                </Box>
-              )}
-            </Box>
-
-            <Typography
-              component="h1"
-              sx={{
-                fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif',
-                fontWeight: 700,
-                fontSize: { xs: '2rem', sm: '2.6rem', md: '3rem' },
-                lineHeight: 1.05,
-                background: goldText,
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                backgroundClip: 'text',
-                mb: 1.5,
-                letterSpacing: '-0.015em',
-              }}
-            >
-              {property.title}
-            </Typography>
-
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: 1,
-                color: INK_BODY,
-                mb: 2.5,
-              }}
-            >
-              <Box sx={{ color: GOLD, mt: 0.4, flexShrink: 0 }}>
-                <MapPin size={18} strokeWidth={2} />
+                {property.condition && (
+                  <Typography sx={{ fontSize: '0.78rem', color: INK_MUTED, fontWeight: 600 }}>{property.condition}</Typography>
+                )}
               </Box>
               <Typography
-                sx={{
-                  fontSize: { xs: '0.95rem', md: '1.05rem' },
-                  fontWeight: 600,
-                  color: INK_HEADING,
-                  lineHeight: 1.45,
-                }}
+                component="h1"
+                sx={{ fontFamily: DISPLAY_FONT, fontWeight: 700, fontSize: { xs: '1.75rem', md: '2.25rem' }, lineHeight: 1.15, letterSpacing: '-0.02em', color: INK_HEADING, overflowWrap: 'anywhere' }}
               >
-                {formatAddress(address)}
+                {isAuthenticated ? address?.streetAddress?.split(',')[0] || property.title : cityState || 'Off-market property'}
               </Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 0.5 }}>
+                <Box sx={{ color: GOLD, display: 'flex', flexShrink: 0 }}><MapPin size={16} /></Box>
+                <Typography sx={{ fontSize: '0.92rem', color: INK_MUTED }}>
+                  {!isAuthenticated ? 'Sign in to see the street address' : address?.city ? [address.city, [address.state, address.zipCode || address.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ') : formatAddress(address)}
+                </Typography>
+              </Box>
             </Box>
 
+            <Box sx={{ display: { xs: 'grid', sm: 'flex' }, gridTemplateColumns: 'repeat(2, minmax(0,1fr))', flexWrap: 'wrap', gap: 1, flexShrink: 0 }}>
+              {isOwnListing && (
+                <>
+                  <Button onClick={() => navigate(`/user/post-property?edit=${property._id}`)} startIcon={<Pencil size={16} />} sx={goldBtnSx}>
+                    Edit Property
+                  </Button>
+                  <Button onClick={() => navigate(`/user/properties/${property._id}/report`)} startIcon={<BarChart3 size={16} />} sx={outlineBtnSx}>
+                    View Full Report
+                  </Button>
+                </>
+              )}
+              <Button onClick={() => setMapDialogOpen(true)} startIcon={<MapLucide size={16} />} sx={outlineBtnSx}>View on Map</Button>
+              {!isOwnListing && (
+                <Button
+                  onClick={handleToggleSave}
+                  disabled={watchlistMutation.isPending}
+                  startIcon={<Heart size={16} fill={isSaved ? '#DC2626' : 'none'} color={isSaved ? '#DC2626' : 'currentColor'} />}
+                  sx={outlineBtnSx}
+                >
+                  {isSaved ? 'Saved' : 'Save'}
+                </Button>
+              )}
+              <Button onClick={handleCopy} startIcon={<Share2 size={16} />} sx={outlineBtnSx}>Share</Button>
+              <Button onClick={() => (isAuthenticated ? setPdfDialogOpen(true) : navigate('/login'))} startIcon={<Download size={16} />} sx={outlineBtnSx}>Download PDF</Button>
+            </Box>
           </Box>
 
-          {/* DEAL SUMMARY */}
-          <Box sx={{ mb: { xs: 3, md: 4 } }}>
-            <DealSummary
-              price={property.price}
-              arv={property.arv}
-              rent={property.rent}
-              rehab={property.rehab}
-              status={property.status}
-              grossIncome={property.grossIncome}
-              operatingExpenses={property.operatingExpenses}
-            />
-          </Box>
-
-          {/* FULL-WIDTH GALLERY — competitor pattern: gallery spans the full
-              container width above the 2-column content grid, so the sidebar
-              starts BELOW the gallery instead of competing for horizontal
-              space next to it. Reads as one premium hero panel. */}
-          <Box sx={{ mb: 2 }}>
+          {/* PHOTOS */}
+          <Box sx={{ ...panelSx, p: { xs: 1, md: 2 } }}>
             <ImageSlider
               images={property.images}
-              property={property}
+              property={publicProperty}
               onSave={isOwnListing ? undefined : handleToggleSave}
               isSaved={isSaved}
               saveLoading={watchlistMutation.isPending}
@@ -1652,779 +1501,43 @@ const PropertyDetailPage = () => {
             />
           </Box>
 
-          {/* Gallery action bar — sits directly under the gallery (also
-              full width). Save toggles watchlist, Share copies the link,
-              Map/PDF open the existing dialogs. */}
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: { xs: 0.5, sm: 1 },
-              mb: { xs: 3, md: 4 },
-              pb: 1.5,
-              borderBottom: '1px solid rgba(182, 138, 55, 0.18)',
-            }}
-          >
-            {!isOwnListing && (
-              <GalleryActionButton
-                icon={Heart}
-                label={isSaved ? 'Saved' : 'Save'}
-                active={isSaved}
-                onClick={handleToggleSave}
-                disabled={watchlistMutation.isPending}
+          {/* TWO COLUMNS: details + map on the left, price + seller on the right */}
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,65fr) minmax(0,35fr)' }, gap: 3, alignItems: 'start' }}>
+            <Box sx={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
+              <ComparableSalesTable
+                propertyId={property._id}
+                property={publicProperty}
+                overview={<PropertyOverview property={property} viewCount={viewCount} />}
               />
-            )}
-            <GalleryActionButton
-              icon={Share2}
-              label="Share"
-              onClick={handleCopy}
-            />
-            <GalleryActionButton
-              icon={MapLucide}
-              label="View on Map"
-              onClick={() => setMapDialogOpen(true)}
-            />
-            <GalleryActionButton
-              icon={Download}
-              label="Download PDF"
-              onClick={() => setPdfDialogOpen(true)}
-            />
-          </Box>
 
-          {/* MAIN GRID — 2 columns on desktop. Sticky needs default stretch alignment so the right track can be tall enough for the sticky element to scroll inside. */}
-          <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: { xs: '1fr', md: '2fr 1fr' },
-              gap: { xs: 3, md: 4 },
-            }}
-          >
-            {/* LEFT — content. All sub-section cards share the same
-                card chrome (white bg, gold-tinted border, header strip,
-                4-col fact grid) so the column reads as one balanced
-                stack — competitor reference shows this uniform pattern. */}
-            <Box sx={{ minWidth: 0 }}>
-              {/* PROPERTY HIGHLIGHTS — primary specs (beds/baths/sqft).
-                  Header uses the brand gold-shine strip per client
-                  reference (issue2.jpeg) so the 3 main detail cards
-                  read as a uniform stack. */}
-              <Box
-                sx={{
-                  mb: 3,
-                  bgcolor: '#fff',
-                  border: '1px solid rgba(182, 138, 55, 0.35)',
-                  borderRadius: '14px',
-                  overflow: 'hidden',
-                  boxShadow:
-                    '0 8px 22px -8px rgba(123, 90, 31, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
-                }}
-              >
-                <Box
-                  sx={{
-                    px: { xs: 2.5, md: 3 },
-                    py: 1.4,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 1.25,
-                    background:
-                      'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
-                    borderBottom: '1px solid rgba(182, 138, 55, 0.22)',
-                    boxShadow:
-                      'inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.08)',
-                  }}
-                >
-                  <Box
-                    sx={{
-                      width: 28,
-                      height: 28,
-                      borderRadius: '7px',
-                      bgcolor: 'rgba(27, 20, 8, 0.85)',
-                      color: GOLD_HIGHLIGHT,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
-                      boxShadow:
-                        'inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.18)',
-                    }}
-                  >
-                    <Sparkles size={14} strokeWidth={2.4} />
-                  </Box>
-                  <Typography
-                    sx={{
-                      fontFamily:
-                        '"Sora", "Inter", -apple-system, system-ui, sans-serif',
-                      fontWeight: 800,
-                      fontSize: { xs: '0.78rem', md: '0.85rem' },
-                      letterSpacing: '0.14em',
-                      textTransform: 'uppercase',
-                      color: '#1B1408',
-                      lineHeight: 1.1,
-                    }}
-                  >
-                    Property Highlights
-                  </Typography>
-                </Box>
-                <Box
-                  sx={{
-                    display: 'grid',
-                    gridTemplateColumns: {
-                      xs: 'repeat(2, 1fr)',
-                      sm: 'repeat(4, 1fr)',
-                    },
-                    p: { xs: 2, md: 2.5 },
-                    gap: { xs: 1.5, md: 2 },
-                  }}
-                >
-                  {[
-                    {
-                      icon: BedDouble,
-                      label: 'Bedrooms',
-                      value: property.bedrooms != null ? property.bedrooms : '—',
-                    },
-                    {
-                      icon: Bath,
-                      label: 'Bathrooms',
-                      value: property.bathrooms != null ? property.bathrooms : '—',
-                    },
-                    {
-                      icon: Ruler,
-                      label: 'Area',
-                      value: property.area ? `${property.area} m²` : '—',
-                    },
-                    {
-                      icon: Home,
-                      label: 'Status',
-                      value: property.status || '—',
-                    },
-                  ].map((c, i) => {
-                    const Ico = c.icon;
-                    return (
-                      <Box
-                        key={i}
-                        sx={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 1.25,
-                          minWidth: 0,
-                        }}
-                      >
-                        <Box
-                          sx={{
-                            width: 36,
-                            height: 36,
-                            borderRadius: '8px',
-                            bgcolor: 'rgba(182, 138, 55, 0.1)',
-                            border: '1px solid rgba(182, 138, 55, 0.25)',
-                            color: GOLD_DEEP,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            flexShrink: 0,
-                          }}
-                        >
-                          <Ico size={15} strokeWidth={2.2} />
-                        </Box>
-                        <Box sx={{ minWidth: 0 }}>
-                          <Typography
-                            sx={{
-                              fontSize: '0.62rem',
-                              fontWeight: 700,
-                              letterSpacing: '0.1em',
-                              textTransform: 'uppercase',
-                              color: INK_MUTED,
-                              lineHeight: 1,
-                              mb: 0.35,
-                            }}
-                          >
-                            {c.label}
-                          </Typography>
-                          <Typography
-                            sx={{
-                              fontSize: '0.95rem',
-                              fontWeight: 700,
-                              color: INK_HEADING,
-                              lineHeight: 1.2,
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap',
-                            }}
-                          >
-                            {c.value}
-                          </Typography>
-                        </Box>
+              {/* LOCATION */}
+              {mapSrc && (
+                <Box sx={{ ...panelSx, p: { xs: 2, md: 3 } }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, mb: 2, flexWrap: 'wrap' }}>
+                    <Box sx={{ display: 'flex', gap: 1, minWidth: 0 }}>
+                      <Box sx={{ color: GOLD, mt: 0.3 }}><MapPin size={18} /></Box>
+                      <Box>
+                        <Typography component="h2" sx={sectionTitleSx}>Property Location</Typography>
+                        <Typography sx={{ fontSize: '0.83rem', color: INK_MUTED }}>{shownAddress}</Typography>
                       </Box>
-                    );
-                  })}
-                </Box>
-              </Box>
-
-              {/* ADDITIONAL DETAILS — investor financials. Est. Profit
-                  formula is status-aware (same as DealSummary +
-                  PropertySummaryCard + post-property PricingSection):
-                    Vacant   → ARV − Listing − Rehab
-                    Occupied → Gross Income − Operating Expenses
-                  Loss (negative) rendered in red. */}
-              {(() => {
-                const priceN = Number(property.price) || 0;
-                const arvN = Number(property.arv) || 0;
-                const rentN = Number(property.rent) || 0;
-                const rehabN = Number(property.rehab) || 0;
-                const grossIncomeN = Number(property.grossIncome) || 0;
-                const opexN = Number(property.operatingExpenses) || 0;
-                const isOccupiedN = property.status === 'Tenant Occupied';
-                let profitComputable = false;
-                let estProfitN = 0;
-                if (isOccupiedN) {
-                  profitComputable = grossIncomeN > 0;
-                  estProfitN = profitComputable ? grossIncomeN - opexN : 0;
-                } else {
-                  profitComputable = arvN > 0 && priceN > 0;
-                  estProfitN = profitComputable ? arvN - priceN - rehabN : 0;
-                }
-                const isLossN = profitComputable && estProfitN < 0;
-                const fmt$ = (n) => (n > 0 ? `$${Math.round(n).toLocaleString()}` : '—');
-                const profitDisplay = profitComputable
-                  ? estProfitN >= 0
-                    ? `$${Math.round(estProfitN).toLocaleString()}`
-                    : `-$${Math.round(Math.abs(estProfitN)).toLocaleString()}`
-                  : '—';
-                return (
-                <Box
-                  sx={{
-                    mb: 3,
-                    bgcolor: '#fff',
-                    border: '1px solid rgba(182, 138, 55, 0.35)',
-                    borderRadius: '14px',
-                    overflow: 'hidden',
-                    boxShadow:
-                      '0 8px 22px -8px rgba(123, 90, 31, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
-                  }}
-                >
-                  <Box
-                    sx={{
-                      px: { xs: 2.5, md: 3 },
-                      py: 1.4,
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 1.25,
-                      background:
-                        'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
-                      borderBottom: '1px solid rgba(182, 138, 55, 0.22)',
-                      boxShadow:
-                        'inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.08)',
-                    }}
-                  >
-                    <Box
-                      sx={{
-                        width: 28,
-                        height: 28,
-                        borderRadius: '7px',
-                        bgcolor: 'rgba(27, 20, 8, 0.85)',
-                        color: GOLD_HIGHLIGHT,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0,
-                        boxShadow:
-                          'inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.18)',
-                      }}
-                    >
-                      <BarChart3 size={14} strokeWidth={2.4} />
                     </Box>
-                    <Typography
-                      sx={{
-                        fontFamily:
-                          '"Sora", "Inter", -apple-system, system-ui, sans-serif',
-                        fontWeight: 800,
-                        fontSize: { xs: '0.78rem', md: '0.85rem' },
-                        letterSpacing: '0.14em',
-                        textTransform: 'uppercase',
-                        color: '#1B1408',
-                        lineHeight: 1.1,
-                      }}
-                    >
-                      Additional Details
-                    </Typography>
+                    <Button onClick={() => setMapDialogOpen(true)} sx={outlineBtnSx}>Expand</Button>
                   </Box>
                   <Box
-                    sx={{
-                      display: 'grid',
-                      gridTemplateColumns: {
-                        xs: 'repeat(2, 1fr)',
-                        sm: 'repeat(4, 1fr)',
-                      },
-                      p: { xs: 2, md: 2.5 },
-                      gap: { xs: 1.5, md: 2 },
-                    }}
-                  >
-                    {[
-                      {
-                        icon: TrendingUp,
-                        label: 'ARV',
-                        value: fmt$(arvN),
-                      },
-                      {
-                        icon: Clock,
-                        label: 'Est. Rent / mo',
-                        value: fmt$(rentN),
-                      },
-                      {
-                        icon: Wrench,
-                        label: 'Rehab Estimate',
-                        value: fmt$(rehabN),
-                      },
-                      {
-                        icon: TrendingDown,
-                        label: isLossN ? 'Est. Loss' : 'Est. Profit',
-                        value: profitDisplay,
-                        accent: profitComputable && !isLossN,
-                        loss: isLossN,
-                      },
-                    ].map((c, i) => {
-                      const Ico = c.icon;
-                      return (
-                        <Box
-                          key={i}
-                          sx={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 1.25,
-                            minWidth: 0,
-                          }}
-                        >
-                          <Box
-                            sx={{
-                              width: 36,
-                              height: 36,
-                              borderRadius: '8px',
-                              bgcolor: 'rgba(182, 138, 55, 0.1)',
-                              border: '1px solid rgba(182, 138, 55, 0.25)',
-                              color: GOLD_DEEP,
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              flexShrink: 0,
-                            }}
-                          >
-                            <Ico size={15} strokeWidth={2.2} />
-                          </Box>
-                          <Box sx={{ minWidth: 0 }}>
-                            <Typography
-                              sx={{
-                                fontSize: '0.62rem',
-                                fontWeight: 700,
-                                letterSpacing: '0.1em',
-                                textTransform: 'uppercase',
-                                color: INK_MUTED,
-                                lineHeight: 1,
-                                mb: 0.35,
-                              }}
-                            >
-                              {c.label}
-                            </Typography>
-                            <Typography
-                              sx={{
-                                fontSize: c.accent || c.loss ? '1rem' : '0.95rem',
-                                fontWeight: c.accent || c.loss ? 800 : 700,
-                                color: c.loss
-                                  ? '#B91C1C'
-                                  : c.accent
-                                  ? GREEN_DEEP
-                                  : INK_HEADING,
-                                lineHeight: 1.2,
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                whiteSpace: 'nowrap',
-                              }}
-                            >
-                              {c.value}
-                            </Typography>
-                          </Box>
-                        </Box>
-                      );
-                    })}
-                  </Box>
-                </Box>
-                );
-              })()}
-
-              {/* PROPERTY CONDITION & SYSTEMS — only renders when there
-                  are extra system facts to show. */}
-              {(property.roofType || property.view) && (
-                <Box
-                  sx={{
-                    mb: 3,
-                    bgcolor: '#fff',
-                    border: '1px solid rgba(182, 138, 55, 0.35)',
-                    borderRadius: '14px',
-                    overflow: 'hidden',
-                    boxShadow:
-                      '0 8px 22px -8px rgba(123, 90, 31, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
-                  }}
-                >
-                  <Box
-                    sx={{
-                      px: { xs: 2.5, md: 3 },
-                      py: 1.4,
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 1.25,
-                      background:
-                        'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
-                      borderBottom: '1px solid rgba(182, 138, 55, 0.22)',
-                      boxShadow:
-                        'inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.08)',
-                    }}
-                  >
-                    <Box
-                      sx={{
-                        width: 28,
-                        height: 28,
-                        borderRadius: '7px',
-                        bgcolor: 'rgba(27, 20, 8, 0.85)',
-                        color: GOLD_HIGHLIGHT,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0,
-                        boxShadow:
-                          'inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.18)',
-                      }}
-                    >
-                      <Layers size={14} strokeWidth={2.4} />
-                    </Box>
-                    <Typography
-                      sx={{
-                        fontFamily:
-                          '"Sora", "Inter", -apple-system, system-ui, sans-serif',
-                        fontWeight: 800,
-                        fontSize: { xs: '0.78rem', md: '0.85rem' },
-                        letterSpacing: '0.14em',
-                        textTransform: 'uppercase',
-                        color: '#1B1408',
-                        lineHeight: 1.1,
-                      }}
-                    >
-                      Property Condition & Systems
-                    </Typography>
-                  </Box>
-                  <Box
-                    sx={{
-                      display: 'grid',
-                      gridTemplateColumns: {
-                        xs: '1fr',
-                        sm: 'repeat(2, 1fr)',
-                      },
-                      p: { xs: 2, md: 2.5 },
-                      gap: { xs: 1.5, md: 2 },
-                    }}
-                  >
-                    {[
-                      {
-                        icon: Layers,
-                        label: 'Roof Type',
-                        value: property.roofType,
-                      },
-                      {
-                        icon: Trees,
-                        label: 'View',
-                        value: property.view,
-                      },
-                    ]
-                      .filter((c) => !!c.value)
-                      .map((c, i) => {
-                        const Ico = c.icon;
-                        return (
-                          <Box
-                            key={i}
-                            sx={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: 1.25,
-                              minWidth: 0,
-                            }}
-                          >
-                            <Box
-                              sx={{
-                                width: 36,
-                                height: 36,
-                                borderRadius: '8px',
-                                bgcolor: 'rgba(182, 138, 55, 0.1)',
-                                border: '1px solid rgba(182, 138, 55, 0.25)',
-                                color: GOLD_DEEP,
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                flexShrink: 0,
-                              }}
-                            >
-                              <Ico size={15} strokeWidth={2.2} />
-                            </Box>
-                            <Box sx={{ minWidth: 0 }}>
-                              <Typography
-                                sx={{
-                                  fontSize: '0.62rem',
-                                  fontWeight: 700,
-                                  letterSpacing: '0.1em',
-                                  textTransform: 'uppercase',
-                                  color: INK_MUTED,
-                                  lineHeight: 1,
-                                  mb: 0.35,
-                                }}
-                              >
-                                {c.label}
-                              </Typography>
-                              <Typography
-                                sx={{
-                                  fontSize: '0.95rem',
-                                  fontWeight: 700,
-                                  color: INK_HEADING,
-                                  lineHeight: 1.2,
-                                }}
-                              >
-                                {c.value}
-                              </Typography>
-                            </Box>
-                          </Box>
-                        );
-                      })}
-                  </Box>
+                    component="iframe"
+                    src={mapSrc}
+                    title="Property location map"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    sx={{ width: '100%', height: { xs: 300, md: 420 }, border: `1px solid ${LINE}`, borderRadius: '10px', display: 'block' }}
+                  />
                 </Box>
               )}
-
-              {/* About This Property — promoted to a full gold-bordered
-                  card per client feedback so it stands out from the
-                  other detail cards. */}
-              {property.description && (
-                <Box
-                  sx={{
-                    mb: 3,
-                    bgcolor: '#fff',
-                    border: '1px solid rgba(182, 138, 55, 0.35)',
-                    borderRadius: '14px',
-                    overflow: 'hidden',
-                    boxShadow:
-                      '0 8px 22px -8px rgba(123, 90, 31, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
-                  }}
-                >
-                  <Box
-                    sx={{
-                      px: { xs: 2.5, md: 3 },
-                      py: 1.4,
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 1.25,
-                      background:
-                        'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
-                      borderBottom: '1px solid rgba(182, 138, 55, 0.22)',
-                      boxShadow:
-                        'inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.08)',
-                    }}
-                  >
-                    <Box
-                      sx={{
-                        width: 28,
-                        height: 28,
-                        borderRadius: '7px',
-                        bgcolor: 'rgba(27, 20, 8, 0.85)',
-                        color: GOLD_HIGHLIGHT,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0,
-                        boxShadow:
-                          'inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.18)',
-                      }}
-                    >
-                      <Info size={14} strokeWidth={2.4} />
-                    </Box>
-                    <Typography
-                      sx={{
-                        fontFamily:
-                          '"Sora", "Inter", -apple-system, system-ui, sans-serif',
-                        fontWeight: 800,
-                        fontSize: { xs: '0.78rem', md: '0.85rem' },
-                        letterSpacing: '0.14em',
-                        textTransform: 'uppercase',
-                        color: '#1B1408',
-                        lineHeight: 1.1,
-                      }}
-                    >
-                      About This Property
-                    </Typography>
-                  </Box>
-                  <Box sx={{ p: { xs: 2.5, md: 3 } }}>
-                    {(() => {
-                      const text = String(property.description || '').trim();
-                      const blocks = text
-                        .split(/\n{2,}/)
-                        .flatMap((block) =>
-                          block.split(/\n+/).map((line) => line.trim()).filter(Boolean),
-                        )
-                        .filter((p) => p.length > 0);
-                      if (blocks.length === 0) return null;
-                      return blocks.map((para, i) => (
-                        <Typography
-                          key={i}
-                          sx={{
-                            color: INK_BODY,
-                            fontSize: { xs: '1rem', md: '1.04rem' },
-                            lineHeight: 1.85,
-                            mb: i === blocks.length - 1 ? 0 : 1.75,
-                          }}
-                        >
-                          {para}
-                        </Typography>
-                      ));
-                    })()}
-                  </Box>
-                </Box>
-              )}
-
-              {/* Live activity stats — placed AFTER the overview/description
-                  per client + Zillow reference. Reads more professional and
-                  believable here than at the top of the page. */}
-              <Box sx={{ mb: 4 }}>
-                <FOMOStrip
-                  createdAt={property.createdAt}
-                  viewCount={viewCount}
-                  viewsToday={property.viewsToday}
-                  viewersNow={property.viewersNow}
-                  watchlistCount={property.watchlistCount}
-                  priceDroppedAt={property.priceDroppedAt}
-                  city={property.location?.address?.city}
-                />
-              </Box>
-
-              {/* Embedded Google Map — premium presence per client feedback */}
-              {property.location?.coordinates &&
-                Array.isArray(property.location.coordinates) &&
-                property.location.coordinates.length === 2 && (
-                  <Box
-                    sx={{
-                      mb: 4,
-                      borderRadius: '14px',
-                      overflow: 'hidden',
-                      border: '1px solid rgba(182, 138, 55, 0.22)',
-                      boxShadow:
-                        '0 12px 28px -10px rgba(123, 90, 31, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
-                      bgcolor: '#FFFFFF',
-                    }}
-                  >
-                    <Box
-                      sx={{
-                        px: 2.5,
-                        py: 2,
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 1.25,
-                        borderBottom: '1px solid rgba(182, 138, 55, 0.22)',
-                        bgcolor: 'rgba(255, 255, 255, 0.85)',
-                      }}
-                    >
-                      <Box
-                        sx={{
-                          width: 36,
-                          height: 36,
-                          borderRadius: '10px',
-                          bgcolor: 'rgba(182, 138, 55, 0.12)',
-                          border: '1px solid rgba(182, 138, 55, 0.25)',
-                          color: GOLD_DEEP,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
-                        }}
-                      >
-                        <MapPin size={16} strokeWidth={2.2} />
-                      </Box>
-                      <Box sx={{ minWidth: 0, flex: 1 }}>
-                        <Typography
-                          sx={{
-                            fontSize: '0.7rem',
-                            fontWeight: 700,
-                            letterSpacing: '0.14em',
-                            textTransform: 'uppercase',
-                            color: GOLD_DEEP,
-                            lineHeight: 1,
-                            mb: 0.4,
-                          }}
-                        >
-                          Location
-                        </Typography>
-                        <Typography
-                          sx={{
-                            fontSize: { xs: '0.92rem', md: '0.98rem' },
-                            fontWeight: 700,
-                            color: INK_HEADING,
-                            lineHeight: 1.2,
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                          }}
-                        >
-                          {formatAddress(address, { zip: false })}
-                        </Typography>
-                      </Box>
-                      <Button
-                        onClick={() => setMapDialogOpen(true)}
-                        sx={{
-                          flexShrink: 0,
-                          py: 0.6,
-                          px: 1.75,
-                          fontSize: '0.74rem',
-                          fontWeight: 700,
-                          letterSpacing: '0.06em',
-                          textTransform: 'uppercase',
-                          color: GOLD_DEEP,
-                          bgcolor: 'transparent',
-                          border: '1px solid rgba(182, 138, 55, 0.4)',
-                          borderRadius: '999px',
-                          '&:hover': {
-                            bgcolor: 'rgba(182, 138, 55, 0.08)',
-                            borderColor: GOLD,
-                            color: GOLD,
-                          },
-                        }}
-                      >
-                        Expand
-                      </Button>
-                    </Box>
-                    <Box
-                      component="iframe"
-                      src={`https://maps.google.com/maps?q=${property.location.coordinates[1]},${property.location.coordinates[0]}&z=15&output=embed`}
-                      title="Property location map"
-                      loading="lazy"
-                      referrerPolicy="no-referrer-when-downgrade"
-                      sx={{
-                        width: '100%',
-                        height: { xs: 280, md: 380 },
-                        border: 0,
-                        display: 'block',
-                      }}
-                    />
-                  </Box>
-                )}
-
-              {/* Comparable Sales (kept) */}
-              <ComparableSalesTable propertyId={property._id} property={property} />
             </Box>
 
-            {/* RIGHT — sticky sidebar (outer Box is the grid item; inner Box does the sticky) */}
-            <Box sx={{ minWidth: 0 }}>
-              <Box
-                sx={{
-                  position: { xs: 'static', md: 'sticky' },
-                  // 88px sticky navbar + tight 8px gap so sidebar hugs
-                  // closer to the top instead of leaving an obvious gap.
-                  top: { md: 96 },
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 2.5,
-                }}
-              >
+            <Box sx={{ minWidth: 0, alignSelf: 'stretch' }}>
+              {/* Sticks only when the window is tall enough to show both cards */}
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, '@media (min-width: 900px) and (min-height: 1000px)': { position: 'sticky', top: 96 } }}>
                 <PropertySummaryCard
                   property={property}
                   onMakeOffer={isOwnListing ? undefined : () => setOfferDialogOpen(true)}
@@ -2433,488 +1546,32 @@ const PropertyDetailPage = () => {
                   requestingShowing={showingMutation.isPending}
                   viewCount={viewCount}
                 />
-
-              {/* Posted By card — competitor-style trust panel: bigger
-                  avatar w/ verified ring, name + verified pill, member-since
-                  + active-investor sub-line, stats grid (active / total /
-                  closed), response-time strip, and dual CTAs. Competes with
-                  Zillow / Redfin agent cards instead of feeling template. */}
-              {owner && (() => {
-                const stats = owner.stats || {};
-                const memberDate = owner.createdAt ? new Date(owner.createdAt) : null;
-                const memberSince = memberDate && !isNaN(memberDate)
-                  ? memberDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
-                  : null;
-                const isVerified = !!owner.isAdmin || !!memberSince; // any registered lister has a verified profile
-                const ownerName = owner.name || 'Owner';
-                return (
-                <Box
-                  sx={{
-                    bgcolor: 'rgba(255, 255, 255, 0.92)',
-                    backdropFilter: 'blur(8px)',
-                    border: '1px solid rgba(182, 138, 55, 0.28)',
-                    borderRadius: '16px',
-                    overflow: 'hidden',
-                    boxShadow:
-                      '0 14px 32px -10px rgba(123, 90, 31, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.8)',
-                  }}
-                >
-                  {/* Top header strip */}
-                  <Box
-                    sx={{
-                      px: { xs: 2.5, sm: 2.75 },
-                      pt: 2.25,
-                      pb: 1,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      borderBottom: '1px solid rgba(182, 138, 55, 0.14)',
-                    }}
-                  >
-                    <Typography
-                      sx={{
-                        fontSize: '0.7rem',
-                        fontWeight: 700,
-                        letterSpacing: '0.14em',
-                        textTransform: 'uppercase',
-                        color: GOLD_DEEP,
-                      }}
-                    >
-                      Listed By
-                    </Typography>
-                    <Box
-                      sx={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 0.4,
-                        px: 1,
-                        py: 0.35,
-                        borderRadius: '999px',
-                        bgcolor: 'rgba(34, 197, 94, 0.1)',
-                        border: '1px solid rgba(34, 197, 94, 0.35)',
-                        color: '#15803D',
-                        fontSize: '0.62rem',
-                        fontWeight: 700,
-                        letterSpacing: '0.06em',
-                        textTransform: 'uppercase',
-                      }}
-                    >
-                      <Box sx={{
-                        width: 6, height: 6, borderRadius: '50%', bgcolor: '#22C55E',
-                      }} />
-                      Active
-                    </Box>
-                  </Box>
-
-                  <Box sx={{ p: { xs: 2.5, sm: 2.75 } }}>
-                    {/* Avatar + identity */}
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 2,
-                        mb: 2,
-                      }}
-                    >
-                      <Box sx={{ position: 'relative', flexShrink: 0 }}>
-                        <Avatar
-                          src={owner.imgUrl || owner.avatar}
-                          alt={ownerName}
-                          sx={{
-                            width: 88,
-                            height: 88,
-                            background: 'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
-                            fontSize: '1.85rem',
-                            fontWeight: 700,
-                            border: '3px solid #fff',
-                            boxShadow:
-                              '0 0 0 3px rgba(182, 138, 55, 0.45), 0 10px 22px -6px rgba(182, 138, 55, 0.22)',
-                          }}
-                        >
-                          {ownerName[0].toUpperCase()}
-                        </Avatar>
-                        {isVerified && (
-                          <Box
-                            title="Verified seller"
-                            sx={{
-                              position: 'absolute',
-                              right: -2,
-                              bottom: -2,
-                              width: 28,
-                              height: 28,
-                              borderRadius: '50%',
-                              background:
-                                'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              color: '#1B1408',
-                              border: '2px solid #fff',
-                              boxShadow: '0 4px 8px -2px rgba(182, 138, 55, 0.22)',
-                            }}
-                          >
-                            <BadgeCheck size={15} strokeWidth={2.6} />
-                          </Box>
-                        )}
-                      </Box>
-
-                      <Box sx={{ minWidth: 0, flex: 1 }}>
-                        <Box
-                          sx={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 0.6,
-                            flexWrap: 'wrap',
-                            mb: 0.4,
-                          }}
-                        >
-                          <Typography
-                            sx={{
-                              fontSize: '1.1rem',
-                              fontWeight: 800,
-                              color: INK_HEADING,
-                              lineHeight: 1.15,
-                            }}
-                          >
-                            {ownerName}
-                          </Typography>
-                          {isVerified && (
-                            <Box sx={{ color: GOLD, display: 'flex' }} title="Identity verified">
-                              <BadgeCheck size={16} strokeWidth={2.4} />
-                            </Box>
-                          )}
-                        </Box>
-                        <Box
-                          sx={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 0.4,
-                            mb: 0.5,
-                            color: GOLD_DEEP,
-                          }}
-                        >
-                          <Award size={12} strokeWidth={2.4} />
-                          <Typography
-                            sx={{
-                              fontSize: '0.72rem',
-                              fontWeight: 700,
-                              letterSpacing: '0.06em',
-                              textTransform: 'uppercase',
-                            }}
-                          >
-                            Active Investor
-                          </Typography>
-                        </Box>
-                        {/* Trust line — star rating (visual placeholder until
-                            real review data exists) + member since */}
-                        <Box
-                          sx={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 0.75,
-                            color: INK_MUTED,
-                            fontSize: '0.74rem',
-                            flexWrap: 'wrap',
-                          }}
-                        >
-                          <Box sx={{ display: 'inline-flex', gap: 0.15, color: '#F4B400' }}>
-                            {[0, 1, 2, 3, 4].map((i) => (
-                              <Star key={i} size={11} strokeWidth={2.2} fill="#F4B400" />
-                            ))}
-                          </Box>
-                          {memberSince && (
-                            <Typography sx={{ fontSize: '0.74rem', color: INK_MUTED }}>
-                              · Member since {memberSince}
-                            </Typography>
-                          )}
-                        </Box>
-                      </Box>
-                    </Box>
-
-                    {/* Stat grid — 2 cells (Active + Total). "Closed" hidden
-                        per client until there's real sold-deal volume so we
-                        don't display 0/0/0 across every seller. Re-enable
-                        when sold-property counts become meaningful. */}
-                    <Box
-                      sx={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(2, 1fr)',
-                        bgcolor: 'rgba(247, 243, 233, 0.6)',
-                        border: '1px solid rgba(182, 138, 55, 0.18)',
-                        borderRadius: '12px',
-                        py: 1.5,
-                        mb: 1.75,
-                        '& > div + div': {
-                          borderLeft: '1px solid rgba(182, 138, 55, 0.18)',
-                        },
-                      }}
-                    >
-                      {[
-                        { label: 'Active', value: stats.activeListings || 0, icon: Briefcase },
-                        { label: 'Total Deals', value: stats.totalListings || 0, icon: Award },
-                      ].map((s) => {
-                        const Ico = s.icon;
-                        return (
-                          <Box
-                            key={s.label}
-                            sx={{
-                              display: 'flex',
-                              flexDirection: 'column',
-                              alignItems: 'center',
-                              gap: 0.25,
-                              px: 0.5,
-                            }}
-                          >
-                            <Box sx={{ color: GOLD_DEEP, mb: 0.15 }}>
-                              <Ico size={13} strokeWidth={2.2} />
-                            </Box>
-                            <Typography
-                              sx={{
-                                fontSize: '1.15rem',
-                                fontWeight: 800,
-                                color: INK_HEADING,
-                                lineHeight: 1,
-                              }}
-                            >
-                              {s.value}
-                            </Typography>
-                            <Typography
-                              sx={{
-                                fontSize: '0.6rem',
-                                fontWeight: 700,
-                                letterSpacing: '0.1em',
-                                textTransform: 'uppercase',
-                                color: INK_MUTED,
-                                mt: 0.2,
-                              }}
-                            >
-                              {s.label}
-                            </Typography>
-                          </Box>
-                        );
-                      })}
-                    </Box>
-
-                    {/* Response-time strip */}
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 0.75,
-                        px: 1.5,
-                        py: 1,
-                        mb: 1.75,
-                        borderRadius: '10px',
-                        bgcolor: 'rgba(34, 197, 94, 0.08)',
-                        border: '1px solid rgba(34, 197, 94, 0.22)',
-                        color: '#15803D',
-                      }}
-                    >
-                      <Zap size={14} strokeWidth={2.4} />
-                      <Typography
-                        sx={{
-                          fontSize: '0.78rem',
-                          fontWeight: 700,
-                          letterSpacing: '0.01em',
-                        }}
-                      >
-                        Typically responds within 1 hour
-                      </Typography>
-                    </Box>
-
-                    {/* CTAs — primary message + secondary view-listings */}
-                    <Stack spacing={1}>
-                      {!isOwnListing && (
-                        <Button
-                          fullWidth
-                          onClick={handleSendMessage}
-                          startIcon={<MessageCircle size={16} strokeWidth={2.2} />}
-                          sx={{
-                            py: 1.25,
-                            fontSize: '0.88rem',
-                            fontWeight: 700,
-                            letterSpacing: '0.04em',
-                            textTransform: 'none',
-                            color: '#1B1408',
-                            background:
-                              'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
-                            borderRadius: '10px',
-                            border: '1px solid rgba(255, 235, 165, 0.55)',
-                            boxShadow:
-                              '0 8px 18px -6px rgba(143, 100, 30, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55)',
-                            transition: 'all 0.2s ease',
-                            '&:hover': {
-                              transform: 'translateY(-1px)',
-                              boxShadow:
-                                '0 12px 22px -6px rgba(143, 100, 30, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.6)',
-                            },
-                          }}
-                        >
-                          Send a Message
-                        </Button>
-                      )}
-                      <Button
-                        fullWidth
-                        onClick={() => navigate(`/user-properties/${owner._id}`)}
-                        sx={{
-                          py: 1.1,
-                          fontSize: '0.82rem',
-                          fontWeight: 700,
-                          letterSpacing: '0.04em',
-                          textTransform: 'none',
-                          color: GOLD_DEEP,
-                          bgcolor: 'transparent',
-                          border: '1.5px solid rgba(182, 138, 55, 0.4)',
-                          borderRadius: '10px',
-                          transition: 'all 0.2s ease',
-                          '&:hover': {
-                            bgcolor: 'rgba(182, 138, 55, 0.08)',
-                            borderColor: GOLD,
-                            color: GOLD,
-                          },
-                        }}
-                      >
-                        View All Listings →
-                      </Button>
-                    </Stack>
-                  </Box>
-                </Box>
-                );
-              })()}
+                {owner && (
+                  <ListedByCard
+                    owner={owner}
+                    onMessage={isOwnListing ? undefined : handleSendMessage}
+                    onViewListings={() => navigate(`/user-properties/${owner._id}`)}
+                  />
+                )}
               </Box>
             </Box>
           </Box>
 
-          {/* DEALS NEARBY — competitor pattern. Full-width row of related
-              property cards below the main 2-column content. Uses the
-              same PropertyCard the homepage rails use, so visual language
-              stays consistent. Horizontal scroll with chevron buttons. */}
+          {/* DEALS NEARBY */}
           {similarProperties.length > 0 && (
-            <Box sx={{ mt: { xs: 5, md: 7 }, mb: { xs: 4, md: 5 } }}>
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  mb: 2.5,
-                  flexWrap: 'wrap',
-                  gap: 2,
-                }}
-              >
-                <Box>
-                  <Typography
-                    sx={{
-                      fontSize: { xs: '0.74rem', md: '0.82rem' },
-                      fontWeight: 700,
-                      letterSpacing: '0.22em',
-                      textTransform: 'uppercase',
-                      color: GOLD,
-                      mb: 0.75,
-                    }}
-                  >
-                    Compare The Market
-                  </Typography>
-                  <Typography
-                    component="h2"
-                    sx={{
-                      fontFamily:
-                        '"Sora", "Inter", -apple-system, system-ui, sans-serif',
-                      fontWeight: 800,
-                      fontSize: { xs: '1.6rem', sm: '1.95rem', md: '2.25rem' },
-                      lineHeight: 1.1,
-                      background: goldText,
-                      WebkitBackgroundClip: 'text',
-                      WebkitTextFillColor: 'transparent',
-                      backgroundClip: 'text',
-                      letterSpacing: '-0.015em',
-                    }}
-                  >
-                    Deals Nearby
-                  </Typography>
-                </Box>
-                {/* Scroll buttons (desktop only — mobile uses native swipe) */}
-                <Box sx={{ display: { xs: 'none', sm: 'flex' }, gap: 1 }}>
-                  <IconButton
-                    onClick={() => similarScrollBy(-1)}
-                    aria-label="Scroll left"
-                    sx={{
-                      width: 42,
-                      height: 42,
-                      bgcolor: '#fff',
-                      color: GOLD_DEEP,
-                      border: '1px solid rgba(182, 138, 55, 0.3)',
-                      boxShadow:
-                        '0 6px 14px -6px rgba(123, 90, 31, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
-                      '&:hover': { bgcolor: 'rgba(182, 138, 55, 0.08)', color: GOLD },
-                    }}
-                  >
-                    <ChevronLeft size={18} />
-                  </IconButton>
-                  <IconButton
-                    onClick={() => similarScrollBy(1)}
-                    aria-label="Scroll right"
-                    sx={{
-                      width: 42,
-                      height: 42,
-                      bgcolor: '#fff',
-                      color: GOLD_DEEP,
-                      border: '1px solid rgba(182, 138, 55, 0.3)',
-                      boxShadow:
-                        '0 6px 14px -6px rgba(123, 90, 31, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
-                      '&:hover': { bgcolor: 'rgba(182, 138, 55, 0.08)', color: GOLD },
-                    }}
-                  >
-                    <ChevronRight size={18} />
-                  </IconButton>
+            <Box sx={{ borderTop: `1px solid ${LINE}`, pt: 3 }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 2, mb: 2.5 }}>
+                <Typography component="h2" sx={{ fontFamily: DISPLAY_FONT, fontWeight: 700, fontSize: '1.6rem', color: INK_HEADING }}>
+                  Deals Nearby
+                </Typography>
+                <Box component={Link} to="/search" sx={{ color: GOLD_DEEP, fontWeight: 700, fontSize: '0.88rem', textDecoration: 'none', whiteSpace: 'nowrap', '&:hover': { textDecoration: 'underline' } }}>
+                  Browse all deals →
                 </Box>
               </Box>
-
-              <Box
-                ref={similarScrollRef}
-                sx={{
-                  display: 'flex',
-                  gap: { xs: 2, md: 2.5 },
-                  overflowX: 'auto',
-                  pb: 1,
-                  scrollBehavior: 'smooth',
-                  WebkitOverflowScrolling: 'touch',
-                  '&::-webkit-scrollbar': { display: 'none' },
-                  scrollbarWidth: 'none',
-                }}
-              >
-                {similarProperties.map((p) => {
-                  const liked = similarLikedIds.includes(p._id);
-                  return (
-                    <Box
-                      key={p._id}
-                      sx={{
-                        minWidth: 290,
-                        maxWidth: 320,
-                        flex: '0 0 auto',
-                      }}
-                    >
-                      <PropertyCard
-                        id={p._id}
-                        location={p.location?.address?.streetAddress}
-                        city={p.location?.address?.city}
-                        state={p.location?.address?.state}
-                        rooms={p.bedrooms}
-                        userId={p.user}
-                        bathrooms={p.bathrooms}
-                        area={p.area}
-                        price={p.price}
-                        image={p.images?.[p.mainPhotoIndex || 0]}
-                        liked={liked}
-                        onLike={() => handleSimilarLike(p._id)}
-                        propertyStatus={p.propertyStatus}
-                        createdAt={p.createdAt}
-                        viewCount={p.totalViews}
-                        savedCount={p.watchlistCount}
-                        priceDroppedAt={p.priceDroppedAt}
-                      />
-                    </Box>
-                  );
-                })}
+              <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: 'minmax(0,1fr)', sm: 'repeat(2, minmax(0,1fr))', lg: 'repeat(4, minmax(0,1fr))' } }}>
+                {similarProperties.slice(0, 4).map((p) => (
+                  <PropertyCard key={p._id} property={p} liked={similarLikedIds.includes(p._id)} onLike={() => handleSimilarLike(p._id)} />
+                ))}
               </Box>
             </Box>
           )}
@@ -2977,7 +1634,7 @@ const PropertyDetailPage = () => {
               fontWeight: 700,
               color: '#1B1408',
               background:
-                'linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)',
+                'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)',
               px: 3,
               py: 1,
               borderRadius: '8px',
@@ -3013,11 +1670,9 @@ const PropertyDetailPage = () => {
         </DialogTitle>
         <DialogContent sx={{ p: 0 }}>
           <Box sx={{ height: 460, width: '100%' }}>
-            {property.location?.coordinates &&
-            Array.isArray(property.location.coordinates) &&
-            property.location.coordinates.length === 2 ? (
+            {mapSrc ? (
               <iframe
-                src={`https://maps.google.com/maps?q=${property.location.coordinates[1]},${property.location.coordinates[0]}&z=15&output=embed`}
+                src={mapSrc}
                 width="100%"
                 height="460"
                 style={{ border: 0, display: 'block' }}
@@ -3044,7 +1699,7 @@ const PropertyDetailPage = () => {
                     Coordinates not available
                   </Typography>
                   <Typography sx={{ color: INK_MUTED, fontSize: '0.9rem', mt: 0.5 }}>
-                    {formatAddress(address, { zip: false })}
+                    {shownAddress}
                   </Typography>
                 </Box>
               </Box>

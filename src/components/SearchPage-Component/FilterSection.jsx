@@ -20,7 +20,7 @@ const GOLD_BRIGHT = '#D9B45F';
 const GOLD = '#B68A37';
 const GOLD_DEEP = '#7B5A1F';
 
-const goldButtonShine = `linear-gradient(135deg, #B88B38 0%, #F1D98F 50%, #B88B38 100%)`;
+const goldButtonShine = `linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)`;
 
 const inputSx = {
   '& .MuiOutlinedInput-root': {

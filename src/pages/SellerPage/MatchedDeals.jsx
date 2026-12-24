@@ -5,7 +5,7 @@ import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import ApiService from '../../api/api_service';
-import SearchPropertyCard from '../../components/SearchPage-Component/SearchPropertyCard';
+import PropertyCard from '../../components/PropertyCard';
 import {
   GOLD, PAGE_BG, INK_HEADING, INK_MUTED, goldButtonSx, sectionEyebrowSx,
 } from '../../theme/gold';
@@ -85,27 +85,8 @@ const MatchedDeals = () => {
       ) : (
         <Grid container spacing={2.5}>
           {properties.map((property) => (
-            <Grid item xs={12} key={property._id}>
-              <SearchPropertyCard
-                property={{
-                  id: property._id,
-                  price: property.price,
-                  year: property.year,
-                  isTurnKey: property.condition === 'Turnkey',
-                  isRehab: property.condition === 'Needs Rehabilitation',
-                  location: property.location?.address?.streetAddress || '',
-                  rooms: property.bedrooms,
-                  userId: property.user,
-                  bathrooms: property.bathrooms,
-                  area: property.area,
-                  monthlyRent: property.monthlyRent || property.rent || '',
-                  tenantStatus: property.status,
-                  status: property.status,
-                  postDate: property.createdAt ? new Date(property.createdAt).toLocaleDateString() : '',
-                  images: property.images,
-                  title: property.title,
-                }}
-              />
+            <Grid item xs={12} sm={6} lg={4} key={property._id}>
+              <PropertyCard property={property} />
             </Grid>
           ))}
         </Grid>

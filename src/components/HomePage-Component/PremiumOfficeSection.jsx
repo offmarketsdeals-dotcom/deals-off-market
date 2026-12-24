@@ -1,7 +1,7 @@
 import { Box } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import ApiService from '../../api/api_service';
-import { C, Wrap, SectionHead, DealGrid, specs } from './homeUi';
+import { C, Wrap, SectionHead, DealGrid } from './homeUi';
 
 const PremiumOfficeSection = () => {
   const query = useQuery({
@@ -18,7 +18,7 @@ const PremiumOfficeSection = () => {
           title="Most Viewed Deals in Your Area"
           text="The properties getting the most buyer attention right now — high demand, fast movers."
         />
-        <DealGrid dark query={query} label={() => 'High Demand'} detail={specs} />
+        <DealGrid dark query={query} label={() => 'High Demand'} />
       </Wrap>
     </Box>
   );

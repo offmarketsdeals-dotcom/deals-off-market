@@ -1,7 +1,7 @@
 import { Box } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import ApiService from '../../api/api_service';
-import { C, Wrap, SectionHead, DealGrid, specs } from './homeUi';
+import { C, Wrap, SectionHead, DealGrid } from './homeUi';
 
 const PopularSocietySection = () => {
   const query = useQuery({
@@ -27,7 +27,7 @@ const PopularSocietySection = () => {
           dark
           query={query}
           label={(p) => ['Off-Market', typeName(p.propertyType)].filter(Boolean).join(' • ')}
-          detail={specs}
+         
         />
       </Wrap>
     </Box>

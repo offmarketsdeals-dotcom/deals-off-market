@@ -5,40 +5,7 @@ import cardimg from '../../assets/no-photo.svg';
 import ImageGalleryModal from './ImageGalleryModal';
 import { track } from '../../utils/track';
 
-// Full-width hero (whole photo visible, fixed height) followed by every other photo
-// in justified rows: no gaps, no cropping beyond a hairline, no repeated tiles.
-const ROW_HEIGHT = { xs: 150, sm: 190, md: 230 };
-
-const JustifiedPhoto = ({ src, alt, onClick, onBroken }) => {
-  const [ratio, setRatio] = useState(1.5);
-  return (
-    <Box
-      onClick={onClick}
-      sx={{
-        position: 'relative',
-        overflow: 'hidden',
-        cursor: 'pointer',
-        height: ROW_HEIGHT,
-        flex: `${ratio * 100} 1 0px`,
-        minWidth: { xs: 110, md: 140 },
-        '&:hover img': { transform: 'scale(1.04)' },
-      }}
-    >
-      <Box
-        component="img"
-        src={src}
-        alt={alt}
-        onLoad={(e) => {
-          const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
-          if (w && h) setRatio(Math.min(3, Math.max(0.6, w / h)));
-        }}
-        onError={() => onBroken(src)}
-        sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', transition: 'transform 0.5s ease' }}
-      />
-    </Box>
-  );
-};
-
+// Large photo with up to three thumbnails beside it (below it on small screens).
 const ImageSlider = ({
   images,
   property,
@@ -66,43 +33,19 @@ const ImageSlider = ({
     setGalleryModalOpen(true);
   };
 
-  const heroSrc = imgs[0];
-  const rest = imgs.slice(1);
+  const [active, setActive] = useState(0);
+  const current = active < imgs.length ? active : 0;
+  const heroSrc = imgs[current];
+  const thumbs = imgs.length > 1 ? imgs.slice(0, 3) : [];
+  const hidden = imgs.length - thumbs.length;
+  const height = { xs: 240, sm: 380, md: 420 };
 
   return (
     <Box sx={{ width: '100%' }}>
-      <Box
-        sx={{
-          borderRadius: '14px',
-          overflow: 'hidden',
-          border: '1px solid rgba(182, 138, 55, 0.18)',
-          boxShadow: '0 12px 28px -10px rgba(123, 90, 31, 0.18), 0 4px 10px -4px rgba(20, 18, 10, 0.08)',
-          bgcolor: '#1A1408',
-        }}
-      >
-        {/* HERO: fixed height, full width, whole photo shown over a blurred copy of itself */}
-        <Box
-          onClick={() => openModalAt(0)}
-          sx={{
-            position: 'relative',
-            width: '100%',
-            height: { xs: 260, sm: 380, md: 520 },
-            cursor: 'pointer',
-            overflow: 'hidden',
-            bgcolor: '#1A1408',
-          }}
-        >
-          <Box
-            aria-hidden="true"
-            sx={{
-              position: 'absolute',
-              inset: -30,
-              backgroundImage: `url(${heroSrc})`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-              filter: 'blur(28px) brightness(0.8)',
-            }}
-          />
+      <Box sx={{ display: 'grid', gap: { xs: 1, md: 2 }, gridTemplateColumns: { xs: 'minmax(0,1fr)', md: thumbs.length ? 'minmax(0,9fr) minmax(0,3fr)' : 'minmax(0,1fr)' } }}>
+        {/* Whole photo shown over a blurred copy of itself */}
+        <Box onClick={() => openModalAt(current)} sx={{ position: 'relative', height, borderRadius: '12px', overflow: 'hidden', cursor: 'pointer', bgcolor: '#1A1408' }}>
+          <Box aria-hidden="true" sx={{ position: 'absolute', inset: -30, backgroundImage: `url("${heroSrc}")`, backgroundSize: 'cover', backgroundPosition: 'center', filter: 'blur(28px) brightness(0.8)' }} />
           <Box
             component="img"
             src={heroSrc}
@@ -111,13 +54,7 @@ const ImageSlider = ({
             sx={{ position: 'relative', width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
           />
           {totalCount > 0 && (
-            <Box
-              sx={{
-                position: 'absolute', right: 12, bottom: 12, px: 1.4, py: 0.6,
-                borderRadius: '999px', bgcolor: 'rgba(15, 16, 17, 0.72)', color: '#fff',
-                display: 'flex', alignItems: 'center', gap: 0.7,
-              }}
-            >
+            <Box sx={{ position: 'absolute', right: 12, bottom: 12, px: 1.4, py: 0.6, borderRadius: '999px', bgcolor: '#1A1408', border: '1px solid #B68A37', color: '#EFD58A', display: 'flex', alignItems: 'center', gap: 0.7 }}>
               <GridViewIcon sx={{ fontSize: '1rem' }} />
               <Typography sx={{ fontSize: '0.8rem', fontWeight: 700 }}>
                 {totalCount} {totalCount === 1 ? 'photo' : 'photos'}
@@ -126,26 +63,28 @@ const ImageSlider = ({
           )}
         </Box>
 
-        {/* REST: justified rows, no gaps (2px hairline), last row keeps natural size */}
-        {rest.length > 0 && (
-          <Box
-            sx={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: '2px',
-              mt: '2px',
-              '&::after': { content: '""', flexGrow: 1000000 },
-            }}
-          >
-            {rest.map((src, i) => (
-              <JustifiedPhoto
-                key={`${src}-${i}`}
-                src={src}
-                alt={`Property image ${i + 2}`}
-                onBroken={markBroken}
-                onClick={() => openModalAt(i + 1)}
-              />
-            ))}
+        {thumbs.length > 0 && (
+          <Box sx={{ display: 'grid', gap: { xs: 1, md: 2 }, height: { xs: 76, sm: 110, md: 420 }, gridTemplateColumns: { xs: 'repeat(3, minmax(0,1fr))', md: 'minmax(0,1fr)' }, gridTemplateRows: { xs: 'minmax(0,1fr)', md: 'repeat(3, minmax(0,1fr))' } }}>
+            {thumbs.map((src, i) => {
+              const more = i === 2 && hidden > 0;
+              return (
+                <Box
+                  key={`${src}-${i}`}
+                  component="button"
+                  type="button"
+                  aria-label={more ? 'View all photos' : `Show photo ${i + 1}`}
+                  onClick={() => (more ? openModalAt(2) : setActive(i))}
+                  sx={{ position: 'relative', p: 0, minWidth: 0, minHeight: 0, overflow: 'hidden', cursor: 'pointer', borderRadius: '8px', bgcolor: '#F0EDEE', border: i === current && !more ? '2px solid #B68A37' : '1px solid #E4E2E3' }}
+                >
+                  <Box component="img" src={src} alt="" onError={() => markBroken(src)} sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+                  {more && (
+                    <Box sx={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', bgcolor: 'rgba(15,16,17,0.6)', color: '#fff', fontWeight: 700 }}>
+                      +{hidden}
+                    </Box>
+                  )}
+                </Box>
+              );
+            })}
           </Box>
         )}
       </Box>
