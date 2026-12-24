@@ -1108,13 +1108,13 @@ const StatusChip = ({ status }) => {
         borderRadius: '999px',
         background: isSold
           ? 'linear-gradient(135deg, #B23A3A 0%, #7A1F1F 100%)'
-          : 'linear-gradient(135deg, #1B5E20 0%, #0A3E1C 100%)',
-        color: '#fff',
+          : '#DCFCE7',
+        color: isSold ? '#fff' : '#15803D',
         fontSize: '0.7rem',
         fontWeight: 700,
         letterSpacing: '0.12em',
         textTransform: 'uppercase',
-        boxShadow:
+        boxShadow: !isSold ? 'none' :
           '0 4px 10px -3px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.25)',
       }}
     >
