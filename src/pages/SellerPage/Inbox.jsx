@@ -52,7 +52,7 @@ const Inbox = () => {
     }
   }, [chatId, chatSocket]);
 
-  // Three separate rounded cards on the page background (client design): Messages / Chat / Quick Actions.
+  // One card split into Messages / Chat / Buyer panel (client design).
   const card = { bgcolor: '#fff', border: `1px solid ${D.line}`, borderRadius: '14px', overflow: 'hidden', display: 'flex', minHeight: 0 };
   const H = { height: { xs: 'calc(100vh - 160px)', md: 'calc(100vh - 190px)' }, minHeight: 480 };
 
@@ -67,9 +67,9 @@ const Inbox = () => {
   const showPanel = Boolean(chatId) && isWide && isSeller;
 
   return (
-    <Box sx={{ display: 'flex', gap: 2.5, ...H }}>
-      <Box sx={{ ...card, flexShrink: 0 }}><RecentChatsSidebar /></Box>
-      <Box sx={{ ...card, flex: 1, minWidth: 0 }}><ChatWindow hasSidePanel={showPanel} /></Box>
+    <Box sx={{ ...card, ...H }}>
+      <Box sx={{ display: 'flex', flexShrink: 0, minHeight: 0 }}><RecentChatsSidebar /></Box>
+      <Box sx={{ display: 'flex', flex: 1, minWidth: 0, minHeight: 0 }}><ChatWindow /></Box>
       {showPanel && <QuickActionsPanel chatId={chatId} />}
     </Box>
   );

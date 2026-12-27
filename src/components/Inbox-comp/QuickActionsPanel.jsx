@@ -24,7 +24,7 @@ const cityLabel = (c) => { if (!c) return ''; if (typeof c === 'string') return 
 
 const ActionBtn = ({ icon: Ic, children, onClick, disabled, primary, full }) => (
   <Button onClick={onClick} disabled={disabled} fullWidth={full} startIcon={Ic ? <Ic sx={{ fontSize: 17 }} /> : null}
-    sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.86rem', borderRadius: '8px', py: 0.9, px: 1, whiteSpace: 'nowrap', minWidth: 0, gridColumn: full ? '1 / -1' : 'auto',
+    sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.86rem', borderRadius: 999, py: 1.05, px: 1, whiteSpace: 'nowrap', minWidth: 0, gridColumn: full ? '1 / -1' : 'auto',
       ...(primary ? { background: 'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)', color: '#161616', '&:hover': { bgcolor: D.goldDark } } : { bgcolor: '#fff', color: D.ink, border: `1px solid ${D.line}`, '&:hover': { bgcolor: D.goldSoft } }) }}>
     {children}
   </Button>
@@ -46,7 +46,7 @@ const QuickActionsPanel = ({ chatId }) => {
   const { data: props } = useQuery({ queryKey: ['my-active-props'], queryFn: () => apiService.getMyProperties({ page: 1, limit: 50 }), enabled: dlg === 'deal', staleTime: 30000 });
 
   if (isError) return null;
-  if (isLoading) return <Box sx={{ width: 340, flexShrink: 0, display: 'grid', placeItems: 'center', bgcolor: '#fff', border: `1px solid ${D.line}`, borderRadius: '14px' }}><CircularProgress size={26} sx={{ color: D.gold }} /></Box>;
+  if (isLoading) return <Box sx={{ width: { md: 300, xl: 340 }, flexShrink: 0, display: 'grid', placeItems: 'center', borderLeft: `1px solid ${D.line}` }}><CircularProgress size={26} sx={{ color: D.gold }} /></Box>;
   if (!d || !d.buyer) return null;
   const b = d.buyer;
   const bb = d.buybox;
@@ -73,41 +73,49 @@ const QuickActionsPanel = ({ chatId }) => {
     } catch { toast.error('Could not send deal'); } finally { setBusy(false); }
   };
 
+  // One badge for the buyer's status, any other tags as small chips.
+  const others = (d.tags || []).filter((t) => t !== 'Hot Buyer');
+  const status = [others[0] || 'Buyer', hot ? 'Hot' : null].filter(Boolean).join(' + ');
+  const details = [
+    ['Joined', fmtMonth(b.joinedAt)],
+    ['Last Active', fmtActive(d.lastActiveAt)],
+    ['Buy Box', markets.length ? markets.slice(0, 2).join(' & ') : 'Not set'],
+  ];
   const titles = { note: 'Your Note', email: 'Send Email', sms: 'Send SMS', deal: 'Send Deal' };
   return (
-    <Box sx={{ width: { md: 300, xl: 340 }, flexShrink: 0, bgcolor: '#fff', border: `1px solid ${D.line}`, borderRadius: '14px', overflowY: 'auto', p: 2.5 }}>
-      <Box sx={{ textAlign: 'center' }}>
-        <Avatar src={b.imgUrl} sx={{ width: 64, height: 64, mx: 'auto', bgcolor: D.goldSoft, color: D.goldDark, fontWeight: 700, fontSize: '1.3rem' }}>{initials(b.name)}</Avatar>
-        <Typography sx={{ fontWeight: 700, fontSize: '1.3rem', mt: 1 }}>{b.name}</Typography>
-        <Box component="span" sx={{ display: 'inline-block', mt: 0.5, px: 1.5, py: 0.3, borderRadius: '999px', fontSize: '0.75rem', fontWeight: 600, bgcolor: D.goldSoft, color: D.goldDark }}>{['Buyer', hot ? 'Hot' : null].filter(Boolean).join(' + ')}</Box>
-        {(d.tags || []).length > 0 && <Box sx={{ mt: 0.75, display: 'flex', gap: 0.5, justifyContent: 'center', flexWrap: 'wrap' }}>{d.tags.filter((t) => t !== 'Hot Buyer').map((t) => <Box key={t} component="span" sx={{ px: 0.9, py: 0.1, borderRadius: '6px', fontSize: '0.68rem', bgcolor: D.bg, border: `1px solid ${D.line}`, color: D.muted }}>{t}</Box>)}</Box>}
-      </Box>
-      <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1, mt: 2 }}>
-        <Box sx={{ bgcolor: D.green, borderRadius: '10px', p: 1.25 }}><Typography sx={{ fontSize: '0.72rem', color: D.muted }}>Joined</Typography><Typography sx={{ fontWeight: 700 }}>{fmtMonth(b.joinedAt)}</Typography></Box>
-        <Box sx={{ bgcolor: D.blue, borderRadius: '10px', p: 1.25 }}><Typography sx={{ fontSize: '0.72rem', color: D.muted }}>Last Active</Typography><Typography sx={{ fontWeight: 700 }}>{fmtActive(d.lastActiveAt)}</Typography></Box>
-      </Box>
+    <Box sx={{ width: { md: 300, xl: 340 }, flexShrink: 0, borderLeft: `1px solid ${D.line}`, overflowY: 'auto' }}>
+      {/* Three blocks spread over the full height so the panel doesn't end in a blank area */}
+      <Box sx={{ minHeight: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'space-evenly', gap: 2.5, px: 3, py: 3 }}>
+        <Box sx={{ textAlign: 'center' }}>
+          <Avatar src={b.imgUrl} sx={{ width: 92, height: 92, mx: 'auto', bgcolor: D.goldSoft, color: D.goldDark, fontWeight: 700, fontSize: '1.8rem' }}>{initials(b.name)}</Avatar>
+          <Typography sx={{ fontWeight: 700, fontSize: '1.25rem', mt: 1.5 }}>{b.name}</Typography>
+          <Box component="span" sx={{ display: 'inline-block', mt: 0.75, px: 1.75, py: 0.4, borderRadius: '999px', fontSize: '0.76rem', fontWeight: 700, bgcolor: D.goldSoft, color: D.goldDark }}>{status}</Box>
+          {others.length > 1 && <Box sx={{ mt: 0.75, display: 'flex', gap: 0.5, justifyContent: 'center', flexWrap: 'wrap' }}>{others.slice(1).map((t) => <Box key={t} component="span" sx={{ px: 0.9, py: 0.1, borderRadius: 999, fontSize: '0.68rem', border: `1px solid ${D.line}`, color: D.muted }}>{t}</Box>)}</Box>}
+        </Box>
 
-      <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.08em', color: D.muted, mt: 2.5, mb: 1 }}>QUICK ACTIONS</Typography>
-      <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
-        <ActionBtn full primary icon={ArrowForwardIcon} onClick={() => open('deal')}>Send Deal</ActionBtn>
-        <ActionBtn icon={LocalFireDepartmentOutlinedIcon} onClick={toggleHot}>{hot ? 'Unmark Hot' : 'Mark as Hot'}</ActionBtn>
-        <ActionBtn icon={EditNoteOutlinedIcon} onClick={() => { open('note'); setText(note); }}>Add Note</ActionBtn>
-        <ActionBtn icon={MailOutlineIcon} disabled={!d.canEmail} onClick={() => open('email')}>Send Email</ActionBtn>
-        <ActionBtn icon={SmsOutlinedIcon} disabled={!d.canSms} onClick={() => open('sms')}>Send SMS</ActionBtn>
-        <ActionBtn full icon={PersonOutlineIcon} onClick={() => navigate(`/user-properties/${b._id}`)}>View Profile</ActionBtn>
-      </Box>
-      {(!d.canEmail || !d.canSms) && <Typography sx={{ fontSize: '0.7rem', color: D.muted, mt: 0.75 }}>Email/SMS are enabled only when the buyer has opted in. Contact details stay private. VIP plan required.</Typography>}
+        <Box sx={{ borderTop: `1px solid ${D.line}` }}>
+          {details.map(([label, value]) => (
+            <Box key={label} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 2, py: 1.5, borderBottom: `1px solid ${D.line}` }}>
+              <Typography sx={{ fontSize: '0.84rem', color: D.muted, whiteSpace: 'nowrap' }}>{label}</Typography>
+              <Typography sx={{ fontSize: '0.86rem', fontWeight: 700, textAlign: 'right' }}>{value}</Typography>
+            </Box>
+          ))}
+          {note && <Box sx={{ pt: 1.5 }}><Typography sx={{ fontSize: '0.84rem', color: D.muted }}>Your Note</Typography><Typography sx={{ fontSize: '0.86rem', whiteSpace: 'pre-wrap', wordBreak: 'break-word', mt: 0.25 }}>{note}</Typography></Box>}
+        </Box>
 
-      <Box sx={{ mt: 2, p: 1.5, bgcolor: D.bg, border: `1px solid ${D.line}`, borderRadius: '10px', display: 'flex', justifyContent: 'space-between', gap: 1 }}>
-        <Typography sx={{ fontSize: '0.82rem', color: D.muted }}>Buy Box</Typography>
-        <Typography sx={{ fontSize: '0.84rem', fontWeight: 700, textAlign: 'right' }}>{markets.length ? markets.slice(0, 2).join(' & ') : 'Not set'}</Typography>
+        <Box>
+          <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.08em', color: D.muted, mb: 1.5 }}>QUICK ACTIONS</Typography>
+          <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.25 }}>
+            <ActionBtn full primary icon={ArrowForwardIcon} onClick={() => open('deal')}>Send Deal</ActionBtn>
+            <ActionBtn icon={LocalFireDepartmentOutlinedIcon} onClick={toggleHot}>{hot ? 'Unmark Hot' : 'Mark as Hot'}</ActionBtn>
+            <ActionBtn icon={EditNoteOutlinedIcon} onClick={() => { open('note'); setText(note); }}>Add Note</ActionBtn>
+            <ActionBtn icon={MailOutlineIcon} disabled={!d.canEmail} onClick={() => open('email')}>Send Email</ActionBtn>
+            <ActionBtn icon={SmsOutlinedIcon} disabled={!d.canSms} onClick={() => open('sms')}>Send SMS</ActionBtn>
+            <ActionBtn full icon={PersonOutlineIcon} onClick={() => navigate(`/user-properties/${b._id}`)}>View Profile</ActionBtn>
+          </Box>
+          {(!d.canEmail || !d.canSms) && <Typography sx={{ fontSize: '0.72rem', color: D.muted, mt: 1.25, lineHeight: 1.5 }}>Email/SMS are enabled only when the buyer has opted in. Contact details stay private. VIP plan required.</Typography>}
+        </Box>
       </Box>
-      {note && <Box sx={{ mt: 1.25, p: 1.5, bgcolor: '#FBF3E0', border: `1px solid ${D.line}`, borderRadius: '10px' }}><Typography sx={{ fontSize: '0.74rem', color: D.muted }}>Your Note</Typography><Typography sx={{ fontSize: '0.86rem', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{note}</Typography></Box>}
-
-      <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.08em', color: D.muted, mt: 2.5, mb: 0.75 }}>ACTIVITY ON YOUR LISTINGS</Typography>
-      {[['Properties viewed', (d.viewedProperties || []).length], ['Saved / watchlisted', (d.watchlist || []).length], ['Questions asked', d.questionsAsked || 0]].map(([l, v]) => (
-        <Box key={l} sx={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', py: 0.4 }}><span style={{ color: D.muted }}>{l}</span><b>{v}</b></Box>
-      ))}
 
       <Dialog open={!!dlg} onClose={() => setDlg(null)} fullWidth maxWidth="xs">
         <DialogTitle sx={{ fontWeight: 700 }}>{titles[dlg]}</DialogTitle>
