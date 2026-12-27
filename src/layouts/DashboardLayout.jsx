@@ -114,9 +114,9 @@ const DashboardLayout = () => {
     navigate(target.some((n) => n.to === last) ? last : '/user');
   };
 
-  // The client's original blue-grey sidebar, with a gold gradient on the selected item.
+  // The client's original blue-grey sidebar, with a gold gradient on the selected and hovered item.
   const sideBg = '#2F4050';
-  const sideHover = '#415A70';
+  const sideGold = 'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)';
   const sideInk = '#fff';
   const sideLine = 'rgba(255,255,255,0.1)';
   const side = (
@@ -132,7 +132,7 @@ const DashboardLayout = () => {
           const active = n === current;
           return (
             <Link key={n.key || n.t} to={n.to} aria-current={active ? 'page' : undefined} style={{ textDecoration: 'none' }} onClick={() => setOpen(false)}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 1.5, py: 1.15, fontSize: '0.85rem', whiteSpace: 'nowrap', color: active ? '#1B1408' : sideInk, fontWeight: active ? 700 : 400, background: active ? 'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)' : 'transparent', borderRadius: '8px', mx: 1, '&:hover': active ? {} : { bgcolor: sideHover } }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 1.5, py: 1.15, fontSize: '0.85rem', whiteSpace: 'nowrap', color: active ? '#1B1408' : sideInk, fontWeight: active ? 700 : 400, background: active ? sideGold : 'transparent', borderRadius: '8px', mx: 1, '&:hover': active ? {} : { background: sideGold, color: '#1B1408' } }}>
                 <n.i sx={{ fontSize: 19 }} />
                 <Box sx={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{n.t}</Box>
                 {n.tag && <Box sx={{ fontSize: '0.55rem', px: 0.6, py: 0.1, bgcolor: D.amber, color: D.amberInk, borderRadius: '4px', fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>{n.tag}</Box>}
