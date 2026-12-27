@@ -4,9 +4,9 @@ import { useQuery } from '@tanstack/react-query';
 import ApiService from '../api/api_service';
 import { D } from '../theme/design';
 
-export const ViewToggle = ({ mode, onChange }) => (
+export const ViewToggle = ({ mode, onChange, hideBuyer }) => (
   <Box sx={{ display: 'inline-flex', p: '3px', bgcolor: '#F1EDE4', borderRadius: '9px' }}>
-    {[['buyer', 'Buyer View'], ['seller', 'Seller View']].map(([k, label]) => (
+    {[['buyer', 'Buyer View'], ['seller', 'Seller View']].filter(([k]) => !(hideBuyer && k === 'buyer')).map(([k, label]) => (
       <Box
         key={k}
         role="button"
