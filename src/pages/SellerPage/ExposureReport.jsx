@@ -572,9 +572,9 @@ const ExposureReport = ({ previewData }) => {
           {/* title + chips + meta */}
           <Box sx={{ flex: 1, minWidth: 220 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1.25, fontSize: '0.78rem', color: '#A8A39A', mb: 1 }}>
-              <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.4, ml: 0.25, px: 0.85, py: 0.25, borderRadius: '999px', bgcolor: property.propertyStatus === 'active' ? '#D9F2E1' : '#E9E7E2', color: property.propertyStatus === 'active' ? '#1F6B3A' : '#4A4740', fontSize: '0.7rem', fontWeight: 800, textTransform: 'capitalize' }}>
-                <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: property.propertyStatus === 'active' ? '#2E9E5B' : '#7C786E' }} />
-                {property.propertyStatus === 'active' ? 'Active' : property.propertyStatus === 'under_contract' ? 'Under Contract' : 'Sold'}
+              <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.4, ml: 0.25, px: 0.85, py: 0.25, borderRadius: '999px', bgcolor: property.propertyStatus === 'active' && (!property.adminStatus || property.adminStatus === 'ok') ? '#D9F2E1' : '#E9E7E2', color: property.propertyStatus === 'active' && (!property.adminStatus || property.adminStatus === 'ok') ? '#1F6B3A' : '#4A4740', fontSize: '0.7rem', fontWeight: 800, textTransform: 'capitalize' }}>
+                <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: property.propertyStatus === 'active' && (!property.adminStatus || property.adminStatus === 'ok') ? '#2E9E5B' : '#7C786E' }} />
+                {property.propertyStatus !== 'sold' && ['paused', 'rejected', 'pending'].includes(property.adminStatus) ? 'Hidden from buyers' : property.propertyStatus === 'active' ? 'Active' : property.propertyStatus === 'under_contract' ? 'Under Contract' : 'Sold'}
               </Box>
               <Box>ID: DOM-{String(property._id).slice(-6).toUpperCase()}</Box>
               <Box>·</Box>

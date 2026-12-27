@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Box, Typography, Button, InputBase, Select, MenuItem, CircularProgress, useMediaQuery } from '@mui/material';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
 import HomeWorkOutlinedIcon from '@mui/icons-material/HomeWorkOutlined';
@@ -15,6 +15,7 @@ import SyncIcon from '@mui/icons-material/Sync';
 import CheckIcon from '@mui/icons-material/Check';
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import ApiService from '../../api/api_service';
+import { useApp } from '../../context/AppContext';
 import usePreviousVisit from '../../hooks/usePreviousVisit';
 import timeAgo from '../../utils/time-ago';
 import { D, cardSx, goldBtnSx, outlineBtnSx, viewDealBtnSx } from '../../theme/design';
@@ -43,7 +44,9 @@ const Watchlist = () => {
   const narrow = useMediaQuery('(max-width:760px), (min-width:901px) and (max-width:1060px)');
   const { previousVisit } = usePreviousVisit();
   const [q, setQ] = useState('');
-  const [filter, setFilter] = useState('all');
+  const [params] = useSearchParams();
+  const [filter, setFilter] = useState(params.get('filter') === 'drops' ? 'drops' : 'all');
+  const { user } = useApp();
   const [sort, setSort] = useState('updated');
   const [page, setPage] = useState(1);
   const [onlyChanges, setOnlyChanges] = useState(false);
@@ -205,10 +208,14 @@ const Watchlist = () => {
             const saved = prev ? prev - p.price : 0;
             const meta = [p.propertyTypeName, p.bedrooms != null && `${p.bedrooms} bd`, p.bathrooms != null && `${p.bathrooms} ba`, p.area && `${Number(p.area).toLocaleString()} sq ft`, p.year && `Built ${p.year}`].filter(Boolean).join(' · ');
             // A deleted listing has no page to open any more.
-            const open = () => { if (!p.offMarket) navigate(`/property/${id}`); };
+            const open = () => { if (!p.offMarket && !(p.adminStatus && p.adminStatus !== 'ok' && String(p.user) !== String(user?._id))) navigate(`/property/${id}`); };
+            const mine = String(p.user) === String(user?._id);
+            const hidden = st.key === 'inactive';
+            // Buyers have no page or chat to open for a listing that is off the market or hidden.
+            const closed = p.offMarket || (hidden && !mine);
             return (
               <Box key={id} sx={{ ...cardSx, display: 'flex', flexDirection: narrow ? 'column' : 'row', overflow: 'hidden' }}>
-                <Box onClick={open} sx={{ position: 'relative', width: narrow ? '100%' : 280, height: narrow ? 180 : 'auto', minHeight: 158, alignSelf: 'stretch', flexShrink: 0, cursor: p.offMarket ? 'default' : 'pointer', bgcolor: '#EFE9DC', display: 'grid', placeItems: 'center', color: D.muted, fontSize: '0.75rem', overflow: 'hidden' }}>
+                <Box onClick={open} sx={{ position: 'relative', width: narrow ? '100%' : 280, height: narrow ? 180 : 'auto', minHeight: 158, alignSelf: 'stretch', flexShrink: 0, cursor: closed ? 'default' : 'pointer', bgcolor: '#EFE9DC', display: 'grid', placeItems: 'center', color: D.muted, fontSize: '0.75rem', overflow: 'hidden' }}>
                   <HomeWorkOutlinedIcon sx={{ fontSize: 34, opacity: 0.45 }} />
                   {img && <Box component="img" src={img} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />}
                 </Box>
@@ -218,20 +225,25 @@ const Watchlist = () => {
                       {dropped && <Chip bg={D.amber} fg={D.amberInk}>New Price Drop</Chip>}
                       <Chip bg={st.bg} fg={st.fg}>{st.label}</Chip>
                     </Box>
-                    <Typography sx={{ fontWeight: 700, fontSize: '1.05rem', cursor: p.offMarket ? 'default' : 'pointer' }} onClick={open}>{addr}</Typography>
+                    <Typography sx={{ fontWeight: 700, fontSize: '1.05rem', cursor: closed ? 'default' : 'pointer' }} onClick={open}>{addr}</Typography>
                     {meta && <Typography sx={{ color: D.muted, fontSize: '0.85rem', mt: 0.25 }}>{meta}</Typography>}
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5, flexWrap: 'wrap' }}>
                       <Typography sx={{ fontWeight: 700 }}>{money(p.price)}</Typography>
                       {prev && <Typography sx={{ color: D.muted, textDecoration: 'line-through', fontSize: '0.88rem' }}>{money(prev)}</Typography>}
                       {prev && <Chip bg={D.green} fg={D.greenInk}>Saved {money(saved)} ({((saved / prev) * 100).toFixed(1)}%)</Chip>}
                     </Box>
+                    {hidden && (
+                      <Typography sx={{ color: D.redInk, fontSize: '0.75rem', mt: 0.5 }}>
+                        {mine ? 'Your listing is hidden from buyers. Contact support to have it reviewed.' : 'This listing is not available to buyers right now.'}
+                      </Typography>
+                    )}
                     <Typography sx={{ color: D.muted, fontSize: '0.75rem', mt: 0.5 }}>
                       Updated {timeAgo(p.updatedAt)} • {p.totalViews || 0} {p.totalViews === 1 ? 'View' : 'Views'}
                     </Typography>
                   </Box>
                   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75, width: narrow ? '100%' : 168, flexShrink: 0, '& .MuiButton-root': { height: 33, minHeight: 33, py: 0, whiteSpace: 'nowrap' } }}>
-                    {!p.offMarket && <Button endIcon={<ArrowForwardIcon sx={{ fontSize: 16 }} />} onClick={open} sx={viewDealBtnSx}>View Deal</Button>}
-                    {!p.offMarket && <Button startIcon={<ChatBubbleOutlineIcon sx={{ fontSize: 16 }} />} onClick={() => contact(p)} sx={outlineBtnSx}>Contact Seller</Button>}
+                    {!closed && <Button endIcon={<ArrowForwardIcon sx={{ fontSize: 16 }} />} onClick={open} sx={viewDealBtnSx}>View Deal</Button>}
+                    {!closed && !mine && <Button startIcon={<ChatBubbleOutlineIcon sx={{ fontSize: 16 }} />} onClick={() => contact(p)} sx={outlineBtnSx}>Contact Seller</Button>}
                     <Button startIcon={<CloseIcon sx={{ fontSize: 16 }} />} onClick={() => remove(id)} sx={outlineBtnSx}>Remove</Button>
                   </Box>
                 </Box>

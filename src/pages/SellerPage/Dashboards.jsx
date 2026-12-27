@@ -113,8 +113,8 @@ const Banner = ({ icon: Ic, title, text, steps, children }) => (
     <Box sx={{ textAlign: 'center' }}>{children}</Box>
   </Box>
 );
-const Card3 = ({ icon: Ic, title, big, sub, bg, bd, color }) => (
-  <Box sx={{ ...cardSx, bgcolor: bg, borderColor: bd, p: 2, display: 'flex', alignItems: big === undefined ? 'center' : 'flex-start', gap: 1.5, flexDirection: big === undefined ? 'row' : 'column' }}>
+const Card3 = ({ icon: Ic, title, big, sub, bg, bd, color, onClick }) => (
+  <Box onClick={onClick} role={onClick ? 'button' : undefined} sx={{ ...cardSx, cursor: onClick ? 'pointer' : 'default', bgcolor: bg, borderColor: bd, p: 2, display: 'flex', alignItems: big === undefined ? 'center' : 'flex-start', gap: 1.5, flexDirection: big === undefined ? 'row' : 'column' }}>
     {big === undefined ? (
       <>
         <Box sx={{ width: 36, height: 36, borderRadius: '9px', bgcolor: '#fff', color, display: 'grid', placeItems: 'center' }}><Ic sx={{ fontSize: 20 }} /></Box>
@@ -240,7 +240,7 @@ export const BuyerDash = () => {
       </Box>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'repeat(3,minmax(0,1fr))' }, gap: 2 }}>
         <Card3 icon={AutoAwesomeIcon} title={`${sm.newInAreas || 0} New in Searched Areas`} sub="In locations you recently searched" bg={D.blue} bd="#C9DBF3" color={D.blueInk} />
-        <Card3 icon={LocalOfferOutlinedIcon} title={`${sm.priceDrops || 0} Price ${sm.priceDrops === 1 ? 'Drop' : 'Drops'}`} sub="In your watched locations" bg={D.green} bd="#BFE0CF" color={D.greenInk} />
+        <Card3 icon={LocalOfferOutlinedIcon} title={`${sm.priceDrops || 0} Price ${sm.priceDrops === 1 ? 'Drop' : 'Drops'}`} sub="On properties you saved" onClick={() => navigate('/user/watchlist?filter=drops')} bg={D.green} bd="#BFE0CF" color={D.greenInk} />
         <Card3 icon={ChatBubbleOutlineIcon} title={`${sm.newReplies || 0} New ${sm.newReplies === 1 ? 'Reply' : 'Replies'}`} sub={sm.replyFrom ? `From seller on ${sm.replyFrom}` : 'From sellers'} bg={D.purple} bd="#D8CFF1" color={D.purpleInk} />
       </Box>
       <Box sx={{ display: 'grid', gridTemplateColumns: narrow ? 'minmax(0,1fr)' : 'minmax(0,3fr) minmax(0,2fr)', gap: 2.5, alignItems: 'stretch' }}>

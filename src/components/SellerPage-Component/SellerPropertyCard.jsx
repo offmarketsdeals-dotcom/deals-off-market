@@ -54,6 +54,8 @@ const STATUS_STYLES = {
   active: { label: 'Active', fg: '#1F3D19', chip: 'rgba(127,168,118,0.95)', dot: '#2E5226' },
   under_contract: { label: 'Under Contract', fg: '#3A2A07', chip: 'rgba(217,180,95,0.96)', dot: '#6B4F1B' },
   sold: { label: 'Sold', fg: '#fff', chip: 'rgba(40,40,40,0.84)', dot: '#cfcfcf' },
+  hidden: { label: 'Hidden', fg: '#fff', chip: 'rgba(155,42,20,0.92)', dot: '#FFD5CC' },
+  pending: { label: 'In Review', fg: '#3A2A07', chip: 'rgba(245,223,155,0.96)', dot: '#8C6920' },
 };
 
 // One inline stat column (icon on top, number, label, optional sub).
@@ -124,7 +126,11 @@ const SellerPropertyCard = ({
   const addr = property.location?.address || {};
   const line1 = property.title || addr.streetAddress || 'Untitled property';
   const line2 = [addr.city, addr.state, addr.zipCode].filter(Boolean).join(', ');
-  const status = STATUS_STYLES[property.propertyStatus] || STATUS_STYLES.active;
+  // Moderation (paused / rejected / pending) takes a listing off the marketplace.
+  const moderation = property.propertyStatus !== 'sold' && ['paused', 'rejected', 'pending'].includes(property.adminStatus) ? property.adminStatus : null;
+  const status = moderation
+    ? STATUS_STYLES[moderation === 'pending' ? 'pending' : 'hidden']
+    : STATUS_STYLES[property.propertyStatus] || STATUS_STYLES.active;
   const listed = property.createdAt
     ? new Date(property.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
     : null;
@@ -217,6 +223,11 @@ const SellerPropertyCard = ({
           </Typography>
         )}
         {listed && <Typography sx={{ fontSize: '0.68rem', color: INK_MUTED }}>Listed {listed}</Typography>}
+        {moderation && (
+          <Typography sx={{ fontSize: '0.68rem', fontWeight: 700, color: '#9B2A14', mt: 0.3 }}>
+            {moderation === 'pending' ? 'Waiting for approval. Buyers cannot see it yet.' : 'Buyers cannot see this listing. Contact support to have it reviewed.'}
+          </Typography>
+        )}
       </Box>
 
       {/* stat columns: every seller sees their own numbers; who the buyers
