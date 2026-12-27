@@ -1,13 +1,10 @@
-import { Box, Paper, Typography } from '@mui/material';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Box } from '@mui/material';
+import { Outlet, useNavigate } from 'react-router-dom';
 import authBg from '../../assets/authbg.webp';
 import offmarketLogo from '../../assets/offmarket-logo-sm.webp';
-import tickIcon from '../../assets/tick.svg';
 
 const AuthLayout = () => {
-  const location = useLocation();
   const navigate = useNavigate();
-  const isLoginPageOrSignupPage = location.pathname === '/login' || location.pathname === '/signup';
 
   const handleLogoClick = () => {
     navigate('/');
@@ -67,34 +64,6 @@ const AuthLayout = () => {
             <img src={offmarketLogo} alt="Deals Off Market Logo" width="150" height="80" decoding="async" style={{ height: '100%', width: '100%', objectFit: 'contain' }} />
           </Box>
 
-          {isLoginPageOrSignupPage && (
-            <>
-              <Typography component="h1" sx={{ mb: { md: 1, xl: 2 }, fontWeight: 'bold', fontSize: { md: 22, lg: 28, xl: 48 },pt:4 }}>
-                Deals Off Market
-              </Typography>
-              <Typography variant="body2" component="p" sx={{ mb: { md: 1, xl: 2 }, fontSize: { md: '0.8rem', lg: '0.85rem', xl: '1.3rem' } }}>
-                Get First Access to Off-Market Investment Deals
-              </Typography>
-
-              <Typography variant="body1" component="h2" sx={{ mb: { md: 1, xl: 2 }, fontWeight: 500, fontSize: { md: '0.9rem', lg: '0.95rem', xl: '1.4rem' } }}>
-                For Property Owners & Agents
-              </Typography>
-              <Typography component="ul" sx={{ listStyle: 'none', p: 0, mb: { md: 1, xl: 2 }, fontSize: { md: '0.8rem', lg: '0.85rem', xl: '1.3rem' } }}>
-                <li style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}><img src={tickIcon} alt="tick" style={{ height: '10px', marginRight: '8px' }} /> List your properties with ease</li>
-                <li style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}><img src={tickIcon} alt="tick" style={{ height: '10px', marginRight: '8px' }} /> Connect with genuine buyers & tenants</li>
-                <li style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}><img src={tickIcon} alt="tick" style={{ height: '10px', marginRight: '8px' }} /> Close deals faster and grow your business</li>
-              </Typography>
-
-              <Typography variant="body1" component="h2" sx={{ mb: { md: 1, xl: 2 }, fontWeight: 500, fontSize: { md: '0.9rem', lg: '0.95rem', xl: '1.4rem' } }}>
-                For Customers
-              </Typography>
-              <Typography component="ul" sx={{ listStyle: 'none', p: 0, fontSize: { md: '0.8rem', lg: '0.85rem', xl: '1.3rem' } }}>
-                <li style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}><img src={tickIcon} alt="tick" style={{ height: '10px', marginRight: '8px' }} /> Explore verified listings</li>
-                <li style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}><img src={tickIcon} alt="tick" style={{ height: '10px', marginRight: '8px' }} /> Contact agents or property owners directly</li>
-                <li style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}><img src={tickIcon} alt="tick" style={{ height: '10px', marginRight: '8px' }} /> Find your perfect home or office hassle-free</li>
-              </Typography>
-            </>
-          )}
         </Box>
 
         <Box

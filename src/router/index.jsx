@@ -70,13 +70,18 @@ const generateRoutes = (getAuth) => createBrowserRouter([
     element: <Signup />,
     loader: () => { const { isAuthenticated, user } = getAuth(); return authLoader(isAuthenticated, user); },
   },
+  // Sign-in shares the sign-up design, so it also has its own page.
+  {
+    path: '/login',
+    element: <Login />,
+    loader: () => { const { isAuthenticated, user } = getAuth(); return authLoader(isAuthenticated, user); },
+  },
   //Authentication Stack
   {
     path: '/',
     element: <AuthLayout />,
     loader: () => { const { isAuthenticated, user } = getAuth(); return authLoader(isAuthenticated, user); },
     children: [
-      {path: 'login', element: <Login />},
       {path: 'reset', element: <ForgotPassword />},
       {path: 'reset/confirm', element: <EnterOtp />},
     ],

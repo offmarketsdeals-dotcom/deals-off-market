@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link as RouterLink, useSearchParams } from 'react-router-dom';
-import { Box, ButtonBase, CircularProgress, InputBase } from '@mui/material';
+import { Box, ButtonBase, CircularProgress } from '@mui/material';
 import CheckIcon from '@mui/icons-material/Check';
 import RealEstateAgentOutlinedIcon from '@mui/icons-material/RealEstateAgentOutlined';
 import HomeWorkOutlinedIcon from '@mui/icons-material/HomeWorkOutlined';
@@ -16,19 +16,9 @@ import { formatNameField } from '../../utils/formatName';
 import useViewMode from '../../hooks/useViewMode';
 import logo from '../../assets/offmarket-logo-transparent.webp';
 import background from '../../assets/signup-bg.webp';
+import { GOLD, GOLD_ACCENT, GOLD_DEEP, INK, INK_SOFT, ON_DARK, ON_DARK_SOFT, HEAD, BODY, FONTS, GOOGLE_CLIENT_ID, Field } from './authShared';
 
 // The client's sign-up design: role cards on the dark photo, form on white.
-const GOLD = 'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)';
-const GOLD_ACCENT = '#D9B65E';
-const GOLD_DEEP = '#B88932';
-const INK = '#111113';
-const INK_SOFT = '#52525B';
-const ON_DARK = '#FAFAFA';
-const ON_DARK_SOFT = '#B4B4BC';
-const HEAD = '"Mulish", sans-serif';
-const BODY = '"Instrument Sans", sans-serif';
-const FONTS = 'https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Mulish:wght@600;700;800&display=swap';
-const GOOGLE_CLIENT_ID = '851212145505-cuf9u2dvcpme1kgjeqb4bcesu3ffe8vr.apps.googleusercontent.com';
 
 const ROLES = {
   buyer: {
@@ -87,28 +77,6 @@ const RoleCard = ({ role, selected, onSelect }) => {
     </ButtonBase>
   );
 };
-
-const Field = ({ label, icon, ...input }) => (
-  <Box component="label" sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, minWidth: 0 }}>
-    <Box component="span" sx={{ fontSize: 12, fontWeight: 600, letterSpacing: '0.2px', lineHeight: '16px' }}>
-      {label} <Box component="span" sx={{ color: GOLD_ACCENT }}>*</Box>
-    </Box>
-    <InputBase
-      required
-      fullWidth
-      {...input}
-      startAdornment={<Box aria-hidden sx={{ display: 'flex', color: ON_DARK_SOFT, mr: 1.25, '& svg': { fontSize: 16 } }}>{icon}</Box>}
-      sx={{
-        px: 1.5, height: 47, borderRadius: '10px', bgcolor: '#1E1E22', border: '1px solid #2E2E35', color: ON_DARK,
-        fontFamily: BODY, fontSize: 14,
-        '&.Mui-focused': { borderColor: GOLD_ACCENT, boxShadow: `0 0 0 1px ${GOLD_ACCENT}` },
-        '& input::placeholder': { color: ON_DARK_SOFT, opacity: 1 },
-        // Keep autofilled boxes dark.
-        '& input:-webkit-autofill': { WebkitBoxShadow: '0 0 0 100px #1E1E22 inset', WebkitTextFillColor: ON_DARK },
-      }}
-    />
-  </Box>
-);
 
 const Signup = () => {
   document.title = 'Get Instant Access — OffMarket';
