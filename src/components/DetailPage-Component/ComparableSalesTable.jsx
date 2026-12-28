@@ -285,7 +285,7 @@ function ComparableSalesPanel({ propertyId }) {
     queryFn: () => ApiService.getComparableSales(propertyId),
     enabled: !!propertyId,
     retry: false,
-    // Backend Redis cache holds RentCast responses for 1 week so cost-side
+    // The backend saves RentCast answers and caps monthly requests, so cost
     // is already protected. These frontend windows additionally skip the
     // backend round-trip during a session — repeated tab switches / page
     // revisits inside ~30min reuse the in-memory data and fire zero calls.
@@ -307,12 +307,12 @@ function ComparableSalesPanel({ propertyId }) {
         Comparable Sales (COMPS)
       </Typography>
       <Typography fontSize={14} color="#7C786E" sx={{ mb: 2 }}>
-        Recent sales of similar properties to estimate value
+        Similar properties listed for sale, to help estimate value
       </Typography>
 
       {comps.length === 0 ? (
         <Box sx={{ textAlign: 'center', py: 4 }}>
-          <Typography color="text.secondary" fontSize={14}>No comparable sales found.</Typography>
+          <Typography color="text.secondary" fontSize={14}>{data?.message === 'unavailable' ? 'Comparables are not available right now. Please check back later.' : 'No comparable sales found.'}</Typography>
         </Box>
       ) : (
         <>
@@ -324,7 +324,7 @@ function ComparableSalesPanel({ propertyId }) {
                   <TableRow sx={{ background: '#f7f7f7' }}>
                     <TableCell sx={{ fontWeight: 600, color: '#000000', fontSize: 13, borderTopLeftRadius: 12 }}> <LocationOnIcon sx={{ fontSize: 18, verticalAlign: 'middle', mr: 0.5 ,mb:0.4}} /> Address</TableCell>
                     <TableCell sx={{ fontWeight: 600, color: '#000000', fontSize: 13 }}>City</TableCell>
-                    <TableCell sx={{ fontWeight: 600, color: '#000000', fontSize: 13 }}>Last Sale Price</TableCell>
+                    <TableCell sx={{ fontWeight: 600, color: '#000000', fontSize: 13 }}>Listed Price</TableCell>
                     <TableCell sx={{ fontWeight: 600, color: '#000000', fontSize: 13 }}>Bedrooms</TableCell>
                     <TableCell sx={{ fontWeight: 600, color: '#000000', fontSize: 13 }}>Bathrooms</TableCell>
                     <TableCell sx={{ fontWeight: 600, color: '#000000', fontSize: 13, borderTopRightRadius: 12 }}>Area</TableCell>
@@ -360,7 +360,7 @@ function ComparableSalesPanel({ propertyId }) {
                 key={idx}
                 address={row.address}
                 city={row.city}
-                priceLabel="Sale price"
+                priceLabel="Listed price"
                 price={row.lastSalePrice}
                 bedrooms={row.bedrooms}
                 bathrooms={row.bathrooms}

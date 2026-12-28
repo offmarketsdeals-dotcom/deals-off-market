@@ -787,13 +787,13 @@ const PropertyPDFDocument = ({ property, comps = [], rentComps = [] }) => {
         <View style={pdfStyles.titleBlock}>
           <Text style={pdfStyles.titleH1}>Market Comparables</Text>
           <Text style={pdfStyles.titleAddress}>
-            Recent sales and rentals for similar properties nearby
+            Similar properties listed for sale and for rent nearby
           </Text>
         </View>
         <PdfCompsTable
           title="Comparable Sales (COMPS)"
           rows={comps}
-          priceLabel="Sale Price"
+          priceLabel="Listed Price"
           priceKey="lastSalePrice"
         />
         <PdfCompsTable

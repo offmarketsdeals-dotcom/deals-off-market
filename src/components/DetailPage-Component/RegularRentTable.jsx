@@ -11,7 +11,7 @@ function RegularRentTable({ propertyId }) {
     queryFn: () => ApiService.getRegularReport(propertyId),
     enabled: !!propertyId,
     retry: false,
-    // Mirrors the comps panel: backend Redis caches RentCast for 1 week;
+    // Mirrors the comps panel: the backend saves RentCast answers;
     // these windows additionally avoid backend pings on repeat visits
     // within the same session.
     staleTime: 30 * 60 * 1000,
@@ -32,12 +32,12 @@ function RegularRentTable({ propertyId }) {
         Regular Rent
       </Typography>
       <Typography fontSize={14} color="#7C786E" sx={{ mb: 2 }}>
-        Recent rental prices of similar properties
+        Listed rents of similar properties
       </Typography>
 
       {rentComps.length === 0 ? (
         <Box sx={{ textAlign: 'center', py: 4 }}>
-          <Typography color="text.secondary" fontSize={14}>No rent data found.</Typography>
+          <Typography color="text.secondary" fontSize={14}>{data?.message === 'unavailable' ? 'Rent comparables are not available right now. Please check back later.' : 'No rent data found.'}</Typography>
         </Box>
       ) : (
         <>
