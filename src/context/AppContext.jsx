@@ -74,6 +74,17 @@ export default function AppContextWrapper({children}) {
         initializeApp();
     }, []);
 
+    // A deal was saved or removed somewhere: drop the cached watchlist batches
+    // that are not on screen and refresh the ones that are.
+    useEffect(() => {
+        const onChanged = () => {
+            queryClient.removeQueries({ queryKey: ['watchlist-feed'], type: 'inactive' });
+            queryClient.invalidateQueries({ queryKey: ['watchlist-feed'] });
+        };
+        window.addEventListener('watchlist:changed', onChanged);
+        return () => window.removeEventListener('watchlist:changed', onChanged);
+    }, [queryClient]);
+
     // Fired by the API client when a request with a token gets a 401.
     useEffect(() => {
         const onExpired = () => dispatch({type: 'LOGOUT'});

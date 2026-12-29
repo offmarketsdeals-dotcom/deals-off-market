@@ -66,9 +66,9 @@ class APIBase {
         delete this.api.defaults.headers.common['Authorization'];
     }
 
-    async request(method, url, payload) {
+    async request(method, url, payload, options) {
         try {
-            const result = await this.api.request({ method, url, data: payload });
+            const result = await this.api.request({ method, url, data: payload, ...options });
             const resultData = result.data;
 
             if (!resultData?.success) {
@@ -85,7 +85,7 @@ class APIBase {
     }
 
     //Calls
-    get(url) { return this.request('get', url); }
+    get(url, options) { return this.request('get', url, undefined, options); }
     post(url, payload) { return this.request('post', url, payload); }
     put(url, payload) { return this.request('put', url, payload); }
     patch(url, payload) { return this.request('patch', url, payload); }

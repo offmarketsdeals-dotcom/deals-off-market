@@ -168,6 +168,16 @@ class ApiService {
         return { ...first, data: [...first.data, ...rest.flatMap((r) => r.data || [])] };
     }
 
+    // One batch of the watchlist page, plus totals for the whole list.
+    async getWatchlistFeed(params, signal) {
+        return this.client.get(`/watchlist/feed?${new URLSearchParams(params)}`, { signal });
+    }
+
+    // Every saved deal matching the search and filters, for the CSV export.
+    async getWatchlistExport(params) {
+        return this.client.get(`/watchlist/export?${new URLSearchParams(params)}`);
+    }
+
     // Home Types
     async getAllHomeTypes() {
         const response = await this.client.get('/category/all-types');
@@ -212,6 +222,8 @@ class ApiService {
     }
     async updateWatchlist(propertyId) {
         const response = await this.client.post('/watchlist/update', { propertyId });
+        // Cached watchlist batches are out of date now, whichever page saved or removed it.
+        window.dispatchEvent(new Event('watchlist:changed'));
         return response;
     }
 
