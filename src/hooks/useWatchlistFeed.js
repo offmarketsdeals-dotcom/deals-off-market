@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { keepPreviousData, useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import ApiService from '../api/api_service';
 
@@ -90,5 +90,9 @@ export default function useWatchlistFeed(view, enabled) {
   }, [queryClient]);
 
   const meta = data?.pages?.[data.pages.length - 1]?.meta;
-  return { ...query, items, meta, sentinelRef: setSentinel, restart, drop };
+  // The totals cover the whole watchlist, so the last ones received still hold
+  // when another filter fails to load.
+  const lastMeta = useRef(null);
+  if (meta) lastMeta.current = meta;
+  return { ...query, items, meta, totals: meta || lastMeta.current, sentinelRef: setSentinel, restart, drop };
 }

@@ -118,7 +118,7 @@ const Watchlist = () => {
   const since = previousVisit?.getTime() || 0;
   const view = { q: urlQ.trim(), filter, sort, onlyChanges, since: previousVisit ? previousVisit.toISOString() : '' };
 
-  const { items, meta, isError, error, refetch, isFetching, isFetchingNextPage, isFetchNextPageError, isPlaceholderData, hasNextPage, fetchNextPage, sentinelRef, restart, drop } = useWatchlistFeed(view, !visitLoading);
+  const { items, meta, totals, isError, error, refetch, isFetching, isFetchingNextPage, isFetchNextPageError, isPlaceholderData, hasNextPage, fetchNextPage, sentinelRef, restart, drop } = useWatchlistFeed(view, !visitLoading);
 
   const change = (next) => {
     const v = { q: urlQ, filter, sort, onlyChanges, ...next };
@@ -204,8 +204,9 @@ const Watchlist = () => {
   };
 
   // Totals cover the whole watchlist, not just the batches loaded so far.
-  const counts = meta?.counts || { all: 0, drops: 0, contract: 0, active: 0 };
-  const changes = meta?.changes || { drops: 0, status: 0, updates: 0 };
+  // Unknown until the server has answered once: show no number rather than a zero.
+  const counts = totals?.counts || {};
+  const changes = totals?.changes || { drops: 0, status: 0, updates: 0 };
   const firstLoad = visitLoading || isPlaceholderData || (!meta && !isError) || (!items.length && hasNextPage && !isFetchNextPageError);
 
   const FilterChip = ({ k, label, n }) => (
@@ -213,7 +214,7 @@ const Watchlist = () => {
       px: 1.75, py: 0.6, borderRadius: '999px', fontSize: '0.82rem', cursor: 'pointer', whiteSpace: 'nowrap',
       border: `1px solid ${filter === k ? D.gold : D.line}`, bgcolor: filter === k ? D.goldSoft : '#fff',
       color: filter === k ? D.goldDark : D.ink, fontWeight: filter === k ? 700 : 500,
-    }}>{label} ({n})</Box>
+    }}>{label}{n != null && ` (${n})`}</Box>
   );
 
   const showBanner = counts.all > 0;
@@ -227,7 +228,7 @@ const Watchlist = () => {
         <Box>
           <Typography sx={{ fontSize: '1.65rem', fontWeight: 700, lineHeight: 1.15 }}>My Watchlist</Typography>
           <Typography sx={{ color: D.muted, fontSize: '0.9rem', mt: 0.5 }}>
-            Track and manage saved off-market deals in your target areas ({counts.all} {counts.all === 1 ? 'deal' : 'deals'} total)
+            Track and manage saved off-market deals in your target areas{totals && ` (${counts.all} ${counts.all === 1 ? 'deal' : 'deals'} total)`}
           </Typography>
         </Box>
       </Box>
