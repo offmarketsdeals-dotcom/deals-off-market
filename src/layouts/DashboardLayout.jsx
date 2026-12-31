@@ -25,7 +25,7 @@ import { ViewToggle, useIsSeller } from './TopNavLayout';
 import { D, goldBtnSx } from '../theme/design';
 
 // Pages that only the Seller View menu lists.
-const SELLER_ONLY = /^\/user\/(properties|my-buyers)(\/|$)/;
+const SELLER_ONLY = /^\/user\/(properties|my-buyers|subscription)(\/|$)/;
 const initial = (n = '') => (n.trim()[0] || 'U').toUpperCase();
 const FOOT = [['Help Center', '/contact'], ['Privacy Policy', '/privacy-policy'], ['Terms of Service', '/terms-of-use'], ['Contact Support', '/contact']];
 
@@ -53,7 +53,6 @@ const DashboardLayout = () => {
     { t: 'My Buy Box', to: '/user/buy-box', i: ShoppingCartIcon, tag: user?.buyBoxCompleted ? null : 'Setup required' },
     { t: 'My Watchlist', to: '/user/watchlist', i: FavoriteBorderIcon },
     { t: 'Activity Hub', to: '/user/buyer-activity', i: TrendingUpIcon },
-    { t: 'Subscription', to: '/user/subscription', i: WorkspacePremiumIcon },
     { t: 'Notifications', to: '/user/notifications', i: NotificationsNoneIcon, dot: hasUnreadNotif },
     { t: 'My Profile', to: '/user/profile', i: PersonIcon },
   ];
