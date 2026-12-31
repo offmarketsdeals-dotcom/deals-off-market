@@ -73,7 +73,7 @@ const isValidCoordinates = (coords) => {
   );
 };
 
-const postProperty = async ({ form, editId }) => {
+const postProperty = async ({ form, editId, canSendToMyBuyers }) => {
   // Helper function to remove empty values
   const removeEmptyValues = (obj) => {
     const cleaned = {};
@@ -161,7 +161,7 @@ const postProperty = async ({ form, editId }) => {
   } else {
     // Attach the "also send to my private buyers" flag — only relevant
     // on initial post, not edits. Backend strips it before saving.
-    if (form.sendToMyBuyers) {
+    if (form.sendToMyBuyers && canSendToMyBuyers) {
       cleanedPayload.sendToMyBuyers = true;
     }
     cleanedPayload.sellerAuthorizationType = form.sellerAuthorizationType;
@@ -190,6 +190,15 @@ const PostPropertyForSale = () => {
     staleTime: 5 * 60 * 1000,
   });
   const buyerCount = buyerCountData?.data?.count || 0;
+
+  // Plan limits: the listing total, and whether private buyer lists are included.
+  const { data: subData } = useQuery({
+    queryKey: ['my-subscription'],
+    queryFn: () => ApiService.getMySubscription(),
+  });
+  const plan = subData?.data?.current;
+  const canSendToMyBuyers = !!plan?.access?.privateBuyers;
+  const limitReached = !isEditMode && plan?.canAddListing === false;
 
   // Check for edit param and fetch property if present
   useEffect(() => {
@@ -310,10 +319,11 @@ const PostPropertyForSale = () => {
       }
     },
     onError: (error) => {
-      // 402 = monthly tier limit reached. Push the user to the upgrade
-      // page with a helpful toast instead of a generic failure message.
+      // 402 = the plan's listing limit is reached. Push the user to the upgrade
+      // page with a helpful toast instead of a generic failure message. Other
+      // errors (429: another listing is still being saved) show the server's text.
       if (error?.status === 402 || error?.statusCode === 402) {
-        toast.error(error?.message || 'Monthly post limit reached — upgrade to keep listing.');
+        toast.error(error?.message || 'You have reached your plan’s listing limit. Upgrade to add another property.');
         setTimeout(() => navigate('/user/subscription'), 1200);
       } else {
         toast.error(error?.message || 'Failed to post property');
@@ -367,7 +377,7 @@ const PostPropertyForSale = () => {
     const params = new URLSearchParams(location.search);
     const editId = params.get('edit');
     
-    mutation.mutate({ form, editId });
+    mutation.mutate({ form, editId, canSendToMyBuyers });
   };
 
   // ----- Step-based wizard config -----
@@ -484,7 +494,17 @@ const PostPropertyForSale = () => {
               onChange={(value) => handleChange('sellerAuthorizationType', value)}
             />
           )}
-          {!isEditMode && buyerCount > 0 && (
+          {!isEditMode && buyerCount > 0 && plan && !canSendToMyBuyers && (
+            <Box sx={{ mt: 3, p: 2, borderRadius: '10px', bgcolor: 'rgba(182, 138, 55, 0.06)', border: '1px solid rgba(182, 138, 55, 0.28)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.5, justifyContent: 'space-between' }}>
+              <Box sx={{ fontSize: '0.86rem', color: '#161616', flex: '1 1 220px' }}>
+                Sending a deal to your private buyer list is included in the VIP plan.
+              </Box>
+              <Button onClick={() => window.open('/user/subscription', '_blank', 'noopener')} sx={{ textTransform: 'none', fontWeight: 700, color: '#7B5A1F', border: '1px solid rgba(182, 138, 55, 0.5)', borderRadius: '8px', px: 2 }}>
+                See VIP plan
+              </Button>
+            </Box>
+          )}
+          {!isEditMode && buyerCount > 0 && canSendToMyBuyers && (
             <Box
               sx={{
                 mt: 3,
@@ -649,9 +669,25 @@ const PostPropertyForSale = () => {
             >
               {isEditMode
                 ? 'Update your listing details. Changes go live immediately.'
-                : 'Six quick steps. Your deal goes straight to a network of vetted investors with matching Buy Boxes.'}
+                : plan?.access?.automaticAlerts === false
+                  ? 'Six quick steps. Your deal is listed in the marketplace, where buyers can find it, inquire and make offers.'
+                  : 'Six quick steps. Your deal goes straight to a network of vetted investors with matching Buy Boxes.'}
             </Typography>
           </Box>
+
+          {limitReached && (
+            <Box role="alert" sx={{ mx: { xs: 2.5, md: 4 }, mb: 3, p: 2, borderRadius: '10px', bgcolor: '#FFF7E6', border: `1px solid ${GOLD}`, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 1.5 }}>
+              <Box sx={{ flex: '1 1 240px' }}>
+                <Typography sx={{ fontWeight: 800, fontSize: '0.95rem', color: INK_HEADING }}>You have reached your listing limit</Typography>
+                <Typography sx={{ fontSize: '0.84rem', color: INK_BODY }}>
+                  {plan.listingsUsed} of {plan.listingLimit} listings used on the {plan.name} plan. Sold and under-contract listings count. Upgrade to post another property.
+                </Typography>
+              </Box>
+              <Button onClick={() => navigate('/user/subscription')} sx={{ textTransform: 'none', fontWeight: 800, color: '#1B1408', background: goldButtonShine, borderRadius: '8px', px: 2.5, '&:hover': { background: goldButtonShine } }}>
+                View plans
+              </Button>
+            </Box>
+          )}
 
           {/* Step progress strip */}
           <Box
@@ -858,7 +894,7 @@ const PostPropertyForSale = () => {
               {isLastStep ? (
                 <Button
                   onClick={handleSubmit}
-                  disabled={mutation.isPending || isSubmitting.current || (!isEditMode && !form.authorizationConfirmed)}
+                  disabled={mutation.isPending || isSubmitting.current || (!isEditMode && !form.authorizationConfirmed) || limitReached}
                   startIcon={
                     mutation.isPending
                       ? <CircularProgress size={16} color="inherit" />

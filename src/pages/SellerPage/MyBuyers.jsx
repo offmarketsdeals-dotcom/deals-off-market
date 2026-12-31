@@ -12,6 +12,8 @@ import {
   DialogActions,
   Stack,
   Chip,
+  Checkbox,
+  FormControlLabel,
   CircularProgress,
   Tooltip,
   Pagination,
@@ -30,6 +32,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import ApiService from '../../api/api_service';
 
@@ -113,11 +116,29 @@ const TagChip = ({ label }) => (
   </Box>
 );
 
-const BuyerRow = ({ buyer, onEdit, onDelete }) => (
+const StatusChip = ({ label, color, bg }) => (
+  <Box component="span" sx={{ px: 0.75, py: 0.15, borderRadius: '6px', bgcolor: bg, color, fontSize: '0.68rem', fontWeight: 700, whiteSpace: 'nowrap' }}>
+    {label}
+  </Box>
+);
+
+// Who can be reached on which channel: SMS consent, and the buyer's opt-outs.
+const BuyerStatus = ({ buyer }) => {
+  if (!buyer.smsConsent?.given && !buyer.emailUnsubscribed && !buyer.smsOptedOut) return null;
+  return (
+    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 0.5 }}>
+      {buyer.smsConsent?.given && !buyer.smsOptedOut && <StatusChip label="SMS consent" color="#1F6B3A" bg="rgba(46,158,91,0.12)" />}
+      {buyer.emailUnsubscribed && <StatusChip label="Unsubscribed from email" color="#9B2A14" bg="rgba(178,58,58,0.1)" />}
+      {buyer.smsOptedOut && <StatusChip label="Opted out of SMS" color="#9B2A14" bg="rgba(178,58,58,0.1)" />}
+    </Box>
+  );
+};
+
+const BuyerRow = ({ buyer, onEdit, onDelete, canManage }) => (
   <Box
     sx={{
       display: 'grid',
-      gridTemplateColumns: { xs: '1fr', md: '1.2fr 1.3fr 0.9fr 1.1fr 1.4fr 90px' },
+      gridTemplateColumns: { xs: '1fr', lg: '1.2fr 1.3fr 0.9fr 1.1fr 1.4fr 90px' },
       alignItems: 'center',
       gap: 1.5,
       px: { xs: 1.5, md: 2 },
@@ -150,6 +171,7 @@ const BuyerRow = ({ buyer, onEdit, onDelete }) => (
         <Typography sx={{ fontSize: '0.92rem', color: INK_MUTED }}>—</Typography>
       )}
     </Box>
+    <Box sx={{ minWidth: 0 }}>
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 }}>
       <Mail size={13} strokeWidth={2} color={GOLD_DEEP} />
       <Typography
@@ -164,6 +186,8 @@ const BuyerRow = ({ buyer, onEdit, onDelete }) => (
       >
         {buyer.email}
       </Typography>
+    </Box>
+    <BuyerStatus buyer={buyer} />
     </Box>
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
       {buyer.phone ? (
@@ -209,18 +233,21 @@ const BuyerRow = ({ buyer, onEdit, onDelete }) => (
       )}
     </Box>
     <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}>
-      <Tooltip title="Edit" arrow>
-        <IconButton
-          size="small"
-          onClick={() => onEdit(buyer)}
-          sx={{
-            color: GOLD_DEEP,
-            '&:hover': { bgcolor: 'rgba(182, 138, 55, 0.1)' },
-          }}
-        >
-          <Pencil size={16} strokeWidth={2} />
-        </IconButton>
-      </Tooltip>
+      {canManage && (
+        <Tooltip title="Edit" arrow>
+          <IconButton
+            size="small"
+            aria-label="Edit buyer"
+            onClick={() => onEdit(buyer)}
+            sx={{
+              color: GOLD_DEEP,
+              '&:hover': { bgcolor: 'rgba(182, 138, 55, 0.1)' },
+            }}
+          >
+            <Pencil size={16} strokeWidth={2} />
+          </IconButton>
+        </Tooltip>
+      )}
       <Tooltip title="Delete" arrow>
         <IconButton
           size="small"
@@ -244,6 +271,7 @@ const BuyerFormDialog = ({ open, onClose, initial, onSubmit, isPending }) => {
   const [notes, setNotes] = useState('');
   const [tagInput, setTagInput] = useState('');
   const [tags, setTags] = useState([]);
+  const [smsConsent, setSmsConsent] = useState(false);
 
   React.useEffect(() => {
     if (open) {
@@ -253,6 +281,7 @@ const BuyerFormDialog = ({ open, onClose, initial, onSubmit, isPending }) => {
       setNotes(initial?.notes || '');
       setTags(initial?.tags || []);
       setTagInput('');
+      setSmsConsent(!!initial?.smsConsent?.given);
     }
   }, [open, initial]);
 
@@ -283,6 +312,11 @@ const BuyerFormDialog = ({ open, onClose, initial, onSubmit, isPending }) => {
       notes: notes.trim(),
       // Keep a tag that was typed but not yet added with Add or Enter.
       tags: [...new Set([...tags, tagInput.trim()].filter(Boolean))],
+      // On edit, send consent only when it is new: the server records the date
+      // each time, and clears an old consent when the number changes.
+      ...(!initial || phone.trim() !== (initial.phone || '') || smsConsent !== !!initial.smsConsent?.given
+        ? { smsConsent: smsConsent && !!phone.trim() }
+        : {}),
     });
   };
 
@@ -330,10 +364,32 @@ const BuyerFormDialog = ({ open, onClose, initial, onSubmit, isPending }) => {
           <TextField
             label="Phone"
             value={phone}
-            onChange={(e) => setPhone(cleanPhone(e.target.value))}
+            onChange={(e) => {
+              const next = cleanPhone(e.target.value);
+              // Consent belongs to the number it was given for.
+              if (next.replace(/\D/g, '') !== phone.replace(/\D/g, '')) setSmsConsent(false);
+              setPhone(next);
+            }}
             size="small"
             fullWidth
           />
+          <Box>
+            <FormControlLabel
+              sx={{ alignItems: 'flex-start', m: 0 }}
+              control={
+                <Checkbox
+                  checked={smsConsent && !!phone.trim()}
+                  disabled={!phone.trim()}
+                  onChange={(e) => setSmsConsent(e.target.checked)}
+                  sx={{ p: 0.5, mr: 0.5, color: GOLD, '&.Mui-checked': { color: GOLD_DEEP } }}
+                />
+              }
+              label={<Typography sx={{ fontSize: '0.86rem', color: INK_BODY, mt: 0.4 }}>This buyer has given me permission to send them text messages.</Typography>}
+            />
+            <Typography sx={{ fontSize: '0.75rem', color: INK_MUTED, ml: 4 }}>
+              Only tick this if they really agreed. Without it they are left out of SMS campaigns.
+            </Typography>
+          </Box>
           <TextField
             label="Notes"
             value={notes}
@@ -474,7 +530,11 @@ const ImportDialog = ({ open, onClose, onImport, isPending, lastResult }) => {
           });
           const tags = tagBits.join(',');
 
-          return { name, email, phone, notes, tags };
+          // Only an explicit SMS consent column counts; the server reads yes/true/y/1.
+          const smsConsent =
+            r['sms consent'] || r.smsconsent || r.sms_consent || r['sms opt in'] || r.sms_opt_in || '';
+
+          return { name, email, phone, notes, tags, smsConsent };
         });
         setParsedRows(normalized);
         if (normalized.length === 0) {
@@ -523,10 +583,10 @@ const ImportDialog = ({ open, onClose, onImport, isPending, lastResult }) => {
             • <strong>email</strong> (also: email address, e-mail) — <em>required</em><br />
             • <strong>phone</strong> (also: mobile, cell, telephone)<br />
             • <strong>tags</strong> (also: location, city, state, area, market)<br />
-            • <strong>notes</strong> (also: comments, description, remarks)
+            • <strong>notes</strong> (also: comments, description, remarks)<br />
+            • <strong>sms consent</strong>: put yes only for people who agreed to receive texts from you
           </Box>
           <Box component="span" sx={{ display: 'block', mt: 0.75 }}>
-            Missing names will be filled in from the email prefix.
             Duplicate emails (already in your list) are skipped automatically.
             Any other columns are ignored.
           </Box>
@@ -631,6 +691,14 @@ const ImportDialog = ({ open, onClose, onImport, isPending, lastResult }) => {
 
 const MyBuyers = () => {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  // Adding, importing and editing are VIP; viewing and deleting work on any plan.
+  const { data: subData } = useQuery({
+    queryKey: ['my-subscription'],
+    queryFn: () => ApiService.getMySubscription(),
+  });
+  const plan = subData?.data?.current;
+  const canManage = !!plan?.access?.privateBuyers;
   const [page, setPage] = useState(1);
   const [searchInput, setSearchInput] = useState('');
   const [appliedQuery, setAppliedQuery] = useState('');
@@ -668,7 +736,10 @@ const MyBuyers = () => {
       setFormOpen(false);
       invalidate();
     },
-    onError: (err) => toast.error(err?.message || 'Failed to add buyer'),
+    onError: (err) => {
+      toast.error(err?.message || 'Failed to add buyer');
+      if (err?.upgrade) navigate('/user/subscription');
+    },
   });
 
   const updateMutation = useMutation({
@@ -679,7 +750,10 @@ const MyBuyers = () => {
       setEditing(null);
       invalidate();
     },
-    onError: (err) => toast.error(err?.message || 'Failed to update buyer'),
+    onError: (err) => {
+      toast.error(err?.message || 'Failed to update buyer');
+      if (err?.upgrade) navigate('/user/subscription');
+    },
   });
 
   const deleteMutation = useMutation({
@@ -711,7 +785,10 @@ const MyBuyers = () => {
         }, 1600);
       }
     },
-    onError: (err) => toast.error(err?.message || 'Import failed'),
+    onError: (err) => {
+      toast.error(err?.message || 'Import failed');
+      if (err?.upgrade) navigate('/user/subscription');
+    },
   });
 
   const handleEdit = (buyer) => {
@@ -801,9 +878,8 @@ const MyBuyers = () => {
             maxWidth: 720,
           }}
         >
-          Keep your own list of trusted buyers. When you post a deal, you can choose to send
-          it to your private buyers in addition to platform matching — they only ever
-          appear in <em>your</em> account.
+          Keep your own list of trusted buyers. {canManage ? 'You can' : 'On the VIP plan you can'} send them your deals
+          by email or SMS. They only ever appear in <em>your</em> account.
         </Typography>
       </Box>
 
@@ -853,6 +929,15 @@ const MyBuyers = () => {
           )}
         </Box>
 
+        {plan && !canManage && (
+          <Button
+            onClick={() => navigate('/user/subscription')}
+            sx={{ px: 2.5, py: 1.05, fontSize: '0.88rem', fontWeight: 700, color: '#1B1408', background: goldButtonShine, borderRadius: '10px', textTransform: 'none', '&:hover': { background: goldButtonShine } }}
+          >
+            Upgrade to VIP
+          </Button>
+        )}
+        {canManage && (
         <Stack direction="row" spacing={1.25}>
           <Button
             onClick={() => setImportOpen(true)}
@@ -903,7 +988,15 @@ const MyBuyers = () => {
             Add Buyer
           </Button>
         </Stack>
+        )}
       </Box>
+
+      {plan && !canManage && (
+        <Box role="status" sx={{ mx: { xs: 2.5, md: 4 }, mb: 2, p: 1.75, borderRadius: '10px', bgcolor: '#FFF7E6', border: `1px solid ${GOLD}`, fontSize: '0.88rem', color: INK_HEADING, lineHeight: 1.55 }}>
+          Adding, importing and editing private buyers, and sending them email or SMS campaigns,
+          are included in the VIP plan. You can still view and delete the buyers already in your list.
+        </Box>
+      )}
 
       {/* Stat strip — sits flush inside the panel above the table */}
       <Box
@@ -949,7 +1042,7 @@ const MyBuyers = () => {
         {/* Header row */}
         <Box
           sx={{
-            display: { xs: 'none', md: 'grid' },
+            display: { xs: 'none', lg: 'grid' },
             gridTemplateColumns: '1.2fr 1.3fr 0.9fr 1.1fr 1.4fr 90px',
             gap: 1.5,
             px: 2,
@@ -995,12 +1088,12 @@ const MyBuyers = () => {
             <Typography sx={{ fontSize: '0.85rem', color: INK_MUTED, mt: 0.5 }}>
               {appliedQuery
                 ? 'Try a different search term.'
-                : 'Add buyers manually or import a CSV to get started.'}
+                : canManage ? 'Add buyers manually or import a CSV to get started.' : 'Private buyer lists are included in the VIP plan.'}
             </Typography>
           </Box>
         ) : (
           buyers.map((b) => (
-            <BuyerRow key={b._id} buyer={b} onEdit={handleEdit} onDelete={handleDelete} />
+            <BuyerRow key={b._id} buyer={b} canManage={canManage} onEdit={handleEdit} onDelete={handleDelete} />
           ))
         )}
       </Box>

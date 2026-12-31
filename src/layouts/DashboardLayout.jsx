@@ -18,6 +18,7 @@ import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import ChatBubbleIcon from '@mui/icons-material/ChatBubble';
 import GroupsIcon from '@mui/icons-material/Groups';
 import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
+import CampaignIcon from '@mui/icons-material/CampaignOutlined';
 import { useApp } from '../context/AppContext';
 import ApiService from '../api/api_service';
 import useViewMode from '../hooks/useViewMode';
@@ -25,7 +26,7 @@ import { ViewToggle, useIsSeller } from './TopNavLayout';
 import { D, goldBtnSx } from '../theme/design';
 
 // Pages that only the Seller View menu lists.
-const SELLER_ONLY = /^\/user\/(properties|my-buyers|subscription)(\/|$)/;
+const SELLER_ONLY = /^\/user\/(properties|my-buyers|campaigns|subscription)(\/|$)/;
 // The Buy Box belongs to buying, so only the Buyer View menu lists it.
 const BUYER_ONLY = /^\/user\/buy-box(\/|$)/;
 const initial = (n = '') => (n.trim()[0] || 'U').toUpperCase();
@@ -67,6 +68,7 @@ const DashboardLayout = () => {
     { t: 'Inbox', to: '/user/inbox', i: InboxIcon, badge: unread || null },
     { t: 'Activity Hub', to: '/user/buyer-activity', i: TrendingUpIcon },
     { t: 'My Buyers', to: '/user/my-buyers', i: GroupsIcon },
+    { t: 'Campaigns', to: '/user/campaigns', i: CampaignIcon },
     { t: 'My Watchlist', to: '/user/watchlist', i: FavoriteBorderIcon },
     { t: 'Subscription', to: '/user/subscription', i: WorkspacePremiumIcon },
     { t: 'Notifications', to: '/user/notifications', i: NotificationsNoneIcon, dot: hasUnreadNotif },
@@ -163,7 +165,7 @@ const DashboardLayout = () => {
           <Box sx={{ width: { md: 220 } }}>{mobile && <IconButton onClick={() => setOpen(true)}><MenuIcon /></IconButton>}</Box>
           {path === '/user/post-property' ? <Box /> : <ViewToggle mode={mode} onChange={changeMode} hideBuyer={path === '/user/buyer-activity' && mode === 'seller'} />}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.5, md: 2 }, width: { md: 'auto' }, justifyContent: 'flex-end' }}>
-            {mode === 'seller' && !mobile && <Button startIcon={<AddIcon />} onClick={() => navigate('/user/post-property')} sx={goldBtnSx}>Post a Deal</Button>}
+            {mode === 'seller' && !mobile && <Button startIcon={<AddIcon />} onClick={() => navigate('/user/post-property')} sx={{ ...goldBtnSx, whiteSpace: 'nowrap', flexShrink: 0 }}>Post a Deal</Button>}
             <IconButton onClick={() => navigate('/user/notifications')}><Badge variant="dot" invisible={!hasUnreadNotif} color="warning"><NotificationsNoneIcon /></Badge></IconButton>
             {!mobile && (
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>

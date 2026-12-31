@@ -568,6 +568,12 @@ const ChatWindow = () => {
             {chatHead?.data?.name}
           </Typography>
           {subtitle && <Typography sx={{ fontSize: 12, color: '#667085', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{subtitle}</Typography>}
+          {(chatHead?.data?.email || chatHead?.data?.phone) && (
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 1.5, rowGap: 0.25, mt: 0.25, fontSize: 12, wordBreak: 'break-all' }}>
+              {chatHead?.data?.email && <Box component="a" href={`mailto:${chatHead.data.email}`} sx={{ color: '#7B5A1F', fontWeight: 700 }}>{chatHead?.data?.email}</Box>}
+              {chatHead?.data?.phone && <Box component="a" href={`tel:${chatHead.data.phone}`} sx={{ color: '#7B5A1F', fontWeight: 700 }}>{chatHead?.data?.phone}</Box>}
+            </Box>
+          )}
         </Box>
         {property?._id && (
           <Button

@@ -60,15 +60,17 @@ const MyProperties = () => {
     return map;
   }, [summaryData]);
 
-  // Subscription — gates "Send to Matched Buyers" (Premium/VIP only).
-  // "Who watched" viewer identities are VIP-only.
+  // Subscription — "Send to Matched Buyers" comes with VIP (and with
+  // Free while the launch promotion is on). Private buyer lists and "who watched"
+  // viewer identities are VIP-only.
   const { data: subData } = useQuery({
     queryKey: ['my-subscription'],
     queryFn: () => ApiService.getMySubscription(),
     staleTime: 300_000,
   });
-  const canSend = !!subData?.data?.current?.autoEmailEnabled;
-  const isVip = String(subData?.data?.current?.tier || '').toLowerCase() === 'vip';
+  const canSend = !!subData?.data?.current?.access?.automaticAlerts;
+  const canSendOwn = !!subData?.data?.current?.access?.privateBuyers;
+  const isVip = !!subData?.data?.current?.access?.viewerInsights;
 
   // Seller-only page — My Properties is visible only after the user posts their
   // first property (client spec). Shares the cached ['property-stats'] query the
@@ -97,24 +99,42 @@ const MyProperties = () => {
 
   // Send-to-my-buyers (the seller's own private buyer list). When the
   // seller has zero buyers we route them to the Add Buyers page instead.
+  // The server sends in batches, so call again while some are still waiting.
   const sendMyMutation = useMutation({
-    mutationFn: (propertyId) => ApiService.sendToMyBuyers(propertyId),
-    onSuccess: (res) => {
-      const count = res?.data?.count ?? 0;
-      if (count === 0) {
+    mutationFn: async (propertyId) => {
+      let data = {};
+      let message = '';
+      let sent = 0;
+      let waiting = Infinity;
+      for (let batch = 0; batch < 20; batch += 1) {
+        const res = await ApiService.sendToMyBuyers(propertyId);
+        data = res?.data || {};
+        message = res?.message || '';
+        sent += data.count || 0;
+        // Stop when done, or when a call made no progress.
+        if (!data.remaining || data.remaining >= waiting) break;
+        waiting = data.remaining;
+      }
+      return { ...data, message, sent };
+    },
+    onSuccess: ({ total, sent, remaining, message }) => {
+      if (total === 0) {
         toast('Add a buyer first — taking you there.', { icon: '👥' });
         navigate('/user/my-buyers');
+      } else if (remaining > 0) {
+        toast(`Sent to ${sent} of your buyers. ${remaining} are still waiting; press Send again.`, { duration: 7000 });
       } else {
-        toast.success(res?.message || `Sending to ${count} of your buyers.`);
+        toast.success(message || `Sent to ${sent} of your buyers.`, { duration: 5000 });
       }
     },
-    onError: (e) => toast.error(e?.message || 'Could not send to your buyers.'),
+    onError: (e) => {
+      toast.error(e?.message || 'Could not send to your buyers.');
+      if (e?.upgrade) navigate('/user/subscription');
+    },
   });
   const handleSendMy = (property) => {
-    // Sending is Premium-gated too — Basic sellers can see the option but
-    // can't send (client: "he can see, but he can't send because he is not
-    // subscribed"). Route them to upgrade instead.
-    if (!canSend) { navigate('/user/subscription'); return; }
+    // Private buyer lists are VIP-only; route everyone else to the plans.
+    if (!canSendOwn) { navigate('/user/subscription'); return; }
     sendMyMutation.mutate(property._id);
   };
 
@@ -223,8 +243,8 @@ const MyProperties = () => {
       <PortfolioOverview summary={summaryData?.data || []} properties={properties} />
 
       {/* (Removed older small "Unlock Send to Matched Buyers" strip — the
-          new dark Premium upsell card above already covers this messaging
-          for Basic sellers, no need to double-nudge.) */}
+          new dark VIP upsell card above already covers this messaging
+          for Free sellers, no need to double-nudge.) */}
 
       {/* Search + tabs */}
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1.5, flexWrap: 'wrap' }}>
@@ -287,6 +307,7 @@ const MyProperties = () => {
                 onDelete={() => handleOpenDeleteDialog(property)}
                 deleteLoading={deleteMutation.isPending && propertyBeingDeleted === property._id}
                 canSend={canSend}
+                canSendOwn={canSendOwn}
                 isVip={isVip}
                 onSend={() => handleSend(property)}
                 sending={sendMutation.isPending && sendMutation.variables === property._id}

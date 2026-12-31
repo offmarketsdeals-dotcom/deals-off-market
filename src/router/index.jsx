@@ -36,6 +36,7 @@ import BuyBox from '../pages/SellerPage/MyBuyBox.jsx';
 import PublicBuyBox from '../pages/SellerPage/PublicBuyBox.jsx';
 import MatchedDeals from '../pages/SellerPage/MatchedDeals.jsx';
 import MyBuyers from '../pages/SellerPage/MyBuyers.jsx';
+import Campaigns from '../pages/SellerPage/Campaigns.jsx';
 import Subscription from '../pages/SellerPage/Subscription.jsx';
 import ExposureReport from '../pages/SellerPage/ExposureReport.jsx';
 import LandingLead from '../pages/LandingLead.jsx';
@@ -99,6 +100,7 @@ const generateRoutes = (getAuth) => createBrowserRouter([
             {path: 'buy-box', element: <BuyBox />},
             {path: 'matched-deals', element: <MatchedDeals />},
             {path: 'my-buyers', element: <MyBuyers />},
+            {path: 'campaigns', element: <Campaigns />},
             {path: 'subscription', element: <Subscription />},
       {path: 'notifications', element: <Notifications />},
 

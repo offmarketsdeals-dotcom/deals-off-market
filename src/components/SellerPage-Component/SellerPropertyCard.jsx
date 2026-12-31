@@ -60,7 +60,7 @@ const STATUS_STYLES = {
 
 // One inline stat column (icon on top, number, label, optional sub).
 // Optional onClick turns the column into a tappable control (Views → who watched).
-const StatCol = ({ icon: Icon, value, label, suffix = '', color, soft, sub, onClick, clickHint }) => (
+const StatCol = ({ icon: Icon, value, label, suffix = '', color, soft, sub, onClick, clickHint, locked }) => (
   <Box
     onClick={onClick}
     title={onClick ? (clickHint || label) : undefined}
@@ -87,8 +87,8 @@ const StatCol = ({ icon: Icon, value, label, suffix = '', color, soft, sub, onCl
     <Box sx={{ width: 30, height: 30, mx: 'auto', mb: 0.6, borderRadius: '9px', display: 'grid', placeItems: 'center', bgcolor: soft, color }}>
       <Icon size={16} strokeWidth={2.2} />
     </Box>
-    <Typography sx={{ fontWeight: 800, fontSize: '1.25rem', color: INK, lineHeight: 1.05 }}>
-      {fmt(value)}{suffix}
+    <Typography component="div" sx={{ fontWeight: 800, fontSize: '1.25rem', color: INK, lineHeight: 1.05 }}>
+      {locked ? <Lock size={16} strokeWidth={2.4} color={INK_MUTED} aria-label={`${label}: available on VIP`} /> : <>{fmt(value)}{suffix}</>}
     </Typography>
     <Typography sx={{ fontSize: '0.66rem', color: INK_MUTED, fontWeight: 600, whiteSpace: { xs: 'normal', sm: 'nowrap' }, mt: 0.2 }}>{label}</Typography>
     {sub && <Typography sx={{ fontSize: '0.62rem', color, fontWeight: 700, mt: 0.1 }}>{sub}</Typography>}
@@ -107,6 +107,7 @@ const SellerPropertyCard = ({
   showMarkAsActive,
   deleteLoading,
   canSend,
+  canSendOwn,
   isVip,
   onSend,
   sending,
@@ -143,6 +144,10 @@ const SellerPropertyCard = ({
   const level = s.interestLevel || 'Low';
   const levelColor = (LEVEL_COLORS[level] || LEVEL_COLORS.Low).main;
   const recent = s.recentActivity || [];
+  // Below VIP the server sends only views for this listing.
+  const lockedStat = s.locked
+    ? { locked: true, onClick: () => navigate('/user/subscription'), clickHint: 'Upgrade to VIP to see this' }
+    : {};
 
   const handleMenuAction = (fn) => () => { setAnchorEl(null); fn?.(); };
 
@@ -161,7 +166,8 @@ const SellerPropertyCard = ({
         gap: { xs: 1.25, md: 1.75 },
         p: { xs: 1.5, md: 1.75 },
         pl: { xs: 2, md: 2.25 },
-        flexWrap: { xs: 'wrap', md: 'nowrap' },
+        // Wraps only when the columns do not fit; the stats never collapse.
+        flexWrap: 'wrap',
         transition: 'box-shadow 0.24s ease, transform 0.24s ease',
         '&:hover': { boxShadow: '0 20px 42px -24px rgba(123,90,31,0.4), 0 8px 18px -12px rgba(20,18,10,0.12)', transform: 'translateY(-2px)' },
         '&::before': {
@@ -232,7 +238,7 @@ const SellerPropertyCard = ({
 
       {/* stat columns: every seller sees their own numbers; who the buyers
           are is the VIP part, offered right underneath. */}
-      <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 1, minWidth: 0, flex: { xs: '1 1 100%', md: '1 1 auto' }, order: { xs: 3, md: 0 }, borderLeft: { md: '1px solid rgba(0,0,0,0.06)' }, borderRight: { md: '1px solid rgba(0,0,0,0.06)' }, px: { md: 1.25 } }}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 1, minWidth: 0, flex: { xs: '1 1 100%', md: '1 1 300px' }, order: { xs: 3, md: 0 }, borderLeft: { md: '1px solid rgba(0,0,0,0.06)' }, borderRight: { md: '1px solid rgba(0,0,0,0.06)' }, px: { md: 1.25 } }}>
         <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
           <StatCol
             icon={Eye}
@@ -243,9 +249,9 @@ const SellerPropertyCard = ({
             onClick={onViewViewers ? () => onViewViewers(property) : undefined}
             clickHint={isVip ? 'See who viewed this property' : 'Upgrade to VIP to see who viewed your property'}
           />
-          <StatCol icon={Send} value={s.emailsSent} label="Email Sent" color={GOLD_DEEP} soft="rgba(217,180,95,0.16)" />
-          <StatCol icon={MailOpen} value={s.opens} label="Email Opens" color="#2E9E5B" soft="rgba(46,158,91,0.12)" sub={s.emailsSent ? `${s.openRate}% rate` : null} />
-          <StatCol icon={Users} value={s.buyersMatched} label="Buyers Matched" color="#7E57C2" soft="rgba(126,87,194,0.12)" />
+          <StatCol icon={Send} value={s.emailsSent} label="Email Sent" color={GOLD_DEEP} soft="rgba(217,180,95,0.16)" {...lockedStat} />
+          <StatCol icon={MailOpen} value={s.opens} label="Email Opens" color="#2E9E5B" soft="rgba(46,158,91,0.12)" sub={s.emailsSent ? `${s.openRate}% rate` : null} {...lockedStat} />
+          <StatCol icon={Users} value={s.buyersMatched} label="Buyers Matched" color="#7E57C2" soft="rgba(126,87,194,0.12)" {...lockedStat} />
         </Box>
         <ViewersTeaser count={s.registeredViewers} isVip={isVip} onSee={onViewViewers ? () => onViewViewers(property) : undefined} />
       </Box>
@@ -321,7 +327,7 @@ const SellerPropertyCard = ({
           anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
           transformOrigin={{ vertical: 'top', horizontal: 'right' }}
         >
-          {/* Matched Buyers — subscription-gated (Premium/VIP) */}
+          {/* Matched Buyers — VIP, or Free during the launch promotion */}
           <MenuItem
             onClick={() => { setSendAnchorEl(null); onSend?.(); }}
             disabled={sending}
@@ -333,7 +339,7 @@ const SellerPropertyCard = ({
             <Box sx={{ minWidth: 0, flex: 1 }}>
               <Typography sx={{ fontWeight: 800, fontSize: '0.88rem', color: INK, lineHeight: 1.25 }}>
                 Send to Matched Buyers
-                {!canSend && <Box component="span" sx={{ ml: 0.75, fontSize: '0.6rem', fontWeight: 800, color: GOLD_DEEP, bgcolor: 'rgba(217,180,95,0.16)', px: 0.6, py: 0.15, borderRadius: '999px', letterSpacing: '0.06em' }}>PREMIUM</Box>}
+                {!canSend && <Box component="span" sx={{ ml: 0.75, fontSize: '0.6rem', fontWeight: 800, color: GOLD_DEEP, bgcolor: 'rgba(217,180,95,0.16)', px: 0.6, py: 0.15, borderRadius: '999px', letterSpacing: '0.06em' }}>VIP</Box>}
               </Typography>
               <Typography sx={{ fontSize: '0.74rem', color: INK_MUTED, mt: 0.3, whiteSpace: 'normal', lineHeight: 1.4 }}>
                 Automatically send this property only to buyers matched by the Buy Box engine.
@@ -341,19 +347,19 @@ const SellerPropertyCard = ({
             </Box>
           </MenuItem>
           <Divider sx={{ my: 0.25 }} />
-          {/* My Buyers — owner's private list (no gate) */}
+          {/* My Buyers — the owner's private list (VIP) */}
           <MenuItem
             onClick={() => { setSendAnchorEl(null); onSendMyBuyers?.(); }}
             disabled={sendingMyBuyers}
             sx={{ alignItems: 'flex-start', gap: 1.25, py: 1.25, px: 1.5, '&:hover': { bgcolor: 'rgba(217,180,95,0.08)' } }}
           >
-            <Box sx={{ width: 32, height: 32, flexShrink: 0, borderRadius: '8px', display: 'grid', placeItems: 'center', bgcolor: canSend ? 'rgba(217,180,95,0.16)' : 'rgba(0,0,0,0.06)', color: canSend ? GOLD_DEEP : INK_MUTED, mt: 0.25 }}>
-              {canSend ? <Users size={16} strokeWidth={2.3} /> : <Lock size={14} strokeWidth={2.4} />}
+            <Box sx={{ width: 32, height: 32, flexShrink: 0, borderRadius: '8px', display: 'grid', placeItems: 'center', bgcolor: canSendOwn ? 'rgba(217,180,95,0.16)' : 'rgba(0,0,0,0.06)', color: canSendOwn ? GOLD_DEEP : INK_MUTED, mt: 0.25 }}>
+              {canSendOwn ? <Users size={16} strokeWidth={2.3} /> : <Lock size={14} strokeWidth={2.4} />}
             </Box>
             <Box sx={{ minWidth: 0, flex: 1 }}>
               <Typography sx={{ fontWeight: 800, fontSize: '0.88rem', color: INK, lineHeight: 1.25 }}>
                 Send to My Buyers
-                {!canSend && <Box component="span" sx={{ ml: 0.75, fontSize: '0.6rem', fontWeight: 800, color: GOLD_DEEP, bgcolor: 'rgba(217,180,95,0.16)', px: 0.6, py: 0.15, borderRadius: '999px', letterSpacing: '0.06em' }}>PREMIUM</Box>}
+                {!canSendOwn && <Box component="span" sx={{ ml: 0.75, fontSize: '0.6rem', fontWeight: 800, color: GOLD_DEEP, bgcolor: 'rgba(217,180,95,0.16)', px: 0.6, py: 0.15, borderRadius: '999px', letterSpacing: '0.06em' }}>VIP</Box>}
               </Typography>
               <Typography sx={{ fontSize: '0.74rem', color: INK_MUTED, mt: 0.3, whiteSpace: 'normal', lineHeight: 1.4 }}>
                 Send this property only to your private buyer list.

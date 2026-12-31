@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Box, Typography, Divider, IconButton, Popover } from '@mui/material';
-import { Eye, Send, MailOpen, Users, MessageSquare } from 'lucide-react';
+import { Eye, Send, MailOpen, Users, MessageSquare, Lock } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 // Seller-focused explanation for the Portfolio Interest Score (client
 // direction 2026-05-24). The dots mirror Traffic Sources styling — colored
@@ -21,7 +22,7 @@ const GOLD_BASE = '#B68A37';
 
 const fmt = (n) => (n ?? 0).toLocaleString('en-US');
 
-const Metric = ({ icon: Icon, value, suffix = '', label, color, soft, last }) => (
+const Metric = ({ icon: Icon, value, suffix = '', label, color, soft, last, locked }) => (
   <Box
     sx={{
       flex: '1 1 0',
@@ -38,8 +39,8 @@ const Metric = ({ icon: Icon, value, suffix = '', label, color, soft, last }) =>
     <Box sx={{ width: 38, height: 38, mb: 0.9, borderRadius: '11px', display: 'grid', placeItems: 'center', bgcolor: soft, color }}>
       <Icon size={18} strokeWidth={2.1} />
     </Box>
-    <Typography sx={{ fontWeight: 800, fontSize: { xs: '1.5rem', md: '1.85rem' }, lineHeight: 1, color: INK }}>
-      {fmt(value)}{suffix}
+    <Typography component="div" sx={{ fontWeight: 800, fontSize: { xs: '1.5rem', md: '1.85rem' }, lineHeight: 1, color: INK }}>
+      {locked ? <Lock size={22} strokeWidth={2.2} color={INK_MUTED} aria-label={`${label}: available on VIP`} /> : <>{fmt(value)}{suffix}</>}
     </Typography>
     <Typography sx={{ fontSize: '0.7rem', color: INK_MUTED, fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase', mt: 0.5 }}>
       {label}
@@ -61,6 +62,9 @@ const PortfolioOverview = ({ summary = [] }) => {
     const avgScore = summary.length ? Math.round(scoreSum / summary.length) : 0;
     return { views, sent, opens, matched, messages, avgScore };
   }, [summary]);
+
+  // Below VIP the summary rows carry only views.
+  const locked = summary.some((s) => s.locked);
 
   const level = totals.avgScore >= 67 ? 'High' : totals.avgScore >= 34 ? 'Medium' : 'Low';
 
@@ -93,14 +97,20 @@ const PortfolioOverview = ({ summary = [] }) => {
         {/* metrics */}
         <Box sx={{ display: 'flex', flexWrap: { xs: 'wrap', sm: 'nowrap' }, alignItems: 'stretch', flex: 1, width: '100%' }}>
           <Metric icon={Eye} value={totals.views} label="Total Views" color="#2F6FB3" soft="rgba(47,111,179,0.1)" />
-          <Metric icon={Send} value={totals.sent} label="Email Sent" color={GOLD_DEEP} soft="rgba(217,180,95,0.16)" />
-          <Metric icon={MailOpen} value={totals.opens} label="Email Opens" color="#2E9E5B" soft="rgba(46,158,91,0.12)" />
-          <Metric icon={Users} value={totals.matched} label="Buyers Matched" color="#7E57C2" soft="rgba(126,87,194,0.12)" />
-          <Metric icon={MessageSquare} value={totals.messages} label="Messages" color="#E0852E" soft="rgba(224,133,46,0.12)" last />
+          <Metric icon={Send} value={totals.sent} locked={locked} label="Email Sent" color={GOLD_DEEP} soft="rgba(217,180,95,0.16)" />
+          <Metric icon={MailOpen} value={totals.opens} locked={locked} label="Email Opens" color="#2E9E5B" soft="rgba(46,158,91,0.12)" />
+          <Metric icon={Users} value={totals.matched} locked={locked} label="Buyers Matched" color="#7E57C2" soft="rgba(126,87,194,0.12)" />
+          <Metric icon={MessageSquare} value={totals.messages} locked={locked} label="Messages" color="#E0852E" soft="rgba(224,133,46,0.12)" last />
         </Box>
 
       </Box>
 
+      {locked && (
+        <Typography sx={{ mt: 1.5, fontSize: '0.82rem', color: INK_BODY, textAlign: 'center' }}>
+          Email, matching and message analytics are included in VIP.{' '}
+          <Box component={Link} to="/user/subscription" sx={{ color: GOLD_DEEP, fontWeight: 700 }}>See plans</Box>
+        </Typography>
+      )}
     </Box>
 
     </>

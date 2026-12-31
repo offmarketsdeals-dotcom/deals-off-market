@@ -1,3 +1,4 @@
+import { useApp } from '../../context/AppContext';
 import React, { useEffect, useState } from 'react';
 import { Box, Typography, Button, Select, MenuItem, CircularProgress, useMediaQuery } from '@mui/material';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -59,6 +60,7 @@ const Trend = ({ data }) => {
 
 const ActivityHub = () => {
   const navigate = useNavigate();
+  const { user } = useApp();
   const isSeller = useIsSeller();
   const [mode] = useViewMode(isSeller || user?.signupRole === 'seller' ? 'seller' : 'buyer');
   const seller = mode === 'seller';
@@ -200,7 +202,7 @@ const ActivityHub = () => {
               </Box>
               <Box sx={{ ...cardSx, p: 2.5 }}>
                 <Typography sx={{ fontWeight: 700, fontSize: '1.1rem' }}>High-Intent Buyers</Typography>
-                <Typography sx={{ color: D.muted, fontSize: '0.8rem', mb: 1 }}>Ranked by interactions with your listings. Contact details stay private.</Typography>
+                <Typography sx={{ color: D.muted, fontSize: '0.8rem', mb: 1 }}>Ranked by interactions with your listings.</Typography>
                 {(d.highIntent || []).length === 0 && <Typography sx={{ color: D.muted, fontSize: '0.85rem' }}>No buyer interactions in this period.</Typography>}
                 {(d.highIntent || []).map((b, i) => (
                   <Box key={b.buyer} sx={{ display: 'flex', justifyContent: 'space-between', py: 0.9, borderTop: i ? `1px solid ${D.line}` : 'none', fontSize: '0.86rem' }}><span>Buyer {b.buyer}</span><b>{b.score} pts</b></Box>

@@ -127,7 +127,7 @@ const OurServices = () => {
                 <Box component="h2" sx={h2}>Know Who&apos;s Viewing Your Property.</Box>
                 <Box component="p" sx={{ ...h3, color: GOLD, mt: 1, mb: 0 }}>Turn Views Into Conversations.</Box>
                 <Box component="p" sx={{ fontSize: 20, lineHeight: '28px', color: DARK_SOFT, mt: 1.5, mb: 0 }}>
-                  See which identifiable registered buyers are interested in your listing and contact them by email or SMS when permitted. Anonymous visitors remain private.
+                  With the VIP plan, see which identifiable registered buyers are interested in your listing and contact them by email or SMS when permitted. Anonymous visitors remain private.
                 </Box>
               </Box>
               <Box component={Link} to={isAuthenticated ? '/user/properties' : '/signup?role=seller'} sx={goldButton}>Explore Seller Features</Box>

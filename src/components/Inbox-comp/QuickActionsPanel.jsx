@@ -11,6 +11,8 @@ import SmsOutlinedIcon from '@mui/icons-material/SmsOutlined';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import apiService from '../../api/api_service';
 import { D } from '../../theme/design';
+import { useApp } from '../../context/AppContext';
+import { useSmsCost, SmsCostNote } from '../SellerPage-Component/SmsCost';
 
 const initials = (n = '') => n.trim().split(/\s+/).slice(0, 2).map((s) => s[0]?.toUpperCase()).join('') || '?';
 const fmtMonth = (d) => (d ? new Date(d).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : '—');
@@ -32,6 +34,7 @@ const ActionBtn = ({ icon: Ic, children, onClick, disabled, primary, full }) => 
 
 const QuickActionsPanel = ({ chatId }) => {
   const navigate = useNavigate();
+  const { user } = useApp();
   const qc = useQueryClient();
   const { data, isLoading, isError } = useQuery({ queryKey: ['buyer-detail', chatId], queryFn: () => apiService.getBuyerDetail(chatId), enabled: !!chatId, staleTime: 20000, retry: false });
   const d = data?.data;
@@ -43,6 +46,9 @@ const QuickActionsPanel = ({ chatId }) => {
   const [dealId, setDealId] = useState('');
 
   useEffect(() => { if (d) { setHot(!!d.isHot); setNote(d.myNote || ''); } }, [d]);
+  // The server names the listing in the text only when it is this seller's own.
+  const owner = d?.property?.user?._id || d?.property?.user;
+  const sms = useSmsCost(dlg === 'sms', !owner || String(owner) === String(user?._id) ? d?.property?.title : null, text);
   const { data: props } = useQuery({ queryKey: ['my-active-props'], queryFn: () => apiService.getMyProperties({ page: 1, limit: 50 }), enabled: dlg === 'deal', staleTime: 30000 });
 
   if (isError) return null;
@@ -57,7 +63,7 @@ const QuickActionsPanel = ({ chatId }) => {
   const saveNote = async () => { setBusy(true); try { await apiService.client.patch(`/chat/${chatId}/note`, { text }); setNote(text); toast.success('Note saved'); setDlg(null); } catch { toast.error('Could not save note'); } finally { setBusy(false); } };
   const contact = async (channel) => {
     setBusy(true);
-    try { await apiService.client.post(`/chat/${chatId}/contact`, { channel, message: text }); toast.success(channel === 'sms' ? 'SMS sent' : 'Email sent'); setDlg(null); }
+    try { await apiService.client.post(`/chat/${chatId}/contact`, { channel, message: text }); toast.success(channel === 'sms' ? 'SMS sent' : 'Email sent'); setDlg(null); if (channel === 'sms') qc.invalidateQueries({ queryKey: ['sms-credits'] }); }
     catch (e) { toast.error(e?.message || e?.response?.data?.message || 'Could not send'); } finally { setBusy(false); }
   };
   const sendDeal = async () => {
@@ -89,6 +95,12 @@ const QuickActionsPanel = ({ chatId }) => {
         <Box sx={{ textAlign: 'center' }}>
           <Avatar src={b.imgUrl} sx={{ width: 92, height: 92, mx: 'auto', bgcolor: D.goldSoft, color: D.goldDark, fontWeight: 700, fontSize: '1.8rem' }}>{initials(b.name)}</Avatar>
           <Typography sx={{ fontWeight: 700, fontSize: '1.25rem', mt: 1.5 }}>{b.name}</Typography>
+          {(b.email || b.phone) && (
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: 1.5, rowGap: 0.25, mt: 0.25, fontSize: '0.84rem', wordBreak: 'break-all' }}>
+              {b.email && <Box component="a" href={`mailto:${b.email}`} sx={{ color: D.goldDark, fontWeight: 700 }}>{b.email}</Box>}
+              {b.phone && <Box component="a" href={`tel:${b.phone}`} sx={{ color: D.goldDark, fontWeight: 700 }}>{b.phone}</Box>}
+            </Box>
+          )}
           <Box component="span" sx={{ display: 'inline-block', mt: 0.75, px: 1.75, py: 0.4, borderRadius: '999px', fontSize: '0.76rem', fontWeight: 700, bgcolor: D.goldSoft, color: D.goldDark }}>{status}</Box>
           {others.length > 1 && <Box sx={{ mt: 0.75, display: 'flex', gap: 0.5, justifyContent: 'center', flexWrap: 'wrap' }}>{others.slice(1).map((t) => <Box key={t} component="span" sx={{ px: 0.9, py: 0.1, borderRadius: 999, fontSize: '0.68rem', border: `1px solid ${D.line}`, color: D.muted }}>{t}</Box>)}</Box>}
         </Box>
@@ -113,7 +125,7 @@ const QuickActionsPanel = ({ chatId }) => {
             <ActionBtn icon={SmsOutlinedIcon} disabled={!d.canSms} onClick={() => open('sms')}>Send SMS</ActionBtn>
             <ActionBtn full icon={PersonOutlineIcon} onClick={() => navigate(`/user-properties/${b._id}`)}>View Profile</ActionBtn>
           </Box>
-          {(!d.canEmail || !d.canSms) && <Typography sx={{ fontSize: '0.72rem', color: D.muted, mt: 1.25, lineHeight: 1.5 }}>Email/SMS are enabled only when the buyer has opted in. Contact details stay private. VIP plan required.</Typography>}
+          {(!d.canEmail || !d.canSms) && <Typography sx={{ fontSize: '0.72rem', color: D.muted, mt: 1.25, lineHeight: 1.5 }}>Email/SMS are enabled only when the buyer has opted in. VIP plan required.</Typography>}
         </Box>
       </Box>
 
@@ -127,11 +139,12 @@ const QuickActionsPanel = ({ chatId }) => {
           ) : (
             <TextField autoFocus fullWidth multiline minRows={3} sx={{ mt: 1 }} value={text} onChange={(e) => setText(e.target.value)} placeholder={dlg === 'note' ? 'Private note, only you can see this' : 'Write your message'} inputProps={{ maxLength: dlg === 'note' ? 2000 : 600 }} />
           )}
-          {(dlg === 'email' || dlg === 'sms') && <Typography sx={{ fontSize: '0.74rem', color: D.muted, mt: 1 }}>Sent through DealsOffMarket. The buyer&apos;s email and phone are never shown to you.</Typography>}
+          {(dlg === 'email' || dlg === 'sms') && <Typography sx={{ fontSize: '0.74rem', color: D.muted, mt: 1 }}>Sent through DealsOffMarket.</Typography>}
+          {dlg === 'sms' && <SmsCostNote {...sms} />}
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
           <Button onClick={() => setDlg(null)} sx={{ textTransform: 'none', color: D.muted }}>Cancel</Button>
-          <Button disabled={busy || (dlg === 'deal' ? !dealId : dlg !== 'note' && !text.trim())} onClick={() => (dlg === 'note' ? saveNote() : dlg === 'deal' ? sendDeal() : contact(dlg))} sx={{ textTransform: 'none', fontWeight: 700, background: 'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)', color: '#161616', '&:hover': { bgcolor: D.goldDark } }}>{dlg === 'note' ? 'Save Note' : 'Send'}</Button>
+          <Button disabled={busy || (dlg === 'sms' && sms.short) || (dlg === 'deal' ? !dealId : dlg !== 'note' && !text.trim())} onClick={() => (dlg === 'note' ? saveNote() : dlg === 'deal' ? sendDeal() : contact(dlg))} sx={{ textTransform: 'none', fontWeight: 700, background: 'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)', color: '#161616', '&:hover': { bgcolor: D.goldDark } }}>{dlg === 'note' ? 'Save Note' : 'Send'}</Button>
         </DialogActions>
       </Dialog>
     </Box>

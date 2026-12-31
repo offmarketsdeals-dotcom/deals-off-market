@@ -57,6 +57,7 @@ const Notifications = () => {
       try { await apiService.markNotificationRead(n._id); refreshBell(); } catch { /* still open the chat */ }
     }
     if (n.chatId) navigate(`/user/inbox?chatId=${n.chatId}`);
+    else if (n.type === 'plan_update') navigate('/user/subscription');
   };
   const clear = async (e, id) => {
     e.stopPropagation();
@@ -112,7 +113,7 @@ const Notifications = () => {
         ) : items.map((n, i) => {
           const name = n.fromUser?.name || 'New Message';
           return (
-            <Box key={n._id} onClick={() => open(n)} sx={{ display: 'flex', gap: 2, p: 2.25, borderTop: i ? `1px solid ${D.line}` : 'none', cursor: n.chatId ? 'pointer' : 'default', bgcolor: n.isRead ? '#fff' : '#FBF3E0', '&:hover': { bgcolor: n.isRead ? D.bg : '#F8EDD0' } }}>
+            <Box key={n._id} onClick={() => open(n)} sx={{ display: 'flex', gap: 2, p: 2.25, borderTop: i ? `1px solid ${D.line}` : 'none', cursor: n.chatId || n.type === 'plan_update' ? 'pointer' : 'default', bgcolor: n.isRead ? '#fff' : '#FBF3E0', '&:hover': { bgcolor: n.isRead ? D.bg : '#F8EDD0' } }}>
               <Box sx={{ position: 'relative', flexShrink: 0 }}>
                 <Box sx={{ width: 40, height: 40, borderRadius: '50%', display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: '0.85rem', bgcolor: n.isRead ? '#EEE9DE' : D.goldDark, color: n.isRead ? D.ink : '#fff' }}>{initials(name)}</Box>
                 {!n.isRead && <Box sx={{ position: 'absolute', top: -1, right: -1, width: 9, height: 9, borderRadius: '50%', bgcolor: '#D9480F', border: '2px solid #FBF3E0' }} />}
@@ -121,7 +122,7 @@ const Notifications = () => {
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
                   <Typography sx={{ fontWeight: 700, fontSize: '1rem' }}>{name}</Typography>
                   {n.propertyTitle && <Box component="span" sx={{ px: 1, py: 0.1, borderRadius: '6px', fontSize: '0.72rem', bgcolor: D.bg, border: `1px solid ${D.line}`, color: D.muted }}>{n.propertyTitle}</Box>}
-                  <Box component="span" sx={{ px: 1, py: 0.1, borderRadius: '6px', fontSize: '0.72rem', bgcolor: D.purple, color: D.purpleInk }}>Message</Box>
+                  <Box component="span" sx={{ px: 1, py: 0.1, borderRadius: '6px', fontSize: '0.72rem', bgcolor: D.purple, color: D.purpleInk }}>{n.type === 'plan_update' ? 'Account' : 'Message'}</Box>
                 </Box>
                 <Typography sx={{ color: D.ink, fontSize: '0.9rem', mt: 0.4, wordBreak: 'break-word' }}>{n.message}</Typography>
               </Box>

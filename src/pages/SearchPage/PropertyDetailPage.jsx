@@ -471,7 +471,7 @@ const PdfFooter = () => (
 // Small reusable comps table for the PDF. Pass title + columns + rows.
 // columns is array of { label, key, accessor, flex, color } where accessor
 // receives the row object and returns the cell text. Falls back to "—".
-const PdfCompsTable = ({ title, rows, priceLabel, priceKey }) => {
+const PdfCompsTable = ({ title, rows, priceLabel, priceKey, dateKey }) => {
   if (!Array.isArray(rows) || rows.length === 0) {
     return (
       <View style={pdfStyles.sectionCard} wrap={false}>
@@ -487,6 +487,7 @@ const PdfCompsTable = ({ title, rows, priceLabel, priceKey }) => {
         <Text style={[pdfStyles.compsCellAddress, pdfStyles.compsHeaderText]}>Address</Text>
         <Text style={[pdfStyles.compsCellCity, pdfStyles.compsHeaderText]}>City</Text>
         <Text style={[pdfStyles.compsCellPrice, pdfStyles.compsHeaderText]}>{priceLabel}</Text>
+        {dateKey && <Text style={[pdfStyles.compsCellCity, pdfStyles.compsHeaderText]}>Sold</Text>}
         <Text style={[pdfStyles.compsCellSpec, pdfStyles.compsHeaderText]}>Bd</Text>
         <Text style={[pdfStyles.compsCellSpec, pdfStyles.compsHeaderText]}>Ba</Text>
         <Text style={[pdfStyles.compsCellSpec, pdfStyles.compsHeaderText]}>SqFt</Text>
@@ -503,6 +504,11 @@ const PdfCompsTable = ({ title, rows, priceLabel, priceKey }) => {
             <Text style={pdfStyles.compsCellAddress}>{row.address || '—'}</Text>
             <Text style={pdfStyles.compsCellCity}>{row.city || '—'}</Text>
             <Text style={pdfStyles.compsCellPrice}>{priceTxt}</Text>
+            {dateKey && (
+              <Text style={pdfStyles.compsCellCity}>
+                {row[dateKey] ? new Date(row[dateKey]).toLocaleDateString('en-US', { timeZone: 'UTC' }) : '—'}
+              </Text>
+            )}
             <Text style={pdfStyles.compsCellSpec}>{row.bedrooms || '—'}</Text>
             <Text style={pdfStyles.compsCellSpec}>{row.bathrooms || '—'}</Text>
             <Text style={pdfStyles.compsCellSpec}>{row.area || '—'}</Text>
@@ -787,13 +793,14 @@ const PropertyPDFDocument = ({ property, comps = [], rentComps = [] }) => {
         <View style={pdfStyles.titleBlock}>
           <Text style={pdfStyles.titleH1}>Market Comparables</Text>
           <Text style={pdfStyles.titleAddress}>
-            Similar properties listed for sale and for rent nearby
+            Sold properties and listed rents of similar properties nearby
           </Text>
         </View>
         <PdfCompsTable
-          title="Comparable Sales (COMPS)"
+          title="Sold Properties (COMPS)"
           rows={comps}
-          priceLabel="Listed Price"
+          priceLabel="Sold Price"
+          dateKey="soldDate"
           priceKey="lastSalePrice"
         />
         <PdfCompsTable

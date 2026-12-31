@@ -281,6 +281,11 @@ const ComparableSalesTable = ({ propertyId, property, overview }) => {
   );
 };
 
+// Sale dates are calendar days, so read them in UTC to keep the day.
+const soldOn = (date) => (date
+  ? new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+  : '-');
+
 function ComparableSalesPanel({ propertyId }) {
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ['comps', propertyId],
@@ -308,15 +313,15 @@ function ComparableSalesPanel({ propertyId }) {
   return (
     <>
       <Typography fontSize={20} fontWeight={700} sx={{ mb: 0.5, color: '#161616' }}>
-        Comparable Sales (COMPS)
+        Sold Properties (COMPS)
       </Typography>
       <Typography fontSize={14} color="#7C786E" sx={{ mb: 2 }}>
-        Similar properties listed for sale, to help estimate value
+        Similar properties sold nearby in the last 12 months, from public records
       </Typography>
 
       {comps.length === 0 ? (
         <Box sx={{ textAlign: 'center', py: 4 }}>
-          <Typography color="text.secondary" fontSize={14}>{data?.message === 'unavailable' ? 'Comparables are not available right now. Please check back later.' : 'No comparable sales found.'}</Typography>
+          <Typography color="text.secondary" fontSize={14}>{data?.message === 'unavailable' ? 'Comparables are not available right now. Please check back later.' : 'No recorded sales found nearby. Some states do not publish sale prices.'}</Typography>
         </Box>
       ) : (
         <>
@@ -328,7 +333,8 @@ function ComparableSalesPanel({ propertyId }) {
                   <TableRow sx={{ background: '#f7f7f7' }}>
                     <TableCell sx={{ fontWeight: 600, color: '#000000', fontSize: 13, borderTopLeftRadius: 12 }}> <LocationOnIcon sx={{ fontSize: 18, verticalAlign: 'middle', mr: 0.5 ,mb:0.4}} /> Address</TableCell>
                     <TableCell sx={{ fontWeight: 600, color: '#000000', fontSize: 13 }}>City</TableCell>
-                    <TableCell sx={{ fontWeight: 600, color: '#000000', fontSize: 13 }}>Listed Price</TableCell>
+                    <TableCell sx={{ fontWeight: 600, color: '#000000', fontSize: 13 }}>Sold Price</TableCell>
+                    <TableCell sx={{ fontWeight: 600, color: '#000000', fontSize: 13 }}>Sold Date</TableCell>
                     <TableCell sx={{ fontWeight: 600, color: '#000000', fontSize: 13 }}>Bedrooms</TableCell>
                     <TableCell sx={{ fontWeight: 600, color: '#000000', fontSize: 13 }}>Bathrooms</TableCell>
                     <TableCell sx={{ fontWeight: 600, color: '#000000', fontSize: 13, borderTopRightRadius: 12 }}>Area</TableCell>
@@ -347,6 +353,7 @@ function ComparableSalesPanel({ propertyId }) {
                       <TableCell sx={{ color: '#da9500', fontWeight: 700, fontSize: 14 }}>
                         ${row.lastSalePrice?.toLocaleString() || '-'}
                       </TableCell>
+                      <TableCell sx={{ fontSize: 14, whiteSpace: 'nowrap' }}>{soldOn(row.soldDate)}</TableCell>
                       <TableCell sx={{ fontSize: 14 }}>{row.bedrooms || '-'}</TableCell>
                       <TableCell sx={{ fontSize: 14 }}>{row.bathrooms || '-'}</TableCell>
                       <TableCell sx={{ fontSize: 14 }}>{row.area || '-'}</TableCell>
@@ -364,7 +371,7 @@ function ComparableSalesPanel({ propertyId }) {
                 key={idx}
                 address={row.address}
                 city={row.city}
-                priceLabel="Listed price"
+                priceLabel={`Sold ${soldOn(row.soldDate)}`}
                 price={row.lastSalePrice}
                 bedrooms={row.bedrooms}
                 bathrooms={row.bathrooms}

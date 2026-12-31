@@ -21,6 +21,7 @@ import { pdf } from '@react-pdf/renderer';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, ArcElement, Tooltip, Filler, Legend);
 import ViewersTeaser from '../../components/SellerPage-Component/ViewersTeaser';
+import { PropertyViewersList } from '../../components/SellerPage-Component/PropertyViewersDialog';
 
 const PAGE_BG = '#F6F5F2';
 const INK = '#161616';
@@ -125,10 +126,10 @@ const SparkKpi = ({ icon: Icon, value, label, delta, sub, wide, fmtValue = fmt }
   </Box>
 );
 
-// Basic-tier (non-Premium) replacement for a KPI tile. Shows the icon
+// Free-plan replacement for a KPI tile. Shows the icon
 // + label but blurs the value behind a lock pill — keeps the layout intact
 // while teasing real data. Client direction (2026-05-24): only Views stays
-// unlocked; every other metric is locked to drive Premium upgrades.
+// unlocked; every other metric is locked to drive VIP upgrades.
 const LockedKpiTile = ({ icon: Icon, label, onUpgrade }) => (
   <Box
     onClick={onUpgrade}
@@ -139,7 +140,7 @@ const LockedKpiTile = ({ icon: Icon, label, onUpgrade }) => (
       cursor: 'pointer', overflow: 'hidden', transition: 'all 0.2s ease',
       '&:hover': { bgcolor: 'rgba(217,180,95,0.06)', borderColor: GOLD_BASE, transform: 'translateY(-1px)' },
     }}
-    title="Upgrade to Premium to unlock this metric"
+    title="Upgrade to VIP to unlock this metric"
   >
     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 0.6 }}>
       <Box sx={{ width: 28, height: 28, borderRadius: '8px', display: 'grid', placeItems: 'center', bgcolor: 'rgba(217,180,95,0.16)', color: GOLD_DEEP }}>
@@ -157,7 +158,7 @@ const LockedKpiTile = ({ icon: Icon, label, onUpgrade }) => (
   </Box>
 );
 
-// Basic-tier replacement for a full Panel. Same chrome (white card, gold
+// Free-plan replacement for a full Panel. Same chrome (white card, gold
 // border, header strip) but the body is a locked teaser with Upgrade CTA.
 const LockedPanelStub = ({ title, icon: Icon, note, onUpgrade, sx }) => (
   <Box sx={{ bgcolor: '#fff', borderRadius: '10px', border: CARD_BORDER, boxShadow: CARD_SHADOW, p: { xs: 2, md: 2.5 }, display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden', ...sx }}>
@@ -360,8 +361,8 @@ const LockedReport = ({ property, onBack, onUpgrade }) => {
           <Box sx={{ width: 52, height: 52, borderRadius: '50%', display: 'grid', placeItems: 'center', mb: 1.5, background: 'linear-gradient(135deg, #EFD58A, #B68A37)', color: '#1B1408', boxShadow: '0 10px 24px -10px rgba(123,90,31,0.6)' }}><Lock size={24} /></Box>
           <Typography sx={{ fontFamily: '"Sora", "Inter", -apple-system, system-ui, sans-serif', fontWeight: 700, fontSize: { xs: '1.5rem', md: '1.9rem' }, color: INK, mb: 0.75 }}>Unlock Full Exposure Report</Typography>
           <Typography sx={{ fontSize: '0.9rem', color: INK_BODY, maxWidth: 460, mb: 0.5 }}>{property?.title}{addrLine ? ` · ${addrLine}` : ''}</Typography>
-          <Typography sx={{ fontSize: '0.86rem', color: INK_MUTED, maxWidth: 480, mb: 2.5 }}>Upgrade to Premium to see buyer activity, email performance, traffic sources, buyer quality, and smart insights for this property.</Typography>
-          <Button onClick={onUpgrade} sx={{ textTransform: 'none', fontWeight: 800, fontSize: '0.95rem', color: '#1B1408', background: goldButtonShine, borderRadius: '10px', px: 3, py: 1.1, border: '1px solid rgba(184,139,56,0.7)', boxShadow: '0 10px 22px -10px rgba(143,100,30,0.55)', '&:hover': { background: goldButtonShine, transform: 'translateY(-1px)' } }}>Upgrade to Premium</Button>
+          <Typography sx={{ fontSize: '0.86rem', color: INK_MUTED, maxWidth: 480, mb: 2.5 }}>Upgrade to VIP to see buyer activity, email performance, traffic sources, buyer quality, and smart insights for this property.</Typography>
+          <Button onClick={onUpgrade} sx={{ textTransform: 'none', fontWeight: 800, fontSize: '0.95rem', color: '#1B1408', background: goldButtonShine, borderRadius: '10px', px: 3, py: 1.1, border: '1px solid rgba(184,139,56,0.7)', boxShadow: '0 10px 22px -10px rgba(143,100,30,0.55)', '&:hover': { background: goldButtonShine, transform: 'translateY(-1px)' } }}>Upgrade to VIP</Button>
         </Box>
       </Box>
     </Box>
@@ -383,16 +384,17 @@ const ExposureReport = ({ previewData }) => {
   });
   const report = previewData || data?.data;
 
-  // Subscription gate — full report is Premium-only. previewData bypasses.
+  // Subscription gate — full report is VIP-only. previewData bypasses.
   const { data: subData } = useQuery({
     queryKey: ['my-subscription'],
     queryFn: () => ApiService.getMySubscription(),
     staleTime: 300_000,
     enabled: !previewData,
   });
-  const isPremium = previewData ? previewData.__premium !== false : !!subData?.data?.current?.autoEmailEnabled;
+  // The server decides: below VIP it sends the headline numbers only.
+  const isPremium = previewData ? previewData.__premium !== false : !report?.locked;
 
-  const isVip = String(subData?.data?.current?.tier || '').toLowerCase() === 'vip';
+  const isVip = !!subData?.data?.current?.access?.viewerInsights;
   const { data: summaryData } = useQuery({ queryKey: ['exposure-summary'], queryFn: () => ApiService.getExposureSummary(), staleTime: 60_000, enabled: !previewData });
   const registeredViewers = (summaryData?.data || []).find((x) => x.propertyId === propertyId)?.registeredViewers || 0;
 
@@ -480,8 +482,8 @@ const ExposureReport = ({ previewData }) => {
     if (!window.confirm('Send this property to the buyers whose Buy Box matches it? Their contact details stay private.')) return;
     try {
       setMessaging(true);
-      await ApiService.sendToMatchedBuyers(propertyId);
-      toast.success('Sent to matching buyers through the platform');
+      const res = await ApiService.sendToMatchedBuyers(propertyId);
+      toast.success(res?.message || 'Sent to matching buyers through the platform');
     } catch (e) {
       toast.error(e?.response?.data?.message || e?.message || 'Could not send to matched buyers');
     } finally {
@@ -514,8 +516,8 @@ const ExposureReport = ({ previewData }) => {
     </Box>
   );
 
-  // Non-Premium sellers see the full report rendered behind a blurred /
-  // dimmed ghost, with a dark Premium upsell overlay on top — matches the
+  // Free sellers see the full report rendered behind a blurred /
+  // dimmed ghost, with a dark VIP upsell overlay on top — matches the
   // My Properties pattern the client loved. Per-section locks were removed.
   const locked = false; // kept for the (now dead) ternary branches below
   const goUpgrade = () => navigate('/user/subscription');
@@ -604,22 +606,53 @@ const ExposureReport = ({ previewData }) => {
       {/* ===== KPI ROW (4 tiles) ===== */}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2,1fr)', md: 'repeat(4,1fr)' }, gap: 1.25, mb: 1.25 }}>
         <SparkKpi icon={Eye}      label="Property Views" value={kpis.views.value}        delta={kpis.views.deltaPct}            sub="Repeat buyer interest" />
-        <SparkKpi icon={Send}     label="Emails Sent"    value={kpis.emailsSent.value}   delta={kpis.emailsSent.deltaPct}        sub={kpis.emailsSent.value ? null : 'No campaign sent yet'} />
-        <SparkKpi icon={MailOpen} label="Email Opens"    value={kpis.emailOpens.value}   delta={kpis.emailOpens.deltaPct}       sub={`${kpis.emailOpens.openRate || 0}% open rate`} />
-        <SparkKpi icon={MousePointerClick} label="Clicks" value={kpis.clicks.value}      delta={kpis.clicks.deltaPct}          sub={`${kpis.clicks.clickRate || 0}% click-through rate`} />
+        {isPremium ? (
+          <>
+            <SparkKpi icon={Send}     label="Emails Sent"    value={kpis.emailsSent.value}   delta={kpis.emailsSent.deltaPct}        sub={kpis.emailsSent.value ? null : 'No campaign sent yet'} />
+            <SparkKpi icon={MailOpen} label="Email Opens"    value={kpis.emailOpens.value}   delta={kpis.emailOpens.deltaPct}       sub={`${kpis.emailOpens.openRate || 0}% open rate`} />
+            <SparkKpi icon={MousePointerClick} label="Clicks" value={kpis.clicks.value}      delta={kpis.clicks.deltaPct}          sub={`${kpis.clicks.clickRate || 0}% click-through rate`} />
+          </>
+        ) : (
+          <>
+            <LockedKpiTile icon={Send} label="Emails Sent" onUpgrade={goUpgrade} />
+            <LockedKpiTile icon={MailOpen} label="Email Opens" onUpgrade={goUpgrade} />
+            <LockedKpiTile icon={MousePointerClick} label="Clicks" onUpgrade={goUpgrade} />
+          </>
+        )}
       </Box>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 1.25, mb: { xs: 2, md: 2.5 } }}>
-        <SparkKpi icon={Users}    label="Buyers Matched" value={kpis.buyersMatched.value} delta={kpis.buyersMatched.deltaPct} sub="High-intent" wide />
-        <SparkKpi icon={MessageSquare} label="Conversations" value={kpis.conversations.value} delta={kpis.conversations.deltaPct} wide />
+        {isPremium ? (
+          <>
+            <SparkKpi icon={Users}    label="Buyers Matched" value={kpis.buyersMatched.value} delta={kpis.buyersMatched.deltaPct} sub="High-intent" wide />
+            <SparkKpi icon={MessageSquare} label="Conversations" value={kpis.conversations.value} delta={kpis.conversations.deltaPct} wide />
+          </>
+        ) : (
+          <>
+            <LockedKpiTile icon={Users} label="Buyers Matched" onUpgrade={goUpgrade} />
+            <LockedKpiTile icon={MessageSquare} label="Conversations" onUpgrade={goUpgrade} />
+          </>
+        )}
       </Box>
 
-      <ViewersTeaser count={registeredViewers} isVip={isVip} onSee={() => navigate('/user/properties')} sx={{ mb: { xs: 2, md: 2.5 }, p: 1.5, bgcolor: '#fff', borderRadius: '10px', border: CARD_BORDER }} />
+      {/* VIP sellers contact eligible viewers right here; everyone else sees the count. */}
+      {isVip && !previewData ? (
+        <Panel title="Property Viewer Insights" icon={Users} sx={{ mb: { xs: 2, md: 2.5 } }}>
+          <Typography sx={{ fontSize: '0.82rem', color: INK_MUTED, mt: -1, mb: 1 }}>
+            Registered buyers who viewed this property. Email and phone are shown for those who agreed to share them; Send Email or Send SMS appears for buyers who allow it.
+          </Typography>
+          <Box sx={{ mx: { xs: -2, md: -2.5 }, mb: { xs: -2, md: -2.5 }, borderTop: '1px solid rgba(0,0,0,0.06)' }}>
+            <PropertyViewersList propertyId={propertyId} propertyTitle={property?.title} maxHeight={420} />
+          </Box>
+        </Panel>
+      ) : (
+        <ViewersTeaser count={registeredViewers} isVip={isVip} onSee={() => navigate('/user/properties')} sx={{ mb: { xs: 2, md: 2.5 }, p: 1.5, bgcolor: '#fff', borderRadius: '10px', border: CARD_BORDER }} />
+      )}
 
       {!isPremium && (
         <Box sx={{ textAlign: 'center', mb: 2, p: 2.5, borderRadius: '16px', bgcolor: '#fff', border: CARD_BORDER, boxShadow: CARD_SHADOW }}>
-          <Typography sx={{ fontWeight: 800, color: INK, mb: 0.4 }}>Upgrade to Premium for the full report</Typography>
+          <Typography sx={{ fontWeight: 800, color: INK, mb: 0.4 }}>Upgrade to VIP for the full report</Typography>
           <Typography sx={{ fontSize: '0.82rem', color: INK_MUTED, mb: 1.5 }}>Buyer activity timeline, traffic sources, locations, heatmap and recommendations.</Typography>
-          <Button onClick={goUpgrade} startIcon={<Lock size={14} />} sx={{ textTransform: 'none', fontWeight: 800, color: '#1B1408', background: goldButtonShine, borderRadius: '9px', px: 2.5, '&:hover': { background: goldButtonShine } }}>Upgrade to Premium</Button>
+          <Button onClick={goUpgrade} startIcon={<Lock size={14} />} sx={{ textTransform: 'none', fontWeight: 800, color: '#1B1408', background: goldButtonShine, borderRadius: '9px', px: 2.5, '&:hover': { background: goldButtonShine } }}>Upgrade to VIP</Button>
         </Box>
       )}
       <Box inert={!isPremium} sx={!isPremium ? { filter: 'blur(8px)', opacity: 0.45, pointerEvents: 'none', userSelect: 'none' } : undefined}>

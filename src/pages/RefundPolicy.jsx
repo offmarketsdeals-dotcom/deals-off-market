@@ -34,7 +34,7 @@ const RefundPolicy = () => {
               'Exposure to active investor buyers',
               'Buyer matching based on Buy Box criteria',
               'Email distribution to targeted buyers',
-              'Premium promotional exposure depending on the selected package',
+              'Additional promotional exposure depending on the selected package',
             ].map((item, i) => (
               <ListItem key={i} sx={{ display: 'list-item', listStyleType: 'disc', pl: 2, py: 0.3 }}>
                 <ListItemText primary={item} />

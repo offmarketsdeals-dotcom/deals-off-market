@@ -168,16 +168,6 @@ class ApiService {
         return { ...first, data: [...first.data, ...rest.flatMap((r) => r.data || [])] };
     }
 
-    // One batch of the watchlist page, plus totals for the whole list.
-    async getWatchlistFeed(params, signal) {
-        return this.client.get(`/watchlist/feed?${new URLSearchParams(params)}`, { signal });
-    }
-
-    // Every saved deal matching the search and filters, for the CSV export.
-    async getWatchlistExport(params) {
-        return this.client.get(`/watchlist/export?${new URLSearchParams(params)}`);
-    }
-
     // Home Types
     async getAllHomeTypes() {
         const response = await this.client.get('/category/all-types');
@@ -222,8 +212,6 @@ class ApiService {
     }
     async updateWatchlist(propertyId) {
         const response = await this.client.post('/watchlist/update', { propertyId });
-        // Cached watchlist batches are out of date now, whichever page saved or removed it.
-        window.dispatchEvent(new Event('watchlist:changed'));
         return response;
     }
 
@@ -455,12 +443,63 @@ async contactUsForm(payload) {
         const response = await this.client.get('/subscription');
         return response;
     }
-    async createCheckoutSession(tier) {
-        const response = await this.client.post('/subscription/checkout', { tier });
+    async createCheckoutSession(tier, expectedPrice) {
+        const response = await this.client.post('/subscription/checkout', { tier, expectedPrice });
         return response;
     }
     async createPortalSession() {
         const response = await this.client.post('/subscription/portal');
+        return response;
+    }
+    async cancelSubscription() {
+        const response = await this.client.post('/subscription/cancel');
+        return response;
+    }
+
+    // Public: the Free launch promotion and the VIP offer.
+    async getLaunchOffer() {
+        const response = await this.client.get('/subscription/launch-offer');
+        return response;
+    }
+
+    // ---------- VIP campaigns to the seller's own buyer lists ----------
+    async getCampaignAudience(payload) {
+        const response = await this.client.post('/seller/campaigns/audience', payload);
+        return response;
+    }
+    async createCampaign(payload) {
+        const response = await this.client.post('/seller/campaigns', payload);
+        return response;
+    }
+    async getCampaigns() {
+        const response = await this.client.get('/seller/campaigns');
+        return response;
+    }
+    async getCampaign(id) {
+        const response = await this.client.get(`/seller/campaigns/${id}`);
+        return response;
+    }
+    async sendCampaign(id) {
+        const response = await this.client.post(`/seller/campaigns/${id}/send`);
+        return response;
+    }
+    async deleteCampaign(id) {
+        const response = await this.client.delete(`/seller/campaigns/${id}`);
+        return response;
+    }
+    // Messages this seller sent to buyers, and whether they replied.
+    async getSmsCredits() {
+        const response = await this.client.get('/seller/sms-credits');
+        return response;
+    }
+
+    async buySmsCredits(pack) {
+        const response = await this.client.post('/seller/sms-credits/checkout', { pack });
+        return response;
+    }
+
+    async getSellerOutreach() {
+        const response = await this.client.get('/seller/outreach');
         return response;
     }
 
@@ -528,7 +567,7 @@ async contactUsForm(payload) {
     async trackPropertyEvent(payload) {
         try { await this.client.post('/property/track', payload); } catch (_) { /* ignore */ }
     }
-    // Premium "Send to Matched Buyers" — emails the property to matching buyers only.
+    // "Send to Matched Buyers" — emails the property to matching buyers only.
     // With matchId only that one buyer is emailed; without it, every matching buyer.
     async sendToMatchedBuyers(propertyId, matchId) {
         const response = await this.client.post(`/property/${propertyId}/send-to-buyers`, matchId ? { matchId } : undefined);

@@ -1,8 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Box, Typography, Button, CircularProgress, LinearProgress, Checkbox } from '@mui/material';
-import { Crown, Check, Zap, MessageSquare, Sparkles, CreditCard, Plus } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Box, Typography, Button, CircularProgress, LinearProgress, Checkbox, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
+import { Crown, Check, Zap, MessageSquare, CreditCard, Plus } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useSearchParams, useNavigate, Navigate } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import ApiService from '../../api/api_service';
 
@@ -19,10 +19,53 @@ const goldButtonShine =
 const formGradient =
   'linear-gradient(180deg, #2A2B2D 0%, #171819 60%, #0B0C0D 100%)';
 
-const TierCard = ({ tier, current, onSelect, isLoading, agreed }) => {
+const day = (value) => (value ? new Date(value).toLocaleDateString() : 'your next billing date');
+const longDay = (value) => new Date(value).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+const daysLeft = (end) => Math.max(0, Math.ceil((new Date(end).getTime() - Date.now()) / 86400000));
+// What a new VIP subscription costs today.
+const vipPrice = (offer) => (offer?.active ? offer.price ?? 99 : offer?.regularPrice ?? 149);
+const offerTerms = (offer) => `$${offer.price ?? 99}/month for your first ${offer.months ?? 12} months, then $${offer.regularPrice ?? 149}/month.`;
+const offerEnds = (offer) => {
+  const n = daysLeft(offer.endsAt);
+  return `Offer ends ${longDay(offer.endsAt)} (${n} ${n === 1 ? 'day' : 'days'} left).`;
+};
+
+// What the button on a plan card does for this user; null means nothing to do.
+const cardAction = (tier, current) => {
+  const subscriber = current?.billingProvider === 'whop';
+  if (tier.isCurrent) {
+    if (subscriber && current.cancelAtPeriodEnd) return { type: 'resume', label: 'Resume Plan' };
+    return null;
+  }
+  if (tier.priceMonthly === 0) return null;
+  return { type: 'upgrade', label: `Upgrade to ${tier.name}` };
+};
+
+// The sentence shown before anything is billed or changed.
+const confirmText = ({ type }, current, offer) => {
+  const now = current.name;
+  const date = day(current.currentPeriodEnd);
+  const price = `$${current.priceMonthly}/month`;
+  switch (type) {
+    case 'upgrade':
+      return `${offer?.active ? `VIP launch offer: ${offerTerms(offer)} ${offerEnds(offer)} We email you before the price changes.` : `VIP is $${vipPrice(offer)}/month, billed monthly.`} Cancel anytime. You confirm the payment on the secure checkout page.`;
+    case 'resume':
+      return `Your ${now} plan will renew on ${date} at ${price}. Nothing is charged today.`;
+    default:
+      return `You keep ${now} until ${date}. After that you are on Free and are not charged again. If you subscribe again later, you pay the price available then.`;
+  }
+};
+
+const VIEWER_INSIGHTS = 'See which registered buyers viewed your properties, get the name, email and phone of those who agreed to share them, and contact them by email or SMS when they allow it.';
+
+const TierCard = ({ tier, current, onSelect, isLoading, agreed, launchOffer, offer }) => {
   const isCurrent = tier.isCurrent;
   const isVip = tier.key === 'vip';
   const isFree = tier.priceMonthly === 0;
+  const showOffer = isVip && !isCurrent && !!offer?.active;
+  // The plan in use shows what this seller pays; otherwise today's price.
+  const price = isFree ? 0 : isCurrent ? current?.priceMonthly ?? tier.priceMonthly : vipPrice(offer);
+  const action = cardAction(tier, current);
 
   return (
     <Box
@@ -64,6 +107,7 @@ const TierCard = ({ tier, current, onSelect, isLoading, agreed }) => {
             fontWeight: 800,
             letterSpacing: '0.12em',
             textTransform: 'uppercase',
+            whiteSpace: 'nowrap',
             boxShadow: '0 6px 14px -4px rgba(143, 100, 30, 0.5)',
           }}
         >
@@ -87,6 +131,7 @@ const TierCard = ({ tier, current, onSelect, isLoading, agreed }) => {
             fontWeight: 800,
             letterSpacing: '0.12em',
             textTransform: 'uppercase',
+            whiteSpace: 'nowrap',
             boxShadow: '0 6px 14px -4px rgba(143, 100, 30, 0.5)',
           }}
         >
@@ -97,8 +142,6 @@ const TierCard = ({ tier, current, onSelect, isLoading, agreed }) => {
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.25 }}>
         {isVip ? (
           <Crown size={20} color={GOLD_HIGHLIGHT} strokeWidth={2.2} />
-        ) : tier.key === 'premium' ? (
-          <Sparkles size={20} color={GOLD} strokeWidth={2.2} />
         ) : (
           <Zap size={20} color={GOLD_DEEP} strokeWidth={2.2} />
         )}
@@ -125,9 +168,9 @@ const TierCard = ({ tier, current, onSelect, isLoading, agreed }) => {
             lineHeight: 1,
           }}
         >
-          {isFree ? 'Free' : `$${tier.priceMonthly}`}
+          {isCurrent && !isFree && !price ? 'Included' : `$${price}`}
         </Typography>
-        {!isFree && (
+        {!(isCurrent && !isFree && !price) && (
           <Typography
             component="span"
             sx={{
@@ -139,10 +182,44 @@ const TierCard = ({ tier, current, onSelect, isLoading, agreed }) => {
             / month
           </Typography>
         )}
+        {showOffer && (
+          <Typography component="span" sx={{ ml: 1, fontSize: '1.05rem', color: 'rgba(255,255,255,0.55)', textDecoration: 'line-through' }} aria-label={`Regular price $${offer.regularPrice ?? 149}`}>
+            ${offer.regularPrice ?? 149}
+          </Typography>
+        )}
       </Box>
 
+      {showOffer && (
+        <Box sx={{ mb: 2, p: 1.5, borderRadius: '10px', border: `1px dashed ${GOLD_HIGHLIGHT}` }}>
+          <Typography sx={{ fontSize: '0.66rem', fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: GOLD_HIGHLIGHT, mb: 0.5 }}>Launch offer</Typography>
+          <Typography sx={{ fontSize: '0.9rem', fontWeight: 700, color: '#fff', lineHeight: 1.5 }}>{offerTerms(offer)}</Typography>
+          <Typography sx={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.75)', mt: 0.5 }}>{offerEnds(offer)}</Typography>
+        </Box>
+      )}
+      {isVip && isCurrent && current?.launchPrice && (
+        <Typography sx={{ mb: 2, fontSize: '0.84rem', color: 'rgba(255,255,255,0.8)' }}>
+          Launch price until {longDay(current.launchPrice.until)}, then ${current.launchPrice.thenPrice}/month.
+        </Typography>
+      )}
+
       <Box sx={{ flex: 1, mb: 3 }}>
-        {tier.features.map((f, i) => (
+        {isVip && (
+          <Box sx={{ mb: 2, p: 1.5, borderRadius: '10px', border: `1px solid ${GOLD_HIGHLIGHT}`, bgcolor: 'rgba(239, 213, 138, 0.08)' }}>
+            <Typography sx={{ fontSize: '0.95rem', fontWeight: 800, color: GOLD_HIGHLIGHT, mb: 0.5 }}>Property Viewer Insights</Typography>
+            <Typography sx={{ fontSize: '0.86rem', color: '#fff', lineHeight: 1.55 }}>{VIEWER_INSIGHTS}</Typography>
+          </Box>
+        )}
+        {!isVip && launchOffer && (
+          <Box sx={{ mb: 2, p: 1.5, borderRadius: '10px', border: `1px dashed ${GOLD}`, bgcolor: 'rgba(182, 138, 55, 0.06)' }}>
+            <Typography sx={{ fontSize: '0.66rem', fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: GOLD_DEEP, mb: 0.5 }}>
+              Temporary launch benefit
+            </Typography>
+            <Typography sx={{ fontSize: '0.86rem', color: INK_HEADING, fontWeight: 600, lineHeight: 1.5 }}>
+              Automatic Buy Box matching and email alerts to relevant buyers. Private buyer lists and email and SMS campaigns, with 25 free SMS credits. For a limited time.
+            </Typography>
+          </Box>
+        )}
+        {tier.features.filter((f) => !(isVip && f.startsWith('Property Viewer Insights'))).map((f, i) => (
           <Box
             key={i}
             sx={{
@@ -181,7 +258,7 @@ const TierCard = ({ tier, current, onSelect, isLoading, agreed }) => {
         ))}
       </Box>
 
-      {isCurrent ? (
+      {!action && isCurrent ? (
         <Button
           fullWidth
           disabled
@@ -199,7 +276,7 @@ const TierCard = ({ tier, current, onSelect, isLoading, agreed }) => {
         >
           Active Plan
         </Button>
-      ) : isFree ? (
+      ) : !action ? (
         <Button
           fullWidth
           disabled
@@ -214,12 +291,12 @@ const TierCard = ({ tier, current, onSelect, isLoading, agreed }) => {
             '&.Mui-disabled': { color: INK_MUTED, opacity: 0.7 },
           }}
         >
-          Default Plan
+          {isFree ? 'Default Plan' : tier.name}
         </Button>
       ) : (
         <Button
           fullWidth
-          onClick={() => onSelect(tier.key)}
+          onClick={() => onSelect(action.type, tier)}
           disabled={isLoading || !agreed}
           sx={{
             py: 1.4,
@@ -240,7 +317,7 @@ const TierCard = ({ tier, current, onSelect, isLoading, agreed }) => {
             '&.Mui-disabled': { opacity: 0.5, color: '#1B1408' },
           }}
         >
-          {isLoading ? <CircularProgress size={18} /> : `Upgrade to ${tier.name}`}
+          {isLoading ? <CircularProgress size={18} /> : action.label}
         </Button>
       )}
     </Box>
@@ -254,10 +331,10 @@ const Subscription = () => {
   // Mandatory legal agreement before any paid upgrade / checkout (required by
   // the credit-card processor). Upgrade buttons stay disabled until checked.
   const [agreed, setAgreed] = useState(false);
-  // Checkout-return polling handle. Kept in a ref so the effect re-running
-  // (it clears ?status= from the URL) can't cancel it.
-  const pollRef = useRef(null);
-  useEffect(() => () => { if (pollRef.current) clearInterval(pollRef.current); }, []);
+  // The change waiting for the user's confirmation.
+  const [confirm, setConfirm] = useState(null);
+  // A payment we were told about on return, not yet seen on the account.
+  const [awaiting, setAwaiting] = useState(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ['my-subscription'],
@@ -267,58 +344,67 @@ const Subscription = () => {
   // Seller-only page — Subscription & Plans is visible only after the user
   // posts their first property (client: "visible after pressing Post a
   // Property"). Shares the app-cached ['property-stats'] query, so it's instant.
-  const { data: statsData, isLoading: statsLoading } = useQuery({
-    queryKey: ['property-stats'],
-    queryFn: () => ApiService.getPropertyStats(),
-    staleTime: 60_000,
-    retry: false,
-  });
-  const totalProperties = statsData?.data?.totalProperties || 0;
 
-  // After returning from Stripe Checkout, show feedback + refresh the
-  // subscription data so the new tier reflects immediately. The webhook
-  // has usually already fired by the time the browser hits this URL, but
-  // we invalidate the query a couple of times in case of slight delay.
+  // Coming back from a checkout or a plan change. Only the server's data can say
+  // that a payment went through: the address bar can be typed by anyone.
   useEffect(() => {
     const status = searchParams.get('status');
     if (!status) return;
-    if (status === 'success') {
-      toast.success('Payment successful — your plan is being activated.', { duration: 5000 });
-      queryClient.invalidateQueries({ queryKey: ['my-subscription'] });
-      // The Stripe webhook can lag the redirect: poll for ~20s until the new plan shows.
-      if (!pollRef.current) {
-        let n = 0;
-        pollRef.current = setInterval(() => {
-          n += 1;
-          queryClient.invalidateQueries({ queryKey: ['my-subscription'] });
-          if (n >= 10) { clearInterval(pollRef.current); pollRef.current = null; }
-        }, 2000);
-      }
-      // Clear ?status= from URL so a reload doesn't re-fire the toast.
-      const next = new URLSearchParams(searchParams);
-      next.delete('status');
-      next.delete('session_id');
-      setSearchParams(next, { replace: true });
-      return undefined;
-    }
-    if (status === 'canceled') {
-      toast('Checkout canceled — your plan is unchanged.', { icon: 'ℹ️' });
-      const next = new URLSearchParams(searchParams);
-      next.delete('status');
-      setSearchParams(next, { replace: true });
-    }
+    const id = 'billing-status';
+    const say = {
+      activated: () => toast.success('Your payment was found. Your plan is active.', { id, duration: 6000 }),
+      resumed: () => toast.success('Your plan will renew again. Nothing was charged.', { id, duration: 6000 }),
+      kept: () => toast.success('Change removed. You stay on your current plan.', { id, duration: 6000 }),
+      scheduled: () => toast('Plan change saved. It starts at your next renewal.', { id, duration: 7000 }),
+      pending: () => toast('Your payment is processing. Your plan changes once it is confirmed.', { id, duration: 7000 }),
+      canceled: () => toast('Checkout canceled — your plan is unchanged.', { id, icon: 'ℹ️' }),
+    };
+    if (status === 'success') setAwaiting({ plan: searchParams.get('plan') });
+    else say[status]?.();
+    queryClient.invalidateQueries({ queryKey: ['my-subscription'] });
+    // Clear the address so a reload does not repeat the message.
+    const next = new URLSearchParams(searchParams);
+    ['status', 'plan', 'session_id'].forEach((key) => next.delete(key));
+    setSearchParams(next, { replace: true });
   }, [searchParams, setSearchParams, queryClient]);
 
-  const handleSelectTier = (key) => {
-    if (!agreed) {
+  // The provider's notification can lag the return: check for about 20 seconds.
+  useEffect(() => {
+    if (!awaiting) return undefined;
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries += 1;
+      queryClient.invalidateQueries({ queryKey: ['my-subscription'] });
+      if (tries >= 10) {
+        setAwaiting(null);
+        toast('We have not received confirmation of a payment yet. This page updates when it arrives.', { id: 'billing-status', duration: 8000 });
+      }
+    }, 2000);
+    return () => clearInterval(timer);
+  }, [awaiting, queryClient]);
+
+  useEffect(() => {
+    const paid = data?.data?.current;
+    if (!awaiting || !paid?.isPremium || (awaiting.plan && paid.tier !== awaiting.plan)) return;
+    setAwaiting(null);
+    toast.success(`Payment received. Your ${paid.name} plan is active.`, { id: 'billing-status', duration: 6000 });
+  }, [awaiting, data]);
+
+  // A seller paying for VIP accepted these at checkout: the box stays ticked and cannot be changed.
+  const agreementLocked = data?.data?.current?.tier === 'vip' && data?.data?.current?.billingProvider === 'whop';
+  const accepted = agreementLocked || agreed;
+
+  const handleSelectTier = (type, tier) => {
+    if (!accepted) {
       toast.error('Please agree to the Terms of Use, Privacy Policy and Refund Policy to continue.');
       return;
     }
-    checkoutMutation.mutate(key);
+    // Everyone sees the price and terms before anything is billed.
+    setConfirm({ type, tier });
   };
 
   const checkoutMutation = useMutation({
-    mutationFn: (tier) => ApiService.createCheckoutSession(tier),
+    mutationFn: ({ tier, expectedPrice }) => ApiService.createCheckoutSession(tier, expectedPrice),
     onSuccess: (res) => {
       const data = res?.data;
       if (data?.url) {
@@ -331,8 +417,31 @@ const Subscription = () => {
         );
       }
     },
-    onError: (err) => toast.error(err?.message || 'Failed to start checkout'),
+    onError: (err) => {
+      // The price may have changed since the page loaded: show the current one.
+      toast.error(err?.message || 'Failed to start checkout', { duration: 7000 });
+      queryClient.invalidateQueries({ queryKey: ['my-subscription'] });
+    },
   });
+
+  const cancelMutation = useMutation({
+    mutationFn: () => ApiService.cancelSubscription(),
+    onSuccess: () => {
+      toast.success('Your plan is cancelled. You keep it until the end of the paid period.', { duration: 6000 });
+      queryClient.invalidateQueries({ queryKey: ['my-subscription'] });
+    },
+    onError: (err) => toast.error(err?.message || 'Could not cancel the plan'),
+  });
+
+  const vipOffer = data?.data?.vipOffer;
+
+  const handleConfirm = () => {
+    const { type, tier } = confirm;
+    setConfirm(null);
+    if (type === 'cancel') cancelMutation.mutate();
+    // A new subscription is priced at today's price; an existing one keeps its own.
+    else checkoutMutation.mutate({ tier: tier.key, expectedPrice: type === 'upgrade' ? vipPrice(vipOffer) : data?.data?.current?.priceMonthly });
+  };
 
   const portalMutation = useMutation({
     mutationFn: () => ApiService.createPortalSession(),
@@ -346,7 +455,7 @@ const Subscription = () => {
     onError: (err) => toast.error(err?.message || 'Failed to open billing portal'),
   });
 
-  if (isLoading || statsLoading) {
+  if (isLoading) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
         <CircularProgress sx={{ color: GOLD }} />
@@ -354,22 +463,30 @@ const Subscription = () => {
     );
   }
 
-  // Non-sellers (no posted property) can't see the plans — send them to the
-  // dashboard, consistent with the other seller-only pages.
-  // ...but anyone who already pays (or has a billing profile) must always be
-  // able to reach billing, even after deleting or selling every listing.
   const current = data?.data?.current;
-  const hasPlan = !!(current?.isPremium || current?.hasBilling);
-  if (totalProperties === 0 && !hasPlan) {
-    return <Navigate to="/user" replace />;
-  }
-
   const tiers = data?.data?.tiers || [];
 
-  const usagePct = current?.monthlyDealLimit
-    ? Math.min(100, (current.dealsPostedThisPeriod / current.monthlyDealLimit) * 100)
-    : 0;
-  const isUnlimited = current?.monthlyDealLimit === null;
+  // Listings are a total per account (sold and under-contract ones count), not a
+  // monthly allowance. A null limit means unlimited.
+  const listingsUsed = current?.listingsUsed ?? current?.dealsPostedThisPeriod ?? 0;
+  const listingLimit = current?.listingLimit !== undefined ? current.listingLimit : current?.monthlyDealLimit;
+  const isUnlimited = listingLimit === null;
+  const usagePct = listingLimit ? Math.min(100, (listingsUsed / listingLimit) * 100) : 0;
+  const limitReached = !isUnlimited && current?.canAddListing === false;
+  const launchOffer = !!data?.data?.launchPromotion?.enabled;
+
+  const whop = current?.billingProvider === 'whop';
+  const currentTierInfo = tiers.find((t) => t.key === current?.tier);
+  // When the plan renews, changes or ends.
+  let periodNote = null;
+  if (current?.currentPeriodEnd && ['active', 'past_due'].includes(current.status)) {
+    const date = day(current.currentPeriodEnd);
+    if (current.cancelAtPeriodEnd || !current.billingProvider) periodNote = `Ends on ${date}`;
+    else if (current.paymentFailed) periodNote = `Paid until ${date}`;
+    else periodNote = `Renews ${date}`;
+  }
+  let alert = null;
+  if (current?.paymentFailed) alert = 'Your last payment failed. Open Manage Billing to update your card.';
 
   return (
     <Box sx={{ width: '100%', maxWidth: 1200, mx: 'auto' }}>
@@ -437,8 +554,8 @@ const Subscription = () => {
               maxWidth: 720,
             }}
           >
-            All plans are monthly subscriptions. Upgrade or downgrade anytime — your
-            access adjusts at the next billing cycle.
+            All plans are monthly subscriptions. Change or cancel anytime. Downgrades and
+            cancellations apply at your next billing date; an upgrade may be charged right away.
           </Typography>
           </Box>
 
@@ -472,6 +589,23 @@ const Subscription = () => {
           </Button>
         </Box>
 
+        {alert && (
+          <Box role="alert" sx={{ mx: { xs: 2.5, md: 4 }, mb: 2, p: 1.75, borderRadius: '10px', bgcolor: '#FFF7E6', border: `1px solid ${GOLD}`, color: INK_HEADING, fontSize: '0.88rem', fontWeight: 600 }}>
+            {alert}
+          </Box>
+        )}
+
+        {launchOffer && (
+          <Box sx={{ mx: { xs: 2.5, md: 4 }, mb: 3, p: { xs: 2, md: 2.5 }, borderRadius: '12px', bgcolor: '#111113', border: `1px solid ${GOLD}`, textAlign: 'center' }}>
+            <Typography sx={{ fontSize: { xs: '0.8rem', md: '0.86rem' }, fontWeight: 800, letterSpacing: '0.18em', textTransform: 'uppercase', color: GOLD_HIGHLIGHT, mb: 0.75 }}>
+              Limited-Time Launch Offer
+            </Typography>
+            <Typography sx={{ fontSize: { xs: '0.92rem', md: '1rem' }, color: '#fff', lineHeight: 1.6 }}>
+              For a limited time, Free members also get automatic Buy Box matching and email alerts, private buyer lists, and email and SMS campaigns, with 25 free SMS credits. Full exposure reports and buyer contact details stay VIP only.
+            </Typography>
+          </Box>
+        )}
+
         {/* Current usage strip */}
         {current && (
           <Box
@@ -500,18 +634,29 @@ const Subscription = () => {
                   mb: 0.4,
                 }}
               >
-                Current Usage
+                Your Listings
               </Typography>
               <Typography sx={{ fontSize: '1.05rem', fontWeight: 700, color: INK_HEADING }}>
-                {current.dealsPostedThisPeriod} / {isUnlimited ? '∞' : current.monthlyDealLimit} deals posted this month
+                {isUnlimited
+                  ? `${listingsUsed} ${listingsUsed === 1 ? 'listing' : 'listings'} on your account`
+                  : `${listingsUsed} of ${listingLimit} listings used`}
+              </Typography>
+              <Typography sx={{ fontSize: '0.8rem', color: limitReached ? '#B3382C' : INK_MUTED, fontWeight: limitReached ? 700 : 400, mt: 0.4 }}>
+                {limitReached
+                  ? 'You have reached this plan’s listing limit. Upgrade to add another property.'
+                  : 'This is a total, not a monthly allowance. Sold and under-contract listings count.'}
               </Typography>
               <Typography sx={{ fontSize: '0.82rem', color: INK_MUTED, mt: 0.4 }}>
                 Plan: <strong style={{ color: GOLD_DEEP }}>{current.name}</strong>
-                {current.currentPeriodEnd && current.status === 'active' && (
-                  <> · Renews {new Date(current.currentPeriodEnd).toLocaleDateString()}</>
-                )}
+                {current.priceMonthly !== undefined && <> · You pay ${current.priceMonthly}/month</>}
+                {periodNote && <> · {periodNote}</>}
               </Typography>
-              {current.tier !== 'basic' && current.status === 'active' && (
+              {current.launchPrice && !current.cancelAtPeriodEnd && (
+                <Typography sx={{ fontSize: '0.82rem', color: INK_HEADING, fontWeight: 600, mt: 0.4 }}>
+                  Your price changes to ${current.launchPrice.thenPrice}/month from your first renewal on or after {longDay(current.launchPrice.until)}.
+                </Typography>
+              )}
+              {current.hasBilling && (
                 <Button
                   onClick={() => portalMutation.mutate()}
                   disabled={portalMutation.isPending}
@@ -543,6 +688,15 @@ const Subscription = () => {
                   Manage Billing
                 </Button>
               )}
+              {whop && !current.cancelAtPeriodEnd && (
+                <Button
+                  onClick={() => setConfirm({ type: 'cancel', tier: currentTierInfo })}
+                  disabled={cancelMutation.isPending}
+                  sx={{ mt: 1, ml: 1, px: 1.5, py: 0.5, fontSize: '0.76rem', fontWeight: 700, color: INK_MUTED, borderRadius: '8px', textTransform: 'none' }}
+                >
+                  Cancel plan
+                </Button>
+              )}
             </Box>
             <Box sx={{ minWidth: { sm: 280 }, flex: { sm: '0 0 280px' } }}>
               {isUnlimited ? (
@@ -564,7 +718,7 @@ const Subscription = () => {
                   }}
                 >
                   <Check size={12} strokeWidth={2.6} />
-                  Unlimited posts
+                  Unlimited listings
                 </Box>
               ) : (
                 <LinearProgress
@@ -590,7 +744,9 @@ const Subscription = () => {
           <Box
             sx={{
               display: 'grid',
-              gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' },
+              gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' },
+              maxWidth: 820,
+              mx: 'auto',
               gap: { xs: 2.5, md: 3 },
               mt: 2,
             }}
@@ -600,10 +756,12 @@ const Subscription = () => {
                 key={t.key}
                 tier={t}
                 current={current}
+                launchOffer={launchOffer}
+                offer={vipOffer}
                 onSelect={handleSelectTier}
-                agreed={agreed}
+                agreed={accepted && !checkoutMutation.isPending && !cancelMutation.isPending}
                 isLoading={
-                  checkoutMutation.isPending && checkoutMutation.variables === t.key
+                  checkoutMutation.isPending && checkoutMutation.variables?.tier === t.key
                 }
               />
             ))}
@@ -616,7 +774,7 @@ const Subscription = () => {
               p: 2,
               borderRadius: '10px',
               bgcolor: '#fff',
-              border: `1px solid ${agreed ? 'rgba(182, 138, 55, 0.45)' : 'rgba(182, 138, 55, 0.2)'}`,
+              border: `1px solid ${accepted ? 'rgba(182, 138, 55, 0.45)' : 'rgba(182, 138, 55, 0.2)'}`,
               display: 'flex',
               alignItems: 'flex-start',
               gap: 0.5,
@@ -624,10 +782,13 @@ const Subscription = () => {
           >
             <Checkbox
               id="legal-agree"
-              checked={agreed}
-              onChange={(e) => setAgreed(e.target.checked)}
+              checked={accepted}
+              onChange={(e) => { if (!agreementLocked) setAgreed(e.target.checked); }}
+              disableRipple={agreementLocked}
+              inputProps={{ 'aria-readonly': agreementLocked }}
               sx={{
                 p: 0.5,
+                cursor: agreementLocked ? 'default' : 'pointer',
                 color: GOLD,
                 '&.Mui-checked': { color: GOLD_DEEP },
               }}
@@ -640,7 +801,7 @@ const Subscription = () => {
                 color: INK_BODY,
                 lineHeight: 1.6,
                 mt: 0.35,
-                cursor: 'pointer',
+                cursor: agreementLocked ? 'default' : 'pointer',
                 userSelect: 'none',
               }}
             >
@@ -706,6 +867,27 @@ const Subscription = () => {
           </Box>
         </Box>
       </Box>
+
+      <Dialog open={!!confirm} onClose={() => setConfirm(null)} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: '14px', bgcolor: PAGE_BG } }}>
+        {confirm && (
+          <>
+            <DialogTitle sx={{ fontFamily: '"Sora", sans-serif', fontWeight: 800, color: INK_HEADING }}>
+              {confirm.type === 'cancel' ? `Cancel your ${current.name} plan?` : `${cardAction(confirm.tier, current)?.label || confirm.tier.name}?`}
+            </DialogTitle>
+            <DialogContent>
+              <Typography sx={{ fontSize: '0.92rem', color: INK_BODY, lineHeight: 1.6 }}>{confirmText(confirm, current, vipOffer)}</Typography>
+            </DialogContent>
+            <DialogActions sx={{ px: 3, pb: 2.5, gap: 1 }}>
+              <Button onClick={() => setConfirm(null)} sx={{ textTransform: 'none', fontWeight: 700, color: INK_MUTED }}>
+                {confirm.type === 'cancel' ? 'Keep my plan' : 'Not now'}
+              </Button>
+              <Button onClick={handleConfirm} sx={{ textTransform: 'none', fontWeight: 800, color: '#1B1408', background: goldButtonShine, borderRadius: '10px', px: 2.5, '&:hover': { background: goldButtonShine } }}>
+                {confirm.type === 'cancel' ? 'Cancel plan' : confirm.type === 'upgrade' ? 'Continue to checkout' : 'Confirm'}
+              </Button>
+            </DialogActions>
+          </>
+        )}
+      </Dialog>
     </Box>
   );
 };

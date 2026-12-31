@@ -215,6 +215,9 @@ const BuyBox = ({ publicMode = false }) => {
     frequency: 'instant',
   });
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  // Saving a Buy Box never undoes an unsubscribe; the person has to ask for it.
+  const [resubscribe, setResubscribe] = useState(false);
+  const unsubscribed = !publicMode && Boolean(user?.alertsUnsubscribedAt);
 
   const { isLoaded } = useJsApiLoader({
     googleMapsApiKey: GOOGLE_API_KEY,
@@ -240,12 +243,14 @@ const BuyBox = ({ publicMode = false }) => {
 
   const saveBuyBoxMutation = useMutation({
     mutationFn: (payload) => ApiService.saveMyBoxBuy(payload),
-    onSuccess: () => {
+    onSuccess: (_res, payload) => {
       queryClient.invalidateQueries({ queryKey: ['my-buybox'] });
       queryClient.invalidateQueries({ queryKey: ['buybox-matches'] });
       // Keep the session user in sync so gates/cards stop saying "no buy box".
-      if (user && !user.buyBoxCompleted) {
-        dispatch({ type: 'SET_USER', payload: { ...user, buyBoxCompleted: true, dealAlertsEnabled: true } });
+      if (user && payload.resubscribeAlerts) {
+        dispatch({ type: 'SET_USER', payload: { ...user, buyBoxCompleted: true, dealAlertsEnabled: true, alertsUnsubscribedAt: undefined } });
+      } else if (user && !user.buyBoxCompleted) {
+        dispatch({ type: 'SET_USER', payload: { ...user, buyBoxCompleted: true, dealAlertsEnabled: !user.alertsUnsubscribedAt } });
       }
       // Show the thank-you screen, then take the user to the deals page.
       setSaved(true);
@@ -378,7 +383,12 @@ const BuyBox = ({ publicMode = false }) => {
       return;
     }
     try {
-      await saveBuyBoxMutation.mutateAsync(buildBuyboxPayload());
+      const payload = buildBuyboxPayload();
+      if (unsubscribed && resubscribe) {
+        payload.resubscribeAlerts = true;
+        payload.notificationPrefs.email = true;
+      }
+      await saveBuyBoxMutation.mutateAsync(payload);
     } catch (err) {
       console.error('Save error:', err);
     }
@@ -1027,8 +1037,13 @@ const BuyBox = ({ publicMode = false }) => {
               </Box>
             </Box>
             <Switch
-              checked={notif.email}
-              onChange={(e) => setNotif((n) => ({ ...n, email: e.target.checked }))}
+              // Unsubscribed means off, until they ask for the emails again.
+              checked={unsubscribed ? resubscribe : notif.email}
+              onChange={(e) => {
+                const on = e.target.checked;
+                if (unsubscribed) setResubscribe(on);
+                setNotif((n) => ({ ...n, email: on }));
+              }}
               sx={{
                 '& .MuiSwitch-switchBase.Mui-checked': {
                   color: GOLD_BRIGHT,
@@ -1038,6 +1053,21 @@ const BuyBox = ({ publicMode = false }) => {
               }}
             />
           </Box>
+
+          {unsubscribed && (
+            <Box role="status" sx={{ p: 1.75, borderRadius: '12px', bgcolor: '#FFF7E6', border: `1px solid ${GOLD}` }}>
+              <Typography sx={{ fontSize: '0.86rem', color: INK_HEADING, fontWeight: 700, mb: 0.25 }}>
+                You unsubscribed from property alert emails
+              </Typography>
+              <Typography sx={{ fontSize: '0.8rem', color: INK_MUTED }}>
+                Saving your Buy Box will not turn them back on unless you tick this box.
+              </Typography>
+              <Box component="label" sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1, cursor: 'pointer', fontSize: '0.86rem', color: INK_HEADING, fontWeight: 600 }}>
+                <input type="checkbox" checked={resubscribe} onChange={(e) => setResubscribe(e.target.checked)} style={{ width: 17, height: 17, accentColor: '#8C6920', flexShrink: 0 }} />
+                Turn property alert emails back on when I save
+              </Box>
+            </Box>
+          )}
 
           {/* SMS */}
           <Box

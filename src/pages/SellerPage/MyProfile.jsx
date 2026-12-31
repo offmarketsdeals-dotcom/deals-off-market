@@ -151,6 +151,41 @@ const MyProfile = () => {
     </Box>
   );
 
+  // Both are off until the person turns them on.
+  const setSharing = async (field, value, done) => {
+    try {
+      const res = await ApiService.updateProfile({ [field]: value });
+      if (res?.data) dispatch({ type: 'SET_USER', payload: res.data });
+      toast.success(done);
+    } catch (e) { toast.error(e?.message || 'Could not save the setting'); }
+  };
+  const toggleRow = (title, text, checked, onChange, disabled) => (
+    <Box sx={{ mt: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, p: 1.5, border: `1px solid ${D.line}`, borderRadius: '10px' }}>
+      <Box sx={{ minWidth: 0 }}>
+        <Typography sx={{ fontWeight: 700, fontSize: '0.88rem' }}>{title}</Typography>
+        <Typography sx={{ fontSize: '0.78rem', color: D.muted }}>{text}</Typography>
+      </Box>
+      <Switch checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} inputProps={{ 'aria-label': title }} />
+    </Box>
+  );
+  const shareRow = toggleRow(
+    'Share my profile with sellers',
+    user?.hideFromSellers
+      ? 'Your profile is set to private, so sellers cannot see who you are even if this is on. Turn off "Keep my profile private" for this to apply.'
+      : 'When on, VIP sellers can see your name, email address and phone number when you view their property, and can contact you. Messages sent through DealsOffMarket still follow your email alert and text message settings.',
+    user?.shareProfileWithSellers === true,
+    (v) => setSharing('shareProfileWithSellers', v, v ? 'VIP sellers can now see your name, email and phone' : 'Sellers can no longer see who you are'),
+  );
+  const smsRow = toggleRow(
+    'Marketing text messages',
+    user?.phone
+      ? 'I agree to receive marketing text messages from DealsOffMarket, including property messages sent through it by sellers, at my profile phone number. Message and data rates may apply. Message frequency varies. Reply STOP to opt out. Consent is not a condition of purchase.'
+      : 'Add a phone number to your profile to turn this on.',
+    user?.smsMarketingConsent === true,
+    (v) => setSharing('smsMarketingConsent', v, v ? 'Text messages turned on' : 'Text messages turned off'),
+    !user?.phone && user?.smsMarketingConsent !== true,
+  );
+
   const pwEye = (k) => (
     <IconButton size="small" onClick={() => setShow((s) => ({ ...s, [k]: !s[k] }))}>{show[k] ? <VisibilityOffOutlinedIcon sx={{ fontSize: 18 }} /> : <VisibilityOutlinedIcon sx={{ fontSize: 18 }} />}</IconButton>
   );
@@ -163,6 +198,11 @@ const MyProfile = () => {
       </Box>
       <Label req>Email Address</Label><Field icon={<MailOutlineIcon sx={{ fontSize: 18 }} />} value={user?.email || ''} readOnly />
       {seller && (<><Label>Company / Business Name</Label><Field value={company} onChange={setCompany} placeholder="Your company or business name" /></>)}
+    </Card>
+  );
+  const sharing = (
+    <Card title="Privacy & Messages" sub="Your choices when you browse other sellers' properties">
+      <Box sx={{ mt: -2 }}>{privacyRow}{shareRow}{smsRow}</Box>
     </Card>
   );
   const security = (
@@ -230,7 +270,7 @@ const MyProfile = () => {
       </Box>
 
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2.5, alignItems: 'stretch' }}>
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>{personal}{security}</Box>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>{personal}{seller && sharing}{security}</Box>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
           {seller ? (
             <>
@@ -274,6 +314,8 @@ const MyProfile = () => {
               {linkedinField}
               {facebookField}
               {privacyRow}
+              {shareRow}
+              {smsRow}
               {saveRow}
             </Card>
           )}

@@ -16,6 +16,7 @@ const LISTING_KEYS = [
   'home-stats',
   'buybox-matches',
   'activity-feed',
+  'my-subscription',
 ];
 
 export const refreshListingQueries = (queryClient) => {

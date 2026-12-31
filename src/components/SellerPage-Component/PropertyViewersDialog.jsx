@@ -11,10 +11,11 @@ import {
   Button,
   Divider,
 } from '@mui/material';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Eye, X, MapPin, Heart, MessageSquare, Mail, Smartphone, Clock, UserRound } from 'lucide-react';
 import toast from 'react-hot-toast';
 import ApiService from '../../api/api_service';
+import { useSmsCost, SmsCostNote } from './SmsCost';
 
 const INK = '#161616';
 const INK_MUTED = '#7C786E';
@@ -62,22 +63,20 @@ const Chip = ({ children, tone = 'neutral' }) => {
   );
 };
 
-const PropertyViewersDialog = ({ open, onClose, property }) => {
-  const navigate = useNavigate();
-  const propertyId = property?._id;
-  const title =
-    property?.title ||
-    property?.location?.address?.streetAddress ||
-    'this property';
-
-  const { data, isLoading, isError, error } = useQuery({
+const useViewers = (propertyId, enabled) =>
+  useQuery({
     queryKey: ['property-viewers', propertyId],
     queryFn: () => ApiService.getPropertyViewers(propertyId),
-    enabled: open && !!propertyId,
+    enabled: enabled && !!propertyId,
     staleTime: 30_000,
     retry: false,
   });
 
+// The viewer rows with their Message / Send Email / Send SMS actions. Used by
+// the dialog below and by the property's analytics report.
+export const PropertyViewersList = ({ propertyId, propertyTitle, enabled = true, maxHeight = '60vh' }) => {
+  const navigate = useNavigate();
+  const { data, isLoading, isError, error } = useViewers(propertyId, enabled);
   const viewers = data?.data?.viewers || [];
   const totalViews = data?.data?.totalViews ?? null;
 
@@ -86,6 +85,8 @@ const PropertyViewersDialog = ({ open, onClose, property }) => {
   const [emailSending, setEmailSending] = React.useState(false);
   const [channel, setChannel] = React.useState('email');
   const isSms = channel === 'sms';
+  const queryClient = useQueryClient();
+  const sms = useSmsCost(isSms && !!emailTo, propertyTitle, emailText);
 
   const compose = (userId, next) => {
     setEmailTo(emailTo === userId && channel === next ? null : userId);
@@ -100,6 +101,7 @@ const PropertyViewersDialog = ({ open, onClose, property }) => {
       if (isSms) await ApiService.textPropertyViewer(propertyId, userId, emailText.trim());
       else await ApiService.emailPropertyViewer(propertyId, userId, emailText.trim());
       toast.success(isSms ? 'Text sent' : 'Email sent');
+      if (isSms) queryClient.invalidateQueries({ queryKey: ['sms-credits'] });
       setEmailTo(null);
       setEmailText('');
     } catch (e) {
@@ -122,75 +124,7 @@ const PropertyViewersDialog = ({ open, onClose, property }) => {
   };
 
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      fullWidth
-      maxWidth="sm"
-      PaperProps={{
-        sx: {
-          borderRadius: '16px',
-          border: '1px solid rgba(182,138,55,0.22)',
-          boxShadow: '0 28px 56px -24px rgba(20,18,10,0.45)',
-          overflow: 'hidden',
-        },
-      }}
-    >
-      <DialogTitle
-        sx={{
-          display: 'flex',
-          alignItems: 'flex-start',
-          gap: 1.25,
-          pr: 1,
-          py: 2,
-          px: 2.5,
-          bgcolor: '#FBF8F1',
-          borderBottom: '1px solid rgba(0,0,0,0.06)',
-        }}
-      >
-        <Box
-          sx={{
-            width: 40,
-            height: 40,
-            borderRadius: '11px',
-            display: 'grid',
-            placeItems: 'center',
-            bgcolor: 'rgba(47,111,179,0.12)',
-            color: '#2F6FB3',
-            flexShrink: 0,
-          }}
-        >
-          <Eye size={20} strokeWidth={2.3} />
-        </Box>
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography sx={{ fontWeight: 800, fontSize: '1.05rem', color: INK, lineHeight: 1.25 }}>
-            Who Viewed This Property
-          </Typography>
-          <Typography
-            sx={{
-              fontSize: '0.78rem',
-              color: INK_MUTED,
-              mt: 0.25,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {title}
-            {!isLoading && !isError && (
-              <>
-                {' '}· {viewers.filter((v) => v.userId).length} identified
-                {typeof totalViews === 'number' ? ` · ${totalViews.toLocaleString('en-US')} total views` : ''}
-              </>
-            )}
-          </Typography>
-        </Box>
-        <IconButton onClick={onClose} size="small" sx={{ color: INK_MUTED }}>
-          <X size={18} />
-        </IconButton>
-      </DialogTitle>
-
-      <DialogContent sx={{ p: 0 }}>
+    <>
         {isLoading && (
           <Box sx={{ display: 'grid', placeItems: 'center', py: 6 }}>
             <CircularProgress size={28} sx={{ color: GOLD_DEEP }} />
@@ -210,11 +144,11 @@ const PropertyViewersDialog = ({ open, onClose, property }) => {
               </Box>
             )}
             <Typography sx={{ fontWeight: 700, color: INK, mb: 0.5 }}>
-              {error?.upgrade ? 'Their names are a VIP feature' : 'Could not load viewers'}
+              {error?.upgrade ? 'Their names and contact details are a VIP feature' : 'Could not load viewers'}
             </Typography>
             <Typography sx={{ fontSize: '0.85rem', color: INK_MUTED, mb: 2 }}>
               {error?.upgrade
-                ? 'VIP members see which buyers viewed, and can email or text those who allow it.'
+                ? 'VIP members see which buyers viewed, get the contact details of those who agreed to share them, and can email or text those who allow it.'
                 : error?.message || 'Please try again in a moment.'}
             </Typography>
             {error?.upgrade && (
@@ -263,7 +197,7 @@ const PropertyViewersDialog = ({ open, onClose, property }) => {
         )}
 
         {!isLoading && !isError && viewers.length > 0 && (
-          <Box sx={{ maxHeight: '60vh', overflowY: 'auto' }}>
+          <Box sx={{ maxHeight, overflowY: 'auto' }}>
             {viewers.map((v, i) => (
               <Box key={v.id || i}>
                 {i > 0 && <Divider />}
@@ -305,9 +239,14 @@ const PropertyViewersDialog = ({ open, onClose, property }) => {
                     <Typography sx={{ fontWeight: 800, fontSize: '0.92rem', color: INK, lineHeight: 1.2 }}>
                       {v.name}
                     </Typography>
-                    {v.userId && (
+                    {(v.email || v.phone) ? (
+                      <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 1.5, rowGap: 0.25, mt: 0.25, fontSize: '0.78rem', wordBreak: 'break-word' }}>
+                        {v.email && <Box component="a" href={`mailto:${v.email}`} sx={{ color: GOLD_DEEP, fontWeight: 700 }}>{v.email}</Box>}
+                        {v.phone && <Box component="a" href={`tel:${v.phone}`} sx={{ color: GOLD_DEEP, fontWeight: 700 }}>{v.phone}</Box>}
+                      </Box>
+                    ) : v.userId && (
                       <Typography sx={{ fontSize: '0.74rem', color: INK_MUTED, mt: 0.15 }}>
-                        Contact details stay private. Reach this buyer with the buttons below.
+                        Reach this buyer with the buttons below.
                       </Typography>
                     )}
                     {v.isPrivate && (
@@ -382,7 +321,7 @@ const PropertyViewersDialog = ({ open, onClose, property }) => {
                               '&:hover': { bgcolor: 'rgba(0,0,0,0.03)', color: INK },
                             }}
                           >
-                            Email
+                            Send Email
                           </Button>
                         )}
                         {v.smsAllowed && (
@@ -404,7 +343,7 @@ const PropertyViewersDialog = ({ open, onClose, property }) => {
                               '&:hover': { bgcolor: 'rgba(0,0,0,0.03)', color: INK },
                             }}
                           >
-                            SMS
+                            Send SMS
                           </Button>
                         )}
                       </Box>
@@ -432,10 +371,11 @@ const PropertyViewersDialog = ({ open, onClose, property }) => {
                             resize: 'vertical',
                           }}
                         />
+                        {isSms && <SmsCostNote {...sms} />}
                         <Box sx={{ display: 'flex', gap: 0.75, mt: 0.75 }}>
                           <Button
                             size="small"
-                            disabled={emailSending || emailText.trim().length < 2}
+                            disabled={emailSending || emailText.trim().length < 2 || (isSms && sms.short)}
                             onClick={() => handleSendEmail(v.userId)}
                             sx={{
                               textTransform: 'none',
@@ -467,6 +407,92 @@ const PropertyViewersDialog = ({ open, onClose, property }) => {
             ))}
           </Box>
         )}
+    </>
+  );
+};
+
+const PropertyViewersDialog = ({ open, onClose, property }) => {
+  const propertyId = property?._id;
+  const title =
+    property?.title ||
+    property?.location?.address?.streetAddress ||
+    'this property';
+
+  const { data, isLoading, isError } = useViewers(propertyId, open);
+  const viewers = data?.data?.viewers || [];
+  const totalViews = data?.data?.totalViews ?? null;
+
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth="sm"
+      PaperProps={{
+        sx: {
+          borderRadius: '16px',
+          border: '1px solid rgba(182,138,55,0.22)',
+          boxShadow: '0 28px 56px -24px rgba(20,18,10,0.45)',
+          overflow: 'hidden',
+        },
+      }}
+    >
+      <DialogTitle
+        sx={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          gap: 1.25,
+          pr: 1,
+          py: 2,
+          px: 2.5,
+          bgcolor: '#FBF8F1',
+          borderBottom: '1px solid rgba(0,0,0,0.06)',
+        }}
+      >
+        <Box
+          sx={{
+            width: 40,
+            height: 40,
+            borderRadius: '11px',
+            display: 'grid',
+            placeItems: 'center',
+            bgcolor: 'rgba(47,111,179,0.12)',
+            color: '#2F6FB3',
+            flexShrink: 0,
+          }}
+        >
+          <Eye size={20} strokeWidth={2.3} />
+        </Box>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Typography sx={{ fontWeight: 800, fontSize: '1.05rem', color: INK, lineHeight: 1.25 }}>
+            Who Viewed This Property
+          </Typography>
+          <Typography
+            sx={{
+              fontSize: '0.78rem',
+              color: INK_MUTED,
+              mt: 0.25,
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {title}
+            {!isLoading && !isError && (
+              <>
+                {' '}· {viewers.filter((v) => v.userId).length} identified
+                {typeof totalViews === 'number' ? ` · ${totalViews.toLocaleString('en-US')} total views` : ''}
+              </>
+            )}
+          </Typography>
+        </Box>
+        <IconButton onClick={onClose} size="small" sx={{ color: INK_MUTED }}>
+          <X size={18} />
+        </IconButton>
+      </DialogTitle>
+
+      <DialogContent sx={{ p: 0 }}>
+        <PropertyViewersList propertyId={propertyId} propertyTitle={property?.title} enabled={open} />
       </DialogContent>
     </Dialog>
   );
