@@ -1,9 +1,6 @@
 import React, { useState } from 'react';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { Box, ButtonBase, Checkbox, CircularProgress, IconButton } from '@mui/material';
-import CheckIcon from '@mui/icons-material/Check';
-import RealEstateAgentOutlinedIcon from '@mui/icons-material/RealEstateAgentOutlined';
-import HomeWorkOutlinedIcon from '@mui/icons-material/HomeWorkOutlined';
 import MailOutlineIcon from '@mui/icons-material/MailOutline';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
@@ -16,26 +13,6 @@ import { useApp } from '../../context/AppContext';
 import logo from '../../assets/offmarket-logo-transparent.webp';
 import background from '../../assets/signup-bg.webp';
 import { GOLD, GOLD_ACCENT, INK, INK_SOFT, ON_DARK, ON_DARK_SOFT, HEAD, BODY, FONTS, GOOGLE_CLIENT_ID, Field } from './authShared';
-
-const AUDIENCES = [
-  { icon: HomeWorkOutlinedIcon, title: <>For Property<br />Owners &amp; Agents</>, points: ['List your properties with ease', 'Connect with genuine buyers & tenants', 'Close deals faster and grow your business'] },
-  { icon: RealEstateAgentOutlinedIcon, title: <>For<br />Customers</>, points: ['Explore verified listings', 'Contact agents or property owners directly', 'Find your perfect home or office hassle-free'] },
-];
-
-const AudienceCard = ({ icon: Icon, title, points }) => (
-  <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', p: { xs: 2.5, sm: 4 }, borderRadius: '16px', textAlign: 'center', bgcolor: 'rgba(30,30,34,0.9)', border: '1px solid rgba(113,113,122,0.6)' }}>
-    <Icon sx={{ fontSize: 40, color: GOLD_ACCENT, mb: 1 }} />
-    <Box component="h2" sx={{ m: 0, mb: 2, fontFamily: HEAD, fontWeight: 700, fontSize: 20, lineHeight: '28px' }}>{title}</Box>
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, textAlign: 'left', width: '100%', color: ON_DARK_SOFT, fontSize: 14, lineHeight: '21px' }}>
-      {points.map((point) => (
-        <Box key={point} sx={{ display: 'flex', gap: 0.75, alignItems: 'flex-start' }}>
-          <CheckIcon sx={{ fontSize: 14, color: GOLD_ACCENT, mt: '3px', flexShrink: 0 }} />
-          <span>{point}</span>
-        </Box>
-      ))}
-    </Box>
-  </Box>
-);
 
 const Login = () => {
   document.title = 'Sign In — OffMarket';
@@ -105,15 +82,10 @@ const Login = () => {
           <Box component="img" src={logo} alt="DealsOffMarket" sx={{ height: { xs: 40, sm: 48 }, width: 'auto' }} />
         </Box>
 
-        <Box sx={{ position: 'relative', width: '100%', maxWidth: 672, mx: 'auto', my: 'auto', pt: { xs: 4, lg: 6 } }}>
-          <Box component="h1" sx={{ m: 0, mb: 1, fontFamily: HEAD, fontWeight: 700, fontSize: { xs: 28, md: 40 }, lineHeight: { xs: '36px', md: '48px' }, letterSpacing: '-0.5px' }}>
-            Deals Off Market
-          </Box>
-          <Box component="p" sx={{ m: 0, mb: 4, fontSize: 16, lineHeight: '24px', color: ON_DARK_SOFT, maxWidth: '52ch' }}>
-            Get First Access to Off-Market Investment Deals
-          </Box>
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', sm: 'repeat(2, minmax(0,1fr))' }, gap: 2 }}>
-            {AUDIENCES.map((audience, i) => <AudienceCard key={i} {...audience} />)}
+        <Box sx={{ position: 'relative', my: 'auto', py: { xs: 4, lg: 6 }, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, textAlign: 'center' }}>
+          <Box component="p" sx={{ m: 0, fontFamily: HEAD, fontWeight: 700, fontSize: { xs: 28, md: 40 }, lineHeight: { xs: '36px', md: '48px' } }}>New?</Box>
+          <Box component={RouterLink} to="/signup" sx={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 1, height: 48, px: 4, borderRadius: '10px', background: GOLD, color: INK, fontSize: 14, fontWeight: 700, letterSpacing: '0.06em', textDecoration: 'none', '&:hover': { filter: 'brightness(1.05)' } }}>
+            CREATE ACCOUNT <ArrowForwardIcon sx={{ fontSize: 17 }} />
           </Box>
         </Box>
       </Box>
@@ -122,7 +94,7 @@ const Login = () => {
         <Box sx={{ width: '100%', maxWidth: 512, display: 'flex', flexDirection: 'column', gap: 3 }}>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
             <Box component="span" sx={{ fontSize: 12, fontWeight: 600, letterSpacing: '0.1em', color: INK_SOFT }}>WELCOME BACK</Box>
-            <Box component="h2" sx={{ m: 0, fontFamily: HEAD, fontWeight: 700, fontSize: { xs: 28, md: 40 }, lineHeight: { xs: '36px', md: '48px' }, letterSpacing: '-0.5px' }}>Sign in to your account</Box>
+            <Box component="h1" sx={{ m: 0, fontFamily: HEAD, fontWeight: 700, fontSize: { xs: 28, md: 40 }, lineHeight: { xs: '36px', md: '48px' }, letterSpacing: '-0.5px' }}>Sign in to your account</Box>
             <Box component="p" sx={{ m: 0, fontSize: 16, lineHeight: '24px', color: INK_SOFT }}>Pick up where you left off — your matched deals are waiting.</Box>
           </Box>
 
