@@ -233,10 +233,10 @@ const SearchPage = () => {
       bathrooms: '',
     };
     setFilters(empty);
+    // Search text and location go too, or a search with no results cannot be undone.
     const next = {};
-    if (search) next.search = search;
-    if (lng && lat) Object.assign(next, { place, lng, lat });
     if (sort && sort !== 'most_recent') next.sort = sort;
+    setSearchInput('');
     setSearchParams(next);
     setMobileFiltersOpen(false);
   };
