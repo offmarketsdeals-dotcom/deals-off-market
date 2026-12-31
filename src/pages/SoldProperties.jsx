@@ -225,7 +225,7 @@ const SoldProperties = () => {
               <Button
                 onClick={() => navigate('/sellmyohiodeal#seller-lead-form')}
                 sx={{
-                  background: `linear-gradient(135deg, ${GOLD_LIGHT} 0%, ${GOLD} 55%, ${GOLD_DEEP} 100%)`,
+                  background: 'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)',
                   color: '#1B1408',
                   fontWeight: 800,
                   px: 3.5,

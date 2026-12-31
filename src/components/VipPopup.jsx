@@ -252,7 +252,7 @@ const VipPopup = () => {
                 color: '#1A1A1A', fontWeight: 700, fontSize: 15, py: 1.2,
                 borderRadius: 2, textTransform: 'none',
                 boxShadow: '0 4px 16px rgba(196,154,0,0.3)',
-                '&:hover': { background: `linear-gradient(135deg, #A68200 0%, ${GOLD} 100%)` },
+                '&:hover': { background: 'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)', filter: 'brightness(1.05)' },
                 '&:disabled': { opacity: 0.7 },
               }}
             >

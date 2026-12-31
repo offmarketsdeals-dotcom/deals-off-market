@@ -126,7 +126,7 @@ const DashboardLayout = () => {
     <Box sx={{ width: 236, height: '100%', bgcolor: sideBg, color: sideInk, borderRight: `1px solid ${sideLine}`, display: 'flex', flexDirection: 'column' }}>
       <Link to="/" style={{ textDecoration: 'none', color: 'inherit' }}>
         <Box sx={{ p: 2, pt: 2.5, borderBottom: `1px solid ${sideLine}` }}>
-          <Avatar src={user?.imgUrl || undefined} imgProps={{ referrerPolicy: 'no-referrer' }} sx={{ width: 55, height: 55, mb: 1, bgcolor: '#7B5A1F', color: '#EFD58A', fontWeight: 700, fontSize: '1.4rem', border: '2px solid rgba(239,213,138,0.35)' }}>{initial(user?.name)}</Avatar>
+          <Avatar src={user?.imgUrl || undefined} imgProps={{ referrerPolicy: 'no-referrer' }} sx={{ width: 55, height: 55, mb: 1, background: 'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)', color: '#161616', fontWeight: 700, fontSize: '1.4rem', border: '2px solid rgba(239,213,138,0.35)' }}>{initial(user?.name)}</Avatar>
           <Typography sx={{ fontSize: '0.88rem' }}>{user?.name || 'User'}</Typography>
         </Box>
       </Link>
@@ -169,7 +169,7 @@ const DashboardLayout = () => {
             <IconButton onClick={() => navigate('/user/notifications')}><Badge variant="dot" invisible={!hasUnreadNotif} color="warning"><NotificationsNoneIcon /></Badge></IconButton>
             {!mobile && (
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Box sx={{ width: 28, height: 28, borderRadius: '50%', bgcolor: D.goldSoft, color: D.goldDark, display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: '0.8rem' }}>{initial(user?.name)}</Box>
+                <Box sx={{ width: 28, height: 28, borderRadius: '50%', background: 'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)', color: '#161616', display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: '0.8rem' }}>{initial(user?.name)}</Box>
                 <Box><Typography sx={{ fontSize: '0.85rem', fontWeight: 600, lineHeight: 1.15 }}>{user?.name} <span style={{ fontWeight: 400, color: D.muted }}>({mode === 'seller' ? 'Seller' : 'Buyer'})</span></Typography></Box>
               </Box>
             )}

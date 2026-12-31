@@ -503,6 +503,7 @@ const Navbar = () => {
                           width: 40,
                           height: 40,
                           background: 'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)',
+                          color: '#161616',
                           fontSize: '1rem',
                           fontWeight: 700,
                           boxShadow: '0 0 0 2px rgba(182, 138, 55, 0.3)',
@@ -717,6 +718,7 @@ const Navbar = () => {
                   height: 44,
                   border: '2px solid rgba(182, 138, 55, 0.4)',
                   background: 'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)',
+                  color: '#161616',
                   fontSize: '1rem',
                   fontWeight: 700,
                 }}
