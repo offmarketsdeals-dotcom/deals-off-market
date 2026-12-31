@@ -26,6 +26,8 @@ import { D, goldBtnSx } from '../theme/design';
 
 // Pages that only the Seller View menu lists.
 const SELLER_ONLY = /^\/user\/(properties|my-buyers|subscription)(\/|$)/;
+// The Buy Box belongs to buying, so only the Buyer View menu lists it.
+const BUYER_ONLY = /^\/user\/buy-box(\/|$)/;
 const initial = (n = '') => (n.trim()[0] || 'U').toUpperCase();
 const FOOT = [['Help Center', '/contact'], ['Privacy Policy', '/privacy-policy'], ['Terms of Service', '/terms-of-use'], ['Contact Support', '/contact']];
 
@@ -66,7 +68,6 @@ const DashboardLayout = () => {
     { t: 'Activity Hub', to: '/user/buyer-activity', i: TrendingUpIcon },
     { t: 'My Buyers', to: '/user/my-buyers', i: GroupsIcon },
     { t: 'My Watchlist', to: '/user/watchlist', i: FavoriteBorderIcon },
-    { t: 'My Buy Box', to: '/user/buy-box', i: ShoppingCartIcon },
     { t: 'Subscription', to: '/user/subscription', i: WorkspacePremiumIcon },
     { t: 'Notifications', to: '/user/notifications', i: NotificationsNoneIcon, dot: hasUnreadNotif },
     { t: 'My Profile', to: '/user/profile', i: PersonIcon },
@@ -96,6 +97,7 @@ const DashboardLayout = () => {
   // Keyed on the path only, so the toggle wins.
   React.useEffect(() => {
     if (SELLER_ONLY.test(pathname) && mode !== 'seller') setMode('seller');
+    if (BUYER_ONLY.test(pathname) && mode !== 'buyer') setMode('buyer');
   }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Switching views: a page both menus have (Dashboard, Inbox...) stays open.
