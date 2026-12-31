@@ -163,7 +163,7 @@ const DashboardLayout = () => {
       <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
         <Box sx={{ height: 76, bgcolor: '#fff', borderBottom: `1px solid ${D.line}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: { xs: 1.5, md: 4 }, gap: 1 }}>
           <Box sx={{ width: { md: 220 } }}>{mobile && <IconButton onClick={() => setOpen(true)}><MenuIcon /></IconButton>}</Box>
-          {path === '/user/post-property' || SELLER_ONLY.test(path) ? <Box /> : <ViewToggle mode={mode} onChange={changeMode} hideBuyer={path === '/user/buyer-activity' && mode === 'seller'} />}
+          {path === '/user/post-property' ? <Box /> : <ViewToggle mode={mode} onChange={changeMode} hideBuyer={SELLER_ONLY.test(path) || (path === '/user/buyer-activity' && mode === 'seller')} />}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.5, md: 2 }, width: { md: 'auto' }, justifyContent: 'flex-end' }}>
             {mode === 'seller' && !mobile && <Button startIcon={<AddIcon />} onClick={() => navigate('/user/post-property')} sx={{ ...goldBtnSx, whiteSpace: 'nowrap', flexShrink: 0 }}>Post a Deal</Button>}
             <IconButton onClick={() => navigate('/user/notifications')}><Badge variant="dot" invisible={!hasUnreadNotif} color="warning"><NotificationsNoneIcon /></Badge></IconButton>
