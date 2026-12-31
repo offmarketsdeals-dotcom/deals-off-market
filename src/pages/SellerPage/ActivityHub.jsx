@@ -58,7 +58,6 @@ const Trend = ({ data }) => {
 };
 
 const ActivityHub = () => {
-  document.title = 'Activity Hub | DealsOffMarket';
   const navigate = useNavigate();
   const isSeller = useIsSeller();
   const [mode] = useViewMode(isSeller || user?.signupRole === 'seller' ? 'seller' : 'buyer');
@@ -68,6 +67,9 @@ const ActivityHub = () => {
   const [params, setParams] = useSearchParams();
   const range = RANGES.some(([k]) => k === params.get('range')) ? params.get('range') : '30';
   const type = ['offer', 'message', 'showing', 'saved'].includes(params.get('type')) ? params.get('type') : 'all';
+  // The seller's Live Inquiries link is this page filtered to messages.
+  const pageName = seller && type === 'message' ? 'Live Inquiries' : 'Activity Hub';
+  document.title = `${pageName} | DealsOffMarket`;
   const setFilters = (next) => { setParams({ range, type, ...next }, { replace: true }); setPage(1); };
   const [page, setPage] = useState(1);
   useEffect(() => { setPage(1); }, [range, type]);
@@ -149,7 +151,7 @@ const ActivityHub = () => {
         <Box>
           <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.1em', color: D.goldDark, textTransform: 'uppercase' }}>{seller ? 'Seller Engagement & Performance' : 'Buyer Engagement & Tracking'}</Typography>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Typography component="h1" sx={{ fontSize: '1.8rem', fontWeight: 700 }}>Activity Hub</Typography>
+            <Typography component="h1" sx={{ fontSize: '1.8rem', fontWeight: 700 }}>{pageName}</Typography>
             <Box component="span" sx={{ px: 1, py: 0.2, borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600, bgcolor: D.goldSoft, color: D.goldDark }}>{seller ? 'Seller View' : 'Buyer View'}</Box>
           </Box>
           <Typography sx={{ color: D.muted }}>{seller ? 'Track views, buyer inquiries, offers and engagement across your listings.' : 'Track your inquiries, offers, saved deals, and scheduled showings across off-market properties.'}</Typography>
