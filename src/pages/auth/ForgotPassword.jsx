@@ -1,19 +1,13 @@
 import { useState } from 'react';
-// Link and other unused components from Login/Signup removed
-import {
-  Box,
-  Button,
-  TextField,
-  Typography,
-  // Removed Link, InputAdornment, IconButton, FormControlLabel, Checkbox
-} from '@mui/material';
-// Removed Visibility icons
-// Removed social icons imports
-import { useNavigate } from 'react-router-dom'; // Import useNavigate
+import { Box, ButtonBase, CircularProgress } from '@mui/material';
+import MailOutlineIcon from '@mui/icons-material/MailOutline';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import api_service from '../../api/api_service';
+import { GOLD_DEEP, INK, INK_SOFT, Field, Heading, cardSx, submitSx } from './authShared';
 
-const ForgotPassword = () => { // Renamed component
+const ForgotPassword = () => {
   document.title = "Forgot Password";
   const [formData, setFormData] = useState({
     email: '',
@@ -51,61 +45,28 @@ const ForgotPassword = () => { // Renamed component
       }
     }, {
       loading: 'Sending code...',
-      success: 'Code sent successfully',
+      success: 'If that email has an account, a code is on its way.',
       error: (e) => e.message,
     });
   };
 
   return (
-    <Box component="form" onSubmit={handleSubmit} noValidate sx={{ maxWidth: { xs: '400px', xl: '500px' }, margin: 'auto', py: { xs: 2, xl: 4 } }}>
-      <Typography  component="h1" gutterBottom align="left" fontWeight={700} fontSize={{ xs: 25, xl: 30 }}>
-        Forget Password? {/* Updated title */}
-      </Typography>
-      <Typography variant="body2" color="text.secondary" align="left" sx={{ mb: { xs: 2, xl: 3 }, fontSize: { xs: '0.875rem', xl: '1rem' } }}>
-        Enter you email to recover your account. {/* Updated subtitle */}
-      </Typography>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+      <Heading eyebrow="ACCOUNT RECOVERY" title="Forgot your password?">Enter your email and we will send you a reset code.</Heading>
 
-      <TextField
-        margin="dense"
-        required
-        fullWidth
-        id="email"
-        disabled={loading}
-        label="Email"
-        name="email"
-        autoComplete="email"
-        autoFocus
-        value={formData.email}
-        onChange={handleChange}
-        sx={{
-           mb:{ xs: 1, xl: 2 },
-          '.MuiInputBase-root': {
-            height: { xs: '44px', xl: '55px' },
-          },
-          '.MuiInputLabel-root': {
-            fontSize: { xs: '0.875rem', xl: '1rem' },
-            transform: { xs: 'translate(14px, 13px) scale(1)', xl: 'translate(14px, 18px) scale(1)' },
-          },
-          '.MuiInputLabel-shrink': {
-            transform: { xs: 'translate(14px, -9px) scale(0.75)', xl: 'translate(14px, -12px) scale(0.75)' },
-          },
-        }}
-      />
+      <Box component="form" onSubmit={handleSubmit} noValidate sx={cardSx}>
+        <Field label="Email" icon={<MailOutlineIcon />} name="email" type="email" autoComplete="email" autoFocus placeholder="you@domain.com" value={formData.email} onChange={handleChange} disabled={loading} />
+        <ButtonBase type="submit" disabled={loading} sx={submitSx}>
+          {loading ? <CircularProgress size={18} sx={{ color: INK }} /> : <>Send Code <ArrowForwardIcon sx={{ fontSize: 17 }} /></>}
+        </ButtonBase>
+      </Box>
 
-      {/* Removed Password field, Remember me, Forgot password link, Or separator, Social icons, and Signup link */}
-
-      <Button
-        type="submit"
-        fullWidth
-        disabled={loading}
-        variant="contained"
-        sx={{ mt: { xs: 2, xl: 3 }, mb: { xs: 2, xl: 3 }, background: 'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)', '&:hover': { background: 'linear-gradient(90deg, #B88932 0%, #D9B65E 25%, #F5DF9B 50%, #D9B65E 75%, #B88932 100%)' }, height: { xs: '45px', xl: '55px' }, color:"#161616", fontSize: { xs: '0.9rem', xl: '1.1rem' } }}
-      >
-        Send Code {/* Updated button text */}
-      </Button>
-
+      <Box sx={{ textAlign: 'center', fontSize: 13, color: INK_SOFT }}>
+        Remembered it?{' '}
+        <Box component={RouterLink} to="/login" sx={{ color: GOLD_DEEP, fontWeight: 600, textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>Back to sign in</Box>
+      </Box>
     </Box>
   );
 };
 
-export default ForgotPassword; // Export component
+export default ForgotPassword;

@@ -1,15 +1,10 @@
 import { Box } from '@mui/material';
-import { Outlet, useNavigate } from 'react-router-dom';
+import { Outlet, Link as RouterLink } from 'react-router-dom';
 import authBg from '../../assets/authbg.webp';
-import offmarketLogo from '../../assets/offmarket-logo-sm.webp';
+import offmarketLogo from '../../assets/offmarket-logo-transparent.webp';
+import { BODY, INK, FONTS } from './authShared';
 
 const AuthLayout = () => {
-  const navigate = useNavigate();
-
-  const handleLogoClick = () => {
-    navigate('/');
-  };
-
   return (
     <Box
       sx={{
@@ -17,8 +12,11 @@ const AuthLayout = () => {
         display: 'flex',
         alignItems: 'center',
         background: '#f5f5f5',
+        fontFamily: BODY,
+        color: INK,
       }}
     >
+      <link rel="stylesheet" href={FONTS} precedence="default" />
       <Box sx={{ display: 'flex', width: '100%', height: '100vh' }}>
         <Box
           sx={{
@@ -40,30 +38,9 @@ const AuthLayout = () => {
             textAlign: 'left',
           }}
         >
-          <Box
-            onClick={handleLogoClick}
-            title="Go to Homepage"
-            sx={{
-              position: 'absolute',
-              top: { md: 28, xl: 40 },
-              left: { md: 24, lg: 32, xl: 48 },
-              zIndex: 1,
-              bgcolor: 'white',
-              ml:{ md: 1.5, lg: "2%", xl: "3%" },
-              borderRadius: 1.5,
-              width: { md: '90px', xl: '150px' },
-              height: { md: '50px', xl: '80px' },
-              cursor: 'pointer',
-              transition: 'transform 0.2s ease-in-out',
-              '&:hover': {
-                transform: 'scale(1.05)',
-              },
-            }}
-          >
-
-            <img src={offmarketLogo} alt="Deals Off Market Logo" width="150" height="80" decoding="async" style={{ height: '100%', width: '100%', objectFit: 'contain' }} />
+          <Box component={RouterLink} to="/" title="Go to homepage" sx={{ position: 'absolute', top: 48, left: 48, display: 'inline-flex' }}>
+            <Box component="img" src={offmarketLogo} alt="DealsOffMarket" sx={{ height: 48, width: 'auto' }} />
           </Box>
-
         </Box>
 
         <Box
@@ -82,7 +59,7 @@ const AuthLayout = () => {
           <Box
             sx={{
               width: '100%',
-              maxWidth: { md: '440px', lg: '480px', xl: '560px' },
+              maxWidth: 512,
               my: 'auto',
             }}
           >

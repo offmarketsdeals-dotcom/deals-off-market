@@ -36,3 +36,15 @@ export const Field = ({ label, icon, ...input }) => (
   </Box>
 );
 
+// Heading block and dark form card shared by the password-recovery pages.
+export const Heading = ({ eyebrow, title, children }) => (
+  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+    <Box component="span" sx={{ fontSize: 12, fontWeight: 600, letterSpacing: '0.1em', color: INK_SOFT }}>{eyebrow}</Box>
+    <Box component="h1" sx={{ m: 0, fontFamily: HEAD, fontWeight: 700, fontSize: { xs: 28, md: 40 }, lineHeight: { xs: '36px', md: '48px' }, letterSpacing: '-0.5px' }}>{title}</Box>
+    <Box component="p" sx={{ m: 0, fontSize: 16, lineHeight: '24px', color: INK_SOFT, overflowWrap: 'anywhere' }}>{children}</Box>
+  </Box>
+);
+
+export const cardSx = { bgcolor: '#121215', border: '1px solid #2E2E35', borderRadius: '16px', p: { xs: 2.5, sm: 4 }, color: ON_DARK, boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)', display: 'flex', flexDirection: 'column', gap: 2 };
+
+export const submitSx = { width: '100%', height: 48, gap: 1, borderRadius: '10px', background: GOLD, color: INK, fontFamily: BODY, fontSize: 14, fontWeight: 600, '&:hover': { filter: 'brightness(1.05)' }, '&.Mui-focusVisible': { outline: '2px solid #F5DF9B', outlineOffset: 2 } };
