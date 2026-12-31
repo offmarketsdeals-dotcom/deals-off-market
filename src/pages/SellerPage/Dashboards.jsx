@@ -386,8 +386,14 @@ export const SellerDash = () => {
 
   const sm = d.summary || {};
   const send = async (m) => {
-    if (!window.confirm('Send this property to matching buyers through the platform? Buyers’ contact details stay private.')) return;
-    try { setSending(m.propertyId); await ApiService.sendToMatchedBuyers(m.propertyId); toast.success('Property sent to matching buyers'); refetch(); }
+    if (!window.confirm(`Send this property to Buyer ${m.buyer} through the platform? Their contact details stay private.`)) return;
+    try {
+      setSending(`${m.propertyId}:${m.matchId}`);
+      const res = await ApiService.sendToMatchedBuyers(m.propertyId, m.matchId);
+      const body = res?.data?.data !== undefined ? res.data : res;
+      if (body?.data?.matched === 0) toast.error(body.message); else toast.success(`Property sent to Buyer ${m.buyer}`);
+      refetch();
+    }
     catch (e) { toast.error(e?.message || 'Could not send property'); if (e?.upgrade) navigate('/user/subscription'); } finally { setSending(null); }
   };
   const tone = { offer: [D.amber, D.amberInk], message: [D.purple, D.purpleInk], task: [D.bg, D.muted] };
@@ -462,7 +468,7 @@ export const SellerDash = () => {
                   </Box>
                   <Typography sx={{ fontSize: '0.72rem', color: D.muted }}>{m.budget ? `Budget up to ${short(m.budget)}` : 'Budget not specified'}</Typography>
                 </Box>
-                <Button size="small" disabled={sending === m.propertyId} onClick={() => send(m)} sx={{ ...goldBtnSx, flexShrink: 0, whiteSpace: 'nowrap', fontSize: '0.72rem', minWidth: 0, px: 1.25 }}>Send Property</Button>
+                <Button size="small" disabled={m.sent || sending === `${m.propertyId}:${m.matchId}`} onClick={() => send(m)} sx={{ ...goldBtnSx, flexShrink: 0, whiteSpace: 'nowrap', fontSize: '0.72rem', minWidth: 0, px: 1.25 }}>{m.sent ? 'Sent' : sending === `${m.propertyId}:${m.matchId}` ? 'Sending…' : 'Send Property'}</Button>
               </Box>
             ))}
           </Box>

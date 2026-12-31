@@ -529,8 +529,9 @@ async contactUsForm(payload) {
         try { await this.client.post('/property/track', payload); } catch (_) { /* ignore */ }
     }
     // Premium "Send to Matched Buyers" — emails the property to matching buyers only.
-    async sendToMatchedBuyers(propertyId) {
-        const response = await this.client.post(`/property/${propertyId}/send-to-buyers`);
+    // With matchId only that one buyer is emailed; without it, every matching buyer.
+    async sendToMatchedBuyers(propertyId, matchId) {
+        const response = await this.client.post(`/property/${propertyId}/send-to-buyers`, matchId ? { matchId } : undefined);
         return response;
     }
     // On-demand "Send to My Buyers" — blasts the property to the seller's
