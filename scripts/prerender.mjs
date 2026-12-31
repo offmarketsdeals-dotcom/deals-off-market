@@ -14,11 +14,14 @@
  * get fully readable HTML. Dashboard/auth routes are intentionally NOT
  * prerendered (they shouldn't be indexed).
  *
+ * Every page written here is public, so listings are masked as a visitor sees
+ * them (no house or unit number) even if the backend already did it.
+ *
  * It NEVER fails the build — if the API is unreachable it logs a warning,
  * still writes the static landing pages, and exits 0.
  *
  * Config via env (all optional):
- *   PRERENDER_API_BASE     backend base URL   (default: https://api.offmarketsdeals.com)
+ *   PRERENDER_API_BASE     backend base URL   (default: https://deals-off-market-backend.vercel.app)
  *   PRERENDER_SITE_ORIGIN  public site origin (default: https://dealsoffmarket.com)
  *   PRERENDER_MAX_PAGES    safety cap on list pagination (default: 50)
  *   PRERENDER_DISABLE      set to "1" to skip prerendering entirely
@@ -30,12 +33,16 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import https from 'node:https';
 import http from 'node:http';
+import { guestAddress, maskPropertyForGuest, maskStreet } from '../src/utils/address.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
 
-const API_BASE = (process.env.PRERENDER_API_BASE || 'https://api.offmarketsdeals.com').replace(/\/+$/, '');
+const DEFAULT_API_BASE = 'https://deals-off-market-backend.vercel.app';
+// The retired API still returns full addresses, so an old setting pointing at it is ignored.
+const override = process.env.PRERENDER_API_BASE;
+const API_BASE = (override && !override.includes('api.offmarketsdeals.com') ? override : DEFAULT_API_BASE).replace(/\/+$/, '');
 const SITE_ORIGIN = (process.env.PRERENDER_SITE_ORIGIN || 'https://dealsoffmarket.com').replace(/\/+$/, '');
 const MAX_PAGES = Number(process.env.PRERENDER_MAX_PAGES || 50);
 const PAGE_LIMIT = 1000;
@@ -157,8 +164,8 @@ function renderHTML(template, { title, description, canonical, image, jsonLd, bo
 function propertyAddress(p) {
   const a = p?.location?.address || {};
   return {
-    line: [a.streetAddress, a.city, a.state, a.zipCode].filter(Boolean).join(', '),
-    street: a.streetAddress || '',
+    line: guestAddress(a),
+    street: maskStreet(a.streetAddress).split(',')[0],
     city: a.city || '',
     state: a.state || '',
     zip: a.zipCode || '',
@@ -433,12 +440,14 @@ async function fetchAllProperties() {
   }
   // De-dupe by _id just in case.
   const seen = new Set();
-  return all.filter((p) => {
-    const id = String(p._id);
-    if (seen.has(id)) return false;
-    seen.add(id);
-    return true;
-  });
+  return all
+    .filter((p) => {
+      const id = String(p._id);
+      if (seen.has(id)) return false;
+      seen.add(id);
+      return true;
+    })
+    .map(maskPropertyForGuest);
 }
 
 // ------------------------------------------------------------------ main

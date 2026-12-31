@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import ApiService from '../api/api_service';
 import { D, outlineBtnSx, viewDealBtnSx } from '../theme/design';
 import noPhoto from '../assets/no-photo.svg';
+import { cityStateZip, maskPropertyForGuest } from '../utils/address';
 
 const hoursSince = (date) => {
   if (!date) return Infinity;
@@ -80,9 +81,10 @@ const getMainBadge = ({
 // The one property card, used wherever a listing is shown as a card.
 // `property` is the listing as the API returns it. `liked`/`onLike` show the save button,
 // `label` is an optional line above the address (the homepage sections use it).
-const PropertyCard = ({ property: p, liked = false, onLike, label, suppressBadges, imageHeight = 204 }) => {
+const PropertyCard = ({ property, liked = false, onLike, label, suppressBadges, imageHeight = 204 }) => {
   const navigate = useNavigate();
   const signedIn = Boolean(localStorage.getItem('token'));
+  const p = signedIn ? property : maskPropertyForGuest(property);
   const ownerId = typeof p.user === 'string' ? p.user : p.user?._id;
 
   const chat = useMutation({
@@ -98,10 +100,10 @@ const PropertyCard = ({ property: p, liked = false, onLike, label, suppressBadge
     else fn();
   };
 
-  // Guests see only city and state, never the street address.
+  // Guests see the street with the house number hidden.
   const a = p.location?.address || {};
-  const cityState = [a.city, a.state].filter(Boolean).join(', ');
-  const street = signedIn ? a.streetAddress?.split(',')[0] : '';
+  const cityState = signedIn ? [a.city, a.state].filter(Boolean).join(', ') : cityStateZip(a);
+  const street = a.streetAddress?.split(',')[0];
   const title = street || cityState || 'Off-market property';
   const listed = p.createdAt ? formatTimeAgo(p.createdAt) : null;
   const facts = [

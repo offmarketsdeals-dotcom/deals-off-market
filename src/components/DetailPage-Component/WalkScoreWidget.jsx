@@ -1,8 +1,11 @@
 import { useEffect } from "react";
 
 export default function WalkScoreWidget({ property }) {
+  // A masked street (visitor) cannot be scored.
+  const street = property?.location?.address?.streetAddress || '';
+  const hidden = street.includes('••••');
   useEffect(() => {
-    if (property?.location?.address?.streetAddress) {
+    if (street && !hidden) {
       // Set global variables required by Walk Score
       window.ws_wsid = "gdd355a4923554365a127ebcae0310005";
       window.ws_address = property.location.address.streetAddress;
@@ -28,10 +31,10 @@ export default function WalkScoreWidget({ property }) {
     }
   }, [property]);
 
-  if (!property?.location?.address?.streetAddress) {
+  if (!street || hidden) {
     return (
       <div style={{ textAlign: 'center', padding: '20px' }}>
-        Address information not available for Walk Score.
+        {hidden ? 'Sign in to see the Walk Score for this address.' : 'Address information not available for Walk Score.'}
       </div>
     );
   }

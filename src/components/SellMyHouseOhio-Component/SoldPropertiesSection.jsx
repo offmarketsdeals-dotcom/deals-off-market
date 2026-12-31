@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Box, Container, Typography, Button, Stack, Divider, Skeleton } from '@mui/material';
 import { Calendar, Banknote, Home, ArrowRight, ShieldCheck } from 'lucide-react';
 import ApiService from '../../api/api_service';
+import { maskStreet } from '../../utils/address';
 
 // Premium black + gold + cream (matches /contact, the approved reference).
 // One restrained gold accent — clean and professional, never colourful.
@@ -34,7 +35,7 @@ const SoldPropertiesSection = () => {
       try {
         const res = await ApiService.getRecentlySold(3);
         const live = (res?.data?.items || []).map((it) => ({
-          address: it.address,
+          address: localStorage.getItem('token') ? it.address : maskStreet(it.address),
           city: formatLocation(it),
           soldDate: formatSoldDate(it.soldAt),
           image: it.image,

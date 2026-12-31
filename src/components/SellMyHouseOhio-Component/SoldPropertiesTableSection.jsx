@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Box, Container, Typography, Skeleton } from '@mui/material';
 import { Home } from 'lucide-react';
 import ApiService from '../../api/api_service';
+import { maskStreet } from '../../utils/address';
 
 // Premium black + gold + cream (matches /contact, the approved reference).
 const GOLD = '#3A7D44';
@@ -51,7 +52,7 @@ const SoldPropertiesTableSection = () => {
       try {
         const res = await ApiService.getRecentlySold(12);
         const live = (res?.data?.items || []).map((it) => ({
-          address: it.address,
+          address: localStorage.getItem('token') ? it.address : maskStreet(it.address),
           location: [it.city, it.state].filter(Boolean).join(', ') + (it.zipCode ? ` ${it.zipCode}` : ''),
           city: it.city || '',
           saleDate: formatSaleDate(it.soldAt),

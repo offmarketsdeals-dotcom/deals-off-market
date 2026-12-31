@@ -128,12 +128,15 @@ const NearbyPlaces = ({ propertyId }) => {
                           {place.name}
                         </Typography>
                         
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-                          <LocationOnIcon sx={{ fontSize: 14, color: '#da9500' }} />
-                          <Typography variant="caption" color="text.secondary">
-                            {formatDistance(place.distance)}
-                          </Typography>
-                        </Box>
+                        {/* No distance for visitors: it would give the exact point away. */}
+                        {Number.isFinite(place.distance) && (
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
+                            <LocationOnIcon sx={{ fontSize: 14, color: '#da9500' }} />
+                            <Typography variant="caption" color="text.secondary">
+                              {formatDistance(place.distance)}
+                            </Typography>
+                          </Box>
+                        )}
                         
                         {place.rating > 0 && (
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>

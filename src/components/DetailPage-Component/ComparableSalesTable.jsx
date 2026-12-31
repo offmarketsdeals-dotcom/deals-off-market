@@ -17,6 +17,8 @@ import BathtubIcon from '@mui/icons-material/Bathtub';
 import StraightenIcon from '@mui/icons-material/Straighten';
 import { useQuery } from '@tanstack/react-query';
 import ApiService from '../../api/api_service';
+import { useApp } from '../../context/AppContext';
+import { maskStreet } from '../../utils/address';
 import UploadSvg from '../../assets/SVG/upload.svg';
 import Home2Svg from '../../assets/SVG/home2.svg';
 import RegularRentTable from './RegularRentTable';
@@ -292,7 +294,9 @@ function ComparableSalesPanel({ propertyId }) {
     staleTime: 30 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
   });
-  const comps = data?.data || [];
+  const { isAuthenticated } = useApp();
+  // Comparables are other people's addresses: hide their house numbers from visitors.
+  const comps = (data?.data || []).map((row) => (isAuthenticated ? row : { ...row, address: maskStreet(row.address) }));
 
   if (isLoading) {
     return <Box sx={{ textAlign: 'center', py: 3 }}><CircularProgress /></Box>;

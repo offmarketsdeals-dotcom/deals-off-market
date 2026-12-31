@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
 import {
   StyleSheet,
   Document,
@@ -81,7 +81,7 @@ import PropertySummaryCard from '../../components/DetailPage-Component/PropertyS
 import MobilePriceBar from '../../components/DetailPage-Component/MobilePriceBar';
 import OfferDialog from '../../components/DetailPage-Component/OfferDialog';
 import { track } from '../../utils/track';
-import { formatAddress } from '../../utils/address';
+import { formatAddress, cityStateZip, guestAddress, maskPropertyForGuest } from '../../utils/address';
 
 // ------------------------- Design tokens -------------------------
 const PAGE_BG = '#FBF9FA';
@@ -1135,7 +1135,11 @@ const PropertyDetailPage = () => {
     queryFn: () => ApiService.getPropertyById(propertyId),
     enabled: !!propertyId,
   });
-  const property = data?.data;
+  // Visitors get the listing without house number or exact location.
+  const property = useMemo(
+    () => (isAuthenticated ? data?.data : maskPropertyForGuest(data?.data)),
+    [data?.data, isAuthenticated],
+  );
   const viewCount = property?.viewCount || 0;
 
   // Document title
@@ -1403,18 +1407,13 @@ const PropertyDetailPage = () => {
 
   const address = property.location?.address;
   const owner = property.user;
-  // Guests see only city and state: no street, and a city-level map instead of the exact pin.
+  // Guests see the street without the house number, and a city-level map instead of the exact pin.
   const cityState = [address?.city, address?.state].filter(Boolean).join(', ');
   const hasCoords = Array.isArray(property.location?.coordinates) && property.location.coordinates.length === 2;
-  const shownAddress = isAuthenticated ? formatAddress(address) : cityState || 'Off-market property';
+  const shownAddress = isAuthenticated ? formatAddress(address) : guestAddress(address) || 'Off-market property';
   const mapSrc = isAuthenticated
     ? hasCoords && `https://maps.google.com/maps?q=${property.location.coordinates[1]},${property.location.coordinates[0]}&z=15&output=embed`
     : cityState && `https://maps.google.com/maps?q=${encodeURIComponent(cityState)}&z=11&output=embed`;
-  // What the photo viewer and Walk Score are given: no street or title for guests.
-  const publicProperty = isAuthenticated
-    ? property
-    : { ...property, title: shownAddress, location: { ...property.location, address: { ...address, streetAddress: '' } } };
-
   return (
     <>
       <Navbar />
@@ -1445,12 +1444,17 @@ const PropertyDetailPage = () => {
                 component="h1"
                 sx={{ fontFamily: DISPLAY_FONT, fontWeight: 700, fontSize: { xs: '1.75rem', md: '2.25rem' }, lineHeight: 1.15, letterSpacing: '-0.02em', color: INK_HEADING, overflowWrap: 'anywhere' }}
               >
-                {isAuthenticated ? address?.streetAddress?.split(',')[0] || property.title : cityState || 'Off-market property'}
+                {address?.streetAddress?.split(',')[0] || (isAuthenticated ? property.title : cityState || 'Off-market property')}
               </Typography>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 0.5 }}>
                 <Box sx={{ color: GOLD, display: 'flex', flexShrink: 0 }}><MapPin size={16} /></Box>
                 <Typography sx={{ fontSize: '0.92rem', color: INK_MUTED }}>
-                  {!isAuthenticated ? 'Sign in to see the street address' : address?.city ? [address.city, [address.state, address.zipCode || address.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ') : formatAddress(address)}
+                  {!isAuthenticated ? (
+                    <>
+                      {cityStateZip(address)}{cityStateZip(address) ? ' · ' : ''}
+                      <Box component={Link} to="/login" sx={{ color: GOLD_DEEP, fontWeight: 700 }}>Sign in to see the full address</Box>
+                    </>
+                  ) : address?.city ? cityStateZip(address) : formatAddress(address)}
                 </Typography>
               </Box>
             </Box>
@@ -1486,7 +1490,7 @@ const PropertyDetailPage = () => {
           <Box sx={{ ...panelSx, p: { xs: 1, md: 2 } }}>
             <ImageSlider
               images={property.images}
-              property={publicProperty}
+              property={property}
               onSave={isOwnListing ? undefined : handleToggleSave}
               isSaved={isSaved}
               saveLoading={watchlistMutation.isPending}
@@ -1500,7 +1504,7 @@ const PropertyDetailPage = () => {
             <Box sx={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
               <ComparableSalesTable
                 propertyId={property._id}
-                property={publicProperty}
+                property={property}
                 overview={<PropertyOverview property={property} viewCount={viewCount} />}
               />
 

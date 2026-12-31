@@ -3,6 +3,8 @@ import { Box, Typography, Table, TableBody, TableCell, TableContainer, TableHead
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import { useQuery } from '@tanstack/react-query';
 import ApiService from '../../api/api_service';
+import { useApp } from '../../context/AppContext';
+import { maskStreet } from '../../utils/address';
 import CompCard from './CompCard';
 
 function RegularRentTable({ propertyId }) {
@@ -17,7 +19,9 @@ function RegularRentTable({ propertyId }) {
     staleTime: 30 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
   });
-  const rentComps = data?.data || [];
+  const { isAuthenticated } = useApp();
+  // Comparables are other people's addresses: hide their house numbers from visitors.
+  const rentComps = (data?.data || []).map((row) => (isAuthenticated ? row : { ...row, address: maskStreet(row.address) }));
 
   if (isLoading) {
     return <Box sx={{ textAlign: 'center', py: 3 }}><CircularProgress /></Box>;

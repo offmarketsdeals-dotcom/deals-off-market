@@ -61,14 +61,25 @@ export default function AppContextWrapper({children}) {
     // Never let one account's cached data (subscription tier, chats, saved
     // properties, buy box...) leak to the next account on a shared browser:
     // drop the whole cache on logout and when the signed-in user changes.
+    // Signing in does the same, so masked visitor data is replaced by full
+    // addresses without a page refresh. Restoring a saved session on page load
+    // is not a sign-in (nothing masked was fetched), so it refetches nothing:
+    // a second load would count the property view twice.
     const lastUserIdRef = useRef(null);
+    const restoringRef = useRef(hasToken);
     useEffect(() => {
         const id = appState.user?._id || null;
-        if (lastUserIdRef.current && lastUserIdRef.current !== id) {
-            queryClient.clear();
+        if (lastUserIdRef.current !== id) {
+            if (!id) {
+                queryClient.clear();
+            } else if (!restoringRef.current) {
+                queryClient.getMutationCache().clear();
+                queryClient.resetQueries();
+            }
         }
         lastUserIdRef.current = id;
-    }, [appState.user?._id, queryClient]);
+        if (!appState.loading) restoringRef.current = false;
+    }, [appState.user?._id, appState.loading, queryClient]);
 
     useEffect(() => {
         initializeApp();

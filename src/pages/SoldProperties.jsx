@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Box, Container, Typography, Button, Stack, Divider, Skeleton } from '@mui/material';
 import { Calendar, Banknote, Home, ArrowLeft, ArrowRight, ShieldCheck } from 'lucide-react';
 import ApiService from '../api/api_service';
+import { maskStreet } from '../utils/address';
 import Footer from '../components/HomePage-Component/Footer';
 
 // Premium black + gold + cream — matches /sellmyohiodeal (the approved reference).
@@ -47,7 +48,7 @@ const SoldProperties = () => {
     const res = await ApiService.getRecentlySold(PAGE_SIZE, pageNum);
     const live = (res?.data?.items || []).map((it) => ({
       id: it.id,
-      address: it.address,
+      address: localStorage.getItem('token') ? it.address : maskStreet(it.address),
       city: formatLocation(it),
       soldDate: formatSoldDate(it.soldAt),
       type: it.propertyType,

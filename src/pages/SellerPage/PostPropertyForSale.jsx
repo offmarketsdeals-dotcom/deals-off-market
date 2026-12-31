@@ -7,6 +7,7 @@ import PropertyDetailsSection from '../../components/Post-Ad-Component/PropertyD
 import FeaturesConditionSection from '../../components/Post-Ad-Component/FeaturesConditionSection';
 import PhotosSection from '../../components/Post-Ad-Component/PhotosSection';
 import ContactInfoSection from '../../components/Post-Ad-Component/ContactInfoSection';
+import { SellerTypeSection, MarketingAuthorization, STATEMENT_VERSION } from '../../components/Post-Ad-Component/AuthorizationSection';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { refreshListingQueries } from '../../utils/queryRefresh';
 import base_client from '../../api/base_client';
@@ -55,6 +56,9 @@ const initialFormState = {
   // Distribution — opt-in to also blast the deal to the user's private
   // buyer list ("My Buyers") in addition to platform Buy Box matching.
   sendToMyBuyers: false,
+  // Legal: asked for every new listing, never pre-selected.
+  sellerAuthorizationType: '',
+  authorizationConfirmed: false,
 };
 
 const isValidCoordinates = (coords) => {
@@ -160,6 +164,9 @@ const postProperty = async ({ form, editId }) => {
     if (form.sendToMyBuyers) {
       cleanedPayload.sendToMyBuyers = true;
     }
+    cleanedPayload.sellerAuthorizationType = form.sellerAuthorizationType;
+    cleanedPayload.authorizationConfirmed = form.authorizationConfirmed;
+    cleanedPayload.authorizationStatementVersion = STATEMENT_VERSION;
     return base_client.post('/property/post', cleanedPayload);
   }
 };
@@ -345,6 +352,14 @@ const PostPropertyForSale = () => {
       toast.error('Please enter a valid email address');
       return;
     }
+    if (!isEditMode && !form.sellerAuthorizationType) {
+      toast.error('Please select your relationship to the property');
+      return;
+    }
+    if (!isEditMode && !form.authorizationConfirmed) {
+      toast.error('Please confirm the Property Marketing Authorization');
+      return;
+    }
 
     isSubmitting.current = true;
     
@@ -456,11 +471,19 @@ const PostPropertyForSale = () => {
           return 'Please enter a valid phone number (at least 7 digits)';
         if (!isValidEmail(form.email))
           return 'Please enter a valid email address';
+        if (!isEditMode && !form.sellerAuthorizationType)
+          return 'Please select your relationship to the property';
         return null;
       },
       render: () => (
         <Box>
           <ContactInfoSection form={form} onChange={handleChange} />
+          {!isEditMode && (
+            <SellerTypeSection
+              value={form.sellerAuthorizationType}
+              onChange={(value) => handleChange('sellerAuthorizationType', value)}
+            />
+          )}
           {!isEditMode && buyerCount > 0 && (
             <Box
               sx={{
@@ -500,6 +523,13 @@ const PostPropertyForSale = () => {
                 sx={{ alignItems: 'flex-start', m: 0 }}
               />
             </Box>
+          )}
+          {/* Stays last in the card so it sits right above the Post Property button. */}
+          {!isEditMode && (
+            <MarketingAuthorization
+              checked={form.authorizationConfirmed}
+              onChange={(value) => handleChange('authorizationConfirmed', value)}
+            />
           )}
         </Box>
       ),
@@ -828,7 +858,7 @@ const PostPropertyForSale = () => {
               {isLastStep ? (
                 <Button
                   onClick={handleSubmit}
-                  disabled={mutation.isPending || isSubmitting.current}
+                  disabled={mutation.isPending || isSubmitting.current || (!isEditMode && !form.authorizationConfirmed)}
                   startIcon={
                     mutation.isPending
                       ? <CircularProgress size={16} color="inherit" />
