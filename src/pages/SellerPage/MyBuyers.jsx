@@ -301,8 +301,8 @@ const BuyerFormDialog = ({ open, onClose, initial, onSubmit, isPending }) => {
       toast.error('Name is required');
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      toast.error('Enter a valid email');
+    if (!/^[!-?A-~]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email.trim())) {
+      toast.error('Enter a valid email, using English letters only');
       return;
     }
     onSubmit({

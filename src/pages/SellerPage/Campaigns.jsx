@@ -431,9 +431,15 @@ const CampaignList = ({ onOpen, smsOnly }) => {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
       {campaigns.map((c) => {
-        const [label, bg, color] = STATUS[c.status] || STATUS.draft;
-        const busy = busyId === c._id;
         const s = c.stats || {};
+        // Finished with nobody reached: do not call it "Sent".
+        const nobody = c.status === 'sent' && !s.sent;
+        const [label, bg, color] = nobody ? ['Not sent', 'rgba(192,57,43,0.1)', D.redInk] : STATUS[c.status] || STATUS.draft;
+        const busy = busyId === c._id;
+        const why = [
+          ...Object.entries(s.skipReasons || {}).map(([r, n]) => `${REASONS[r] || r} (${num(n)})`),
+          ...(s.failed ? [`Failed to send (${num(s.failed)})`] : []),
+        ].join(' · ');
         return (
           <Box key={c._id} sx={{ ...cardSx, p: 2, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 1.5 }}>
             <Box sx={{ minWidth: 0, flex: '1 1 260px' }}>
@@ -443,13 +449,16 @@ const CampaignList = ({ onOpen, smsOnly }) => {
                 <Pill bg={bg} color={color}>{label}</Pill>
               </Box>
               <Typography sx={{ fontSize: '0.78rem', color: D.muted }}>
-                {c.channel === 'sms' ? 'SMS' : 'Email'} · {c.sentAt ? `Sent ${when(c.sentAt)}` : `Created ${when(c.createdAt)}`}
+                {c.channel === 'sms' ? 'SMS' : 'Email'} · {c.sentAt ? `${nobody ? 'Tried' : 'Sent'} ${when(c.sentAt)}` : `Created ${when(c.createdAt)}`}
               </Typography>
               {c.status !== 'draft' && (
                 <Typography sx={{ fontSize: '0.8rem', color: D.ink, mt: 0.25 }}>
                   {num(s.sent)} sent of {num(s.recipients)}
                   {c.channel === 'email' ? ` · ${pct(s.openRate)} opened · ${pct(s.clickRate)} clicked` : ` · ${num(s.delivered)} delivered · ${num(s.replies)} replies`}
                 </Typography>
+              )}
+              {why && (
+                <Typography sx={{ fontSize: '0.78rem', color: D.redInk, mt: 0.25 }}>Not sent to some: {why}</Typography>
               )}
             </Box>
             <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
