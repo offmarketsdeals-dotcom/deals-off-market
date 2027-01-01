@@ -458,7 +458,7 @@ const CampaignList = ({ onOpen, smsOnly }) => {
                 </Typography>
               )}
               {why && (
-                <Typography sx={{ fontSize: '0.78rem', color: D.redInk, mt: 0.25 }}>Not sent to some: {why}</Typography>
+                <Typography sx={{ fontSize: '0.78rem', color: D.redInk, mt: 0.25 }}>{nobody ? 'Reason' : 'Skipped'}: {why}</Typography>
               )}
             </Box>
             <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
